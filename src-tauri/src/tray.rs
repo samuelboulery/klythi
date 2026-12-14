@@ -251,8 +251,8 @@ pub fn dictation_in_progress(app: &AppHandle) -> bool {
 /// klythi: a left click on the tray icon opens the panneau next to it, or
 /// closes it (`PanneauMenu`, as the Mac's menu bar item does); the context
 /// menu stays on the right click. `rect` is the icon's, from the click event.
-// Wired on Windows only for now: elsewhere the left click shows the menu.
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+// Wired on Windows and macOS: on Linux the left click shows the menu.
+#[cfg_attr(not(any(target_os = "windows", target_os = "macos")), allow(dead_code))]
 pub fn on_left_click(app: &AppHandle, rect: tauri::Rect) {
     let position = rect.position.to_physical::<f64>(1.0);
     let size = rect.size.to_physical::<f64>(1.0);

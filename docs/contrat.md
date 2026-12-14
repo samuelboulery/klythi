@@ -472,7 +472,9 @@ Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.
 To retire: `show_main_window_command`.
 
-Panneau, as on the Mac: status (`HudState`, `MeetingsState`), meeting row
+Panneau, as on the Mac: a left click on the tray icon opens it against the
+icon (under the menu bar item on macOS, by the clock on Windows; on Linux the
+left click keeps the menu), the right click shows the menu. Status (`HudState`, `MeetingsState`), meeting row
 (`start_meeting` or `stop_meeting_recording`), mode grid (`list_modes`,
 `set_active_mode`), last dictation (`list_dictations` with `limit: 1`,
 `copy_dictation`), footer (`open_main_window`, `quit_app`).

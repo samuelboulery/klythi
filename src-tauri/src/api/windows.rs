@@ -369,6 +369,37 @@ fn screen_at(app: &AppHandle, point: Option<(f64, f64)>) -> Option<Screen> {
         .copied()
 }
 
+/// The screen of the tray icon. The icon sits in the taskbar or the menu bar,
+/// outside every work area, so the screen whose columns hold it comes next,
+/// the nearest one in height when screens are stacked.
+fn icon_screen(app: &AppHandle, icon: Option<Rect>) -> Option<Screen> {
+    let Some(icon) = icon else {
+        return screen_at(app, None);
+    };
+    let (x, y) = icon.center();
+    let all = screens(app);
+    all.iter()
+        .find(|s| s.work.contains((x, y)))
+        .or_else(|| {
+            all.iter()
+                .filter(|s| x >= s.work.x && x < s.work.right())
+                .min_by(|a, b| distance_y(a.work, y).total_cmp(&distance_y(b.work, y)))
+        })
+        .copied()
+        .or_else(|| screen_at(app, Some((x, y))))
+}
+
+/// How far `y` is from `zone` in height, 0 inside it.
+fn distance_y(zone: Rect, y: f64) -> f64 {
+    if y < zone.y {
+        zone.y - y
+    } else if y > zone.bottom() {
+        y - zone.bottom()
+    } else {
+        0.0
+    }
+}
+
 /// The small window `label`, created hidden the first time.
 fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
     if let Some(window) = app.get_webview_window(label) {
@@ -674,7 +705,7 @@ pub(crate) fn toggle_panneau(app: &AppHandle, icon: Option<Rect>) {
 
 fn show_panneau(app: &AppHandle, icon: Option<Rect>) -> ApiResult<()> {
     let window = ensure(app, PANNEAU_LABEL)?;
-    if let Some(screen) = screen_at(app, icon.map(|i| i.center())) {
+    if let Some(screen) = icon_screen(app, icon) {
         let size = (
             PANNEAU_SIZE.0 as f64 * screen.scale,
             PANNEAU_SIZE.1 as f64 * screen.scale,

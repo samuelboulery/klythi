@@ -289,39 +289,32 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         .tooltip(tray::tray_tooltip())
         .icon_as_template(true);
 
-    // Windows notification-area convention: left click opens the app, right click
-    // shows the menu. Elsewhere (macOS menu bar, Linux) the menu stays on left click.
-    #[cfg(target_os = "windows")]
+    // klythi: on Windows and macOS a left click opens the panneau next to the
+    // icon (the Mac's `PanneauMenu`, a window under the menu bar item) and the
+    // right click shows the menu. On Linux the menu stays on the left click.
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
         tray_builder = tray_builder
             .show_menu_on_left_click(false)
             .on_tray_icon_event(|tray, event| {
                 use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
-                let opens_window = matches!(
-                    event,
+                match event {
                     TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
+                        rect,
                         ..
-                    } | TrayIconEvent::DoubleClick {
+                    } => tray::on_left_click(tray.app_handle(), rect),
+                    // Windows only: macOS sends no double click for the icon.
+                    TrayIconEvent::DoubleClick {
                         button: MouseButton::Left,
                         ..
-                    }
-                );
-                if let TrayIconEvent::Click {
-                    button: MouseButton::Left,
-                    button_state: MouseButtonState::Up,
-                    rect,
-                    ..
-                } = event
-                {
-                    tray::on_left_click(tray.app_handle(), rect);
-                } else if opens_window {
-                    show_main_window(tray.app_handle());
+                    } => show_main_window(tray.app_handle()),
+                    _ => {}
                 }
             });
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         tray_builder = tray_builder.show_menu_on_left_click(true);
     }
