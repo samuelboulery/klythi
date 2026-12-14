@@ -45,6 +45,10 @@
       "nom": "History",
       "detail": "Duration, trash"
     },
+    "apparence": {
+      "nom": "Appearance",
+      "detail": "Theme, contrast"
+    },
     "avance": {
       "nom": "Advanced",
       "detail": "Pasting, acceleration"
@@ -290,6 +294,31 @@
       "texte": "They stay in the trash for {{jours}} days.",
       "action": "Move to trash",
       "annuler": "Cancel"
+    }
+  },
+  "apparence": {
+    "theme": "Theme",
+    "note": "Only the colors change. Every theme meets the WCAG contrast ratios; the two high contrast themes aim for 7:1 on text. On Windows, a system contrast theme still takes over.",
+    "familles": {
+      "systeme": "Automatic",
+      "sombres": "Dark",
+      "clairs": "Light",
+      "contraste": "High contrast"
+    },
+    "themes": {
+      "systeme": "Match the system",
+      "obsidienne": "Obsidian",
+      "nuit": "Night",
+      "ardoise": "Slate",
+      "aubergine": "Aubergine",
+      "lagune": "Lagoon",
+      "porcelaine": "Porcelain",
+      "sauge": "Sage",
+      "glycine": "Wisteria",
+      "lin": "Linen",
+      "brume": "Mist",
+      "contraste-sombre": "Dark",
+      "contraste-clair": "Light"
     }
   },
   "avance": {

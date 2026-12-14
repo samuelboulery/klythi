@@ -112,6 +112,7 @@ every struct, defaults from the Mac):
 | `files.auto_cleanup` | false |
 | `files.auto_export`, `auto_export_formats`, `auto_export_dir` | false, `["txt"]`, null (next to the media) |
 | `files.export_options` | `ExportOptions` defaults |
+| `theme: ColorTheme` | `obsidienne`; also `systeme` (Obsidienne or Porcelaine by the OS), `nuit`, `ardoise`, `aubergine`, `lagune`, `porcelaine`, `sauge`, `glycine`, `lin`, `brume`, `contraste-sombre`, `contraste-clair`. Every window sets `data-theme` from it (`src/lib/theme.ts`) |
 
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements

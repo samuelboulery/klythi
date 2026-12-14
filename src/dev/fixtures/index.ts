@@ -2,6 +2,7 @@
 // A screen that calls a command missing here fails loudly, naming it: add the
 // command below (data in the file of its section, invented and neutral).
 import type { commands, MacPermission } from "@/bindings";
+import { emit } from "@tauri-apps/api/event";
 import * as dictees from "./dictees";
 import * as modes from "./modes";
 import * as transcriptions from "./transcriptions";
@@ -156,6 +157,9 @@ export const commandFixtures: CommandFixtures = {
   getKlythiSettings: () => klythiSettings,
   setKlythiSettings: (args) => {
     Object.assign(klythiSettings, args.settings);
+    // Rust tells every window; the theme and the small windows listen.
+    const settings = structuredClone(klythiSettings);
+    setTimeout(() => void emit("klythi-settings-changed", { settings }), 0);
     return klythiSettings;
   },
   listSummaryTemplates: () => summaryTemplates,

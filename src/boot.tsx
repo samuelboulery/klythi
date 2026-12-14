@@ -6,6 +6,10 @@ import App from "./App";
 // Set platform before render so CSS can scope per-platform (e.g. scrollbar styles)
 document.documentElement.dataset.platform = platform();
 
+// Draw in the chosen color theme and follow it (src/lib/theme.ts).
+import { suivreTheme } from "./lib/theme";
+suivreTheme();
+
 // Initialize i18n
 import "./i18n";
 

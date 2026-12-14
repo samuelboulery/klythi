@@ -28,7 +28,30 @@ pub struct KlythiSettings {
     pub meeting: MeetingSettings,
     pub text_model: TextModelSettings,
     pub files: FileSettings,
+    /// The color theme of every window (`src/styles/tokens.css`).
+    pub theme: ColorTheme,
     pub updates: UpdateSettings,
+}
+
+/// A color theme: only the color tokens change, never the interface.
+/// `Systeme` follows the OS, Obsidienne when dark and Porcelaine when light.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum ColorTheme {
+    Systeme,
+    #[default]
+    Obsidienne,
+    Nuit,
+    Ardoise,
+    Aubergine,
+    Lagune,
+    Porcelaine,
+    Sauge,
+    Glycine,
+    Lin,
+    Brume,
+    ContrasteSombre,
+    ContrasteClair,
 }
 
 impl Default for KlythiSettings {
@@ -40,6 +63,7 @@ impl Default for KlythiSettings {
             meeting: MeetingSettings::default(),
             text_model: TextModelSettings::default(),
             files: FileSettings::default(),
+            theme: ColorTheme::default(),
             updates: UpdateSettings::default(),
         }
     }
@@ -206,5 +230,13 @@ mod tests {
         assert_eq!(settings.dictation.trash_days, 30);
         assert_eq!(settings.text_model.ollama_url, "http://127.0.0.1:11434");
         assert_eq!(settings.files.auto_export_formats, vec![ExportFormat::Txt]);
+        assert_eq!(settings.theme, ColorTheme::Obsidienne);
+    }
+
+    #[test]
+    fn a_theme_is_kept_by_its_kebab_case_name() {
+        let settings: KlythiSettings =
+            serde_json::from_str(r#"{"theme":"contraste-sombre"}"#).unwrap();
+        assert_eq!(settings.theme, ColorTheme::ContrasteSombre);
     }
 }

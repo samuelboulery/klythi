@@ -42,7 +42,7 @@ src-tauri/src
   shortcut/           global shortcuts (dictation, modes, marker, notebook)
   klythi_settings.rs  everything Klythi adds to the settings, one struct
 src
-  styles/tokens.css   design tokens (dark only), the Swift app's Theme
+  styles/tokens.css   design tokens and the color themes (Obsidienne first)
   ui/                 primitives (Page, Carte, Rangee, Bouton, ...)
   app/                shell: title strip, sidebar, section routing
   ecrans/<rubrique>/  the six screens: dictees, modes, transcriptions,

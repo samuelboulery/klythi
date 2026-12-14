@@ -3,7 +3,10 @@
 Klythi looks and behaves like the macOS app (`../klythi`, read only). Its art
 direction, "Obsidienne organique", lives in `Sources/Klythi/Theme.swift`; this
 repo mirrors it in `src/styles/tokens.css` (tokens) and `src/ui/` (primitives).
-Dark only. One blue accent. No red.
+Twelve color themes (Settings, Appearance), Obsidienne by default: each one
+only re-sets the color tokens under `[data-theme]` at the end of
+`tokens.css`. One accent per theme (blue in most). No red. A screen never
+names a theme: it uses tokens, and stays right in all of them.
 
 ## Where things go
 

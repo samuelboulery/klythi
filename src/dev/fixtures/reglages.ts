@@ -4,6 +4,7 @@ import type {
   ReplacementsImport,
   ShortcutBinding,
   SummaryTemplate,
+  ColorTheme,
 } from "@/bindings";
 
 const binding = (
@@ -119,6 +120,10 @@ export const klythiSettings: KlythiSettings = {
       with_words: false,
     },
   },
+  // `?theme=nuit` opens the simulator on a theme.
+  theme:
+    (new URLSearchParams(location.search).get("theme") as ColorTheme | null) ??
+    "obsidienne",
   updates: { auto_check: true },
 };
 

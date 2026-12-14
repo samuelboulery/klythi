@@ -45,6 +45,10 @@
       "nom": "Historique",
       "detail": "Durée, corbeille"
     },
+    "apparence": {
+      "nom": "Apparence",
+      "detail": "Thème, contraste"
+    },
     "avance": {
       "nom": "Avancé",
       "detail": "Collage, accélération"
@@ -290,6 +294,31 @@
       "texte": "Elles restent dans la corbeille pendant {{jours}} jours.",
       "action": "Mettre à la corbeille",
       "annuler": "Annuler"
+    }
+  },
+  "apparence": {
+    "theme": "Thème",
+    "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA\u00a0; les deux thèmes à contraste élevé visent 7\u00a0:1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
+    "familles": {
+      "systeme": "Automatique",
+      "sombres": "Sombres",
+      "clairs": "Clairs",
+      "contraste": "Contraste élevé"
+    },
+    "themes": {
+      "systeme": "Suivre le système",
+      "obsidienne": "Obsidienne",
+      "nuit": "Nuit",
+      "ardoise": "Ardoise",
+      "aubergine": "Aubergine",
+      "lagune": "Lagune",
+      "porcelaine": "Porcelaine",
+      "sauge": "Sauge",
+      "glycine": "Glycine",
+      "lin": "Lin",
+      "brume": "Brume",
+      "contraste-sombre": "Sombre",
+      "contraste-clair": "Clair"
     }
   },
   "avance": {
