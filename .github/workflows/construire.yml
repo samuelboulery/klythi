@@ -8,7 +8,9 @@ name: construire
 # secrets APPLE_* existent (voir BUILD.md), signé ad hoc sinon.
 # Avec « publier », les installeurs partent dans une version GitHub, sous des
 # noms fixes : les liens .../releases/latest/download/<nom> donnés aux
-# testeurs restent bons d'une version à l'autre.
+# testeurs restent bons d'une version à l'autre. La version publiée porte
+# aussi la mise à jour de macOS (latest.json et l'archive signée de l'app) :
+# l'app macOS y lit s'il existe plus récent qu'elle (voir BUILD.md).
 
 on:
   workflow_dispatch:
@@ -23,7 +25,7 @@ on:
           - win-arm64
           - macos-arm64
       publier:
-        description: Publier une version de test (GitHub Releases, avec « toutes »)
+        description: Publier une bêta (GitHub Releases, avec « toutes »)
         type: boolean
         default: false
 
@@ -66,10 +68,10 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrice) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -319,16 +321,42 @@ jobs:
 
       # L'app Swift murmur.app (fr.murmur) n'est pas touchée : nom, exécutable et
       # identifiant (app.klythi.desktop) sont tous différents.
+      # Sans TAURI_BUNDLER_DMG_IGNORE_CI, Tauri saute en CI le script Finder
+      # qui pose le fond, la taille de la fenêtre et la place des icônes
+      # (src-tauri/dmg/README.md) : le .dmg s'ouvrait en grande fenêtre nue.
+      # Pour une version publiée, l'app porte la version de la release
+      # (<version>-beta.<numéro du run>), toujours plus grande que la
+      # précédente : c'est elle que l'updater compare. Tauri fait alors aussi
+      # l'archive de mise à jour (Klythi.app.tar.gz) et la signe avec la clé
+      # TAURI_SIGNING_PRIVATE_KEY.
       - name: Image disque (macOS)
         if: runner.os == 'macOS'
         shell: bash
+        env:
+          TAURI_BUNDLER_DMG_IGNORE_CI: "true"
+          PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
+          NUMERO: ${{ github.run_number }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          pnpm tauri build --bundles dmg
+          set -euo pipefail
+          if [ "$PUBLIER" != true ]; then
+            pnpm tauri build --bundles dmg
+            exit 0
+          fi
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "secret TAURI_SIGNING_PRIVATE_KEY manquant : sans lui, pas de mise à jour pour macOS (BUILD.md)" >&2
+            exit 1
+          fi
+          version="$(node -p 'require("./src-tauri/tauri.conf.json").version')-beta.${NUMERO}"
+          config=$(node -e 'console.log(JSON.stringify({ version: process.argv[1], bundle: { createUpdaterArtifacts: true } }))' "$version")
+          echo "Version de l'app : $version"
+          pnpm tauri build --bundles app,dmg --config "$config"
 
       # ---------- Artefacts ----------
       - name: Artefact (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: klythi-${{ matrix.id }}
           path: src-tauri/target/release/bundle/nsis/*.exe
@@ -337,7 +365,7 @@ jobs:
 
       - name: Artefact MSIX (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: klythi-${{ matrix.id }}-msix
           path: src-tauri/target/release/bundle/msix/*.msix
@@ -346,15 +374,28 @@ jobs:
 
       - name: Artefact (macOS)
         if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: klythi-${{ matrix.id }}
           path: src-tauri/target/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
 
+      - name: Artefact mise à jour (macOS)
+        if: runner.os == 'macOS' && inputs.publier && inputs.cible == 'toutes'
+        uses: actions/upload-artifact@v7
+        with:
+          name: klythi-${{ matrix.id }}-maj
+          path: |
+            src-tauri/target/release/bundle/macos/*.app.tar.gz
+            src-tauri/target/release/bundle/macos/*.app.tar.gz.sig
+          if-no-files-found: error
+          retention-days: 14
+
   # Les installeurs de test sous des noms fixes, dans une version GitHub
   # marquée « latest ». Les MSIX restent en artefacts : ils ne servent qu'au Store.
+  # latest.json dit à l'app macOS quelle version existe, où est son archive et
+  # sa signature ; l'app le lit à .../releases/latest/download/latest.json.
   publier:
     needs: construire
     if: inputs.publier && inputs.cible == 'toutes'
@@ -362,14 +403,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: klythi-*
           path: artefacts
 
-      - name: Version de test
+      - name: Bêta
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -377,7 +418,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
-          tag="v${version}-test.${NUMERO}"
+          tag="v${version}-beta.${NUMERO}"
           mkdir publies
           un() {
             local n
@@ -388,8 +429,22 @@ jobs:
           cp "$(un artefacts/klythi-win-x64 '*.exe')" publies/Klythi-Windows-x64.exe
           cp "$(un artefacts/klythi-win-arm64 '*.exe')" publies/Klythi-Windows-ARM64.exe
           cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
+          cp "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz')" publies/Klythi-macOS.app.tar.gz
+          signature=$(cat "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')")
+          node -e '
+            const [version, signature, url, numero] = process.argv.slice(1);
+            const manifeste = {
+              version,
+              notes: `Bêta ${numero}.`,
+              pub_date: new Date().toISOString(),
+              platforms: { "darwin-aarch64": { signature, url } },
+            };
+            console.log(JSON.stringify(manifeste, null, 2));
+          ' "${version}-beta.${NUMERO}" "$signature" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
+            "$NUMERO" > publies/latest.json
           gh release create "$tag" publies/* \
             --target "$GITHUB_SHA" \
-            --title "Klythi ${version} (test ${NUMERO})" \
+            --title "Klythi ${version} bêta ${NUMERO}" \
             --notes-file scripts/notes-version-test.md \
             --latest

@@ -25,6 +25,7 @@ import {
 } from "./reglages";
 import * as reunions from "./reunions";
 import { accorder, lireAutorisations } from "./autorisations";
+import { lireMiseAJour, rechercherMiseAJour } from "./misesAJour";
 import {
   ajouterNote,
   hudState,
@@ -74,6 +75,9 @@ export const commandFixtures: CommandFixtures = {
   requestMacosPermission: (args) => accorder(args.permission as MacPermission),
   openMacosPrivacySettings: (args) =>
     accorder(args.permission as MacPermission),
+  getUpdateState: () => lireMiseAJour(),
+  checkForUpdate: () => rechercherMiseAJour(),
+  installUpdate: ok,
   initializeEnigo: ok,
   initializeShortcuts: ok,
   isUpdateChecksLocked: () => true,
@@ -141,6 +145,14 @@ export const commandFixtures: CommandFixtures = {
     settings.filler_word_removal_enabled = args.enabled as boolean;
     return null;
   },
+  changeShowWhatsNewOnUpdateSetting: (args) => {
+    settings.show_whats_new_on_update = args.enabled as boolean;
+    return null;
+  },
+  changeWhatsNewLastSeenVersionSetting: (args) => {
+    settings.whats_new_last_seen_version = args.version as string;
+    return null;
+  },
   getKlythiSettings: () => klythiSettings,
   setKlythiSettings: (args) => {
     Object.assign(klythiSettings, args.settings);
@@ -150,6 +162,9 @@ export const commandFixtures: CommandFixtures = {
   getTextModelStatus: () => ({
     ...textModelStatus,
     source: klythiSettings.text_model.source,
+    ...(klythiSettings.text_model.source === "apple"
+      ? { model: "Apple Intelligence" }
+      : {}),
   }),
   listLocalTextModels: () => {
     // `?echec=modeles`: the catalog cannot be read.

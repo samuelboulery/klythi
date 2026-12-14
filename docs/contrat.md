@@ -66,8 +66,8 @@ fork return `Result<_, string>` and keep it until they are retired.
    (text and voice models). Handy's transcription models keep their
    `model-download-*` events. Why: the interface keeps one store per family and
    never merges partial updates.
-4. **No online text service.** The text model is the bundled engine or
-   Ollama. Handy's providers (OpenAI and the others) are not a source:
+4. **No online text service.** The text model is the bundled engine,
+   Ollama, or Apple Intelligence on the Mac (on the device). Handy's providers (OpenAI and the others) are not a source:
    nothing dictated or recorded leaves the machine unless the user points
    Ollama at another one. A store that says `remote` reads as `local`, and
    Handy's post-processing never turns on. Why: the app promises that nothing
@@ -104,7 +104,7 @@ every struct, defaults from the Mac):
 | `meeting.always_record_apps`, `never_record_apps` | [] |
 | `meeting.marker_shortcut`, `notebook_shortcut` | `alt+m`, `alt+n` (`option+` on macOS) |
 | `meeting.carnet_frame` | null |
-| `text_model.source` | `local` (the Mac's default, Apple, does not exist here) |
+| `text_model.source` | `local` (the Mac app defaults to `apple`; klythi to the source every platform has) |
 | `text_model.local_model` | `gemma-4-E2B-it-Q4_0.gguf`, or an absolute `.gguf` path |
 | `text_model.ollama_url` | `http://127.0.0.1:11434` |
 | `text_model.ollama_model` | "" |
@@ -295,7 +295,11 @@ stays `summarize_meeting(id, template)` and the template settings
 
 Sources: `local` (bundled `llama-server`, `127.0.0.1:11436`, start timeout
 180 s, stop after 300 s idle, request timeout 300 s; it asks every request
-for the key of the run, `LLAMA_API_KEY`) and `ollama`. Catalog (as on the Mac): Gemma 4 E2B (default), Qwen3
+for the key of the run, `LLAMA_API_KEY`), `ollama`, and `apple`: Apple
+Intelligence (FoundationModels, macOS 26, Apple Silicon) through the Swift
+bridge, 8 000 characters at once, offered on macOS only. `problem` for
+`apple`: `apple_needs_newer_macos`, `apple_not_eligible`, `apple_turned_off`,
+`apple_not_ready`. Catalog (as on the Mac): Gemma 4 E2B (default), Qwen3
 1,7B, Gemma 4 E4B, with sizes and sha256.
 
 | Command | Does | Errors | Emits | Called from |
@@ -318,6 +322,14 @@ Seam: `ask(app, instructions, text) -> string`, blocking, for D, P and L.
 To retire, no screen calls them any more: `set_post_process_provider`,
 `change_post_process_base_url_setting`, `change_post_process_model_setting`,
 `fetch_post_process_models`, `change_post_process_api_key_setting`.
+
+The speech recognition of macOS (SpeechAnalyzer on macOS 26,
+SFSpeechRecognizer on the device before) is a transcription model of Handy's
+registry: id `apple-speech`, `source: "System"`, always `is_downloaded`, no
+size, never downloaded or deleted, never auto-selected. Its path
+`klythi-native://apple-speech` tells the transcription worker to run the
+bridge instead of transcribe.cpp. No live preview; the older recognizer
+asks for the speech recognition permission at its first load.
 
 ## Voice models (`aux_models.rs`, T)
 
@@ -417,6 +429,28 @@ an `Access`: `granted`, `denied` (or restricted), `not_asked`, `unknown`.
 since there is no public call; macOS asks for it at the first recording, so
 the screen offers no prompt for it, only System Settings once refused).
 Accessibility has no "never asked" on macOS: missing reads `not_asked`.
+
+## Updates (`updates.rs`, orchestrator)
+
+macOS updates itself from the GitHub releases (`latest.json` of the latest
+release, signed with the key whose public half is in
+`tauri.macos.conf.json`). Windows updates through the Microsoft Store: the
+plugin is not linked there, the state reads `supported: false` and the two
+actions answer `unsupported`. A check runs 30 s after launch, then every
+6 hours, while `KlythiSettings.updates.auto_check` is on; an automatic check
+that fails leaves the state as it was.
+
+| Command | Does | Errors | Emits | Called from |
+| --- | --- | --- | --- | --- |
+| `get_update_state() -> UpdateState` | the state, no check | | | settings (About), sidebar |
+| `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed` | `busy` (a check or download runs), `unsupported` | `UpdateState` | settings (About), tray |
+| `install_update()` | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About) |
+
+Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
+`idle`, `checking`, `up_to_date`, `available { version }`,
+`downloading { version, progress: number \| null }` (0 to 1),
+`restarting { version }`, `failed { code, message }`.
+The tray's "Rechercher des mises à jour" opens Settings at About and checks.
 
 ## Windows (`windows.rs`)
 

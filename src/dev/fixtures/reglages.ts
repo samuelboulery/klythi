@@ -119,6 +119,7 @@ export const klythiSettings: KlythiSettings = {
       with_words: false,
     },
   },
+  updates: { auto_check: true },
 };
 
 export const summaryTemplates: SummaryTemplate[] = [
@@ -128,11 +129,20 @@ export const summaryTemplates: SummaryTemplate[] = [
   { id: "perso", name: "Personnalisé", parts: [] },
 ];
 
-/** The settings, or those of a first launch with `?accueil`. */
-export const reglagesSimules = (): AppSettings =>
-  typeof location !== "undefined" && location.search.includes("accueil")
+/**
+ * The settings, or those of a first launch with `?accueil`. `?nouveautes`:
+ * an update was just installed, its news not read yet.
+ */
+export const reglagesSimules = (): AppSettings => {
+  const recherche = typeof location === "undefined" ? "" : location.search;
+  if (recherche.includes("nouveautes")) {
+    settings.show_whats_new_on_update = true;
+    settings.whats_new_last_seen_version = "1.0.0";
+  }
+  return recherche.includes("accueil")
     ? { ...settings, onboarding_completed: false }
     : { ...settings };
+};
 
 /** A simulated import: two neutral rules join the list, one line is left out. */
 export const importerRemplacementsSimule = (): ReplacementsImport => {

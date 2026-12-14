@@ -1528,9 +1528,10 @@ fn self_update_possible() -> bool {
     true
 }
 
-/// klythi: this fork must never update itself to an official Handy release.
-/// Flip only once the fork has its own update endpoint and signing key.
-const FORK_UPDATES_DISABLED: bool = true;
+/// klythi: never Handy's updater. macOS updates from Klythi's own GitHub
+/// releases (`api::updates`, the key in `tauri.macos.conf.json`); Windows
+/// updates through the Microsoft Store, so the tray's item goes away there.
+const FORK_UPDATES_DISABLED: bool = !cfg!(target_os = "macos");
 
 /// Update checks are forced off (without touching the persisted setting) when
 /// `KLYTHI_DISABLE_UPDATER` is set, e.g. by the Nix package, since self-update

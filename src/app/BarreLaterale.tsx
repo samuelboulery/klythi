@@ -4,6 +4,7 @@ import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { keycapLabels } from "@/lib/utils/keyboard";
 import { useNoticeStore } from "@/stores/noticeStore";
+import { useMiseAJour } from "./useMiseAJour";
 import { cx, Icone, Touche } from "@/ui";
 import {
   RUBRIQUES,
@@ -80,7 +81,8 @@ export const BarreLaterale = () => {
 
 /**
  * Foot of the sidebar, visible from every section: the alerts still active
- * (they open the full list) and the reminder of the dictation shortcut.
+ * (they open the full list), a newer version of Klythi (macOS: it opens
+ * Settings, About) and the reminder of the dictation shortcut.
  */
 const Pied = () => {
   const { t } = useTranslation("commun");
@@ -99,6 +101,10 @@ const Pied = () => {
   const ouvrirPanneau = useNoticeStore((s) => s.openPanel);
   const fermerPanneau = useNoticeStore((s) => s.hide);
   const setPiedAffiche = useNoticeStore((s) => s.setFooterShown);
+  const aller = useNavigation((s) => s.aller);
+  const maj = useMiseAJour();
+  const majDisponible =
+    maj?.supported === true && maj.phase.phase === "available";
 
   // The notice card anchors to the bottom while the shell is on screen.
   useEffect(() => {
@@ -118,6 +124,15 @@ const Pied = () => {
         >
           <Icone symbole="exclamationmark.triangle" cote={12} />
           {t("alertes", { count: alertes })}
+        </button>
+      )}
+      {majDisponible && (
+        <button
+          type="button"
+          onClick={() => aller("reglages", "apropos")}
+          className="focus-contour flex h-6 cursor-pointer items-center rounded-controle text-mention text-encre-titre underline underline-offset-2"
+        >
+          {t("miseAJour")}
         </button>
       )}
       {raccourci && (

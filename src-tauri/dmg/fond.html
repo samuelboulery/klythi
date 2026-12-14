@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Aff";
+        src: url("../../site/fonts/bricolage-grotesque.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 560px;
+        height: 400px;
+        overflow: hidden;
+        background: #07080a;
+      }
+      /* FondOrganique de l'app (src/app/Shell.tsx), figé : obsidienne et
+         halo froid qui tombe d'en haut à droite. */
+      .fond {
+        position: relative;
+        width: 560px;
+        height: 400px;
+        overflow: hidden;
+        background: #07080a;
+        font-family:
+          Inter,
+          -apple-system,
+          sans-serif;
+      }
+      .halo {
+        position: absolute;
+        top: -58%;
+        left: 15%;
+        width: 114%;
+        height: 96%;
+        background: radial-gradient(
+          closest-side,
+          rgb(46 70 130 / 0.4),
+          transparent
+        );
+      }
+      .titre {
+        position: absolute;
+        top: 52px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Aff";
+        font-weight: 700;
+        font-size: 23px;
+        letter-spacing: -0.01em;
+        color: rgb(255 255 255 / 0.94);
+      }
+      .sous {
+        position: absolute;
+        top: 86px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 13px;
+        color: rgb(255 255 255 / 0.5);
+      }
+      /* icônes de 128 px centrées en (150, 200) et (410, 200) */
+      .fleche {
+        position: absolute;
+        left: 248px;
+        top: 176px;
+      }
+      /* aperçu seulement */
+      .ic {
+        position: absolute;
+        width: 128px;
+        height: 128px;
+        top: 136px;
+        display: none;
+      }
+      .lab {
+        position: absolute;
+        top: 270px;
+        width: 184px;
+        text-align: center;
+        font:
+          16px/20px -apple-system,
+          Inter,
+          sans-serif;
+        display: none;
+      }
+      .apercu .ic,
+      .apercu .lab {
+        display: block;
+      }
+      .noir .lab {
+        color: #000;
+      }
+      .blanc .lab {
+        color: #fff;
+      }
+      .dossier {
+        border-radius: 10px;
+        background: linear-gradient(#8cc8f4, #4d9ee6);
+        height: 96px;
+        top: 152px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fond" id="f">
+      <div class="halo"></div>
+      <div class="titre">Glissez Klythi dans Applications</div>
+      <div class="sous">Drag Klythi to the Applications folder</div>
+      <svg
+        class="fleche"
+        width="64"
+        height="48"
+        viewBox="0 0 64 48"
+        fill="none"
+      >
+        <defs>
+          <linearGradient
+            id="g"
+            gradientUnits="userSpaceOnUse"
+            x1="6"
+            y1="0"
+            x2="54"
+            y2="0"
+          >
+            <stop offset="0" stop-color="#5b8cff" stop-opacity=".35" />
+            <stop offset="1" stop-color="#9db9ff" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M6 24 H54"
+          stroke="url(#g)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <path
+          d="M44 13 L56 24 L44 35"
+          stroke="#9db9ff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <img class="ic" src="../icons/128x128@2x.png" style="left: 86px" />
+      <div class="ic dossier" style="left: 346px"></div>
+      <div class="lab" style="left: 58px">Klythi</div>
+      <div class="lab" style="left: 318px">Applications</div>
+    </div>
+    <script>
+      const p = new URLSearchParams(location.search);
+      if (p.get("apercu"))
+        document.getElementById("f").classList.add("apercu", p.get("apercu"));
+    </script>
+  </body>
+</html>
