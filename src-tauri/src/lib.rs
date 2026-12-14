@@ -337,12 +337,22 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "notice" => {
                 show_main_window(app);
             }
+            // klythi: Settings, About, where the result shows, and a check.
             "check_updates" => {
-                let settings = settings::get_settings(app);
-                if settings::update_checks_effectively_enabled(&settings) {
-                    show_main_window(app);
-                    let _ = app.emit("check-for-updates", ());
+                show_main_window(app);
+                let route = api::windows::MainRoute {
+                    screen: api::windows::MainScreen::Settings,
+                    project_id: Some("apropos".to_string()),
+                };
+                if let Err(e) = tauri_specta::Event::emit(&api::windows::NavigateTo { route }, app)
+                {
+                    log::warn!("Failed to emit NavigateTo: {e}");
                 }
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    // The state carries a failure; `busy` means one runs already.
+                    let _ = api::updates::check_for_update(app).await;
+                });
             }
             "copy_last_transcript" => {
                 tray::copy_last_transcript(app);
@@ -951,6 +961,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::permissions::get_macos_permissions,
             api::permissions::request_macos_permission,
             api::permissions::open_macos_privacy_settings,
+            api::updates::get_update_state,
+            api::updates::check_for_update,
+            api::updates::install_update,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,
@@ -975,6 +988,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::text_model::ModelDownload,
             api::files::FileJobsChanged,
             api::windows::NavigateTo,
+            api::updates::UpdateState,
         ])
 }
 
@@ -1127,6 +1141,13 @@ pub fn run(cli_args: CliArgs) {
                 show_main_window(app);
             }
         }));
+    }
+
+    // klythi: updates itself on macOS only (`api::updates`); Windows updates
+    // through the Microsoft Store and does not link the plugin.
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
 
     #[allow(unused_mut)]
@@ -1308,6 +1329,9 @@ pub fn run(cli_args: CliArgs) {
             // silently blocks keyed shortcuts, warns the user, and activates
             // the Carbon fallback. See secure_input.rs and issue #1578.
             secure_input::init(&app_handle);
+
+            // klythi: looks for a newer version now and then (macOS).
+            api::updates::start_background_checks(&app_handle);
 
             // Populate the overlay-enabled cache from initial settings so the
             // audio path (overlay::emit_levels, called ~24 Hz during recording)

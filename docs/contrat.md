@@ -418,6 +418,28 @@ since there is no public call; macOS asks for it at the first recording, so
 the screen offers no prompt for it, only System Settings once refused).
 Accessibility has no "never asked" on macOS: missing reads `not_asked`.
 
+## Updates (`updates.rs`, orchestrator)
+
+macOS updates itself from the GitHub releases (`latest.json` of the latest
+release, signed with the key whose public half is in
+`tauri.macos.conf.json`). Windows updates through the Microsoft Store: the
+plugin is not linked there, the state reads `supported: false` and the two
+actions answer `unsupported`. A check runs 30 s after launch, then every
+6 hours, while `KlythiSettings.updates.auto_check` is on; an automatic check
+that fails leaves the state as it was.
+
+| Command | Does | Errors | Emits | Called from |
+| --- | --- | --- | --- | --- |
+| `get_update_state() -> UpdateState` | the state, no check | | | settings (About), sidebar |
+| `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed` | `busy` (a check or download runs), `unsupported` | `UpdateState` | settings (About), tray |
+| `install_update()` | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About) |
+
+Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
+`idle`, `checking`, `up_to_date`, `available { version }`,
+`downloading { version, progress: number \| null }` (0 to 1),
+`restarting { version }`, `failed { code, message }`.
+The tray's "Rechercher des mises à jour" opens Settings at About and checks.
+
 ## Windows (`windows.rs`)
 
 Labels: `main`, `recording_overlay` (HUD), `pastille`, `carnet`, `panneau`.

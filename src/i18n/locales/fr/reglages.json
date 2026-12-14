@@ -51,7 +51,7 @@
     },
     "apropos": {
       "nom": "À propos",
-      "detail": "Version, licences"
+      "detail": "Version, nouveautés, licences"
     },
     "debug": {
       "nom": "Débogage",
@@ -322,7 +322,27 @@
     "licences": "Licences",
     "licencesAide": "Handy est sous licence MIT. Les modèles gardent leur propre licence.",
     "voir": "Voir la licence",
-    "lienEchec": "Le lien n'a pas pu s'ouvrir\u00a0: {{url}}"
+    "lienEchec": "Le lien n'a pas pu s'ouvrir\u00a0: {{url}}",
+    "maj": {
+      "titre": "Mises à jour",
+      "aide": "Klythi cherche une version plus récente sur GitHub.",
+      "rechercher": "Rechercher",
+      "reessayer": "Réessayer",
+      "recherche": "Recherche en cours…",
+      "aJour": "Klythi est à jour.",
+      "disponible": "La version {{version}} est disponible. Klythi redémarre pour l'installer.",
+      "installer": "Installer et relancer",
+      "telechargement": "Téléchargement de la version {{version}}",
+      "redemarrage": "Version {{version}} installée. Klythi redémarre…",
+      "occupe": "Un enregistrement est en cours. Installez la mise à jour quand il sera terminé.",
+      "auto": "Rechercher automatiquement",
+      "autoAide": "Au lancement, puis toutes les 6 heures. Vos réglages et vos données sont conservés.",
+      "nouveautes": "Montrer les nouveautés",
+      "nouveautesAide": "Une fois, en haut de la fenêtre, après une mise à jour qui apporte quelque chose.",
+      "revoir": "Revoir",
+      "revoirLibelle": "Dernières nouveautés",
+      "revoirAide": "Les remet en haut de la fenêtre."
+    }
   },
   "accueil": {
     "permissions": {

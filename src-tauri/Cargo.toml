@@ -185,6 +185,9 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
+# Self-update from the GitHub releases (latest.json). macOS only: Windows
+# updates through the Microsoft Store. 2.12 is the last one on tauri 2.11.
+tauri-plugin-updater = "~2.12.0"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # PRIMARY selection access for Shift+Insert paste (already in the tree via the clipboard plugin).

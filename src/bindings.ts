@@ -2281,6 +2281,40 @@ async openMacosPrivacySettings(permission: MacPermission) : Promise<Result<null,
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * The state as it stands, without checking.
+ */
+async getUpdateState() : Promise<UpdateState> {
+    return await TAURI_INVOKE("get_update_state");
+},
+/**
+ * Asks GitHub whether a newer version exists and returns the new state
+ * (`up_to_date`, `available` or `failed`). `busy` during a download;
+ * `unsupported` off macOS.
+ */
+async checkForUpdate() : Promise<Result<UpdateState, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("check_for_update") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Downloads the newer version, installs it in place of this one and
+ * restarts Klythi. Progress arrives as `UpdateState`. `busy` while a
+ * dictation or a meeting is recording, or during another download;
+ * `unsupported` off macOS. When GitHub has nothing newer by then, the state
+ * becomes `up_to_date` and nothing restarts.
+ */
+async installUpdate() : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("install_update") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -2308,7 +2342,8 @@ streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent,
 textServerState: TextServerState,
 transcriptionCompleteEvent: TranscriptionCompleteEvent,
-transcriptionJob: TranscriptionJob
+transcriptionJob: TranscriptionJob,
+updateState: UpdateState
 }>({
 dictationHistoryChanged: "dictation-history-changed",
 engineState: "engine-state",
@@ -2330,7 +2365,8 @@ streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event",
 textServerState: "text-server-state",
 transcriptionCompleteEvent: "transcription-complete-event",
-transcriptionJob: "transcription-job"
+transcriptionJob: "transcription-job",
+updateState: "update-state"
 })
 
 /** user-defined constants **/
@@ -3061,7 +3097,7 @@ modes: Mode[];
 /**
  * The mode chosen by hand. `None`: the first of the list.
  */
-active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSettings; text_model: TextModelSettings; files: FileSettings }
+active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSettings; text_model: TextModelSettings; files: FileSettings; updates: UpdateSettings }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -4054,6 +4090,45 @@ speaking_ms: number;
  * others' track (`MeetingDetail::tracks`).
  */
 sample_start_ms: number; sample_end_ms: number }
+export type UpdatePhase = 
+/**
+ * Not checked yet in this run.
+ */
+{ phase: "idle" } | { phase: "checking" } | { phase: "up_to_date" } | { phase: "available"; version: string } | 
+/**
+ * `progress` from 0 to 1, `null` while the size is unknown.
+ */
+{ phase: "downloading"; version: string; progress: number | null } | 
+/**
+ * Installed: the app is restarting.
+ */
+{ phase: "restarting"; version: string } | 
+/**
+ * The last check or install failed (`network`, `internal`).
+ */
+{ phase: "failed"; code: ApiErrorCode; message: string }
+/**
+ * Updates (`api::updates`), macOS only: Windows updates through the
+ * Microsoft Store and ignores this.
+ */
+export type UpdateSettings = { 
+/**
+ * Ask GitHub for a newer version at launch and every few hours. The
+ * request carries no data of the user's; off, the check is by hand only.
+ */
+auto_check: boolean }
+/**
+ * Where the update stands. Emitted whole at every change.
+ */
+export type UpdateState = { 
+/**
+ * False off macOS: the interface shows nothing about updates.
+ */
+supported: boolean; 
+/**
+ * The version running.
+ */
+current_version: string; phase: UpdatePhase }
 export type VadBackend = "silero" | "earshot"
 /**
  * Whether voices can be told apart on this machine.
