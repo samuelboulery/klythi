@@ -43,6 +43,11 @@ Désinstaller Klythi efface tout le dossier.
   envoyé. Klythi vous prévient quand l'adresse n'est pas celle de votre
   ordinateur.
 
+- **La recherche de mises à jour, sur macOS** : au lancement puis toutes les
+  6 heures, Klythi demande à `github.com` s'il existe une version plus
+  récente. GitHub voit votre adresse IP et la version demandée, rien d'autre.
+  Réglages, À propos, permet de couper cette recherche automatique.
+
 Rien d'autre : ni l'audio, ni les transcriptions, ni les empreintes vocales.
 
 ## Enregistrer d'autres personnes

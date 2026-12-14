@@ -86,7 +86,7 @@ bundle macOS s'appelle `Klythi.app` : il ne touche pas l'app Swift
 `murmur.app`.
 
 Avec « toutes » et la case « publier », un dernier job crée la version GitHub
-`v<version>-test.<numéro du run>`, marquée « latest », avec les installeurs
+`v<version>-beta.<numéro du run>`, marquée « latest », avec les installeurs
 sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
 `Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
 `https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
@@ -111,6 +111,32 @@ Secrets and variables, Actions) :
 Le job signe d'abord chaque Mach-O de `src-tauri/resources/` (llama-server et
 ses dylib, klythi-voix) avec le runtime renforcé, sans quoi Apple refuse la
 notarisation, puis Tauri signe l'app et la notarise.
+
+### Mises à jour macOS
+
+L'app macOS se met à jour seule depuis les versions GitHub (Réglages, À
+propos, et une vérification au lancement puis toutes les 6 heures, qu'on peut
+couper). Windows n'a pas d'updater : le Store s'en charge, et le plugin n'est
+même pas lié au build Windows.
+
+- La clé publique est dans `src-tauri/tauri.macos.conf.json`, avec l'adresse
+  lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
+- Avec « publier », le job macOS donne à l'app la version de la release,
+  `<version>-beta.<numéro du run>` : l'updater compare des versions semver, et
+  `1.0.0-beta.12` passe après `1.0.0-beta.11` (et toute bêta après les anciennes versions `-test.`). Il fait aussi l'archive
+  `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
+  `latest.json`.
+- Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`
+  produit par `pnpm tauri signer generate -w ~/.tauri/klythi-maj.key`) et
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Sans la clé, « publier » échoue
+  plutôt que de sortir une version que les Mac installés ne verraient pas.
+- Perdre la clé privée, c'est perdre la mise à jour des Mac déjà installés :
+  il faudrait leur redonner un dmg à la main.
+- Une version publiée doit toujours porter `latest.json` : l'app lit celui de
+  la version marquée « latest ».
+- Tant que l'app n'est pas signée Developer ID, chaque mise à jour fait
+  perdre les autorisations macOS (micro, accessibilité), comme une
+  réinstallation.
 
 ## Dépannage
 
