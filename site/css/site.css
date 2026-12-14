@@ -554,22 +554,6 @@ kbd {
   display: grid;
   gap: var(--espace-grand) var(--espace-page);
 }
-.confid__bloc {
-  display: grid;
-  align-content: start;
-  gap: var(--espace-moyen);
-  min-width: 0;
-}
-.confid__bloc p,
-.confid__bloc li {
-  max-width: var(--largeur-lecture);
-}
-.liste--reseau {
-  gap: var(--espace-moyen);
-}
-.liste--reseau code {
-  white-space: nowrap;
-}
 .confid__lien {
   font-weight: 600;
 }
@@ -589,14 +573,6 @@ kbd {
   }
   .schema {
     grid-column: 6 / span 7;
-  }
-  .confid__bloc--machine,
-  .confid__bloc--empreintes {
-    grid-column: 1 / span 6;
-  }
-  .confid__bloc--reseau,
-  .confid__bloc--prevenir {
-    grid-column: 7 / span 6;
   }
   .confid__lien {
     grid-column: 1 / -1;
@@ -788,224 +764,6 @@ kbd {
   }
   .noeud--externe {
     width: 100%;
-  }
-}
-
-/* --------------------------------------------------------------- Modèles */
-.modeles {
-  display: grid;
-  gap: var(--espace-page);
-  margin-top: var(--espace-grand);
-}
-@media (min-width: 768px) {
-  .modeles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .modeles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.modele {
-  display: grid;
-  align-content: start;
-  gap: var(--espace-moyen);
-  padding: clamp(20px, 2.4vw, 32px);
-  border-radius: var(--rayon-panneau);
-}
-.modele h3 {
-  margin-bottom: var(--espace-serre);
-}
-.modele p:not(.legende) {
-  font-size: var(--texte-second);
-  line-height: var(--texte-second--interligne);
-  color: var(--encre-corps);
-}
-.modele__liste {
-  display: grid;
-  margin-block: var(--espace-serre) var(--espace-petit);
-}
-.modele__liste li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espace-moyen);
-  min-height: 44px;
-  border-bottom: 1px solid var(--arete-filet);
-  color: var(--encre-titre);
-  font-variant-numeric: tabular-nums;
-}
-.modele__liste li:first-child {
-  border-top: 1px solid var(--arete-filet);
-}
-.modele__liste span {
-  flex: none;
-  white-space: nowrap;
-  font-size: var(--texte-mention);
-  color: var(--encre-second);
-  text-align: right;
-}
-.modele__choix .legende {
-  display: block;
-  margin-bottom: var(--espace-serre);
-}
-.modele__choix {
-  padding-top: var(--espace-moyen);
-  border-top: 1px solid var(--arete-filet);
-  margin-top: auto;
-}
-.modeles + .note {
-  margin-top: var(--espace-bloc);
-}
-
-/* ------------------------------------------------------------------ Nom */
-.nom {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: var(--espace-large);
-}
-.nom__mot {
-  font-size: var(--texte-geant);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  max-width: none;
-  padding-block: 0.04em 0.1em;
-  background: var(--degrade-titre);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.nom__translitteration {
-  text-transform: none;
-  font-size: var(--texte-second);
-  letter-spacing: 0.08em;
-  margin-top: calc(-1 * var(--espace-petit));
-}
-.nom__texte {
-  max-width: var(--largeur-chapeau);
-  font-size: var(--texte-chapeau);
-  line-height: var(--texte-chapeau--interligne);
-  color: var(--encre-corps);
-}
-.nom__texte span[lang="grc"] {
-  font-family: var(--police-affichage);
-}
-
-/* Les cinq barres du logo : une fois, le mot « écoute ». */
-.nom__barres {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  margin-block: var(--espace-petit);
-}
-.nom__barres span {
-  --repos: rgb(255 255 255 / 0.94);
-  width: 6px;
-  border-radius: 3px;
-  background: var(--repos);
-  transform-origin: center;
-}
-.nom__barres span:nth-child(1),
-.nom__barres span:nth-child(5) {
-  height: 20px;
-}
-.nom__barres span:nth-child(2),
-.nom__barres span:nth-child(4) {
-  height: 34px;
-}
-.nom__barres span:nth-child(3) {
-  --repos: var(--accent-obsidienne);
-  height: 48px;
-}
-.nom__barres.est-visible span {
-  animation: k-nom-ecoute var(--duree-respiration) var(--ease-doux) both;
-  animation-delay: calc(var(--duree-apparition) / 2);
-}
-.nom__barres.est-visible span:nth-child(2) {
-  animation-name: k-nom-ecoute-b;
-}
-.nom__barres.est-visible span:nth-child(4) {
-  animation-name: k-nom-ecoute-c;
-}
-.nom__barres.est-visible span:nth-child(5) {
-  animation-name: k-nom-ecoute-b;
-}
-@keyframes k-nom-ecoute {
-  0% {
-    background: var(--repos);
-    scale: 1 1;
-  }
-  14% {
-    background: var(--ambre-repli);
-  }
-  30% {
-    scale: 1 0.55;
-  }
-  50% {
-    scale: 1 1.12;
-  }
-  70% {
-    scale: 1 0.7;
-  }
-  86% {
-    background: var(--ambre-repli);
-  }
-  100% {
-    background: var(--repos);
-    scale: 1 1;
-  }
-}
-@keyframes k-nom-ecoute-b {
-  0% {
-    background: var(--repos);
-    scale: 1 1;
-  }
-  14% {
-    background: var(--ambre-repli);
-  }
-  30% {
-    scale: 1 1.2;
-  }
-  50% {
-    scale: 1 0.6;
-  }
-  70% {
-    scale: 1 1.1;
-  }
-  86% {
-    background: var(--ambre-repli);
-  }
-  100% {
-    background: var(--repos);
-    scale: 1 1;
-  }
-}
-@keyframes k-nom-ecoute-c {
-  0% {
-    background: var(--repos);
-    scale: 1 1;
-  }
-  14% {
-    background: var(--ambre-repli);
-  }
-  30% {
-    scale: 1 0.7;
-  }
-  50% {
-    scale: 1 1.25;
-  }
-  70% {
-    scale: 1 0.5;
-  }
-  86% {
-    background: var(--ambre-repli);
-  }
-  100% {
-    background: var(--repos);
-    scale: 1 1;
   }
 }
 
@@ -1245,9 +1003,6 @@ kbd {
   .lien-interne__trait {
     opacity: 1;
   }
-  .nom__barres.est-visible span {
-    animation: none;
-  }
   .js .nav__panneau.est-ouvert {
     animation: none;
   }
@@ -1258,8 +1013,7 @@ kbd {
   .entete {
     border-bottom: 1px solid CanvasText;
   }
-  .heros h1,
-  .nom__mot {
+  .heros h1 {
     color: CanvasText;
   }
   .nav__lien[aria-current="true"] {
@@ -1290,8 +1044,7 @@ kbd {
     display: none;
   }
   .noeud__point,
-  .noeud__barres i,
-  .nom__barres span {
+  .noeud__barres i {
     forced-color-adjust: none;
     background: CanvasText;
     animation: none;
@@ -1307,7 +1060,6 @@ kbd {
   .js .nav__panneau.est-ouvert {
     border: 1px solid CanvasText;
   }
-  .modele__liste li,
   .config__ligne,
   .point,
   .faq,

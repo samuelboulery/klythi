@@ -160,7 +160,7 @@
   --espace-bloc: 32px;
   --espace-chapitre: 48px;
   --espace-grand: clamp(48px, 3rem + 3vw, 96px); /* entre blocs d'une section */
-  --espace-section: clamp(96px, 4rem + 8vw, 192px); /* entre sections */
+  --espace-section: clamp(64px, 2.5rem + 5vw, 128px); /* entre sections */
   --gouttiere: clamp(20px, 4vw, 56px); /* marge latérale de page */
   --hauteur-controle: 28px; /* contrôles dans les fausses fenêtres */
   --hauteur-bouton: 48px; /* boutons de la page web */
