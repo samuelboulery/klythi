@@ -4,7 +4,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
-import { useNouveautes } from "@/app/nouveautes";
+import { useNouveautes } from "@/app/useNouveautes";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,

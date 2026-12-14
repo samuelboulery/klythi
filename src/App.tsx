@@ -4,7 +4,7 @@ import { type } from "@tauri-apps/plugin-os";
 import "./App.css";
 import { Autorisations } from "./app/Autorisations";
 import { Bienvenue, bienvenueVue } from "./app/Bienvenue";
-import { useNouveautesPremierLancement } from "./app/nouveautes";
+import { useNouveautesPremierLancement } from "./app/useNouveautes";
 import { necessaires } from "./app/useAutorisationsMac";
 import { Shell } from "./app/Shell";
 import { useSettings } from "./hooks/useSettings";

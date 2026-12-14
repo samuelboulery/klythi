@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bouton } from "@/ui";
-import { useNouveautes } from "./nouveautes";
+import { useNouveautes } from "./useNouveautes";
 
 /**
  * What changed since the user last looked, once, at the top of the main
