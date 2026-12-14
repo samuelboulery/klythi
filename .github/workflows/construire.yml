@@ -246,7 +246,8 @@ jobs:
         run: |
           $arch = if ($env:CIBLE -eq 'win-arm64') { 'arm64' } else { 'x64' }
           ./scripts/msix/empaqueter.ps1 -Arch $arch -Name $env:MSIX_NAME `
-            -Publisher $env:MSIX_PUBLISHER -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME
+            -Publisher $env:MSIX_PUBLISHER -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME `
+            -Build ${{ github.run_number }}
 
       # ---------- macOS ----------
       - name: klythi-voix (macOS)

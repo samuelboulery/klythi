@@ -24,7 +24,7 @@ transcrit, sépare les voix et rédige le compte rendu. La reconnaissance vocale
 et le modèle de texte tournent sur la machine, même hors ligne une fois les
 modèles téléchargés.
 
-Version 1.0.0, bientôt sur le Microsoft Store.
+Version 0.1.0 en bêta, bientôt sur le Microsoft Store.
 
 ## Ce que fait l'app
 

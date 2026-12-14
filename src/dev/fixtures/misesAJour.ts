@@ -15,10 +15,10 @@ export const lireMiseAJour = (): UpdateState => {
     const p = parametres();
     etat = {
       supported: p.get("plateforme") === "macos",
-      current_version: "1.0.0-beta.12",
+      current_version: "0.1.0-beta.12",
       phase:
         p.get("maj") === "disponible"
-          ? { phase: "available", version: "1.0.0-beta.13" }
+          ? { phase: "available", version: "0.1.0-beta.13" }
           : { phase: "idle" },
     };
   }
@@ -31,7 +31,7 @@ export const rechercherMiseAJour = (): UpdateState => {
     ...courant,
     phase:
       parametres().get("maj") === "disponible"
-        ? { phase: "available", version: "1.0.0-beta.13" }
+        ? { phase: "available", version: "0.1.0-beta.13" }
         : { phase: "up_to_date" },
   };
   return etat;
