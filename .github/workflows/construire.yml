@@ -232,15 +232,16 @@ jobs:
 
       # Le paquet du Microsoft Store, non signé : Microsoft le signe après la
       # certification. L'identité vient des variables du dépôt (Partner Center,
-      # « Identité du produit ») ; sans elles le paquet sert seulement d'essai.
+      # « Identité du produit »), ou à défaut des secrets du même nom ; sans
+      # elles le paquet sert seulement d'essai.
       - name: Paquet MSIX (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
           CIBLE: ${{ matrix.id }}
-          MSIX_NAME: ${{ vars.MSIX_NAME || 'app.klythi.desktop' }}
-          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=klythi' }}
-          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'klythi' }}
+          MSIX_NAME: ${{ vars.MSIX_NAME || secrets.MSIX_NAME || 'app.klythi.desktop' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || secrets.MSIX_PUBLISHER || 'CN=klythi' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || secrets.MSIX_PUBLISHER_DISPLAY_NAME || 'klythi' }}
         run: |
           $arch = if ($env:CIBLE -eq 'win-arm64') { 'arm64' } else { 'x64' }
           ./scripts/msix/empaqueter.ps1 -Arch $arch -Name $env:MSIX_NAME `
