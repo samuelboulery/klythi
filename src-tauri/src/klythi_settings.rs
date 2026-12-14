@@ -28,6 +28,7 @@ pub struct KlythiSettings {
     pub meeting: MeetingSettings,
     pub text_model: TextModelSettings,
     pub files: FileSettings,
+    pub updates: UpdateSettings,
 }
 
 impl Default for KlythiSettings {
@@ -39,6 +40,7 @@ impl Default for KlythiSettings {
             meeting: MeetingSettings::default(),
             text_model: TextModelSettings::default(),
             files: FileSettings::default(),
+            updates: UpdateSettings::default(),
         }
     }
 }
@@ -141,6 +143,22 @@ impl Default for TextModelSettings {
             ollama_url: OLLAMA_DEFAULT_URL.to_string(),
             ollama_model: String::new(),
         }
+    }
+}
+
+/// Updates (`api::updates`), macOS only: Windows updates through the
+/// Microsoft Store and ignores this.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct UpdateSettings {
+    /// Ask GitHub for a newer version at launch and every few hours. The
+    /// request carries no data of the user's; off, the check is by hand only.
+    pub auto_check: bool,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        Self { auto_check: true }
     }
 }
 

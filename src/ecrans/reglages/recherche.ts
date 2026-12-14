@@ -72,7 +72,14 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "historique.vider",
   ],
   avance: ["avance.collage", "avance.acceleration.titre", "avance.icone"],
-  apropos: ["apropos.version", "apropos.credit", "apropos.licences"],
+  apropos: [
+    "apropos.version",
+    "apropos.credit",
+    "apropos.licences",
+    "apropos.maj.titre",
+    "apropos.maj.auto",
+    "apropos.maj.nouveautes",
+  ],
 };
 
 /** Case, accents and spacing ignored (Bibliotheque.plier). */
