@@ -6,9 +6,10 @@ Retina). La taille de la fenêtre et la place des deux icônes sont dans
 `tauri.conf.json`, `bundle.macOS.dmg` : icônes de 128 px centrées en
 (150, 200) et (410, 200), qui tombent au milieu des deux socles du fond.
 
-Le bas des socles est d'un gris bleu moyen parce que Finder écrit le nom des
-icônes en blanc en mode sombre et en noir en mode clair : les deux y restent
-lisibles (contraste 4,5:1 environ).
+Le fond reprend le FondOrganique de l'app (`src/app/Shell.tsx`), figé :
+obsidienne et halo froid. Finder écrit le nom des icônes en blanc en mode
+sombre et en noir en mode clair : en mode clair, les noms se lisent mal sur ce
+fond.
 
 ## Régénérer le fond
 
