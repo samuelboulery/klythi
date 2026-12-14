@@ -4,6 +4,7 @@ import { type } from "@tauri-apps/plugin-os";
 import "./App.css";
 import { Autorisations } from "./app/Autorisations";
 import { Bienvenue, bienvenueVue } from "./app/Bienvenue";
+import { useNouveautesPremierLancement } from "./app/useNouveautes";
 import { necessaires } from "./app/useAutorisationsMac";
 import { Shell } from "./app/Shell";
 import { useSettings } from "./hooks/useSettings";
@@ -48,6 +49,11 @@ function App() {
         setEcran("autorisations");
       });
   }, [ecran]);
+
+  // A first launch has no news to show: what this build brings is marked read.
+  useNouveautesPremierLancement(
+    ecran === "autorisations" || ecran === "bienvenue",
+  );
 
   // Initialize Enigo, shortcuts, and refresh audio devices once the app opens
   useEffect(() => {

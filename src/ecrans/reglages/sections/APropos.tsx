@@ -2,16 +2,32 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Bandeau, Bouton, Groupe, Rangee } from "@/ui";
+import { commands, type UpdateState } from "@/bindings";
+import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
+import { useNouveautes } from "@/app/useNouveautes";
+import { useSettings } from "@/hooks/useSettings";
+import {
+  Bandeau,
+  BarreDouce,
+  Bouton,
+  Groupe,
+  Interrupteur,
+  Rangee,
+} from "@/ui";
+import { libelleErreur } from "../erreur";
+import { useKlythi } from "../useKlythi";
 
 const HANDY = "https://github.com/cjpais/Handy";
 const LICENCE = "https://github.com/cjpais/Handy/blob/main/LICENSE";
 
-/** Version, credit to Handy, licences. */
+/** Version, updates (macOS), credit to Handy, licences. */
 export const APropos = () => {
   const { t } = useTranslation("reglages");
   const [version, setVersion] = useState("");
   const [echec, setEchec] = useState<string | null>(null);
+  const maj = useMiseAJour();
+  const { getSetting, updateSetting } = useSettings();
+  const { revoir } = useNouveautes();
 
   useEffect(() => {
     getVersion()
@@ -37,6 +53,26 @@ export const APropos = () => {
             {version}
           </span>
         </Rangee>
+        <Rangee
+          libelle={t("apropos.maj.nouveautes")}
+          aide={t("apropos.maj.nouveautesAide")}
+        >
+          <Interrupteur
+            actif={getSetting("show_whats_new_on_update") ?? true}
+            onChange={(v) => void updateSetting("show_whats_new_on_update", v)}
+          />
+        </Rangee>
+        <Rangee
+          libelle={t("apropos.maj.revoirLibelle")}
+          aide={t("apropos.maj.revoirAide")}
+        >
+          <Bouton
+            disabled={getSetting("show_whats_new_on_update") === false}
+            onClick={revoir}
+          >
+            {t("apropos.maj.revoir")}
+          </Bouton>
+        </Rangee>
         <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>
           <Bouton onClick={() => void ouvrir(HANDY)}>
             {t("apropos.projet")}
@@ -51,6 +87,126 @@ export const APropos = () => {
           </Bouton>
         </Rangee>
       </Groupe>
+      {maj?.supported && <MisesAJour maj={maj} signaler={setEchec} />}
     </>
+  );
+};
+
+/**
+ * Klythi's own update, macOS only: where it stands, the one action that
+ * moves it on, and the automatic check.
+ */
+const MisesAJour = ({
+  maj,
+  signaler,
+}: {
+  maj: UpdateState;
+  signaler: (message: string | null) => void;
+}) => {
+  const { t } = useTranslation("reglages");
+  const { reglages, modifier } = useKlythi();
+  const phase = maj.phase;
+
+  const rechercher = async () => {
+    signaler(null);
+    try {
+      const r = await commands.checkForUpdate();
+      // A failed check shows in the row; only a refusal goes to the strip.
+      if (r.status === "ok") useMiseAJourStore.setState({ etat: r.data });
+      else signaler(libelleErreur(t, r.error));
+    } catch (e) {
+      console.error("check_for_update failed:", e);
+      signaler(t("erreurs.internal"));
+    }
+  };
+
+  const installer = async () => {
+    signaler(null);
+    try {
+      const r = await commands.installUpdate();
+      // A failed download shows in the row; a recording under way here.
+      if (r.status === "error" && r.error.code === "busy")
+        signaler(t("apropos.maj.occupe"));
+    } catch (e) {
+      console.error("install_update failed:", e);
+      signaler(t("erreurs.internal"));
+    }
+  };
+
+  const ligne = () => {
+    switch (phase.phase) {
+      case "downloading":
+        return (
+          <Rangee libelle={t("apropos.maj.titre")} libre>
+            <BarreDouce
+              valeur={phase.progress ?? undefined}
+              libelle={t("apropos.maj.telechargement", {
+                version: phase.version,
+              })}
+            />
+          </Rangee>
+        );
+      case "restarting":
+        return (
+          <Rangee
+            libelle={t("apropos.maj.titre")}
+            aide={t("apropos.maj.redemarrage", { version: phase.version })}
+          />
+        );
+      case "available":
+        return (
+          <Rangee
+            libelle={t("apropos.maj.titre")}
+            aide={t("apropos.maj.disponible", { version: phase.version })}
+          >
+            <Bouton onClick={() => void installer()}>
+              {t("apropos.maj.installer")}
+            </Bouton>
+          </Rangee>
+        );
+      default: {
+        const aide =
+          phase.phase === "checking"
+            ? t("apropos.maj.recherche")
+            : phase.phase === "up_to_date"
+              ? t("apropos.maj.aJour")
+              : phase.phase === "failed"
+                ? libelleErreur(t, phase)
+                : t("apropos.maj.aide");
+        return (
+          <Rangee libelle={t("apropos.maj.titre")} aide={aide}>
+            <Bouton
+              disabled={phase.phase === "checking"}
+              onClick={() => void rechercher()}
+            >
+              {phase.phase === "failed"
+                ? t("apropos.maj.reessayer")
+                : t("apropos.maj.rechercher")}
+            </Bouton>
+          </Rangee>
+        );
+      }
+    }
+  };
+
+  return (
+    <Groupe titre={t("apropos.maj.titre")}>
+      {ligne()}
+      {reglages && (
+        <Rangee
+          libelle={t("apropos.maj.auto")}
+          aide={t("apropos.maj.autoAide")}
+        >
+          <Interrupteur
+            actif={reglages.updates.auto_check}
+            onChange={(v) =>
+              void modifier((s) => {
+                s.updates.auto_check = v;
+              })
+            }
+          />
+        </Rangee>
+      )}
+    </Groupe>
   );
 };

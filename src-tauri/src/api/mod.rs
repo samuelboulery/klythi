@@ -34,6 +34,7 @@ pub mod recording;
 pub mod replacements;
 pub mod settings;
 pub mod text_model;
+pub mod updates;
 pub mod voices;
 pub mod windows;
 

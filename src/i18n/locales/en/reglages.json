@@ -55,7 +55,7 @@
     },
     "apropos": {
       "nom": "About",
-      "detail": "Version, licenses"
+      "detail": "Version, what's new, licenses"
     },
     "debug": {
       "nom": "Debug",
@@ -351,7 +351,27 @@
     "licences": "Licenses",
     "licencesAide": "Handy is under the MIT license. Models keep their own license.",
     "voir": "View the license",
-    "lienEchec": "The link could not open: {{url}}"
+    "lienEchec": "The link could not open: {{url}}",
+    "maj": {
+      "titre": "Updates",
+      "aide": "Klythi looks for a newer version on GitHub.",
+      "rechercher": "Check",
+      "reessayer": "Try again",
+      "recherche": "Checking…",
+      "aJour": "Klythi is up to date.",
+      "disponible": "Version {{version}} is available. Klythi restarts to install it.",
+      "installer": "Install and restart",
+      "telechargement": "Downloading version {{version}}",
+      "redemarrage": "Version {{version}} installed. Klythi is restarting…",
+      "occupe": "A recording is under way. Install the update once it is over.",
+      "auto": "Check automatically",
+      "autoAide": "At launch, then every 6 hours. Your settings and data are kept.",
+      "nouveautes": "Show what's new",
+      "nouveautesAide": "Once, at the top of the window, after an update that brings something.",
+      "revoir": "Show again",
+      "revoirLibelle": "Latest news",
+      "revoirAide": "Puts them back at the top of the window."
+    }
   },
   "accueil": {
     "permissions": {
