@@ -1,9 +1,14 @@
 name: construire
 
-# Construit à la main les installeurs de klythi, sans signature :
+# Construit à la main les installeurs de klythi :
 # Windows x64 et ARM64 (NSIS, et le paquet MSIX du Microsoft Store),
 # macOS Apple Silicon (dmg).
-# Recette Windows ARM64 : scripts/vm/README.md. Aucun secret n'est lu.
+# Recette Windows ARM64 : scripts/vm/README.md. Windows n'est pas signé (le
+# Store signe le MSIX). macOS est signé Developer ID et notarisé quand les
+# secrets APPLE_* existent (voir BUILD.md), signé ad hoc sinon.
+# Avec « publier », les installeurs partent dans une version GitHub, sous des
+# noms fixes : les liens .../releases/latest/download/<nom> donnés aux
+# testeurs restent bons d'une version à l'autre.
 
 on:
   workflow_dispatch:
@@ -17,6 +22,10 @@ on:
           - win-x64
           - win-arm64
           - macos-arm64
+      publier:
+        description: Publier une version de test (GitHub Releases, avec « toutes »)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -253,6 +262,61 @@ jobs:
           cp target/release/klythi-voix ../../src-tauri/resources/voix/
           chmod +x ../../src-tauri/resources/voix/klythi-voix
 
+      # Sans secret APPLE_CERTIFICATE : rien, Tauri signe ad hoc. Avec : le
+      # certificat Developer ID va dans un trousseau jetable, chaque Mach-O de
+      # resources/ (llama-server, ses dylib, klythi-voix) est signé avec le
+      # runtime renforcé, condition de la notarisation, et Tauri reçoit
+      # l'identité et les accès Apple pour signer l'app et la notariser.
+      - name: Signature Apple (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "Pas de certificat Apple : signature ad hoc, sans notarisation."
+            exit 0
+          fi
+          for v in APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "secret $v manquant" >&2; exit 1; fi
+          done
+          trousseau="$RUNNER_TEMP/klythi.keychain-db"
+          mdp=$(openssl rand -hex 24)
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$mdp" "$trousseau"
+          security set-keychain-settings -lut 21600 "$trousseau"
+          security unlock-keychain -p "$mdp" "$trousseau"
+          security import "$RUNNER_TEMP/cert.p12" -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$trousseau"
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$mdp" "$trousseau" > /dev/null
+          security list-keychains -d user -s "$trousseau" $(security list-keychains -d user | tr -d '"')
+          identite=$(security find-identity -v -p codesigning "$trousseau" \
+            | grep -o '"Developer ID Application[^"]*"' | head -n 1 | tr -d '"')
+          if [ -z "$identite" ]; then
+            echo "aucune identité « Developer ID Application » dans le certificat" >&2
+            exit 1
+          fi
+          n=0
+          while IFS= read -r -d '' f; do
+            if file -b "$f" | grep -q '^Mach-O'; then
+              codesign --force --options runtime --timestamp --sign "$identite" "$f"
+              n=$((n + 1))
+            fi
+          done < <(find src-tauri/resources -type f -print0)
+          echo "$n binaires signés dans resources/"
+          {
+            echo "APPLE_SIGNING_IDENTITY=$identite"
+            echo "APPLE_ID=$APPLE_ID"
+            echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+          } >> "$GITHUB_ENV"
+
       # L'app Swift murmur.app (fr.murmur) n'est pas touchée : nom, exécutable et
       # identifiant (app.klythi.desktop) sont tous différents.
       - name: Image disque (macOS)
@@ -288,3 +352,44 @@ jobs:
           path: src-tauri/target/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
+
+  # Les installeurs de test sous des noms fixes, dans une version GitHub
+  # marquée « latest ». Les MSIX restent en artefacts : ils ne servent qu'au Store.
+  publier:
+    needs: construire
+    if: inputs.publier && inputs.cible == 'toutes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: klythi-*
+          path: artefacts
+
+      - name: Version de test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          tag="v${version}-test.${NUMERO}"
+          mkdir publies
+          un() {
+            local n
+            n=$(find "$1" -maxdepth 1 -name "$2" | wc -l)
+            if [ "$n" -ne 1 ]; then echo "attendu un seul $2 dans $1, trouvé $n" >&2; exit 1; fi
+            find "$1" -maxdepth 1 -name "$2"
+          }
+          cp "$(un artefacts/klythi-win-x64 '*.exe')" publies/Klythi-Windows-x64.exe
+          cp "$(un artefacts/klythi-win-arm64 '*.exe')" publies/Klythi-Windows-ARM64.exe
+          cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
+          gh release create "$tag" publies/* \
+            --target "$GITHUB_SHA" \
+            --title "Klythi ${version} (test ${NUMERO})" \
+            --notes-file scripts/notes-version-test.md \
+            --latest
