@@ -85,6 +85,13 @@ dépendances). Le
 bundle macOS s'appelle `Klythi.app` : il ne touche pas l'app Swift
 `murmur.app`.
 
+Avec « toutes » et la case « publier », un dernier job crée la version GitHub
+`v<version>-test.<numéro du run>`, marquée « latest », avec les installeurs
+sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
+`Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
+`https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
+notes de la version viennent de `scripts/notes-version-test.md`.
+
 ## Dépannage
 
 - Accessibilité macOS restée cochée après une reconstruction locale (signature

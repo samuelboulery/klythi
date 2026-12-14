@@ -4,6 +4,9 @@ name: construire
 # Windows x64 et ARM64 (NSIS, et le paquet MSIX du Microsoft Store),
 # macOS Apple Silicon (dmg).
 # Recette Windows ARM64 : scripts/vm/README.md. Aucun secret n'est lu.
+# Avec « publier », les installeurs partent dans une version GitHub, sous des
+# noms fixes : les liens .../releases/latest/download/<nom> donnés aux
+# testeurs restent bons d'une version à l'autre.
 
 on:
   workflow_dispatch:
@@ -17,6 +20,10 @@ on:
           - win-x64
           - win-arm64
           - macos-arm64
+      publier:
+        description: Publier une version de test (GitHub Releases, avec « toutes »)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -288,3 +295,44 @@ jobs:
           path: src-tauri/target/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
+
+  # Les installeurs de test sous des noms fixes, dans une version GitHub
+  # marquée « latest ». Les MSIX restent en artefacts : ils ne servent qu'au Store.
+  publier:
+    needs: construire
+    if: inputs.publier && inputs.cible == 'toutes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: klythi-*
+          path: artefacts
+
+      - name: Version de test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          tag="v${version}-test.${NUMERO}"
+          mkdir publies
+          un() {
+            local n
+            n=$(find "$1" -maxdepth 1 -name "$2" | wc -l)
+            if [ "$n" -ne 1 ]; then echo "attendu un seul $2 dans $1, trouvé $n" >&2; exit 1; fi
+            find "$1" -maxdepth 1 -name "$2"
+          }
+          cp "$(un artefacts/klythi-win-x64 '*.exe')" publies/Klythi-Windows-x64.exe
+          cp "$(un artefacts/klythi-win-arm64 '*.exe')" publies/Klythi-Windows-ARM64.exe
+          cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
+          gh release create "$tag" publies/* \
+            --target "$GITHUB_SHA" \
+            --title "Klythi ${version} (test ${NUMERO})" \
+            --notes-file scripts/notes-version-test.md \
+            --latest
