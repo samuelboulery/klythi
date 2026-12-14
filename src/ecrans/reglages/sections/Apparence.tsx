@@ -1,0 +1,119 @@
+import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { ColorTheme } from "@/bindings";
+import { appliquerTheme } from "@/lib/theme";
+import { cx, Legende } from "@/ui";
+import { Erreur } from "../BandeauErreur";
+import { useKlythi } from "../useKlythi";
+
+/** The themes as the section lists them, family by family. */
+const FAMILLES: { id: string; themes: ColorTheme[] }[] = [
+  { id: "systeme", themes: ["systeme"] },
+  {
+    id: "sombres",
+    themes: ["obsidienne", "nuit", "ardoise", "aubergine", "lagune"],
+  },
+  { id: "clairs", themes: ["porcelaine", "sauge", "glycine", "lin", "brume"] },
+  { id: "contraste", themes: ["contraste-sombre", "contraste-clair"] },
+];
+
+/**
+ * A window in miniature, drawn by the theme's own tokens: `data-theme` on
+ * the span scopes them, whatever theme the app wears around it.
+ */
+const Miniature = ({ theme }: { theme: Exclude<ColorTheme, "systeme"> }) => (
+  <span
+    data-theme={theme}
+    className="relative block h-full flex-1 overflow-hidden bg-fond-obsidienne"
+  >
+    <span className="absolute inset-x-petit top-petit bottom-[-1px] flex flex-col gap-serre rounded-t-controle p-petit surface-taillee">
+      <span className="h-[4px] w-3/5 rounded-full bg-encre-titre" />
+      <span className="h-[4px] w-2/5 rounded-full bg-encre-second" />
+      <span className="mt-auto h-[10px] w-[28px] rounded-full bg-accent-plein" />
+    </span>
+  </span>
+);
+
+/** Appearance: the color theme of every window. Only colors change. */
+export const Apparence = () => {
+  const { t } = useTranslation("reglages");
+  const { reglages, erreur, modifier } = useKlythi();
+  if (!reglages) return <Erreur erreur={erreur} />;
+
+  const choisir = (theme: ColorTheme) => {
+    appliquerTheme(theme);
+    void modifier((s) => {
+      s.theme = theme;
+    });
+  };
+
+  return (
+    <>
+      <Erreur erreur={erreur} />
+      <div
+        role="radiogroup"
+        aria-label={t("apparence.theme")}
+        className="flex flex-col gap-large"
+      >
+        {FAMILLES.map((f) => (
+          <div key={f.id} className="flex flex-col gap-petit">
+            <Legende>{t(`apparence.familles.${f.id}`)}</Legende>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-petit">
+              {f.themes.map((theme) => {
+                const choisi = reglages.theme === theme;
+                return (
+                  <label
+                    key={theme}
+                    className="group relative flex cursor-pointer flex-col gap-demi"
+                  >
+                    <input
+                      type="radio"
+                      name="theme"
+                      value={theme}
+                      checked={choisi}
+                      onChange={() => choisir(theme)}
+                      className="peer absolute inset-0 z-10 m-0 cursor-pointer appearance-none opacity-0"
+                    />
+                    <span
+                      className={cx(
+                        "mouvement-doux relative flex h-[56px] overflow-hidden rounded-ligne border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-obsidienne peer-focus-visible:outline-solid",
+                        choisi
+                          ? "border-accent-obsidienne shadow-[inset_0_0_0_1px_var(--color-accent-obsidienne)]"
+                          : "border-arete-controle group-hover:border-arete-survol",
+                      )}
+                    >
+                      {theme === "systeme" ? (
+                        <>
+                          <Miniature theme="obsidienne" />
+                          <Miniature theme="porcelaine" />
+                        </>
+                      ) : (
+                        <Miniature theme={theme} />
+                      )}
+                      {choisi && (
+                        <span className="absolute top-serre right-serre grid size-4 place-items-center rounded-full bg-accent-plein text-blanc">
+                          <Check size={11} strokeWidth={3} aria-hidden />
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={cx(
+                        "text-second",
+                        choisi
+                          ? "font-medium text-encre-titre"
+                          : "text-encre-corps",
+                      )}
+                    >
+                      {t(`apparence.themes.${theme}`)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-corps text-encre-second">{t("apparence.note")}</p>
+    </>
+  );
+};

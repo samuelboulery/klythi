@@ -6,6 +6,7 @@ import { useNavigation } from "@/app/navigation";
 import { ChampRecherche, cx, Page } from "@/ui";
 import { LIBELLES, SECTIONS, plier, type SectionReglages } from "./recherche";
 import { APropos } from "./sections/APropos";
+import { Apparence } from "./sections/Apparence";
 import { Avance } from "./sections/Avance";
 import { Dictee } from "./sections/Dictee";
 import { Fichiers } from "./sections/Fichiers";
@@ -21,6 +22,7 @@ const CORPS: Record<SectionReglages, () => ReactNode> = {
   fichiers: () => <Fichiers />,
   reunions: () => <Reunions />,
   historique: () => <Historique />,
+  apparence: () => <Apparence />,
   avance: () => <Avance />,
   apropos: () => <APropos />,
 };

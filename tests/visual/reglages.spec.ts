@@ -11,6 +11,7 @@ const SECTIONS = [
   "Fichiers",
   "Réunions",
   "Historique",
+  "Apparence",
   "Avancé",
   "À propos",
 ] as const;
@@ -150,4 +151,33 @@ test("réglages sur le Mac simulé : même écran", async ({ page }) => {
   await allerA(page, "Réglages");
   await page.screenshot({ path: `${DOSSIER}/reglages-macos.png` });
   await verifierDA(page, "main");
+});
+
+test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+  await ouvrirCoquille(page);
+  await allerA(page, "Réglages");
+  await page
+    .getByRole("navigation", { name: "Sections des réglages" })
+    .getByRole("button", { name: /^Apparence/ })
+    .click();
+  await page.waitForTimeout(700);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "obsidienne");
+  await expect(page.getByRole("radio", { name: "Obsidienne" })).toBeChecked();
+  for (const [nom, theme] of [
+    ["Nuit", "nuit"],
+    ["Porcelaine", "porcelaine"],
+  ] as const) {
+    await page.locator("label", { hasText: nom }).click();
+    await expect(html).toHaveAttribute("data-theme", theme);
+    await expect(page.getByRole("radio", { name: nom })).toBeChecked();
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `${DOSSIER}/reglages-apparence-${theme}.png`,
+    });
+    await verifierDA(page, "main");
+  }
+  expect(erreurs).toEqual([]);
 });

@@ -1,6 +1,6 @@
 /* klythi design tokens: the "Obsidienne organique" art direction of the macOS
- * app (Sources/Klythi/Theme.swift), dark only. Every color of the app lives in
- * this file and nowhere else (`pnpm check:da` enforces it). Names are the Swift
+ * app (Sources/Klythi/Theme.swift) is the default theme; the other themes are
+ * at the end of the file. Every color of the app lives in this file and nowhere else (`pnpm check:da` enforces it). Names are the Swift
  * ones: Jeton (spacing, radius), Encre (ink), Surface, Arete, Police, Mouvement.
  */
 
@@ -21,6 +21,8 @@
   --color-ambre-repli: #e8a061;
   /* Icones.eclatComete: the glow of the comet on a sidebar icon. */
   --color-eclat-comete: #9db9ff;
+  /* The comet's own stroke: white on the dark themes, the accent on light ones. */
+  --color-trait-comete: #ffffff;
   /* Text set on a filled button. */
   --color-blanc: #ffffff;
   --color-transparent: transparent;
@@ -453,4 +455,611 @@
     0 0 0 1px var(--color-arete-survol), var(--shadow-flottant);
   --scrollbar-thumb: var(--color-surface-selection);
   --scrollbar-thumb-hover: var(--color-encre-eteinte);
+}
+
+/* -------------------------------------------------------------------------
+ * Themes (KlythiSettings.theme): only the color tokens change, never the
+ * interface. `src/lib/theme.ts` sets `data-theme` on the root of every
+ * window; any element can carry it too (the previews in Settings). Ink,
+ * fills and hairlines stay named opacities of one channel: white on a dark
+ * theme, near black on a light one. Every theme keeps 4.5:1 for text (the
+ * faint ink on a card included), 3:1 for a field edge, the focus ring and a
+ * switch, and white on the filled button (WCAG 1.4.3, 1.4.11). "systeme"
+ * is resolved in script: obsidienne when the OS is dark, porcelaine when light.
+ * ---------------------------------------------------------------------- */
+/* Obsidienne: the defaults above, set again so a preview inside another theme can show it. */
+[data-theme="obsidienne"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #07080a;
+  --color-surface-taillee: #0e1114;
+  --color-halo-voile: rgb(46 70 130 / 0.2);
+  --color-accent-obsidienne: #5b8cff;
+  --color-accent-plein: #3f6ce0;
+  --color-accent-plein-survol: #3862d2;
+  --color-ambre-repli: #e8a061;
+  --color-eclat-comete: #9db9ff;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #5b8cff99;
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.03) 14%,
+    rgb(0 0 0 / 0.28) 62%,
+    rgb(0 0 0 / 0.55) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encre-titre: rgb(255 255 255 / 0.94);
+  --color-encre-carte: rgb(255 255 255 / 0.92);
+  --color-encre-corps: rgb(255 255 255 / 0.82);
+  --color-encre-second: rgb(255 255 255 / 0.58);
+  --color-encre-faible: rgb(255 255 255 / 0.46);
+  --color-encre-eteinte: rgb(255 255 255 / 0.26);
+  --color-surface-effleuree: rgb(255 255 255 / 0.035);
+  --color-surface-onglet: rgb(255 255 255 / 0.04);
+  --color-surface-repos: rgb(255 255 255 / 0.05);
+  --color-surface-bouton: rgb(255 255 255 / 0.06);
+  --color-surface-choisie: rgb(255 255 255 / 0.07);
+  --color-surface-survol: rgb(255 255 255 / 0.08);
+  --color-surface-selection: rgb(255 255 255 / 0.1);
+  --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-arete-filet: rgb(255 255 255 / 0.06);
+  --color-arete-controle: rgb(255 255 255 / 0.08);
+  --color-arete-bandeau: rgb(255 255 255 / 0.1);
+  --color-arete-survol: rgb(255 255 255 / 0.14);
+  --color-arete-champ: rgb(255 255 255 / 0.38);
+  --color-voix-1: #d98fb0;
+  --color-voix-2: #6fc3c9;
+  --color-voix-3: #8fbf9f;
+  --color-voix-4: #b49be8;
+  --color-voix-5: #b5c97a;
+  --color-voix-6: #9aa8bd;
+}
+/* Nuit: deep night blue, a touch lighter than obsidian; cards stand further off the ground. */
+[data-theme="nuit"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #070c1f;
+  --color-surface-taillee: #121b3a;
+  --color-halo-voile: rgb(72 102 210 / 0.26);
+  --color-accent-obsidienne: #8fb0ff;
+  --color-accent-plein: #3a62e6;
+  --color-accent-plein-survol: #3155cc;
+  --color-ambre-repli: #f2b072;
+  --color-eclat-comete: #c2d4ff;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #8fb0ff99;
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.13) 0%,
+    rgb(255 255 255 / 0.05) 14%,
+    rgb(0 0 0 / 0.3) 62%,
+    rgb(0 0 0 / 0.6) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encre-titre: rgb(255 255 255 / 0.96);
+  --color-encre-carte: rgb(255 255 255 / 0.94);
+  --color-encre-corps: rgb(255 255 255 / 0.86);
+  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-faible: rgb(255 255 255 / 0.55);
+  --color-encre-eteinte: rgb(255 255 255 / 0.3);
+  --color-surface-effleuree: rgb(255 255 255 / 0.035);
+  --color-surface-onglet: rgb(255 255 255 / 0.04);
+  --color-surface-repos: rgb(255 255 255 / 0.05);
+  --color-surface-bouton: rgb(255 255 255 / 0.06);
+  --color-surface-choisie: rgb(255 255 255 / 0.07);
+  --color-surface-survol: rgb(255 255 255 / 0.08);
+  --color-surface-selection: rgb(255 255 255 / 0.1);
+  --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-arete-filet: rgb(255 255 255 / 0.08);
+  --color-arete-controle: rgb(255 255 255 / 0.11);
+  --color-arete-bandeau: rgb(255 255 255 / 0.12);
+  --color-arete-survol: rgb(255 255 255 / 0.18);
+  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-voix-1: #d98fb0;
+  --color-voix-2: #6fc3c9;
+  --color-voix-3: #8fbf9f;
+  --color-voix-4: #b49be8;
+  --color-voix-5: #b5c97a;
+  --color-voix-6: #9aa8bd;
+}
+/* Ardoise: anthracite grey, lit top edge on cards, jade accent. */
+[data-theme="ardoise"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #141518;
+  --color-surface-taillee: #212328;
+  --color-halo-voile: rgb(150 170 200 / 0.12);
+  --color-accent-obsidienne: #5ed3ae;
+  --color-accent-plein: #1d7a62;
+  --color-accent-plein-survol: #196a55;
+  --color-ambre-repli: #eaa466;
+  --color-eclat-comete: #a8f0d8;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #5ed3ae99;
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.13) 0%,
+    rgb(255 255 255 / 0.05) 14%,
+    rgb(0 0 0 / 0.3) 62%,
+    rgb(0 0 0 / 0.6) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encre-titre: rgb(255 255 255 / 0.96);
+  --color-encre-carte: rgb(255 255 255 / 0.94);
+  --color-encre-corps: rgb(255 255 255 / 0.86);
+  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-faible: rgb(255 255 255 / 0.55);
+  --color-encre-eteinte: rgb(255 255 255 / 0.3);
+  --color-surface-effleuree: rgb(255 255 255 / 0.035);
+  --color-surface-onglet: rgb(255 255 255 / 0.04);
+  --color-surface-repos: rgb(255 255 255 / 0.05);
+  --color-surface-bouton: rgb(255 255 255 / 0.06);
+  --color-surface-choisie: rgb(255 255 255 / 0.07);
+  --color-surface-survol: rgb(255 255 255 / 0.08);
+  --color-surface-selection: rgb(255 255 255 / 0.1);
+  --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-arete-filet: rgb(255 255 255 / 0.08);
+  --color-arete-controle: rgb(255 255 255 / 0.11);
+  --color-arete-bandeau: rgb(255 255 255 / 0.12);
+  --color-arete-survol: rgb(255 255 255 / 0.18);
+  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-voix-1: #d98fb0;
+  --color-voix-2: #6fc3c9;
+  --color-voix-3: #a3b8e8;
+  --color-voix-4: #b49be8;
+  --color-voix-5: #b5c97a;
+  --color-voix-6: #9aa8bd;
+}
+/* Aubergine: dark plum, violet halo, lavender accent. */
+[data-theme="aubergine"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #130e1c;
+  --color-surface-taillee: #211a2e;
+  --color-halo-voile: rgb(150 100 230 / 0.24);
+  --color-accent-obsidienne: #bba2ff;
+  --color-accent-plein: #6c46d6;
+  --color-accent-plein-survol: #5f3cc0;
+  --color-ambre-repli: #efab6c;
+  --color-eclat-comete: #dccfff;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #bba2ff99;
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.13) 0%,
+    rgb(255 255 255 / 0.05) 14%,
+    rgb(0 0 0 / 0.3) 62%,
+    rgb(0 0 0 / 0.6) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encre-titre: rgb(255 255 255 / 0.96);
+  --color-encre-carte: rgb(255 255 255 / 0.94);
+  --color-encre-corps: rgb(255 255 255 / 0.86);
+  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-faible: rgb(255 255 255 / 0.55);
+  --color-encre-eteinte: rgb(255 255 255 / 0.3);
+  --color-surface-effleuree: rgb(255 255 255 / 0.035);
+  --color-surface-onglet: rgb(255 255 255 / 0.04);
+  --color-surface-repos: rgb(255 255 255 / 0.05);
+  --color-surface-bouton: rgb(255 255 255 / 0.06);
+  --color-surface-choisie: rgb(255 255 255 / 0.07);
+  --color-surface-survol: rgb(255 255 255 / 0.08);
+  --color-surface-selection: rgb(255 255 255 / 0.1);
+  --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-arete-filet: rgb(255 255 255 / 0.08);
+  --color-arete-controle: rgb(255 255 255 / 0.11);
+  --color-arete-bandeau: rgb(255 255 255 / 0.12);
+  --color-arete-survol: rgb(255 255 255 / 0.18);
+  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-voix-1: #d98fb0;
+  --color-voix-2: #6fc3c9;
+  --color-voix-3: #8fbf9f;
+  --color-voix-4: #9fc0ef;
+  --color-voix-5: #b5c97a;
+  --color-voix-6: #9aa8bd;
+}
+/* Lagune: deep blue-green, turquoise accent. */
+[data-theme="lagune"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #08171b;
+  --color-surface-taillee: #11262b;
+  --color-halo-voile: rgb(40 170 180 / 0.22);
+  --color-accent-obsidienne: #5ed4dc;
+  --color-accent-plein: #157780;
+  --color-accent-plein-survol: #11666e;
+  --color-ambre-repli: #efab6c;
+  --color-eclat-comete: #b0f0f4;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #5ed4dc99;
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.13) 0%,
+    rgb(255 255 255 / 0.05) 14%,
+    rgb(0 0 0 / 0.3) 62%,
+    rgb(0 0 0 / 0.6) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encre-titre: rgb(255 255 255 / 0.96);
+  --color-encre-carte: rgb(255 255 255 / 0.94);
+  --color-encre-corps: rgb(255 255 255 / 0.86);
+  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-faible: rgb(255 255 255 / 0.55);
+  --color-encre-eteinte: rgb(255 255 255 / 0.3);
+  --color-surface-effleuree: rgb(255 255 255 / 0.035);
+  --color-surface-onglet: rgb(255 255 255 / 0.04);
+  --color-surface-repos: rgb(255 255 255 / 0.05);
+  --color-surface-bouton: rgb(255 255 255 / 0.06);
+  --color-surface-choisie: rgb(255 255 255 / 0.07);
+  --color-surface-survol: rgb(255 255 255 / 0.08);
+  --color-surface-selection: rgb(255 255 255 / 0.1);
+  --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-arete-filet: rgb(255 255 255 / 0.08);
+  --color-arete-controle: rgb(255 255 255 / 0.11);
+  --color-arete-bandeau: rgb(255 255 255 / 0.12);
+  --color-arete-survol: rgb(255 255 255 / 0.18);
+  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-voix-1: #d98fb0;
+  --color-voix-2: #a3b8e8;
+  --color-voix-3: #8fbf9f;
+  --color-voix-4: #b49be8;
+  --color-voix-5: #b5c97a;
+  --color-voix-6: #9aa8bd;
+}
+/* Porcelaine: cold white, white cards; the light counterpart of obsidian. */
+[data-theme="porcelaine"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #f4f5f8;
+  --color-surface-taillee: #ffffff;
+  --color-halo-voile: rgb(91 140 255 / 0.12);
+  --color-accent-obsidienne: #2f62d9;
+  --color-accent-plein: #2f62d9;
+  --color-accent-plein-survol: #2754c0;
+  --color-ambre-repli: #a6560c;
+  --color-eclat-comete: #2f62d9;
+  --color-trait-comete: #2f62d9;
+  --color-surface-contour: #2f62d999;
+  --color-pouce-eteint: rgb(14 20 32 / 0.58);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.4) 14%,
+    rgb(0 0 0 / 0.08) 62%,
+    rgb(0 0 0 / 0.16) 100%
+  );
+  --scrollbar-thumb: rgb(14 20 32 / 0.18);
+  --color-encre-titre: rgb(14 20 32 / 0.92);
+  --color-encre-carte: rgb(14 20 32 / 0.9);
+  --color-encre-corps: rgb(14 20 32 / 0.84);
+  --color-encre-second: rgb(14 20 32 / 0.68);
+  --color-encre-faible: rgb(14 20 32 / 0.62);
+  --color-encre-eteinte: rgb(14 20 32 / 0.32);
+  --color-surface-effleuree: rgb(14 20 32 / 0.03);
+  --color-surface-onglet: rgb(14 20 32 / 0.04);
+  --color-surface-repos: rgb(14 20 32 / 0.045);
+  --color-surface-bouton: rgb(14 20 32 / 0.05);
+  --color-surface-choisie: rgb(14 20 32 / 0.06);
+  --color-surface-survol: rgb(14 20 32 / 0.07);
+  --color-surface-selection: rgb(14 20 32 / 0.09);
+  --color-surface-piste: rgb(14 20 32 / 0.12);
+  --color-arete-filet: rgb(14 20 32 / 0.07);
+  --color-arete-controle: rgb(14 20 32 / 0.1);
+  --color-arete-bandeau: rgb(14 20 32 / 0.1);
+  --color-arete-survol: rgb(14 20 32 / 0.16);
+  --color-arete-champ: rgb(14 20 32 / 0.5);
+  --color-voix-1: #a85079;
+  --color-voix-2: #23828a;
+  --color-voix-3: #3f8357;
+  --color-voix-4: #7457c2;
+  --color-voix-5: #6b7d22;
+  --color-voix-6: #59687f;
+}
+/* Sauge: pale green-grey, fir green accent. */
+[data-theme="sauge"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #ebefe9;
+  --color-surface-taillee: #fafbf8;
+  --color-halo-voile: rgb(90 170 125 / 0.16);
+  --color-accent-obsidienne: #23704c;
+  --color-accent-plein: #23704c;
+  --color-accent-plein-survol: #1c5e3f;
+  --color-ambre-repli: #985008;
+  --color-eclat-comete: #23704c;
+  --color-trait-comete: #23704c;
+  --color-surface-contour: #23704c99;
+  --color-pouce-eteint: rgb(14 20 32 / 0.58);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.4) 14%,
+    rgb(0 0 0 / 0.08) 62%,
+    rgb(0 0 0 / 0.16) 100%
+  );
+  --scrollbar-thumb: rgb(18 30 24 / 0.18);
+  --color-encre-titre: rgb(18 30 24 / 0.92);
+  --color-encre-carte: rgb(18 30 24 / 0.9);
+  --color-encre-corps: rgb(18 30 24 / 0.84);
+  --color-encre-second: rgb(18 30 24 / 0.68);
+  --color-encre-faible: rgb(18 30 24 / 0.62);
+  --color-encre-eteinte: rgb(18 30 24 / 0.32);
+  --color-surface-effleuree: rgb(18 30 24 / 0.03);
+  --color-surface-onglet: rgb(18 30 24 / 0.04);
+  --color-surface-repos: rgb(18 30 24 / 0.045);
+  --color-surface-bouton: rgb(18 30 24 / 0.05);
+  --color-surface-choisie: rgb(18 30 24 / 0.06);
+  --color-surface-survol: rgb(18 30 24 / 0.07);
+  --color-surface-selection: rgb(18 30 24 / 0.09);
+  --color-surface-piste: rgb(18 30 24 / 0.12);
+  --color-arete-filet: rgb(18 30 24 / 0.07);
+  --color-arete-controle: rgb(18 30 24 / 0.1);
+  --color-arete-bandeau: rgb(18 30 24 / 0.1);
+  --color-arete-survol: rgb(18 30 24 / 0.16);
+  --color-arete-champ: rgb(18 30 24 / 0.5);
+  --color-voix-1: #a85079;
+  --color-voix-2: #23828a;
+  --color-voix-3: #4a5fb0;
+  --color-voix-4: #7457c2;
+  --color-voix-5: #6b7d22;
+  --color-voix-6: #59687f;
+}
+/* Glycine: lavender white, violet accent. */
+[data-theme="glycine"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #f1eef8;
+  --color-surface-taillee: #fdfcff;
+  --color-halo-voile: rgb(140 105 235 / 0.14);
+  --color-accent-obsidienne: #6440c8;
+  --color-accent-plein: #6440c8;
+  --color-accent-plein-survol: #5534ae;
+  --color-ambre-repli: #9c520c;
+  --color-eclat-comete: #6440c8;
+  --color-trait-comete: #6440c8;
+  --color-surface-contour: #6440c899;
+  --color-pouce-eteint: rgb(14 20 32 / 0.58);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.4) 14%,
+    rgb(0 0 0 / 0.08) 62%,
+    rgb(0 0 0 / 0.16) 100%
+  );
+  --scrollbar-thumb: rgb(26 20 40 / 0.18);
+  --color-encre-titre: rgb(26 20 40 / 0.92);
+  --color-encre-carte: rgb(26 20 40 / 0.9);
+  --color-encre-corps: rgb(26 20 40 / 0.84);
+  --color-encre-second: rgb(26 20 40 / 0.68);
+  --color-encre-faible: rgb(26 20 40 / 0.62);
+  --color-encre-eteinte: rgb(26 20 40 / 0.32);
+  --color-surface-effleuree: rgb(26 20 40 / 0.03);
+  --color-surface-onglet: rgb(26 20 40 / 0.04);
+  --color-surface-repos: rgb(26 20 40 / 0.045);
+  --color-surface-bouton: rgb(26 20 40 / 0.05);
+  --color-surface-choisie: rgb(26 20 40 / 0.06);
+  --color-surface-survol: rgb(26 20 40 / 0.07);
+  --color-surface-selection: rgb(26 20 40 / 0.09);
+  --color-surface-piste: rgb(26 20 40 / 0.12);
+  --color-arete-filet: rgb(26 20 40 / 0.07);
+  --color-arete-controle: rgb(26 20 40 / 0.1);
+  --color-arete-bandeau: rgb(26 20 40 / 0.1);
+  --color-arete-survol: rgb(26 20 40 / 0.16);
+  --color-arete-champ: rgb(26 20 40 / 0.5);
+  --color-voix-1: #a85079;
+  --color-voix-2: #23828a;
+  --color-voix-3: #3f8357;
+  --color-voix-4: #2f6db0;
+  --color-voix-5: #6b7d22;
+  --color-voix-6: #59687f;
+}
+/* Lin: warm off-white paper, no halo. */
+[data-theme="lin"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #f2efe7;
+  --color-surface-taillee: #fbfaf6;
+  --color-halo-voile: rgb(255 255 255 / 0);
+  --color-accent-obsidienne: #2c5bc8;
+  --color-accent-plein: #2c5bc8;
+  --color-accent-plein-survol: #2550b2;
+  --color-ambre-repli: #9c520c;
+  --color-eclat-comete: #2c5bc8;
+  --color-trait-comete: #2c5bc8;
+  --color-surface-contour: #2c5bc899;
+  --color-pouce-eteint: rgb(14 20 32 / 0.58);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.4) 14%,
+    rgb(0 0 0 / 0.08) 62%,
+    rgb(0 0 0 / 0.16) 100%
+  );
+  --scrollbar-thumb: rgb(30 27 22 / 0.18);
+  --color-encre-titre: rgb(30 27 22 / 0.92);
+  --color-encre-carte: rgb(30 27 22 / 0.9);
+  --color-encre-corps: rgb(30 27 22 / 0.84);
+  --color-encre-second: rgb(30 27 22 / 0.68);
+  --color-encre-faible: rgb(30 27 22 / 0.62);
+  --color-encre-eteinte: rgb(30 27 22 / 0.32);
+  --color-surface-effleuree: rgb(30 27 22 / 0.03);
+  --color-surface-onglet: rgb(30 27 22 / 0.04);
+  --color-surface-repos: rgb(30 27 22 / 0.045);
+  --color-surface-bouton: rgb(30 27 22 / 0.05);
+  --color-surface-choisie: rgb(30 27 22 / 0.06);
+  --color-surface-survol: rgb(30 27 22 / 0.07);
+  --color-surface-selection: rgb(30 27 22 / 0.09);
+  --color-surface-piste: rgb(30 27 22 / 0.12);
+  --color-arete-filet: rgb(30 27 22 / 0.07);
+  --color-arete-controle: rgb(30 27 22 / 0.1);
+  --color-arete-bandeau: rgb(30 27 22 / 0.1);
+  --color-arete-survol: rgb(30 27 22 / 0.16);
+  --color-arete-champ: rgb(30 27 22 / 0.5);
+  --color-voix-1: #a85079;
+  --color-voix-2: #23828a;
+  --color-voix-3: #3f8357;
+  --color-voix-4: #7457c2;
+  --color-voix-5: #6b7d22;
+  --color-voix-6: #59687f;
+}
+/* Brume: light blue-grey, keeps the blue halo. */
+[data-theme="brume"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #e4e9f1;
+  --color-surface-taillee: #f2f5f9;
+  --color-halo-voile: rgb(91 140 255 / 0.18);
+  --color-accent-obsidienne: #2a59cc;
+  --color-accent-plein: #2a59cc;
+  --color-accent-plein-survol: #244eb4;
+  --color-ambre-repli: #975008;
+  --color-eclat-comete: #2a59cc;
+  --color-trait-comete: #2a59cc;
+  --color-surface-contour: #2a59cc99;
+  --color-pouce-eteint: rgb(14 20 32 / 0.58);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.4) 14%,
+    rgb(0 0 0 / 0.08) 62%,
+    rgb(0 0 0 / 0.16) 100%
+  );
+  --scrollbar-thumb: rgb(16 24 40 / 0.18);
+  --color-encre-titre: rgb(16 24 40 / 0.94);
+  --color-encre-carte: rgb(16 24 40 / 0.92);
+  --color-encre-corps: rgb(16 24 40 / 0.84);
+  --color-encre-second: rgb(16 24 40 / 0.7);
+  --color-encre-faible: rgb(16 24 40 / 0.64);
+  --color-encre-eteinte: rgb(16 24 40 / 0.34);
+  --color-surface-effleuree: rgb(16 24 40 / 0.03);
+  --color-surface-onglet: rgb(16 24 40 / 0.04);
+  --color-surface-repos: rgb(16 24 40 / 0.045);
+  --color-surface-bouton: rgb(16 24 40 / 0.05);
+  --color-surface-choisie: rgb(16 24 40 / 0.06);
+  --color-surface-survol: rgb(16 24 40 / 0.07);
+  --color-surface-selection: rgb(16 24 40 / 0.09);
+  --color-surface-piste: rgb(16 24 40 / 0.12);
+  --color-arete-filet: rgb(16 24 40 / 0.07);
+  --color-arete-controle: rgb(16 24 40 / 0.1);
+  --color-arete-bandeau: rgb(16 24 40 / 0.1);
+  --color-arete-survol: rgb(16 24 40 / 0.16);
+  --color-arete-champ: rgb(16 24 40 / 0.52);
+  --color-voix-1: #a85079;
+  --color-voix-2: #23828a;
+  --color-voix-3: #3f8357;
+  --color-voix-4: #7457c2;
+  --color-voix-5: #6b7d22;
+  --color-voix-6: #59687f;
+}
+/* Contraste élevé sombre: pure black, full white ink, visible hairlines, no halo. Text at 7:1 (AAA). */
+[data-theme="contraste-sombre"] {
+  color-scheme: dark;
+  --color-fond-obsidienne: #000000;
+  --color-surface-taillee: #0b0b0c;
+  --color-halo-voile: rgb(255 255 255 / 0);
+  --color-accent-obsidienne: #a3c2ff;
+  --color-accent-plein: #1d48c0;
+  --color-accent-plein-survol: #183da6;
+  --color-ambre-repli: #ffc485;
+  --color-eclat-comete: #ffffff;
+  --color-trait-comete: #ffffff;
+  --color-surface-contour: #a3c2ff99;
+  --color-pouce-eteint: rgb(255 255 255 / 1);
+  --color-voile: rgb(0 0 0 / 0.5);
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(255 255 255 / 0.55) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.44);
+  --color-encre-titre: rgb(255 255 255 / 1);
+  --color-encre-carte: rgb(255 255 255 / 1);
+  --color-encre-corps: rgb(255 255 255 / 1);
+  --color-encre-second: rgb(255 255 255 / 0.88);
+  --color-encre-faible: rgb(255 255 255 / 0.8);
+  --color-encre-eteinte: rgb(255 255 255 / 0.5);
+  --color-surface-effleuree: rgb(255 255 255 / 0.08);
+  --color-surface-onglet: rgb(255 255 255 / 0.1);
+  --color-surface-repos: rgb(255 255 255 / 0.1);
+  --color-surface-bouton: rgb(255 255 255 / 0.12);
+  --color-surface-choisie: rgb(255 255 255 / 0.18);
+  --color-surface-survol: rgb(255 255 255 / 0.16);
+  --color-surface-selection: rgb(255 255 255 / 0.22);
+  --color-surface-piste: rgb(255 255 255 / 0.4);
+  --color-arete-filet: rgb(255 255 255 / 0.4);
+  --color-arete-controle: rgb(255 255 255 / 0.55);
+  --color-arete-bandeau: rgb(255 255 255 / 0.45);
+  --color-arete-survol: rgb(255 255 255 / 0.75);
+  --color-arete-champ: rgb(255 255 255 / 0.8);
+  --color-voix-1: #f2a8c8;
+  --color-voix-2: #7fe0e6;
+  --color-voix-3: #a6dcb5;
+  --color-voix-4: #cbb6ff;
+  --color-voix-5: #d2e68f;
+  --color-voix-6: #c3cfe0;
+}
+/* Contraste élevé clair: pure white, black ink, cards drawn by a firm hairline. Text at 7:1 (AAA). */
+[data-theme="contraste-clair"] {
+  color-scheme: light;
+  --color-fond-obsidienne: #ffffff;
+  --color-surface-taillee: #ffffff;
+  --color-halo-voile: rgb(255 255 255 / 0);
+  --color-accent-obsidienne: #0b3fb0;
+  --color-accent-plein: #0b3fb0;
+  --color-accent-plein-survol: #08338f;
+  --color-ambre-repli: #7a4100;
+  --color-eclat-comete: #0b3fb0;
+  --color-trait-comete: #0b3fb0;
+  --color-surface-contour: #0b3fb099;
+  --color-pouce-eteint: rgb(0 0 0 / 0.7);
+  --color-voile: rgb(16 22 34 / 0.35);
+  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.7) 0%,
+    rgb(0 0 0 / 0.7) 100%
+  );
+  --scrollbar-thumb: rgb(0 0 0 / 0.28);
+  --color-encre-titre: rgb(0 0 0 / 1);
+  --color-encre-carte: rgb(0 0 0 / 1);
+  --color-encre-corps: rgb(0 0 0 / 1);
+  --color-encre-second: rgb(0 0 0 / 0.86);
+  --color-encre-faible: rgb(0 0 0 / 0.76);
+  --color-encre-eteinte: rgb(0 0 0 / 0.45);
+  --color-surface-effleuree: rgb(0 0 0 / 0.05);
+  --color-surface-onglet: rgb(0 0 0 / 0.06);
+  --color-surface-repos: rgb(0 0 0 / 0.06);
+  --color-surface-bouton: rgb(0 0 0 / 0.07);
+  --color-surface-choisie: rgb(0 0 0 / 0.1);
+  --color-surface-survol: rgb(0 0 0 / 0.1);
+  --color-surface-selection: rgb(0 0 0 / 0.14);
+  --color-surface-piste: rgb(0 0 0 / 0.12);
+  --color-arete-filet: rgb(0 0 0 / 0.45);
+  --color-arete-controle: rgb(0 0 0 / 0.6);
+  --color-arete-bandeau: rgb(0 0 0 / 0.5);
+  --color-arete-survol: rgb(0 0 0 / 0.8);
+  --color-arete-champ: rgb(0 0 0 / 0.75);
+  --color-voix-1: #8f3c63;
+  --color-voix-2: #14666d;
+  --color-voix-3: #2c6942;
+  --color-voix-4: #5b3fa8;
+  --color-voix-5: #535f12;
+  --color-voix-6: #444f63;
 }

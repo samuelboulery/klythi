@@ -2603,6 +2603,11 @@ export type ChineseScript =
  */
 "traditional_hk"
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
+/**
+ * A color theme: only the color tokens change, never the interface.
+ * `Systeme` follows the OS, Obsidienne when dark and Porcelaine when light.
+ */
+export type ColorTheme = "systeme" | "obsidienne" | "nuit" | "ardoise" | "aubergine" | "lagune" | "porcelaine" | "sauge" | "glycine" | "lin" | "brume" | "contraste-sombre" | "contraste-clair"
 export type CustomSounds = { start: boolean; stop: boolean }
 /**
  * One dictation that was pasted.
@@ -3061,7 +3066,11 @@ modes: Mode[];
 /**
  * The mode chosen by hand. `None`: the first of the list.
  */
-active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSettings; text_model: TextModelSettings; files: FileSettings }
+active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSettings; text_model: TextModelSettings; files: FileSettings; 
+/**
+ * The color theme of every window (`src/styles/tokens.css`).
+ */
+theme: ColorTheme }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).

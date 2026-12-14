@@ -72,7 +72,7 @@ export const Icone = ({
         <path key={d} d={d} fill="currentColor" stroke="none" />
       ))}
       {comete && (
-        <g className="stroke-blanc [filter:drop-shadow(0_0_1.5px_var(--color-eclat-comete))]">
+        <g className="stroke-trait-comete [filter:drop-shadow(0_0_1.5px_var(--color-eclat-comete))]">
           {trace.traits.map((d) => (
             <path
               key={d}

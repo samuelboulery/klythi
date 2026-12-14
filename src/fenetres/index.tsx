@@ -6,6 +6,7 @@ import ReactDOM from "react-dom/client";
 import "../App.css";
 import "./fenetres.css";
 import "../i18n";
+import { suivreTheme } from "@/lib/theme";
 
 export const FENETRES = ["hud", "pastille", "carnet", "panneau"] as const;
 export type Fenetre = (typeof FENETRES)[number];
@@ -28,6 +29,7 @@ const VUES: Record<Fenetre, () => Promise<{ default: ComponentType }>> = {
 export const monter = (fenetre: Fenetre) => {
   const racine = document.getElementById("root");
   if (!racine) throw new Error(`fenetres: no #root to mount ${fenetre}`);
+  suivreTheme();
   // Transparent page: the capsule, the bubble and the panels draw their own
   // rounded surface; the corners show what is behind the window.
   // Inline: App.css paints :root outside any layer, over a utility class.
