@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Aff";
+        src: url("../../site/fonts/bricolage-grotesque.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 560px;
+        height: 400px;
+        overflow: hidden;
+        background: #07080a;
+      }
+      .fond {
+        position: relative;
+        width: 560px;
+        height: 400px;
+        background:
+          radial-gradient(
+            ellipse 340px 190px at 280px 250px,
+            rgb(46 70 130 / 0.55),
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 600px 260px at 280px -40px,
+            rgb(91 140 255 / 0.1),
+            transparent 70%
+          ),
+          linear-gradient(#0b0d11, #07080a);
+        font-family:
+          Inter,
+          -apple-system,
+          sans-serif;
+      }
+      /* grain très léger */
+      .fond::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.05;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      }
+      .titre {
+        position: absolute;
+        top: 46px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Aff";
+        font-weight: 700;
+        font-size: 23px;
+        letter-spacing: -0.01em;
+        color: rgb(255 255 255 / 0.94);
+      }
+      .sous {
+        position: absolute;
+        top: 80px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 13px;
+        color: rgb(255 255 255 / 0.5);
+      }
+      /* socles : cx 150 et 410, icône centrée y 200 */
+      .socle {
+        position: absolute;
+        top: 112px;
+        width: 184px;
+        height: 196px;
+        border-radius: 28px;
+        background: linear-gradient(
+          180deg,
+          rgb(255 255 255 / 0.04) 0%,
+          rgb(255 255 255 / 0.05) 52%,
+          rgb(132 150 194 / 0.7) 78%,
+          rgb(132 150 194 / 0.74) 100%
+        );
+        border: 1px solid rgb(255 255 255 / 0.09);
+        box-shadow:
+          0 18px 40px rgb(0 0 0 / 0.45),
+          inset 0 1px 0 rgb(255 255 255 / 0.06);
+      }
+      .socle.app {
+        left: 58px;
+      }
+      .socle.dest {
+        left: 318px;
+        background: linear-gradient(
+          180deg,
+          rgb(91 140 255 / 0.07) 0%,
+          rgb(91 140 255 / 0.08) 52%,
+          rgb(124 152 224 / 0.7) 78%,
+          rgb(124 152 224 / 0.74) 100%
+        );
+        border: 1.5px dashed rgb(157 185 255 / 0.55);
+      }
+      .fleche {
+        position: absolute;
+        left: 248px;
+        top: 176px;
+      }
+      .pied {
+        position: absolute;
+        top: 330px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 12px;
+        color: rgb(255 255 255 / 0.46);
+      }
+      /* aperçu seulement */
+      .ic {
+        position: absolute;
+        width: 128px;
+        height: 128px;
+        top: 136px;
+        display: none;
+      }
+      .lab {
+        position: absolute;
+        top: 274px;
+        width: 184px;
+        text-align: center;
+        font:
+          16px/20px -apple-system,
+          Inter,
+          sans-serif;
+        display: none;
+      }
+      .apercu .ic,
+      .apercu .lab {
+        display: block;
+      }
+      .noir .lab {
+        color: #000;
+      }
+      .blanc .lab {
+        color: #fff;
+      }
+      .dossier {
+        border-radius: 10px;
+        background: linear-gradient(#8cc8f4, #4d9ee6);
+        height: 96px;
+        top: 152px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fond" id="f">
+      <div class="titre">Glissez Klythi dans Applications</div>
+      <div class="sous">Drag Klythi to the Applications folder</div>
+      <div class="socle app"></div>
+      <div class="socle dest"></div>
+      <svg
+        class="fleche"
+        width="64"
+        height="48"
+        viewBox="0 0 64 48"
+        fill="none"
+      >
+        <defs>
+          <linearGradient
+            id="g"
+            gradientUnits="userSpaceOnUse"
+            x1="6"
+            y1="0"
+            x2="54"
+            y2="0"
+          >
+            <stop offset="0" stop-color="#5b8cff" stop-opacity=".35" />
+            <stop offset="1" stop-color="#9db9ff" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M6 24 H54"
+          stroke="url(#g)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <path
+          d="M44 13 L56 24 L44 35"
+          stroke="#9db9ff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div class="pied">Puis ouvrez Klythi depuis le dossier Applications.</div>
+      <img class="ic" src="../icons/128x128@2x.png" style="left: 86px" />
+      <div class="ic dossier" style="left: 346px"></div>
+      <div class="lab" style="left: 58px">Klythi</div>
+      <div class="lab" style="left: 318px">Applications</div>
+    </div>
+    <script>
+      const p = new URLSearchParams(location.search);
+      if (p.get("apercu"))
+        document.getElementById("f").classList.add("apercu", p.get("apercu"));
+    </script>
+  </body>
+</html>
