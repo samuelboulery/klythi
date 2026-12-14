@@ -73,8 +73,6 @@ pwsh scripts/msix/empaqueter.ps1 -Arch x64 -Name <Name> -Publisher <CN=...> `
   manifeste (`src-tauri/src/autostart.rs`), et désinstaller efface les données
   de l'app, réunions et modèles compris.
 
-La marche à suivre côté Partner Center est dans [docs/store.md](docs/store.md).
-
 ## CI
 
 `.github/workflows/construire.yml`, lancé à la main (Actions, « construire »,
@@ -86,6 +84,33 @@ ARM64 demande Windows 11, le x64 accepte Windows 10, et un lot exige les mêmes
 dépendances). Le
 bundle macOS s'appelle `Klythi.app` : il ne touche pas l'app Swift
 `murmur.app`.
+
+Avec « toutes » et la case « publier », un dernier job crée la version GitHub
+`v<version>-test.<numéro du run>`, marquée « latest », avec les installeurs
+sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
+`Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
+`https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
+notes de la version viennent de `scripts/notes-version-test.md`.
+
+### Signature macOS
+
+Sans les secrets ci-dessous, le dmg est signé ad hoc : macOS demande « Ouvrir
+quand même » et les autorisations (micro, accessibilité, enregistrement de
+l'écran) se perdent à chaque nouvelle version. Avec eux, l'app est signée
+Developer ID, notarisée par Apple et agrafée. Secrets du dépôt (Settings,
+Secrets and variables, Actions) :
+
+| Secret                       | Contenu                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `APPLE_CERTIFICATE`          | le certificat « Developer ID Application » exporté en .p12, en base64    |
+| `APPLE_CERTIFICATE_PASSWORD` | le mot de passe choisi à l'export du .p12                                |
+| `APPLE_ID`                   | l'adresse du compte Apple Developer                                      |
+| `APPLE_PASSWORD`             | un mot de passe pour app créé sur account.apple.com (pas le vrai)        |
+| `APPLE_TEAM_ID`              | l'identifiant d'équipe à 10 caractères (developer.apple.com, Membership) |
+
+Le job signe d'abord chaque Mach-O de `src-tauri/resources/` (llama-server et
+ses dylib, klythi-voix) avec le runtime renforcé, sans quoi Apple refuse la
+notarisation, puis Tauri signe l'app et la notarise.
 
 ## Dépannage
 

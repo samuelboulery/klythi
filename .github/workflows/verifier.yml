@@ -2,7 +2,7 @@ name: verifier
 
 on:
   push:
-    branches: [murmur]
+    branches: [main]
   pull_request:
 
 permissions:
