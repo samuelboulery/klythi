@@ -353,12 +353,12 @@ mod tests {
     #[test]
     fn the_phase_reaches_the_interface_tagged() {
         let json = serde_json::to_value(UpdatePhase::Downloading {
-            version: "0.1.0-beta.42".into(),
+            version: "1.0.0-beta.42".into(),
             progress: Some(0.5),
         })
         .unwrap();
         assert_eq!(json["phase"], "downloading");
-        assert_eq!(json["version"], "0.1.0-beta.42");
+        assert_eq!(json["version"], "1.0.0-beta.42");
         assert_eq!(json["progress"], 0.5);
 
         let json = serde_json::to_value(UpdatePhase::Failed {

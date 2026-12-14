@@ -67,10 +67,8 @@ pwsh scripts/msix/empaqueter.ps1 -Arch x64 -Name <Name> -Publisher <CN=...> `
   (`New-SelfSignedCertificate`, `signtool sign /fd SHA256`), installer ce
   certificat dans « Personnes autorisées », puis passer le Windows App
   Certification Kit.
-- Le Store refuse un premier segment à 0 et réserve le quatrième. La CI
-  numérote donc le paquet `1.<numéro du run>.0.0` (`-Build`), qui augmente à
-  chaque paquet quelle que soit la version de l'app (0.1.0 en bêta). Sans
-  `-Build`, le script prend `tauri.conf.json`, qui doit alors commencer par 1.
+- La version vient de `tauri.conf.json` et devient `a.b.c.0`. Le Store refuse
+  un premier segment à 0 et réserve le quatrième.
 - Dans un paquet, le lancement au démarrage passe par la tâche de démarrage du
   manifeste (`src-tauri/src/autostart.rs`), et désinstaller efface les données
   de l'app, réunions et modèles compris.
@@ -125,7 +123,7 @@ même pas lié au build Windows.
   lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
 - Avec « publier », le job macOS donne à l'app la version de la release,
   `<version>-beta.<numéro du run>` : l'updater compare des versions semver, et
-  `0.1.0-beta.12` passe après `0.1.0-beta.11`. Il fait aussi l'archive
+  `1.0.0-beta.12` passe après `1.0.0-beta.11` (et toute bêta après les anciennes versions `-test.`). Il fait aussi l'archive
   `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
   `latest.json`.
 - Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`

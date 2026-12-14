@@ -23,7 +23,7 @@ In a meeting, the app records your microphone and the call's audio, transcribes,
 tells the voices apart and writes the summary. Speech recognition and the text
 model run on the device, offline too once the models are downloaded.
 
-Version 0.1.0 in beta, coming soon to the Microsoft Store. The interface is in French
+Version 1.0.0, coming soon to the Microsoft Store. The interface is in French
 and English; the developer documentation is in French.
 
 ## What it does
