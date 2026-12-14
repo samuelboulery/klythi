@@ -44,7 +44,7 @@ test("macOS : une version attend, le pied de la barre y mène", async ({
     page.getByRole("button").filter({ hasText: "Installer et relancer" }),
   ).toBeVisible();
   await expect(
-    page.getByText("La version 1.0.0-test.13 est disponible.", {
+    page.getByText("La version 1.0.0-beta.13 est disponible.", {
       exact: false,
     }),
   ).toBeVisible();

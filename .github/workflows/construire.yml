@@ -25,7 +25,7 @@ on:
           - win-arm64
           - macos-arm64
       publier:
-        description: Publier une version de test (GitHub Releases, avec « toutes »)
+        description: Publier une bêta (GitHub Releases, avec « toutes »)
         type: boolean
         default: false
 
@@ -322,7 +322,7 @@ jobs:
       # L'app Swift murmur.app (fr.murmur) n'est pas touchée : nom, exécutable et
       # identifiant (app.klythi.desktop) sont tous différents.
       # Pour une version publiée, l'app porte la version de la release
-      # (<version>-test.<numéro du run>), toujours plus grande que la
+      # (<version>-beta.<numéro du run>), toujours plus grande que la
       # précédente : c'est elle que l'updater compare. Tauri fait alors aussi
       # l'archive de mise à jour (Klythi.app.tar.gz) et la signe avec la clé
       # TAURI_SIGNING_PRIVATE_KEY.
@@ -344,7 +344,7 @@ jobs:
             echo "secret TAURI_SIGNING_PRIVATE_KEY manquant : sans lui, pas de mise à jour pour macOS (BUILD.md)" >&2
             exit 1
           fi
-          version="$(node -p 'require("./src-tauri/tauri.conf.json").version')-test.${NUMERO}"
+          version="$(node -p 'require("./src-tauri/tauri.conf.json").version')-beta.${NUMERO}"
           config=$(node -e 'console.log(JSON.stringify({ version: process.argv[1], bundle: { createUpdaterArtifacts: true } }))' "$version")
           echo "Version de l'app : $version"
           pnpm tauri build --bundles app,dmg --config "$config"
@@ -406,7 +406,7 @@ jobs:
           pattern: klythi-*
           path: artefacts
 
-      - name: Version de test
+      - name: Bêta
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -414,7 +414,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
-          tag="v${version}-test.${NUMERO}"
+          tag="v${version}-beta.${NUMERO}"
           mkdir publies
           un() {
             local n
@@ -431,16 +431,16 @@ jobs:
             const [version, signature, url, numero] = process.argv.slice(1);
             const manifeste = {
               version,
-              notes: `Version de test ${numero}.`,
+              notes: `Bêta ${numero}.`,
               pub_date: new Date().toISOString(),
               platforms: { "darwin-aarch64": { signature, url } },
             };
             console.log(JSON.stringify(manifeste, null, 2));
-          ' "${version}-test.${NUMERO}" "$signature" \
+          ' "${version}-beta.${NUMERO}" "$signature" \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
             "$NUMERO" > publies/latest.json
           gh release create "$tag" publies/* \
             --target "$GITHUB_SHA" \
-            --title "Klythi ${version} (test ${NUMERO})" \
+            --title "Klythi ${version} bêta ${NUMERO}" \
             --notes-file scripts/notes-version-test.md \
             --latest

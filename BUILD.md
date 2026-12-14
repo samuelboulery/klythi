@@ -86,7 +86,7 @@ bundle macOS s'appelle `Klythi.app` : il ne touche pas l'app Swift
 `murmur.app`.
 
 Avec « toutes » et la case « publier », un dernier job crée la version GitHub
-`v<version>-test.<numéro du run>`, marquée « latest », avec les installeurs
+`v<version>-beta.<numéro du run>`, marquée « latest », avec les installeurs
 sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
 `Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
 `https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
@@ -122,8 +122,8 @@ même pas lié au build Windows.
 - La clé publique est dans `src-tauri/tauri.macos.conf.json`, avec l'adresse
   lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
 - Avec « publier », le job macOS donne à l'app la version de la release,
-  `<version>-test.<numéro du run>` : l'updater compare des versions semver, et
-  `1.0.0-test.12` passe après `1.0.0-test.11`. Il fait aussi l'archive
+  `<version>-beta.<numéro du run>` : l'updater compare des versions semver, et
+  `1.0.0-beta.12` passe après `1.0.0-beta.11` (et toute bêta après les anciennes versions `-test.`). Il fait aussi l'archive
   `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
   `latest.json`.
 - Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`

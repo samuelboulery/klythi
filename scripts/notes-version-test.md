@@ -1,4 +1,4 @@
-Version de test, pour les testeurs de Klythi.
+Version bêta de Klythi, pour les testeurs.
 
 L'installeur Windows n'est pas encore signé : Windows demande une
 confirmation la première fois.
