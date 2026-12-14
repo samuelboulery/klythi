@@ -7,9 +7,9 @@ Guidance for AI coding assistants working in this repository.
 Klythi: local dictation and meeting notes for Windows and macOS, one Tauri 2
 app (Rust backend, React and TypeScript frontend). A fork of Handy 0.10.2; the
 macOS Swift app named murmur is the design reference and lives in another
-repository. Klythi was itself called murmur until version 1.0.0: the Git
-branch (`murmur`) keeps that name; the repository is `samuelboulery/klythi`
-(`murmur-desktop` before, GitHub redirects).
+repository. Klythi was itself called murmur until version 1.0.0. The default
+branch is `main` (`murmur` before, GitHub redirects); the repository is
+`samuelboulery/klythi` (`murmur-desktop` before, GitHub redirects).
 
 - **Names**: shown as `Klythi`; Cargo package and binary `klythi` (`klythi.exe`), library
   `klythi_lib`, identifier `app.klythi.desktop`. Never `fr.murmur`: that is the
