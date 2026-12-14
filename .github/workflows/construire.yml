@@ -321,6 +321,9 @@ jobs:
 
       # L'app Swift murmur.app (fr.murmur) n'est pas touchée : nom, exécutable et
       # identifiant (app.klythi.desktop) sont tous différents.
+      # Sans TAURI_BUNDLER_DMG_IGNORE_CI, Tauri saute en CI le script Finder
+      # qui pose le fond, la taille de la fenêtre et la place des icônes
+      # (src-tauri/dmg/README.md) : le .dmg s'ouvrait en grande fenêtre nue.
       # Pour une version publiée, l'app porte la version de la release
       # (<version>-beta.<numéro du run>), toujours plus grande que la
       # précédente : c'est elle que l'updater compare. Tauri fait alors aussi
@@ -330,6 +333,7 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         env:
+          TAURI_BUNDLER_DMG_IGNORE_CI: "true"
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ github.run_number }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
