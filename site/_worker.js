@@ -155,7 +155,7 @@ class Store {
     this.url = url;
   }
   element(el) {
-    el.setAttribute("href", this.url);
+    if (el.tagName === "a") el.setAttribute("href", this.url);
     el.removeAttribute("hidden");
   }
 }
@@ -196,7 +196,7 @@ export default {
     if (!v && !store) return reponse;
     let reecriture = new HTMLRewriter();
     if (v) reecriture = reecriture.on("[data-version]", new Texte(v));
-    if (store) reecriture = reecriture.on("a[data-store-link]", new Store(store));
+    if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
     const page = reecriture.transform(reponse);
     // La page change quand une release sort : pas de cache navigateur long.
     const sortie = new Response(page.body, page);
