@@ -1067,3 +1067,54 @@ kbd {
     border-color: CanvasText;
   }
 }
+
+/* ------------------------------------- Page légale (confidentialite/) */
+.legal {
+  max-width: calc(var(--largeur-lecture) + 2 * var(--gouttiere));
+  padding-block: var(--espace-bloc) var(--espace-chapitre);
+  font-size: var(--texte-corps);
+  line-height: var(--texte-corps--interligne);
+  color: var(--encre-corps);
+}
+.legal h1 {
+  font-size: var(--texte-titre-1);
+  line-height: var(--texte-titre-1--interligne);
+  letter-spacing: var(--texte-titre-1--approche);
+  color: var(--encre-titre);
+}
+.legal h2 {
+  margin-top: var(--espace-bloc);
+  font-size: var(--texte-chapeau);
+  line-height: var(--texte-chapeau--interligne);
+  color: var(--encre-titre);
+}
+.legal p,
+.legal ul {
+  margin-top: var(--espace-moyen);
+}
+.legal ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: var(--espace-petit);
+}
+.legal strong {
+  color: var(--encre-titre);
+}
+.legal a {
+  color: var(--eclat-comete);
+}
+.legal code {
+  font-size: 0.92em;
+}
+.legal__separateur {
+  margin-block: var(--espace-chapitre);
+  border: 0;
+  border-top: 1px solid var(--arete-filet);
+}
+.legal__langue {
+  margin-left: auto;
+  font-size: var(--texte-second);
+  color: var(--encre-second);
+}
