@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Klythi : dictée et notes de réunion, sur votre ordinateur</title>
   <meta name="description" content="Maintenez un raccourci, parlez, le texte s'écrit. Réunions transcrites et résumées sur votre ordinateur. Sans compte, rien n'est envoyé.">
   <meta name="theme-color" content="#07080a">
@@ -252,8 +252,9 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
                 </li>
                 <li class="plateforme">
                   <h3>Windows</h3>
-                  <p>Windows 10 ou 11. Bientôt sur le Microsoft Store.</p>
+                  <p>Windows 10 ou 11. Bêta privée sur le Microsoft Store : <a href="#beta-windows">demander l'accès</a>.</p>
                   <div class="actions">
+                    <a class="bouton bouton--doux" data-store-link hidden href="#beta-windows"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.5 1.5h6v6h-6zM8.5 1.5h6v6h-6zM1.5 8.5h6v6h-6zM8.5 8.5h6v6h-6z"/></svg>Microsoft Store</a>
                     <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-x64.exe"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Windows x64</a>
                     <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-ARM64.exe" aria-label="Windows ARM64, pour les PC ARM comme les Copilot+ Snapdragon"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>ARM64</a>
                   </div>
@@ -309,7 +310,43 @@ pnpm tauri dev</code></pre>
 
     <div class="conteneur"><hr></div>
 
-    <!-- 7. Questions -->
+    <!-- 7. Bêta Windows sur le Store -->
+    <section id="beta-windows" class="section" aria-labelledby="titre-beta">
+      <div class="conteneur beta">
+        <div class="section__tete">
+          <p class="legende legende--accent apparait">Bêta Windows</p>
+          <h2 id="titre-beta" class="apparait" style="--rang: 1">Klythi sur le Microsoft Store</h2>
+          <p class="chapeau apparait" style="--rang: 2">Installée depuis le Store, l'app est signée par Microsoft et se met à jour seule. La bêta est privée : laissez l'adresse de votre compte Microsoft, vous recevrez le lien dès qu'elle est ajoutée.</p>
+        </div>
+        <form class="beta__formulaire carte-taillee apparait" action="/api/acces-beta" method="post" novalidate>
+          <div class="champ">
+            <label for="beta-email">Adresse de votre compte Microsoft personnel</label>
+            <p class="champ__aide" id="beta-email-aide">Celle de votre session Windows, ou une adresse Outlook.com, Hotmail ou Live. Le Store refuse les comptes pro et école pour une bêta privée.</p>
+            <input id="beta-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="beta-email-aide beta-email-erreur">
+            <p class="champ__erreur" id="beta-email-erreur" hidden>Saisissez une adresse e-mail complète, par exemple prenom@outlook.fr.</p>
+          </div>
+          <div class="champ">
+            <label for="beta-prenom">Prénom <span class="champ__facultatif">(facultatif)</span></label>
+            <input id="beta-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60">
+          </div>
+          <div class="champ champ--piege" aria-hidden="true">
+            <label for="beta-site">Ne pas remplir</label>
+            <input id="beta-site" name="site" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="beta__envoi">
+            <button class="bouton bouton--plein" type="submit">Demander l'accès</button>
+            <p class="beta__mention">Votre adresse ne sert qu'à vous ajouter à la bêta.</p>
+          </div>
+          <p class="beta__etat" id="beta-etat" role="status" aria-live="polite"></p>
+          <p class="beta__merci" id="beta-merci">Demande reçue. Vous recevrez le lien d'installation dès que votre adresse est ajoutée.</p>
+          <p class="beta__echec" id="beta-erreur">La demande n'est pas partie. Réessayez dans un moment.</p>
+        </form>
+      </div>
+    </section>
+
+    <div class="conteneur"><hr></div>
+
+    <!-- 8. Questions -->
     <section id="questions" class="section" aria-labelledby="titre-questions">
       <div class="conteneur questions">
         <div class="section__tete">
