@@ -815,6 +815,79 @@ kbd {
   scale: 1;
 }
 
+/* Une carte par système, côte à côte dès 560px. */
+.plateformes {
+  display: grid;
+  gap: var(--espace-moyen);
+  margin: var(--espace-petit) 0 0;
+  padding: 0;
+}
+@media (min-width: 560px) {
+  .plateformes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plateforme {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--espace-moyen);
+  padding: var(--espace-large);
+  border-radius: var(--rayon-ligne);
+  border: 1px solid var(--arete-bandeau);
+  background: var(--fond-obsidienne);
+}
+.plateforme p {
+  color: var(--encre-second);
+  font-size: var(--texte-second);
+  line-height: var(--texte-second--interligne);
+}
+.plateforme .actions {
+  margin: 0;
+}
+.plateforme .bouton svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Étapes numérotées : le numéro dans une pastille, le texte à côté. */
+.etapes {
+  display: grid;
+  gap: var(--espace-moyen);
+  margin: 0;
+  padding: 0;
+  counter-reset: etape;
+  max-width: var(--largeur-lecture);
+}
+.etapes li {
+  position: relative;
+  padding-left: 2.25em;
+  counter-increment: etape;
+  color: var(--encre-corps);
+}
+.etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 1px solid var(--arete-controle);
+  background: var(--surface-repos);
+  color: var(--encre-titre);
+  font-size: 0.85em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.etapes strong {
+  color: var(--encre-titre);
+  font-weight: 600;
+}
+
 .code {
   position: relative;
   width: 100%;
@@ -840,12 +913,6 @@ kbd {
 }
 .code__copier {
   justify-self: start;
-}
-@media (min-width: 480px) {
-  .code {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-  }
 }
 
 .config {
@@ -1061,6 +1128,8 @@ kbd {
     border: 1px solid CanvasText;
   }
   .config__ligne,
+  .plateforme,
+  .etapes li::before,
   .point,
   .faq,
   .faq__item {
