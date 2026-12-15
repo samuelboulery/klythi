@@ -3,7 +3,7 @@
 # signe après la certification. Pour l'essayer hors du Store, voir BUILD.md.
 #
 #   pwsh scripts/msix/empaqueter.ps1 -Arch x64 -Name <Name> -Publisher <CN=...> `
-#     -PublisherDisplayName <nom affiché> [-Sortie dossier]
+#     -PublisherDisplayName <nom affiché> [-Numero n] [-Sortie dossier]
 #
 # Le paquet contient ce que l'installeur NSIS pose : klythi.exe, les DLL de
 # src-tauri/transcribe-libs à côté de lui, et src-tauri/resources.
@@ -12,6 +12,8 @@ param(
   [Parameter(Mandatory)][string]$Name,
   [Parameter(Mandatory)][string]$Publisher,
   [Parameter(Mandatory)][string]$PublisherDisplayName,
+  # Numéro du run de la CI : il remplace le troisième segment de la version.
+  [ValidateRange(1, 65535)][int]$Numero,
   [string]$Sortie = 'src-tauri/target/release/bundle/msix'
 )
 $ErrorActionPreference = 'Stop'
@@ -19,10 +21,14 @@ $racine = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location $racine
 
 # La version du Store : a.b.c.0, a >= 1, le quatrième segment reste à 0.
+# Le Store refuse une soumission dont la version n'est pas plus grande que la
+# précédente : en CI, le troisième segment est le numéro du run (a.b.<run>.0,
+# 1.0.15.0 pour la bêta 15), qui ne fait que croître.
 $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
 if ($version -notmatch '^([1-9]\d*)\.(\d+)\.(\d+)$') {
   throw "version $version refusée par le Store : attendu a.b.c avec a >= 1"
 }
+if ($Numero) { $version = "$($Matches[1]).$($Matches[2]).$Numero" }
 $version = "$version.0"
 
 $exe = 'src-tauri/target/release/klythi.exe'
