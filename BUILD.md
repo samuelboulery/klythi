@@ -68,7 +68,9 @@ pwsh scripts/msix/empaqueter.ps1 -Arch x64 -Name <Name> -Publisher <CN=...> `
   certificat dans « Personnes autorisées », puis passer le Windows App
   Certification Kit.
 - La version vient de `tauri.conf.json` et devient `a.b.c.0`. Le Store refuse
-  un premier segment à 0 et réserve le quatrième.
+  un premier segment à 0 et réserve le quatrième. En CI, le troisième segment
+  est le numéro du run (`-Numero`) : `1.0.15.0` pour la bêta 15, toujours plus
+  grand que la soumission précédente, comme le Store l'exige.
 - Dans un paquet, le lancement au démarrage passe par la tâche de démarrage du
   manifeste (`src-tauri/src/autostart.rs`), et désinstaller efface les données
   de l'app, réunions et modèles compris.
