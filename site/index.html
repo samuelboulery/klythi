@@ -56,7 +56,7 @@
             <li><a class="nav__lien" href="#fichiers">Fichiers</a></li>
             <li><a class="nav__lien" href="#confidentialite">Confidentialité</a></li>
           </ul>
-          <a class="bouton bouton--doux bouton--compact nav__store" data-store-link href="#telecharger" aria-label="Microsoft Store, bientôt disponible" title="Bientôt disponible">Microsoft Store</a>
+          <a class="bouton bouton--doux bouton--compact nav__store" href="#telecharger">Télécharger</a>
         </div>
       </nav>
     </div>
@@ -72,13 +72,13 @@
           <h1 id="titre-accueil">Vous parlez, le texte s'écrit. Rien ne quitte votre ordinateur.</h1>
           <p class="chapeau">Maintenez <kbd data-touche-mod>Ctrl</kbd>+<kbd>Espace</kbd>, parlez, relâchez : le texte s'écrit là où vous étiez. En réunion, Klythi rédige le compte rendu.</p>
           <div class="actions">
-            <a class="bouton bouton--plein" data-store-link href="#telecharger">Bientôt sur le Microsoft Store</a>
+            <a class="bouton bouton--plein" href="#telecharger">Télécharger Klythi</a>
             <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi">
               <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
               Voir le code source
             </a>
           </div>
-          <p class="heros__plateformes">Windows 10 et 11, x64 et ARM64. macOS sur Apple Silicon. Version 1.0.0, licence MIT.</p>
+          <p class="heros__plateformes">Windows 10 et 11, x64 et ARM64. macOS sur Apple Silicon. <span data-version="court">Licence MIT</span>.</p>
         </div>
         <div class="heros__demo demo-cadre">
           <div class="demo-repli demo-repli--heros carte-taillee">
@@ -242,27 +242,36 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
             <div class="telecharger__principal">
               <p class="legende legende--accent">Télécharger</p>
               <h2 id="titre-telecharger">Installer Klythi</h2>
-              <p class="chapeau" id="store-etat">Version 1.0.0, bientôt sur le Microsoft Store. En attendant, le code est public.</p>
+              <p class="chapeau"><span data-version="long">La dernière version est sur GitHub</span>. Gratuit, sous licence MIT.</p>
 
-              <div class="actions"><a class="bouton bouton--plein bouton--bientot" data-store-link href="#telecharger" aria-describedby="store-etat">Bientôt sur le Microsoft Store</a></div>
+              <ul class="plateformes" role="list">
+                <li class="plateforme">
+                  <h3>Mac</h3>
+                  <p>Apple Silicon. Signée et notarisée par Apple, mises à jour automatiques.</p>
+                  <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-macOS.dmg"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour Mac</a>
+                </li>
+                <li class="plateforme">
+                  <h3>Windows</h3>
+                  <p>Windows 10 ou 11. Bientôt sur le Microsoft Store.</p>
+                  <div class="actions">
+                    <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-x64.exe"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Windows x64</a>
+                    <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-ARM64.exe" aria-label="Windows ARM64, pour les PC ARM comme les Copilot+ Snapdragon"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>ARM64</a>
+                  </div>
+                </li>
+              </ul>
 
               <div class="bloc">
-                <h3>Construire depuis les sources</h3>
-                <p>Rust stable, Node 24 et pnpm.</p>
-                <div class="code">
-<pre><code id="commandes">pnpm install --frozen-lockfile
-pnpm tauri dev</code></pre>
-                  <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
-                </div>
-                <p class="lecteur-seul" aria-live="polite" id="annonce-copie"></p>
-                <div class="actions">
-                  <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi">
-                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-                    Voir le code sur GitHub
-                  </a>
-                  <a class="lien-fort" href="https://github.com/samuelboulery/klythi/blob/HEAD/BUILD.md">Lire BUILD.md</a>
-                </div>
+                <h3>Installer sur Mac</h3>
+                <ol class="etapes" role="list">
+                  <li>Ouvrez <strong>Klythi-macOS.dmg</strong> et glissez Klythi dans le dossier Applications.</li>
+                  <li>Lancez Klythi depuis Applications.</li>
+                  <li>Autorisez le micro, puis l'Accessibilité : Klythi en a besoin pour coller le texte. macOS vous emmène dans Réglages Système, Confidentialité et sécurité.</li>
+                  <li>Pour les réunions, autorisez aussi l'Enregistrement audio du système (macOS 14.6 ou plus récent).</li>
+                  <li>Téléchargez un modèle dans la rubrique Modèles, puis maintenez <kbd>Option</kbd>+<kbd>Espace</kbd> pour dicter.</li>
+                </ol>
               </div>
+
+              <p class="note">Sur Windows, l'installeur n'est pas encore signé. Au message « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ».</p>
             </div>
 
             <div class="telecharger__config">
@@ -281,7 +290,17 @@ pnpm tauri dev</code></pre>
                   <dd>Quelques centaines de Mo pour les modèles, téléchargés une fois depuis l'app.</dd>
                 </div>
               </dl>
-              <p class="note">La version macOS n'a pas encore été essayée sur un vrai Mac : vos retours sont bienvenus.</p>
+              <div class="bloc">
+                <h3>Construire depuis les sources</h3>
+                <p>Rust stable, Node 24 et pnpm.</p>
+                <div class="code">
+<pre tabindex="0" aria-label="Commandes"><code id="commandes">pnpm install --frozen-lockfile
+pnpm tauri dev</code></pre>
+                  <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
+                </div>
+                <p class="lecteur-seul" aria-live="polite" id="annonce-copie"></p>
+                <p><a class="lien-fort" href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a></p>
+              </div>
             </div>
           </div>
         </div>
@@ -312,7 +331,7 @@ pnpm tauri dev</code></pre>
           </details>
           <details class="faq__item">
             <summary>Klythi est-il gratuit ?</summary>
-            <p>Le code est sous licence MIT. Les conditions du Microsoft Store y seront indiquées.</p>
+            <p>Oui. Le code est sous licence MIT, et les installeurs se téléchargent sans compte.</p>
           </details>
         </div>
       </div>
