@@ -1137,6 +1137,114 @@ kbd {
   }
 }
 
+/* ------------------------------------------------------- Bêta Windows */
+.beta {
+  display: grid;
+  gap: var(--espace-chapitre);
+}
+@media (min-width: 1024px) {
+  .beta {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+}
+.beta__formulaire {
+  display: grid;
+  gap: var(--espace-page);
+  padding: var(--espace-page);
+  border-radius: var(--rayon-carte);
+}
+.champ {
+  display: grid;
+  gap: var(--espace-petit);
+}
+.champ label {
+  font-weight: 600;
+  color: var(--encre-titre);
+}
+.champ__facultatif {
+  font-weight: 400;
+  color: var(--encre-second);
+}
+.champ__aide {
+  font-size: var(--texte-second);
+  line-height: var(--texte-second--interligne);
+  color: var(--encre-second);
+}
+.champ input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--espace-moyen);
+  border-radius: var(--rayon-controle);
+  border: 1px solid var(--arete-champ);
+  background: var(--fond-obsidienne);
+  color: var(--encre-titre);
+  font: inherit;
+}
+.champ input:focus-visible {
+  outline: 2px solid var(--accent-obsidienne);
+  outline-offset: 1px;
+}
+.champ input[aria-invalid="true"] {
+  border-color: var(--encre-titre);
+  border-width: 2px;
+}
+.champ__erreur {
+  font-size: var(--texte-second);
+  color: var(--encre-titre);
+}
+.champ__erreur::before {
+  content: "⚠ ";
+}
+.champ--piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.beta__envoi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-moyen) var(--espace-large);
+}
+.beta__mention {
+  font-size: var(--texte-second);
+  color: var(--encre-second);
+}
+.beta__etat:empty {
+  display: none;
+}
+.beta__etat,
+.beta__merci,
+.beta__echec {
+  color: var(--encre-titre);
+}
+/* Sans JS, le serveur renvoie vers #beta-merci ou #beta-erreur. */
+.beta__merci,
+.beta__echec {
+  display: none;
+}
+.beta__merci:target,
+.beta__echec:target {
+  display: block;
+}
+.beta__formulaire.est-envoye .champ,
+.beta__formulaire.est-envoye .beta__envoi {
+  display: none;
+}
+@media (forced-colors: active) {
+  .champ input {
+    border: 1px solid CanvasText;
+  }
+}
+.beta__deja {
+  padding-top: var(--espace-large);
+  border-top: 1px solid var(--arete-filet);
+  color: var(--encre-corps);
+}
+
 /* ------------------------------------- Page légale (confidentialite/) */
 .legal {
   max-width: calc(var(--largeur-lecture) + 2 * var(--gouttiere));

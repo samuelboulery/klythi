@@ -284,6 +284,53 @@ function initialiserDemos() {
   mqReduit.addEventListener("change", remonterTout);
 }
 
+/* Demande d'accès à la bêta Windows : envoi sans recharger la page. Sans
+   JS, le formulaire part quand même et le serveur renvoie vers un message. */
+function initialiserBeta() {
+  const form = document.querySelector(".beta__formulaire");
+  if (!form || !window.fetch) return;
+  const email = form.querySelector("#beta-email");
+  const erreur = form.querySelector("#beta-email-erreur");
+  const etat = form.querySelector("#beta-etat");
+  const bouton = form.querySelector("button[type=submit]");
+  const valide = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const marquer = (ok) => {
+    email.setAttribute("aria-invalid", ok ? "false" : "true");
+    erreur.hidden = ok;
+  };
+  email.addEventListener("blur", () => {
+    if (email.value.trim()) marquer(valide(email.value.trim()));
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const adresse = email.value.trim();
+    if (!valide(adresse)) {
+      marquer(false);
+      email.focus();
+      return;
+    }
+    marquer(true);
+    bouton.disabled = true;
+    etat.textContent = "Envoi…";
+    try {
+      const rep = await fetch(form.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams(new FormData(form)),
+      });
+      if (!rep.ok) throw new Error(String(rep.status));
+      form.classList.add("est-envoye");
+      etat.textContent = form.querySelector("#beta-merci").textContent;
+      etat.setAttribute("tabindex", "-1");
+      etat.focus();
+    } catch (err) {
+      console.warn("Demande d'accès non envoyée.", err);
+      etat.textContent = form.querySelector("#beta-erreur").textContent;
+      bouton.disabled = false;
+    }
+  });
+}
+
 initialiserNav();
 initialiserEntete();
 initialiserApparitions();
@@ -291,3 +338,4 @@ initialiserSectionCourante();
 initialiserSchema();
 initialiserCopie();
 initialiserDemos();
+initialiserBeta();
