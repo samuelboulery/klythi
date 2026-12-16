@@ -2,7 +2,8 @@ import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ColorTheme } from "@/bindings";
 import { appliquerTheme } from "@/lib/theme";
-import { cx, Legende } from "@/ui";
+import { ChoixLangue } from "@/app/ChoixLangue";
+import { cx, Groupe, Legende, Rangee } from "@/ui";
 import { Erreur } from "../BandeauErreur";
 import { useKlythi } from "../useKlythi";
 
@@ -34,7 +35,10 @@ const Miniature = ({ theme }: { theme: Exclude<ColorTheme, "systeme"> }) => (
   </span>
 );
 
-/** Appearance: the color theme of every window. Only colors change. */
+/**
+ * Language and appearance: the interface language, then the color theme of
+ * every window. Only colors change.
+ */
 export const Apparence = () => {
   const { t } = useTranslation("reglages");
   const { reglages, erreur, modifier } = useKlythi();
@@ -50,6 +54,14 @@ export const Apparence = () => {
   return (
     <>
       <Erreur erreur={erreur} />
+      <Groupe>
+        <Rangee
+          libelle={t("apparence.langue.libelle")}
+          aide={t("apparence.langue.aide")}
+        >
+          <ChoixLangue />
+        </Rangee>
+      </Groupe>
       <div
         role="radiogroup"
         aria-label={t("apparence.theme")}
