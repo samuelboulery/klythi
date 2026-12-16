@@ -21,7 +21,8 @@
   --color-ambre-repli: #e8a061;
   /* Icones.eclatComete: the glow of the comet on a sidebar icon. */
   --color-eclat-comete: #9db9ff;
-  /* The comet's own stroke: white on the dark themes, the accent on light ones. */
+  /* The comet's own stroke: white on every theme. On a light theme it runs
+     over the accent icon (5.4:1 or more), where the accent would vanish. */
   --color-trait-comete: #ffffff;
   /* Text set on a filled button. */
   --color-blanc: #ffffff;
@@ -728,7 +729,7 @@
   --color-accent-plein-survol: #2754c0;
   --color-ambre-repli: #a6560c;
   --color-eclat-comete: #2f62d9;
-  --color-trait-comete: #2f62d9;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #2f62d999;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
@@ -778,7 +779,7 @@
   --color-accent-plein-survol: #1c5e3f;
   --color-ambre-repli: #985008;
   --color-eclat-comete: #23704c;
-  --color-trait-comete: #23704c;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #23704c99;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
@@ -828,7 +829,7 @@
   --color-accent-plein-survol: #5534ae;
   --color-ambre-repli: #9c520c;
   --color-eclat-comete: #6440c8;
-  --color-trait-comete: #6440c8;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #6440c899;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
@@ -878,7 +879,7 @@
   --color-accent-plein-survol: #2550b2;
   --color-ambre-repli: #9c520c;
   --color-eclat-comete: #2c5bc8;
-  --color-trait-comete: #2c5bc8;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #2c5bc899;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
@@ -928,7 +929,7 @@
   --color-accent-plein-survol: #244eb4;
   --color-ambre-repli: #975008;
   --color-eclat-comete: #2a59cc;
-  --color-trait-comete: #2a59cc;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #2a59cc99;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
@@ -1026,7 +1027,7 @@
   --color-accent-plein-survol: #08338f;
   --color-ambre-repli: #7a4100;
   --color-eclat-comete: #0b3fb0;
-  --color-trait-comete: #0b3fb0;
+  --color-trait-comete: #ffffff;
   --color-surface-contour: #0b3fb099;
   --color-pouce-eteint: rgb(0 0 0 / 0.7);
   --color-voile: rgb(16 22 34 / 0.35);
