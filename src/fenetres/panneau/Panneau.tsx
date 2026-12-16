@@ -52,6 +52,9 @@ const ICONES_MODES: Record<string, Symbole> = {
   globe: "globe",
   wand: "wand.and.sparkles",
   text: "text.append",
+  append: "text.append",
+  doc: "doc.text",
+  people: "person.2",
 };
 
 const PREMIERE_PAGE = { search: null, trashed: false, cursor: null, limit: 1 };
@@ -300,7 +303,7 @@ export const Panneau = () => {
           aria-labelledby="panneau-mode"
         >
           <Legende id="panneau-mode">{t("panneau.mode")}</Legende>
-          {/* Past four modes the grid scrolls: the window is fixed and the footer must stay in it. */}
+          {/* Past six modes the grid scrolls: the window is fixed and the footer must stay in it. */}
           <div className="grid max-h-[124px] grid-cols-2 gap-petit overflow-y-auto">
             {modes.map((m) => {
               const choisi = m.id === actifId;

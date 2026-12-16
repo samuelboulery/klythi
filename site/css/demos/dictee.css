@@ -477,6 +477,9 @@
 .d-dictee-note__titre:not(:first-child) {
   margin-top: var(--espace-moyen);
 }
+.d-dictee-courriel + .d-dictee-courriel {
+  margin-top: var(--espace-serre);
+}
 .d-dictee-note__liste {
   margin: var(--espace-serre) 0 0;
   padding-left: 1.25em;

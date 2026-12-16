@@ -27,6 +27,12 @@ const mode = (n: number, extra: Partial<Mode>): Mode => ({
 
 let modes: Mode[] = [
   mode(1, { name: "Voix brute" }),
+  mode(5, {
+    name: "Nettoyage",
+    icon: "wand",
+    tint: "teal",
+    processing: "cleanup",
+  }),
   mode(2, {
     name: "Message",
     icon: "message",
@@ -43,7 +49,13 @@ let modes: Mode[] = [
     shortcut: "ctrl+alt+m",
   }),
   mode(4, { name: "Note", icon: "note", tint: "orange", processing: "note" }),
-  mode(5, {
+  mode(6, {
+    name: "Consigne",
+    icon: "append",
+    tint: "purple",
+    processing: "instruction",
+  }),
+  mode(7, {
     name: "Compte rendu",
     icon: "list",
     tint: "green",

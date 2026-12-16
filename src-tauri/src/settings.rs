@@ -613,7 +613,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 3;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 4;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -1406,6 +1406,14 @@ fn apply_settings_migrations(
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
+    if stored_schema_version < 4 {
+        // Klythi now ships Nettoyage and Consigne. Give them once to people
+        // whose modes were saved before; a mode they deleted afterwards
+        // stays deleted.
+        crate::api::modes::add_shipped_modes(&mut settings.klythi.modes);
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
 
     // The generic GPU choice was removed in favor of Auto or an exact device.
     // Normalize settings created by builds that exposed that short-lived option.
@@ -2102,6 +2110,44 @@ mod tests {
         assert_eq!(
             settings.settings_schema_version,
             CURRENT_SETTINGS_SCHEMA_VERSION
+        );
+    }
+
+    #[test]
+    fn modes_saved_before_v4_get_nettoyage_and_consigne_once() {
+        let raw = serde_json::json!({
+            "settings_schema_version": 3,
+            "klythi": { "modes": [
+                { "id": "00000001-0000-4000-8000-000000000000", "name": "Voix brute" },
+                { "id": "00000002-0000-4000-8000-000000000000", "name": "Message", "processing": "message" }
+            ] }
+        });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        assert!(apply_settings_migrations(&mut settings, &raw));
+        let names: Vec<&str> = settings
+            .klythi
+            .modes
+            .iter()
+            .map(|m| m.name.as_str())
+            .collect();
+        assert_eq!(names, ["Voix brute", "Nettoyage", "Message", "Consigne"]);
+        assert_eq!(
+            settings.settings_schema_version,
+            CURRENT_SETTINGS_SCHEMA_VERSION
+        );
+
+        let raw = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "klythi": { "modes": [
+                { "id": "00000001-0000-4000-8000-000000000000", "name": "Voix brute" }
+            ] }
+        });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        apply_settings_migrations(&mut settings, &raw);
+        assert_eq!(
+            settings.klythi.modes.len(),
+            1,
+            "a mode deleted since stays deleted"
         );
     }
 
