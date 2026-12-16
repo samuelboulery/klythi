@@ -78,7 +78,7 @@ pub enum ModeProcessing {
 /// One dictation mode.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct Mode {
-    /// A UUID. The four shipped modes keep fixed ids (`default_modes`).
+    /// A UUID. The shipped modes keep fixed ids (`default_modes`).
     pub id: String,
     pub name: String,
     /// Icon key, one of the interface's icon set (`mic`, `message`, `mail`,
@@ -135,10 +135,56 @@ pub fn default_modes() -> Vec<Mode> {
     };
     vec![
         mode(1, "Voix brute", "mic", "gray", ModeProcessing::Raw),
+        mode(5, "Nettoyage", "wand", "teal", ModeProcessing::Cleanup),
         mode(2, "Message", "message", "blue", ModeProcessing::Message),
         mode(3, "Courriel", "mail", "indigo", ModeProcessing::Email),
         mode(4, "Note", "note", "orange", ModeProcessing::Note),
+        mode(
+            6,
+            "Consigne",
+            "append",
+            "purple",
+            ModeProcessing::Instruction,
+        ),
     ]
+}
+
+/// Ids of the shipped modes that came after the first four, with where each
+/// goes in a list saved before them: right after the first mode, or at the
+/// end.
+const ADDED_MODES: [(&str, bool); 2] = [
+    ("00000005-0000-4000-8000-000000000000", true),
+    ("00000006-0000-4000-8000-000000000000", false),
+];
+
+/// Gives a list saved before Nettoyage and Consigne were shipped these two
+/// modes, once (`settings::apply_settings_migrations`). A mode is skipped
+/// when its id is already there, when the user already has a mode with the
+/// same processing, or when the list is full. Returns whether it changed.
+pub fn add_shipped_modes(modes: &mut Vec<Mode>) -> bool {
+    if modes.is_empty() {
+        return false;
+    }
+    let shipped = default_modes();
+    let mut changed = false;
+    for (id, after_first) in ADDED_MODES {
+        let Some(mode) = shipped.iter().find(|m| m.id == id) else {
+            continue;
+        };
+        let present = modes
+            .iter()
+            .any(|m| same_id(&m.id, id) || m.processing == mode.processing);
+        if present || modes.len() >= MAX_MODES {
+            continue;
+        }
+        if after_first {
+            modes.insert(1, mode.clone());
+        } else {
+            modes.push(mode.clone());
+        }
+        changed = true;
+    }
+    changed
 }
 
 /// A mode to create: everything but its id.
@@ -682,13 +728,13 @@ mod tests {
     #[test]
     fn a_shortcut_taken_under_another_spelling_is_refused() {
         let mut modes = list();
-        modes.modes[1].shortcut = Some("Option+M".into());
+        modes.modes[2].shortcut = Some("Option+M".into());
         assert_eq!(
             code(modes.check(&["alt+m".into()])),
             Some(ApiErrorCode::InvalidInput)
         );
-        modes.modes[1].shortcut = Some("cmd+shift+1".into());
-        modes.modes[2].shortcut = Some("shift+super+1".into());
+        modes.modes[2].shortcut = Some("cmd+shift+1".into());
+        modes.modes[3].shortcut = Some("shift+super+1".into());
         let e = modes.check(&[]).unwrap_err();
         assert!(e.message.contains("Courriel"), "{}", e.message);
     }
@@ -696,7 +742,7 @@ mod tests {
     #[test]
     fn only_new_shortcuts_are_checked_against_the_keyboard_backend() {
         let mut before = list();
-        before.modes[1].shortcut = Some("old+bad".into());
+        before.modes[2].shortcut = Some("old+bad".into());
         let refuse_bad = |keys: &str| {
             if keys.contains("bad") {
                 Err("not a key".to_string())
@@ -706,11 +752,11 @@ mod tests {
         };
         let mut after = before.clone();
         assert!(check_new_shortcuts(&before, &after, refuse_bad).is_ok());
-        after.modes[2].shortcut = Some("new+bad".into());
+        after.modes[3].shortcut = Some("new+bad".into());
         let e = check_new_shortcuts(&before, &after, refuse_bad).unwrap_err();
         assert_eq!(e.code, ApiErrorCode::InvalidInput);
         assert!(e.message.contains("Courriel") && e.message.contains("not a key"));
-        after.modes[2].shortcut = Some("ctrl+alt+3".into());
+        after.modes[3].shortcut = Some("ctrl+alt+3".into());
         assert!(check_new_shortcuts(&before, &after, refuse_bad).is_ok());
     }
 
@@ -744,7 +790,7 @@ mod tests {
         let mut ids: Vec<String> = modes.modes.iter().map(|m| m.id.clone()).collect();
         ids.reverse();
         modes.reorder(&ids).unwrap();
-        assert_eq!(modes.modes[0].name, "Note");
+        assert_eq!(modes.modes[0].name, "Consigne");
         let twice = vec![ids[0].clone(); ids.len()];
         assert_eq!(
             code(modes.reorder(&twice)),
@@ -764,8 +810,8 @@ mod tests {
         let mut modes = list();
         // No active mode: the first, as `Modes.suivant` does.
         assert_eq!(modes.next().unwrap().name, "Voix brute");
-        assert_eq!(modes.next().unwrap().name, "Message");
-        let last = modes.modes[3].id.clone();
+        assert_eq!(modes.next().unwrap().name, "Nettoyage");
+        let last = modes.modes[5].id.clone();
         modes.set_active(&last).unwrap();
         assert_eq!(modes.next().unwrap().name, "Voix brute");
     }
@@ -773,8 +819,8 @@ mod tests {
     #[test]
     fn a_mode_by_app_wins_over_the_active_one() {
         let mut modes = default_modes();
-        modes[2].apps = vec!["outlook.exe".into()];
-        let active = Some(modes[1].id.as_str());
+        modes[3].apps = vec!["outlook.exe".into()];
+        let active = Some(modes[2].id.as_str());
         assert_eq!(
             resolve(&modes, active, Some("OUTLOOK.EXE")).unwrap().name,
             "Courriel"
@@ -790,8 +836,61 @@ mod tests {
     #[test]
     fn the_shipped_modes_keep_the_ids_of_the_mac() {
         let modes = default_modes();
-        assert_eq!(modes.len(), 4);
-        assert_eq!(modes[0].id, "00000001-0000-4000-8000-000000000000");
+        let ids: Vec<&str> = modes.iter().map(|m| &m.id[..8]).collect();
+        assert_eq!(
+            ids,
+            ["00000001", "00000005", "00000002", "00000003", "00000004", "00000006"]
+        );
         assert_eq!(modes[0].processing, ModeProcessing::Raw);
+        assert_eq!(modes[1].processing, ModeProcessing::Cleanup);
+        assert_eq!(modes[5].processing, ModeProcessing::Instruction);
+        assert!(list().check(&[]).is_ok());
+    }
+
+    #[test]
+    fn a_list_saved_before_nettoyage_and_consigne_gets_them_once() {
+        let mut modes: Vec<Mode> = default_modes()
+            .into_iter()
+            .filter(|m| !ADDED_MODES.iter().any(|(id, _)| *id == m.id))
+            .collect();
+        assert_eq!(modes.len(), 4);
+        assert!(add_shipped_modes(&mut modes));
+        let names: Vec<&str> = modes.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "Voix brute",
+                "Nettoyage",
+                "Message",
+                "Courriel",
+                "Note",
+                "Consigne"
+            ]
+        );
+        assert!(!add_shipped_modes(&mut modes), "second run changes nothing");
+    }
+
+    #[test]
+    fn a_mode_of_the_same_processing_or_a_full_list_is_left_alone() {
+        let mut own = default_modes()[0].clone();
+        own.id = Uuid::new_v4().to_string();
+        own.name = "Propre".into();
+        own.processing = ModeProcessing::Cleanup;
+        let mut modes = vec![own];
+        assert!(add_shipped_modes(&mut modes));
+        let names: Vec<&str> = modes.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["Propre", "Consigne"]);
+
+        let mut full: Vec<Mode> = (0..MAX_MODES)
+            .map(|_| Mode {
+                id: Uuid::new_v4().to_string(),
+                ..default_modes()[0].clone()
+            })
+            .collect();
+        assert!(!add_shipped_modes(&mut full));
+        assert!(
+            !add_shipped_modes(&mut Vec::new()),
+            "empty: the defaults apply"
+        );
     }
 }

@@ -226,7 +226,7 @@ mod tests {
             serde_json::from_str(r#"{"meeting":{"detect_calls":true}}"#).unwrap();
         assert!(settings.meeting.detect_calls);
         assert!(settings.meeting.process_after_stop && settings.meeting.recognize_voices);
-        assert_eq!(settings.modes.len(), 4);
+        assert_eq!(settings.modes.len(), 6);
         assert_eq!(settings.dictation.trash_days, 30);
         assert_eq!(settings.text_model.ollama_url, "http://127.0.0.1:11434");
         assert_eq!(settings.files.auto_export_formats, vec![ExportFormat::Txt]);

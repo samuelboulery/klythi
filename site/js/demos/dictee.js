@@ -1,4 +1,4 @@
-// Démo « dictee » : maintenir pour dicter, quatre modes, consigne sur la
+// Démo « dictee » : maintenir pour dicter, six modes, consigne sur la
 // sélection, historique. Aucun micro, aucun son : la reconnaissance est
 // simulée, les textes viennent de atelier/COPY.md.
 //
@@ -17,35 +17,82 @@ const CLOCHE = [
 ];
 const NB = " ";
 
+/* Les six modes livrés avec l'app, dans son ordre, avec ses noms, ses
+   teintes et ses icônes (src/ui/icones/traces.ts, carré de 24). */
 const MODES = [
   {
     id: "brut",
-    nom: "Texte brut",
+    nom: "Voix brute",
     teinte: "var(--teinte-gray)",
     aide: "Le texte reconnu est collé tel quel, sans passer par le modèle de texte. Le plus rapide.",
-    icone: "M3 4h10v1.5H3zM3 7.25h10v1.5H3zM3 10.5h6v1.5H3z",
+    icone: {
+      traits: [
+        "M9.2 5.8A2.8 2.8 0 0 1 12 3A2.8 2.8 0 0 1 14.8 5.8V10.6A2.8 2.8 0 0 1 12 13.4A2.8 2.8 0 0 1 9.2 10.6Z",
+        "M6 11.4a6 6 0 0 0 12 0",
+        "M12 17.4V20.6",
+      ],
+    },
   },
   {
     id: "nettoyage",
     nom: "Nettoyage",
-    teinte: "var(--teinte-blue)",
+    teinte: "var(--teinte-teal)",
     aide: "Ponctuation et majuscules remises, hésitations et répétitions retirées. Les mots restent les vôtres.",
-    icone: "M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z",
+    icone: {
+      traits: ["M5.2 18.8 14.4 9.6", "M6.3 16.2 7.8 17.7"],
+      pleins: [
+        "M18.6 2.4Q19.26 4.74 21.6 5.4Q19.26 6.06 18.6 8.4Q17.94 6.06 15.6 5.4Q17.94 4.74 18.6 2.4Z",
+        "M20.3 10.1Q20.72 11.58 22.2 12Q20.72 12.42 20.3 13.9Q19.88 12.42 18.4 12Q19.88 11.58 20.3 10.1Z",
+        "M4.8 4.5Q5.17 5.83 6.5 6.2Q5.17 6.57 4.8 7.9Q4.43 6.57 3.1 6.2Q4.43 5.83 4.8 4.5Z",
+      ],
+    },
+  },
+  {
+    id: "message",
+    nom: "Message",
+    teinte: "var(--teinte-blue)",
+    aide: "Message prêt à envoyer : phrases courtes, ton gardé.".replace(" :", NB + ":"),
+    icone: {
+      traits: [
+        "M4.2 10.6c0-3.5 3.5-6.2 7.8-6.2s7.8 2.7 7.8 6.2-3.5 6.2-7.8 6.2a10 10 0 0 1-2.4-0.3L5.2 19l0.9-3.1a5.9 5.9 0 0 1-1.9-5.3Z",
+      ],
+      pleins: ["M8.6 9.65A0.95 0.95 0 1 1 8.6 11.55A0.95 0.95 0 1 1 8.6 9.65Z", "M12 9.65A0.95 0.95 0 1 1 12 11.55A0.95 0.95 0 1 1 12 9.65Z", "M15.4 9.65A0.95 0.95 0 1 1 15.4 11.55A0.95 0.95 0 1 1 15.4 9.65Z"],
+    },
+  },
+  {
+    id: "courriel",
+    nom: "Courriel",
+    teinte: "var(--teinte-indigo)",
+    aide: "Courriel : formule d'appel, corps, formule de politesse.".replace(" :", NB + ":"),
+    icone: {
+      traits: [
+        "M5.4 5.6H18.6A2.2 2.2 0 0 1 20.8 7.8V16.2A2.2 2.2 0 0 1 18.6 18.4H5.4A2.2 2.2 0 0 1 3.2 16.2V7.8A2.2 2.2 0 0 1 5.4 5.6Z",
+        "M3.6 6.6 12 13.2l8.4-6.6",
+      ],
+    },
   },
   {
     id: "note",
     nom: "Note",
-    teinte: "var(--teinte-green)",
+    teinte: "var(--teinte-orange)",
     aide: "Note structurée : titres, puces, décisions et actions dégagées.".replace(" :", NB + ":"),
-    icone:
-      "M2.5 3.5h2v2h-2zM6.5 3.75h7v1.5h-7zM2.5 7h2v2h-2zM6.5 7.25h7v1.5h-7zM2.5 10.5h2v2h-2zM6.5 10.75h7v1.5h-7z",
+    icone: {
+      traits: [
+        "M6.6 3.4H17.4A2.2 2.2 0 0 1 19.6 5.6V18.4A2.2 2.2 0 0 1 17.4 20.6H6.6A2.2 2.2 0 0 1 4.4 18.4V5.6A2.2 2.2 0 0 1 6.6 3.4Z",
+        "M8 8.6H16",
+        "M8 12H16",
+        "M8 15.4H13",
+      ],
+    },
   },
   {
     id: "consigne",
-    nom: "Consigne sur la sélection",
+    nom: "Consigne",
     teinte: "var(--teinte-purple)",
     aide: `Sélectionnez un texte, dictez ce qu'il faut en faire («${NB}plus court${NB}», «${NB}en anglais${NB}»)${NB}: il est remplacé. Sans sélection, la dictée est collée telle quelle.`,
-    icone: "M2.5 3h11v7.5H7L4 13v-2.5H2.5z",
+    icone: {
+      traits: ["M4.6 6.4H19.4", "M4.6 11H19.4", "M4.6 15.6H14", "M17.4 13.8v3.6M15.6 15.6h3.6"],
+    },
   },
 ];
 
@@ -53,6 +100,12 @@ const PHRASES = [
   {
     brut: "euh salut Karim je voulais te dire que la maquette de la page d'accueil est prête enfin presque prête il me manque juste les photos de l'atelier tu peux euh tu peux me les envoyer avant jeudi midi",
     nettoyage: `Salut Karim, je voulais te dire que la maquette de la page d'accueil est presque prête. Il me manque juste les photos de l'atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    message: `Salut Karim, la maquette de la page d'accueil est presque prête. Il me manque juste les photos de l'atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    courriel: [
+      "Bonjour Karim,",
+      `La maquette de la page d'accueil est presque prête. Il me manque seulement les photos de l'atelier${NB}: pourrais-tu me les envoyer avant jeudi midi${NB}?`,
+      "Merci d'avance,",
+    ],
     note: [
       { titre: "Maquette de la page d'accueil" },
       { puce: "Presque prête" },
@@ -64,6 +117,8 @@ const PHRASES = [
   {
     brut: "et euh pense à prévenir Sophie pour la réunion de lundi",
     nettoyage: "Et pense à prévenir Sophie pour la réunion de lundi.",
+    message: "Pense à prévenir Sophie pour la réunion de lundi.",
+    courriel: ["Bonjour,", "Pense à prévenir Sophie pour la réunion de lundi.", "Bonne journée,"],
     note: [{ titre: "Action" }, { puce: "Prévenir Sophie pour la réunion de lundi" }],
   },
 ];
@@ -115,6 +170,33 @@ const icone = (d, classe, cote = 16) => {
   p.setAttribute("d", d);
   p.setAttribute("fill", "currentColor");
   svg.append(p);
+  return svg;
+};
+
+/* Une icône de l'app : traits de 1,6 et formes pleines, carré de 24. */
+const iconeApp = ({ traits = [], pleins = [] }, cote = 16) => {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(cote));
+  svg.setAttribute("height", String(cote));
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of traits) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "1.6");
+    p.setAttribute("stroke-linecap", "round");
+    p.setAttribute("stroke-linejoin", "round");
+    svg.append(p);
+  }
+  for (const d of pleins) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("fill", "currentColor");
+    svg.append(p);
+  }
   return svg;
 };
 
@@ -239,7 +321,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     const carre = el("span", "d-dictee-mode__icone");
     carre.style.setProperty("--d-dictee-teinte", m.teinte);
     carre.setAttribute("aria-hidden", "true");
-    carre.append(icone(m.icone, "", 14));
+    carre.append(iconeApp(m.icone, 14));
     ligne.append(entree, carre, el("span", "d-dictee-mode__nom", m.nom));
     groupeModes.append(ligne);
     radios.set(m.id, entree);
@@ -496,6 +578,17 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const rendreFinal = (cible, conteneur, anime) => {
     conteneur.textContent = "";
+    if (cible.paragraphes) {
+      cible.paragraphes.forEach((texte, rang) => {
+        const p = el("p", "d-dictee-texte d-dictee-courriel", texte);
+        if (anime) {
+          p.classList.add("d-dictee-entre");
+          p.style.setProperty("--rang", String(rang));
+        }
+        conteneur.append(p);
+      });
+      return;
+    }
     if (cible.lignes) {
       let liste = null;
       cible.lignes.forEach((l, rang) => {
@@ -531,6 +624,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     const P = PHRASES[ph];
     if (m === "note") return { lignes: P.note };
     if (m === "nettoyage") return { texte: P.nettoyage };
+    if (m === "message") return { texte: P.message };
+    if (m === "courriel") return { paragraphes: P.courriel };
     return { texte: P.brut };
   };
 
@@ -544,7 +639,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     }
     const p = conteneur.querySelector(".d-dictee-texte");
     const avant = PHRASES[phrase].brut.split(" ");
-    if (cible.lignes) {
+    if (cible.lignes || cible.paragraphes) {
       if (p) p.classList.add("d-dictee-part");
       plus("transfo", () => rendreFinal(cible, conteneur, true), 200);
       return;
@@ -710,7 +805,11 @@ export function mount(root, { reducedMotion = false } = {}) {
     } else {
       const cible = cibleDe(mode, phrase);
       transformer(cible, zoneDictee, true);
-      texteColle = cible.lignes ? cible.lignes.map((l) => l.titre || l.puce).join(" ") : cible.texte;
+      texteColle = cible.lignes
+        ? cible.lignes.map((l) => l.titre || l.puce).join(" ")
+        : cible.paragraphes
+          ? cible.paragraphes.join(" ")
+          : cible.texte;
       if (mode !== "brut") fin = `Texte collé dans ${APP}, mode ${nomMode()}.`;
       dicte = true;
     }

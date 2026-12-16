@@ -3433,7 +3433,7 @@ revision: number }
  */
 export type Mode = { 
 /**
- * A UUID. The four shipped modes keep fixed ids (`default_modes`).
+ * A UUID. The shipped modes keep fixed ids (`default_modes`).
  */
 id: string; name: string; 
 /**

@@ -90,7 +90,7 @@ every struct, defaults from the Mac):
 
 | Field | Default |
 | --- | --- |
-| `modes: Mode[]` | the four shipped modes (below) |
+| `modes: Mode[]` | the six shipped modes (below) |
 | `active_mode_id: string \| null` | null (first of the list) |
 | `dictation.next_mode_shortcut` | null |
 | `dictation.keep_history` | true |
@@ -158,9 +158,12 @@ untyped `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready`,
 `Mode { id, name, icon, tint, processing, instructions, apps, context, shortcut }`;
 `processing`: `raw`, `cleanup`, `message`, `email`, `note`, `custom`,
 `instruction` (the Mac's `brut`, `nettoyage`, `message`, `courriel`, `note`,
-`personnalise`, `consigne`). Shipped: `00000001...` "Voix brute" (raw),
-`00000002...` "Message", `00000003...` "Courriel", `00000004...` "Note", ids
-`0000000N-0000-4000-8000-000000000000` as on the Mac. Limits: 50 modes,
+`personnalise`, `consigne`). Shipped, in this order: `00000001...` "Voix
+brute" (raw), `00000005...` "Nettoyage" (cleanup), `00000002...` "Message",
+`00000003...` "Courriel", `00000004...` "Note", `00000006...` "Consigne"
+(instruction), ids `0000000N-0000-4000-8000-000000000000` (1 to 4 as on the
+Mac). Settings saved before schema 4 get Nettoyage (after the first mode) and
+Consigne (at the end) once, unless a mode of the same processing is there. Limits: 50 modes,
 2000 characters of instructions, 2000 per context piece, 20 s for the text
 model (then the raw text is pasted). Resolution at key press: the mode of the
 pressed mode shortcut, then the first mode whose `apps` holds

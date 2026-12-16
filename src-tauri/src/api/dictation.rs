@@ -890,7 +890,7 @@ mod tests {
         assert_eq!(state.mode_id.as_deref(), Some(modes[0].id.as_str()));
         assert_eq!(state.listening_since_ms, Some(42));
         assert_eq!((state.preview, state.audio_ms), (None, None));
-        assert_eq!(chip(Some(&modes[1])).as_deref(), Some("Message"));
+        assert_eq!(chip(Some(&modes[1])).as_deref(), Some("Nettoyage"));
     }
 
     #[test]

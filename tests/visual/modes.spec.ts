@@ -45,7 +45,7 @@ const reglesDA = async (page: Page) => {
 test("liste et éditeur du mode actif", async ({ page }) => {
   await ouvrir(page);
   const liste = page.getByRole("button", { name: /^Mode (?!actif$)/ });
-  await expect(liste).toHaveCount(5);
+  await expect(liste).toHaveCount(7);
   await expect(
     page.getByRole("button", { name: "Mode Voix brute, par défaut" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -138,7 +138,7 @@ test("ajouter, dupliquer, ordre, activer, supprimer", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /^Mode (?!actif$)/ }),
-  ).toHaveCount(6);
+  ).toHaveCount(8);
   await page.screenshot({
     path: `${DOSSIER}/modes-nouveau.png`,
     fullPage: true,
@@ -171,7 +171,7 @@ test("ajouter, dupliquer, ordre, activer, supprimer", async ({ page }) => {
   await dialogue.getByRole("button", { name: "Supprimer" }).click();
   await expect(
     page.getByRole("button", { name: /^Mode (?!actif$)/ }),
-  ).toHaveCount(6);
+  ).toHaveCount(8);
 });
 
 test("apps ouvertes : ajouter puis retirer", async ({ page }) => {
