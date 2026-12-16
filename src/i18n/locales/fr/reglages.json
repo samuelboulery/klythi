@@ -46,8 +46,8 @@
       "detail": "Durée, corbeille"
     },
     "apparence": {
-      "nom": "Apparence",
-      "detail": "Thème, contraste"
+      "nom": "Langue et apparence",
+      "detail": "Langue de l'interface, thème"
     },
     "avance": {
       "nom": "Avancé",
@@ -77,7 +77,7 @@
   },
   "dictee": {
     "langue": {
-      "titre": "Langue",
+      "titre": "Langue parlée",
       "langue": "Langue",
       "auto": "Détection automatique"
     },
@@ -297,6 +297,10 @@
     }
   },
   "apparence": {
+    "langue": {
+      "libelle": "Langue de l'interface",
+      "aide": "Fenêtres, menus et icône de la barre. La langue que vous dictez se règle dans Dictée."
+    },
     "theme": "Thème",
     "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA\u00a0; les deux thèmes à contraste élevé visent 7\u00a0:1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
     "familles": {

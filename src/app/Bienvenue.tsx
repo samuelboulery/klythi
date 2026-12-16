@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AudioLines, HardDrive } from "lucide-react";
 import { Bouton, Groupe, Icone } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
+import { ChoixLangue } from "./ChoixLangue";
 import { Fond } from "./Shell";
 
 const CLE = "klythi.bienvenue.vue";
@@ -80,9 +81,12 @@ export const Bienvenue = ({ onTerminer }: { onTerminer: () => void }) => {
       <main className="relative flex min-w-0 flex-1 overflow-y-auto pt-titre">
         <div className="m-auto flex w-full max-w-[560px] flex-col gap-page px-page py-bloc animate-ecran">
           <header className="flex flex-col gap-serre">
-            <p className="text-legende uppercase text-encre-faible">
-              {t("accueil.premier.legende")}
-            </p>
+            <div className="flex items-center justify-between gap-moyen">
+              <p className="text-legende uppercase text-encre-faible">
+                {t("accueil.premier.legende")}
+              </p>
+              <ChoixLangue largeur={120} />
+            </div>
             <h1 className="text-titre-page text-encre-titre">
               {t("accueil.premier.titre")}
             </h1>

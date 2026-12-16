@@ -1531,6 +1531,12 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
     // Refresh the tray menu with the new language
     tray::update_tray_menu(&app);
 
+    // Every window (HUD, small windows) follows, not only the one that asked.
+    let _ = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": "app_language", "value": language }),
+    );
+
     Ok(())
 }
 

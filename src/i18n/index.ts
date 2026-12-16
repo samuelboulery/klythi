@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { listen } from "@tauri-apps/api/event";
 import { locale } from "@tauri-apps/plugin-os";
 import { LANGUAGE_METADATA } from "./languages";
 import { commands } from "@/bindings";
@@ -111,6 +112,22 @@ export const syncLanguageFromSettings = async () => {
 
 // Run language sync on init
 syncLanguageFromSettings();
+
+/**
+ * Changes the interface language and keeps it: this window at once, then
+ * the settings, the tray and every other window (Rust's `settings-changed`).
+ */
+export const changerLangue = async (code: SupportedLanguageCode) => {
+  await i18n.changeLanguage(code);
+  const r = await commands.changeAppLanguageSetting(code);
+  if (r.status === "error") console.error("app_language refused:", r.error);
+};
+
+// Another window changed the language: this one follows.
+listen<{ setting?: string }>("settings-changed", (event) => {
+  if (event.payload?.setting === "app_language")
+    void syncLanguageFromSettings();
+}).catch((e) => console.warn("settings-changed listener failed:", e));
 
 // Listen for language changes to update HTML dir and lang attributes
 i18n.on("languageChanged", (lng) => {

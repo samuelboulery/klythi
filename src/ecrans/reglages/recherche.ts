@@ -72,7 +72,11 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "historique.corbeille",
     "historique.vider",
   ],
-  apparence: ["apparence.theme", "apparence.familles.contraste"],
+  apparence: [
+    "apparence.langue.libelle",
+    "apparence.theme",
+    "apparence.familles.contraste",
+  ],
   avance: ["avance.collage", "avance.acceleration.titre", "avance.icone"],
   apropos: [
     "apropos.version",

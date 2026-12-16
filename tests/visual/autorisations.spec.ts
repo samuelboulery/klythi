@@ -85,3 +85,18 @@ test("Windows, premier lancement : ce que klythi écoute et garde", async ({
     page.getByRole("heading", { name: "Bienvenue dans klythi" }),
   ).toHaveCount(0);
 });
+
+test("premier lancement : la langue se choisit avant de commencer", async ({
+  page,
+}) => {
+  await page.goto("/?bienvenue");
+  await page
+    .getByRole("combobox", { name: "Langue de l'interface" })
+    .selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: /^Welcome to Klythi/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Interface language" }),
+  ).toHaveValue("en");
+});

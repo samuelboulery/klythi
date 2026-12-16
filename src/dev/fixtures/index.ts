@@ -146,6 +146,12 @@ export const commandFixtures: CommandFixtures = {
     settings.filler_word_removal_enabled = args.enabled as boolean;
     return null;
   },
+  changeAppLanguageSetting: (args) => {
+    settings.app_language = args.language as string;
+    const payload = { setting: "app_language", value: settings.app_language };
+    setTimeout(() => void emit("settings-changed", payload), 0);
+    return null;
+  },
   changeShowWhatsNewOnUpdateSetting: (args) => {
     settings.show_whats_new_on_update = args.enabled as boolean;
     return null;

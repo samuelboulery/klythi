@@ -11,7 +11,7 @@ const SECTIONS = [
   "Fichiers",
   "Réunions",
   "Historique",
-  "Apparence",
+  "Langue et apparence",
   "Avancé",
   "À propos",
 ] as const;
@@ -160,7 +160,7 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
   await allerA(page, "Réglages");
   await page
     .getByRole("navigation", { name: "Sections des réglages" })
-    .getByRole("button", { name: /^Apparence/ })
+    .getByRole("button", { name: /^Langue et apparence/ })
     .click();
   await page.waitForTimeout(700);
   const html = page.locator("html");
@@ -179,5 +179,39 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
     });
     await verifierDA(page, "main");
   }
+  expect(erreurs).toEqual([]);
+});
+
+test("réglages : la langue de l'interface change tout de suite", async ({
+  page,
+}) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+  await ouvrirCoquille(page);
+  await allerA(page, "Réglages");
+  await page
+    .getByRole("navigation", { name: "Sections des réglages" })
+    .getByRole("button", { name: /^Langue et apparence/ })
+    .click();
+  await page.waitForTimeout(700);
+  const langue = page.getByRole("combobox", {
+    name: "Langue de l'interface",
+  });
+  await expect(langue).toHaveValue("fr");
+  await page.screenshot({ path: `${DOSSIER}/reglages-langue.png` });
+  await verifierDA(page, "main");
+
+  await langue.selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const english = page.getByRole("combobox", { name: "Interface language" });
+  await expect(english).toHaveValue("en");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Settings sections" })
+      .getByRole("button", { name: /^Language and appearance/ }),
+  ).toBeVisible();
+
+  await english.selectOption("fr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   expect(erreurs).toEqual([]);
 });
