@@ -708,7 +708,19 @@ impl MeetingManager {
         }
         let dir = self.recordings.join(id);
         if !dir.join(recovery::FILE_NAME).is_file() {
-            return Err(anyhow!("This recording has nothing left to transcribe"));
+            // Transcribed and saved already: only its summary failed.
+            let Some((project, title, template)) = self.summary_to_retry(id, &dir) else {
+                return Err(anyhow!("This recording has nothing left to transcribe"));
+            };
+            self.enqueue(
+                id.to_string(),
+                title,
+                Work::Summarize {
+                    id: project,
+                    template,
+                },
+            );
+            return Ok(());
         }
         let title = self
             .lock()
@@ -719,6 +731,28 @@ impl MeetingManager {
             .unwrap_or_default();
         self.enqueue(id.to_string(), title, Work::Process { dir, full: true });
         Ok(())
+    }
+
+    /// The meeting of the library a failed job was summarizing: the job's
+    /// own id for "Refaire le compte rendu", else the meeting recorded in
+    /// `dir`. With its title and the template to summarize it with.
+    fn summary_to_retry(&self, job: &str, dir: &Path) -> Option<(Uuid, String, Template)> {
+        let library = self.library();
+        let project = library.projects().iter().find(|project| {
+            Uuid::parse_str(job).is_ok_and(|id| id == project.id)
+                || project
+                    .source
+                    .as_deref()
+                    .is_some_and(|source| Path::new(source).starts_with(dir))
+        })?;
+        project.meeting.as_ref()?;
+        let template = project
+            .meeting
+            .as_ref()
+            .and_then(|meeting| Template::parse(&meeting.template))
+            .or_else(|| Template::parse(&get_settings(&self.app).meeting_template))
+            .unwrap_or(Template::Decisions);
+        Some((project.id, project.title.clone(), template))
     }
 
     /// Forgets a failed or waiting job. Its audio stays on disk; its note goes, so the
@@ -890,9 +924,14 @@ impl MeetingManager {
                 Err(e) => {
                     error!("Meeting job {id} failed: {e:#}");
                     let message = format!("{e:#}");
-                    let code = e
-                        .is::<NoTranscriptionModel>()
-                        .then_some(ApiErrorCode::NoTranscriptionModel);
+                    let code = if e.is::<NoTranscriptionModel>() {
+                        Some(ApiErrorCode::NoTranscriptionModel)
+                    } else {
+                        // The text model's, when the summary failed.
+                        e.chain()
+                            .find_map(|cause| cause.downcast_ref::<ApiError>())
+                            .map(|api| api.code)
+                    };
                     self.set_step(
                         &id,
                         MeetingStep::Failed {

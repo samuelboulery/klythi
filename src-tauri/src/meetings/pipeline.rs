@@ -15,6 +15,7 @@ use log::{info, warn};
 use tauri::AppHandle;
 
 use super::voices::{self, ToolWav, VoicePass};
+use crate::api::ApiError;
 use crate::audio_toolkit::read_wav_samples;
 use crate::managers::transcription::{ChunkControl, SpokenSpan, TranscriptionManager};
 use crate::settings::{get_settings, AppSettings};
@@ -219,9 +220,10 @@ fn known_terms(settings: &AppSettings) -> Vec<String> {
     terms
 }
 
-fn summary_error(error: SummaryError<String>) -> anyhow::Error {
+/// The model's own error stays an `ApiError`, so the job keeps its code.
+fn summary_error(error: SummaryError<ApiError>) -> anyhow::Error {
     match error {
-        SummaryError::Ask(message) => anyhow!(message),
+        SummaryError::Ask(error) => anyhow::Error::new(error),
         other => anyhow!(other.to_string()),
     }
 }
@@ -241,9 +243,7 @@ pub fn summarize(
         template,
         name_it,
         progress,
-        |instructions, text| {
-            crate::api::text_model::ask(app, instructions, text).map_err(|e| e.message)
-        },
+        |instructions, text| crate::api::text_model::ask(app, instructions, text),
     )
 }
 
@@ -254,7 +254,7 @@ fn summarize_with(
     template: Template,
     name_it: bool,
     mut progress: impl FnMut(usize, usize),
-    ask: impl Fn(&str, &str) -> Result<String, String>,
+    ask: impl Fn(&str, &str) -> Result<String, ApiError>,
 ) -> Result<()> {
     let limit = crate::api::text_model::input_limit(settings);
     let vocabulary = known_terms(settings);
@@ -387,7 +387,7 @@ mod tests {
         asked: &std::cell::RefCell<Vec<(String, String)>>,
         instructions: &str,
         text: &str,
-    ) -> Result<String, String> {
+    ) -> Result<String, ApiError> {
         crate::api::text_model::ask_with(settings, instructions, text, |i, t| {
             asked.borrow_mut().push((i.to_string(), t.to_string()));
             Ok(replies
@@ -396,7 +396,6 @@ mod tests {
                 .expect("one reply per request")
                 .to_string())
         })
-        .map_err(|e| e.message)
     }
 
     #[test]
@@ -478,11 +477,37 @@ mod tests {
                 crate::api::text_model::ask_with(&settings, instructions, text, |_, _| {
                     panic!("the local source is not chosen")
                 })
-                .map_err(|e| e.message)
             },
         );
         assert!(result.is_err());
         assert!(project.summary.is_none());
+    }
+
+    #[test]
+    fn a_stopped_text_engine_keeps_its_code_for_the_job() {
+        use crate::api::ApiErrorCode;
+        let settings = AppSettings::default();
+        let mut project = Project::new("Point", "fr", Utc::now());
+        project.segments = vec![Segment::new("Moi : On avance.", 0, 4)];
+        let error = summarize_with(
+            &settings,
+            &mut project,
+            Template::General,
+            false,
+            |_, _| {},
+            |_, _| {
+                Err(ApiError::new(
+                    ApiErrorCode::TextEngineFailed,
+                    "the text engine stopped while starting",
+                ))
+            },
+        )
+        .unwrap_err();
+        let code = error
+            .chain()
+            .find_map(|cause| cause.downcast_ref::<ApiError>())
+            .map(|api| api.code);
+        assert_eq!(code, Some(ApiErrorCode::TextEngineFailed));
     }
 
     #[test]

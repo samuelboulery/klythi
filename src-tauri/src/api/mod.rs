@@ -78,6 +78,9 @@ pub enum ApiErrorCode {
     MissingModel,
     /// A helper binary (`llama-server`, `klythi-voix`) is not in the bundle.
     MissingTool,
+    /// The bundled text engine (`llama-server`) stopped while starting or did
+    /// not answer. Its log (`text_engine_log`) says why.
+    TextEngineFailed,
     /// The system refused: microphone, accessibility, file access.
     PermissionDenied,
     /// The platform cannot do this (yet).

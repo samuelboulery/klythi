@@ -13,7 +13,8 @@
     "cancelled": "Opération annulée.",
     "io": "Lecture ou écriture impossible.",
     "network": "Le réseau ne répond pas.",
-    "internal": "Une erreur est survenue."
+    "internal": "Une erreur est survenue.",
+    "text_engine_failed": "Le moteur de texte n'a pas démarré."
   },
   "sommaire": {
     "nom": "Sections des réglages",

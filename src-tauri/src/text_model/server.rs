@@ -452,7 +452,7 @@ impl<H: Host> Supervisor<H> {
                 .spawn(&exe, &server_args(self.port, model), &layout.log_file())
                 .map_err(|e| {
                     ApiError::new(
-                        ApiErrorCode::Internal,
+                        ApiErrorCode::TextEngineFailed,
                         format!("the text engine could not start ({}): {e}", exe.display()),
                     )
                 })?;
@@ -481,7 +481,7 @@ impl<H: Host> Supervisor<H> {
                         continue;
                     }
                     return Err(ApiError::new(
-                        ApiErrorCode::Internal,
+                        ApiErrorCode::TextEngineFailed,
                         format!(
                             "the text engine stopped while starting (exit code {code:?}). {}",
                             log_tail(&layout.log_file())
@@ -498,7 +498,7 @@ impl<H: Host> Supervisor<H> {
                 Err(NotReady::TimedOut) => {
                     self.stop_locked(inner);
                     return Err(ApiError::new(
-                        ApiErrorCode::Internal,
+                        ApiErrorCode::TextEngineFailed,
                         format!(
                             "the text engine did not answer within {SERVER_START_TIMEOUT_SECS} s. {}",
                             log_tail(&layout.log_file())
@@ -508,7 +508,7 @@ impl<H: Host> Supervisor<H> {
             }
         }
         Err(ApiError::new(
-            ApiErrorCode::Internal,
+            ApiErrorCode::TextEngineFailed,
             "no text engine variant could start",
         ))
     }

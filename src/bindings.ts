@@ -1893,6 +1893,20 @@ async stopTextServer() : Promise<Result<null, ApiError>> {
 }
 },
 /**
+ * The end of the bundled text engine's log (`llama-server.log`), its last
+ * `LOG_LINES` lines, empty when there is none. Read by the app itself: in the
+ * Store package the file sits in a folder Windows redirects, which the user
+ * would not find at the path the app sees. The engine prints no meeting text.
+ */
+async textEngineLog() : Promise<Result<string, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("text_engine_log") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Sends one short fixed request to the chosen source and returns the answer
  * and the time it took. `NoTextModel`; `Network`; `Busy` when a job holds
  * the model.
@@ -2439,6 +2453,11 @@ export type ApiErrorCode =
  * A helper binary (`llama-server`, `klythi-voix`) is not in the bundle.
  */
 "missing_tool" | 
+/**
+ * The bundled text engine (`llama-server`) stopped while starting or did
+ * not answer. Its log (`text_engine_log`) says why.
+ */
+"text_engine_failed" | 
 /**
  * The system refused: microphone, accessibility, file access.
  */

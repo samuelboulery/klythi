@@ -43,6 +43,7 @@ export const CODES_CONNUS = [
   "no_text_model",
   "missing_model",
   "missing_tool",
+  "text_engine_failed",
   "busy",
   "not_found",
   "permission_denied",

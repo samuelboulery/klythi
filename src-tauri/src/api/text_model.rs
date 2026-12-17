@@ -545,6 +545,33 @@ pub async fn stop_text_server() -> ApiResult<()> {
     .await
 }
 
+/// Lines of the bundled text engine's log kept by `text_engine_log`.
+const LOG_LINES: usize = 40;
+
+/// The end of the bundled text engine's log (`llama-server.log`), its last
+/// `LOG_LINES` lines, empty when there is none. Read by the app itself: in the
+/// Store package the file sits in a folder Windows redirects, which the user
+/// would not find at the path the app sees. The engine prints no meeting text.
+#[tauri::command]
+#[specta::specta]
+pub async fn text_engine_log(app: AppHandle) -> ApiResult<String> {
+    blocking(move || {
+        let path = layout(&app)?.log_file();
+        match std::fs::read(&path) {
+            Ok(bytes) => Ok(last_lines(&String::from_utf8_lossy(&bytes), LOG_LINES)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+            Err(e) => Err(io_error("text engine log", e)),
+        }
+    })
+    .await
+}
+
+/// The last `count` lines of `text` that are not blank.
+fn last_lines(text: &str, count: usize) -> String {
+    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    lines[lines.len().saturating_sub(count)..].join("\n")
+}
+
 /// Sends one short fixed request to the chosen source and returns the answer
 /// and the time it took. `NoTextModel`; `Network`; `Busy` when a job holds
 /// the model.
@@ -645,6 +672,14 @@ fn apple_answer(instructions: &str, text: &str) -> ApiResult<String> {
 mod tests {
     use super::*;
     use klythi_core::text_models::VOICE_MODELS;
+
+    #[test]
+    fn the_log_keeps_its_last_lines_without_blanks() {
+        let log = "one\n\ntwo\nthree\n  \nfour\n";
+        assert_eq!(last_lines(log, 2), "three\nfour");
+        assert_eq!(last_lines(log, 10), "one\ntwo\nthree\nfour");
+        assert_eq!(last_lines("", 3), "");
+    }
 
     #[test]
     fn the_contract_catalogs_are_klythi_cores() {

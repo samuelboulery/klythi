@@ -49,6 +49,7 @@ const CODES: readonly ApiErrorCode[] = [
   "no_transcription_model",
   "missing_model",
   "missing_tool",
+  "text_engine_failed",
   "permission_denied",
   "unsupported",
   "cancelled",
