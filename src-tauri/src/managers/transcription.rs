@@ -1,7 +1,7 @@
 use crate::audio_toolkit::chunking;
 use crate::audio_toolkit::{
-    apply_custom_words, detect_output_language, normalize_transcription_output,
-    remove_filler_words, OutputLanguageEvidence,
+    detect_output_language, normalize_transcription_output, remove_filler_words,
+    OutputLanguageEvidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::engine_supervisor::{
@@ -21,6 +21,7 @@ use crate::settings::{
 };
 use anyhow::Result;
 use chunked::{ChunkSetup, ChunkedDecode};
+use klythi_core::vocabulary::{self, Term};
 use live::LiveSession;
 use log::{debug, error, info, warn};
 use policy::{batch_decode, live_decode, BatchDecode, ModelTraits};
@@ -1667,6 +1668,17 @@ fn vocabulary_for_model(supports_vocabulary: bool, custom_words: &[String]) -> V
     }
 }
 
+/// klythi: the custom words written back into a transcript the model never
+/// heard them for, by their French sound (`klythi_core::vocabulary`).
+fn correct_vocabulary(text: &str, custom_words: &[String]) -> String {
+    let terms: Vec<Term> = custom_words.iter().map(Term::new).collect();
+    let corrected = vocabulary::correct(text, &terms);
+    if !corrected.hits.is_empty() {
+        debug!("Vocabulary corrected {} term(s)", corrected.hits.len());
+    }
+    corrected.text
+}
+
 /// Whether `text` is the custom words read back instead of a transcript. A
 /// model that takes them as a prompt can answer audio with no speech in it by
 /// repeating the list, or the end of it, in order.
@@ -1806,11 +1818,7 @@ fn recognized_text(
         };
 
         let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {
-            apply_custom_words(
-                &raw,
-                &settings.custom_words,
-                settings.word_correction_threshold,
-            )
+            correct_vocabulary(&raw, &settings.custom_words)
         } else {
             raw
         };

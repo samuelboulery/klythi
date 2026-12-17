@@ -46,10 +46,6 @@
         "label": "Sound Theme",
         "description": "Choose a sound theme for recording start and stop feedback"
       },
-      "wordCorrectionThreshold": {
-        "title": "Word Correction Threshold",
-        "description": "Sensitivity for custom word corrections"
-      },
       "clamshellMicrophone": {
         "title": "Clamshell Microphone",
         "description": "Microphone to use when laptop lid is closed"
