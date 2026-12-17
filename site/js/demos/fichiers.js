@@ -1,6 +1,7 @@
 // Démo « fichiers » : un fichier déposé, transcrit sur l'ordinateur, puis
 // exporté. Aucun fichier n'est jamais lu : tout dépôt joue le scénario du
 // fichier d'exemple de atelier/COPY.md.
+import { iconeRubrique } from "./icones-app.js";
 
 const NB = " ";
 const nb = (s) =>
@@ -99,12 +100,6 @@ const svg = (chemin, taille = 16, vb = 16) => {
   return s;
 };
 const ICONES = {
-  dictees: '<path d="M8 2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0v-3a2 2 0 0 1 2-2Z M4.5 7.5a3.5 3.5 0 0 0 7 0 M8 11v2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  modes: '<path d="M3 4.5h10M3 8h10M3 11.5h10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="5" cy="11.5" r="1.4" fill="currentColor"/>',
-  transcriptions: '<path d="M4 2.5h5l3 3v8H4z M9 2.5v3h3 M6 8.5h4M6 11h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
-  reunions: '<circle cx="6" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="6.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0 M9.5 10.2a3 3 0 0 1 4 2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  reglages: '<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  modeles: '<path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z M2.5 5 8 8.2 13.5 5 M8 8.2v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
   depot: '<path d="M16 4v16 M9.5 13.5 16 20l6.5-6.5 M6 21v4.5A1.5 1.5 0 0 0 7.5 27h17a1.5 1.5 0 0 0 1.5-1.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   audio: '<path d="M4 2.5h5l3 3v8H4z M9 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.5 8.5v3M8 7.5v5M9.5 9v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
   coche: '<path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -174,7 +169,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       ["reglages", "Réglages"],
       ["modeles", "Modèles"],
     ].map(([id, l]) =>
-      el("span", { class: `d-fichiers-lat${id === "transcriptions" ? " est-active" : ""}` }, svg(ICONES[id]), el("span", { text: l })),
+      el("span", { class: `d-fichiers-lat${id === "transcriptions" ? " est-active" : ""}` }, iconeRubrique(id), el("span", { text: l })),
     ),
   );
 
