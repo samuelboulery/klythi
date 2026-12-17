@@ -13,39 +13,112 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Ce que la modification touche. main exige noyau, interface, app (macos)
+  # et app (windows) : ces jobs tournent donc toujours, mais sautent leurs
+  # étapes lourdes quand seuls le site, les notes de version ou la doc
+  # changent (un job sauté entier ne donnerait pas son nom au check de la
+  # matrice app, et la PR resterait en attente).
+  changements:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.tri.outputs.code }}
+      notes: ${{ steps.tri.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: tri
+        run: |
+          # Sur une PR, HEAD est le commit de fusion et HEAD^1 la base ; sur
+          # main, les PR arrivent en squash, un commit à la fois.
+          if ! fichiers=$(git diff --name-only HEAD^1 HEAD); then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "notes=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$fichiers"
+          # Fichiers sans effet sur l'app : le site, les notes de version et
+          # leur rendu généré (tsc le vérifie quand même dans interface si
+          # autre chose change), la documentation.
+          leger='^(site/|notes-version/|docs/|src/app/notesVersion\.gen\.ts$|[^/]*\.md$|LICENSE$)'
+          if printf '%s\n' "$fichiers" | grep -qvE "$leger"; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+          # site/nouveautes et notesVersion.gen.ts sont générés depuis
+          # notes-version/ : check:notes vérifie qu'ils sont à jour.
+          if printf '%s\n' "$fichiers" | grep -qE '^(site/|notes-version/|src/app/notesVersion\.gen\.ts$)'; then
+            echo "notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "notes=false" >> "$GITHUB_OUTPUT"
+          fi
+
   noyau:
+    needs: changements
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: crates/klythi-core
     steps:
       - uses: actions/checkout@v7
+        if: needs.changements.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: needs.changements.outputs.code == 'true'
         with:
           workspaces: crates/klythi-core
       - run: cargo fmt -- --check
+        if: needs.changements.outputs.code == 'true'
       - run: cargo clippy --all-targets -- -D warnings
+        if: needs.changements.outputs.code == 'true'
       - run: cargo test
+        if: needs.changements.outputs.code == 'true'
 
   interface:
+    needs: changements
     runs-on: ubuntu-latest
     steps:
+      # Site ou notes de version seuls : on vérifie juste que les pages
+      # générées suivent les notes (sans dépendances à installer).
       - uses: actions/checkout@v7
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
       - uses: pnpm/action-setup@v6
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
       - uses: actions/setup-node@v7
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
+        with:
+          node-version: 24
+      - run: pnpm check:notes
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
+
+      - uses: actions/checkout@v7
+        if: needs.changements.outputs.code == 'true'
+      - uses: pnpm/action-setup@v6
+        if: needs.changements.outputs.code == 'true'
+      - uses: actions/setup-node@v7
+        if: needs.changements.outputs.code == 'true'
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm exec tsc --noEmit
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm lint
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm check:da
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm check:translations
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm check:notes
+        if: needs.changements.outputs.code == 'true'
       - run: node scripts/fetch-sidecars.mjs --self-test
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm exec playwright install --with-deps chromium
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm test:ui
-      - if: failure()
+        if: needs.changements.outputs.code == 'true'
+      - if: failure() && needs.changements.outputs.code == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: captures
@@ -56,6 +129,7 @@ jobs:
   # Windows ou à macOS (code sous cfg) n'est vue que là.
   app:
     name: app (${{ matrix.os }})
+    needs: changements
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -70,35 +144,40 @@ jobs:
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
       - uses: actions/checkout@v7
+        if: needs.changements.outputs.code == 'true'
       - uses: pnpm/action-setup@v6
+        if: needs.changements.outputs.code == 'true'
       - uses: actions/setup-node@v7
+        if: needs.changements.outputs.code == 'true'
         with:
           node-version: 24
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
+        if: needs.changements.outputs.code == 'true'
         with:
           components: clippy, rustfmt
 
       # Chemins courts sous Windows (MSB3491, FTK1011), voir BUILD.md
       - name: Dossier cible court (Windows)
-        if: runner.os == 'Windows'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         shell: pwsh
         run: Add-Content $env:GITHUB_ENV "CARGO_TARGET_DIR=C:\t"
 
       - uses: Swatinem/rust-cache@v2
+        if: needs.changements.outputs.code == 'true'
         with:
           workspaces: src-tauri
           key: app-${{ matrix.os }}
 
       # Les mêmes prérequis que construire.yml pour Windows x64
       - name: Vulkan SDK (Windows)
-        if: runner.os == 'Windows'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         uses: humbletim/install-vulkan-sdk@v1.2
         with:
           version: 1.4.309.0
           cache: true
       - name: SPIRV-Headers (Windows)
-        if: runner.os == 'Windows'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -112,7 +191,7 @@ jobs:
       # être plus ancien : STATUS_ENTRYPOINT_NOT_FOUND). Windows cherche
       # d'abord à côté de l'exécutable : on les y copie.
       - name: Runtime VC++ embarqué (Windows)
-        if: runner.os == 'Windows'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -127,19 +206,23 @@ jobs:
 
       # generate_context! embarque ../dist : il doit exister à la compilation
       - run: pnpm install --frozen-lockfile
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm build
+        if: needs.changements.outputs.code == 'true'
 
       # pwsh et non bash : Git Bash met son link.exe devant celui de MSVC
       - name: Format
+        if: needs.changements.outputs.code == 'true'
         working-directory: src-tauri
         shell: pwsh
         run: cargo fmt -- --check
       - name: Clippy
+        if: needs.changements.outputs.code == 'true'
         working-directory: src-tauri
         shell: pwsh
         run: cargo clippy --locked -- -D warnings
       - name: Tests (Windows)
-        if: runner.os == 'Windows'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         working-directory: src-tauri
         shell: pwsh
         run: |
@@ -156,6 +239,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tests en échec" }
 
       - name: Tests (macOS)
-        if: runner.os == 'macOS'
+        if: needs.changements.outputs.code == 'true' && runner.os == 'macOS'
         working-directory: src-tauri
         run: cargo test --locked --lib
