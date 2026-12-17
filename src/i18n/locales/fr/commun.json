@@ -64,10 +64,13 @@
     "reglageRefuse": "Réglage refusé"
   },
   "nouveautes": {
-    "titre": "Nouveautés de Klythi",
+    "titre": "Nouveautés",
     "compris": "Compris",
-    "entrees": {
-      "1": "Klythi se met à jour tout seul\u00a0: quand une nouvelle version sort, il la propose dans Réglages, À propos, et l'installe en un clic. Vos réglages et vos données restent en place."
-    }
+    "voir": "Voir",
+    "image": "Image {{n}}",
+    "precedente": "Nouveauté précédente",
+    "suivante": "Nouveauté suivante",
+    "autres_one": "et {{count}} autre",
+    "autres_other": "et {{count}} autres"
   }
 }

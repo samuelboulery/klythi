@@ -1,18 +1,15 @@
 import { useEffect } from "react";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
+import { NOTES } from "./notesVersion.gen";
+import type { NoteVersion } from "./notesVersion";
 
 /**
- * What changed in Klythi, newest last. Add one entry per change worth
- * telling, with its text as `nouveautes.entrees.<id>` in `commun` (fr and en),
- * and a new `id`, one more than the last. Two or three short sentences at
- * most: the user reads it between two dictations.
+ * What changed in Klythi, one note per release, oldest first. Written in
+ * notes-version/<date>/ and turned into `notesVersion.gen.ts` by
+ * `node scripts/notes-version.mjs`, which also writes the site's page.
  */
-export const NOUVEAUTES: readonly {
-  id: number;
-  /** Shown only there; every system when absent. */
-  systemes?: readonly ("macos" | "windows")[];
-}[] = [{ id: 1, systemes: ["macos"] }];
+export const NOUVEAUTES = NOTES;
 
 /**
  * Where the user stopped reading, kept in Handy's
@@ -46,11 +43,10 @@ export const useNouveautes = () => {
     (n) =>
       n.id > depuis && (!n.systemes || n.systemes.some((s) => s === systeme)),
   )
-    .map((n) => n.id)
     .reverse()
     .slice(0, AU_PLUS);
   return {
-    entrees: settings && actif ? aLire : [],
+    entrees: settings && actif ? aLire : ([] as NoteVersion[]),
     lire: () =>
       void updateSetting("whats_new_last_seen_version", MARQUE + dernier()),
     revoir: () =>

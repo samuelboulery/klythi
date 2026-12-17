@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "fichier": "langue-themes.webp",
+      "fr": "Réglages, Langue et apparence : le choix de la langue et les dix thèmes.",
+      "en": "Settings, Language and appearance: the language menu and the ten themes."
+    },
+    {
+      "fichier": "premier-modele.webp",
+      "fr": "Premier lancement : trois modèles de transcription conseillés.",
+      "en": "First launch: three recommended transcription models."
+    }
+  ],
+  "fr": {
+    "titre": "Votre langue, vos couleurs",
+    "resume": "Klythi parle français ou anglais, au choix, et se décline en dix thèmes, sombres ou clairs. Au premier lancement, il propose un modèle de transcription avant d'ouvrir."
+  },
+  "en": {
+    "titre": "Your language, your colors",
+    "resume": "Klythi speaks French or English, your pick, and comes in ten themes, dark or light. On first launch, it offers a transcription model before opening."
+  }
+}
