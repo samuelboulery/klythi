@@ -432,7 +432,10 @@ export const Pastille = () => {
             />
           </>
         );
-      case "failed":
+      case "failed": {
+        // No transcription model: said in the app's words, and Models opened.
+        const sansModele = forme.code === "no_transcription_model";
+        const texte = sansModele ? t("pastille.sansModele") : forme.message;
         return (
           <>
             <span className="flex text-encre-titre" aria-hidden>
@@ -440,11 +443,25 @@ export const Pastille = () => {
             </span>
             <span
               className="max-w-[300px] truncate text-encre-titre"
-              title={forme.message}
+              title={texte}
             >
-              {forme.message}
+              {texte}
             </span>
-            {forme.openable && (
+            {sansModele && (
+              <BoutonPastille
+                titre={t("pastille.modeles")}
+                onClick={() =>
+                  faire(
+                    "open_main_window",
+                    commands.openMainWindow({
+                      screen: "models",
+                      project_id: null,
+                    }),
+                  )
+                }
+              />
+            )}
+            {!sansModele && forme.openable && (
               <BoutonPastille
                 titre={t("pastille.ouvrir")}
                 onClick={() =>
@@ -467,6 +484,7 @@ export const Pastille = () => {
             />
           </>
         );
+      }
     }
   };
 

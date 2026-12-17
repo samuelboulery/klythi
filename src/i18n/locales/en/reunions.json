@@ -53,7 +53,9 @@
     "titreChamp": "Title",
     "facultatif": "Optional",
     "sansMicro": "Without the microphone, the recording is kept as a transcription, not as a meeting.",
-    "confirmer": "Record"
+    "confirmer": "Record",
+    "sansModele": "No transcription model is installed: the meeting couldn't be transcribed.",
+    "ouvrirModeles": "Open Models"
   },
   "enCours": {
     "pause": "Pause",
@@ -76,7 +78,14 @@
     "transcription": "Transcribing the {{piste}} track",
     "voix": "Telling the voices apart",
     "compteRendu": "Writing the report ({{etape}} of {{total}})",
-    "echec": "{{titre}}: {{message}}"
+    "echec": "{{titre}}: {{message}}",
+    "sansModele": "{{titre}} is waiting for a transcription model. The audio is kept: install a model, then try again.",
+    "ouvrirModeles": "Open Models",
+    "abandon": {
+      "titre": "Give up “{{titre}}”?",
+      "texte": "The meeting leaves this list and won't be transcribed. Its audio stays in the recordings folder.",
+      "confirmer": "Give up"
+    }
   },
   "renommer": {
     "titre": "Rename the meeting",
@@ -183,6 +192,7 @@
     "permission_denied": "Access denied by the system.",
     "unsupported": "Not available on this system.",
     "io": "Cannot read or write.",
-    "invalid_input": "Value refused."
+    "invalid_input": "Value refused.",
+    "no_transcription_model": "No transcription model is installed."
   }
 }

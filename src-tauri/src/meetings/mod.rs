@@ -82,8 +82,12 @@ pub enum MeetingStep {
         step: u32,
         total: u32,
     },
+    /// `code`: klythi, what the interface can say in its own words
+    /// (`no_transcription_model`: the audio waits for a model); `message`
+    /// is English, for the log, otherwise shown.
     Failed {
         message: String,
+        code: Option<ApiErrorCode>,
     },
 }
 
@@ -153,8 +157,34 @@ pub struct LiveView {
 /// How a job ended, for the pastille (`EtatApp.finReunion`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum JobOutcome {
-    Ready { meeting_id: String, title: String },
-    Failed { message: String },
+    Ready {
+        meeting_id: String,
+        title: String,
+    },
+    Failed {
+        message: String,
+        code: Option<ApiErrorCode>,
+    },
+}
+
+/// A recording was to be transcribed with no transcription model chosen or
+/// on disk. Its audio stays; "Réessayer" goes on once one is downloaded.
+#[derive(Debug)]
+struct NoTranscriptionModel;
+
+impl std::fmt::Display for NoTranscriptionModel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("No transcription model is chosen")
+    }
+}
+
+impl std::error::Error for NoTranscriptionModel {}
+
+fn no_transcription_model() -> ApiError {
+    ApiError::new(
+        ApiErrorCode::NoTranscriptionModel,
+        NoTranscriptionModel.to_string(),
+    )
 }
 
 enum Work {
@@ -357,9 +387,15 @@ impl MeetingManager {
     /// Starts recording. The recovery note is written at once, so a crash
     /// leaves a meeting the next launch transcribes. Refused while one
     /// records or a stopped one waits to be transcribed (the Mac's
-    /// `accepterReunion`: "rien n'est écrasé").
+    /// `accepterReunion`: "rien n'est écrasé"), and without a transcription
+    /// model (`NoTranscriptionModel`).
     pub fn start_meeting(self: &Arc<Self>, request: StartRequest) -> ApiResult<()> {
         self.check_free()?;
+        // Recorded without a model, a meeting fails at the end, after the
+        // fact: said before anything is recorded.
+        if !crate::managers::model::transcription_model_present(&self.app) {
+            return Err(no_transcription_model());
+        }
         let device = get_settings(&self.app).selected_microphone;
         let (recording, missing) = Recording::start(&self.recordings, device, request.microphone)
             .map_err(|e| {
@@ -806,7 +842,10 @@ impl MeetingManager {
             inner.jobs.push(MeetingJob {
                 id,
                 title,
-                step: MeetingStep::Failed { message },
+                step: MeetingStep::Failed {
+                    message,
+                    code: None,
+                },
             });
         }
         self.emit();
@@ -851,13 +890,17 @@ impl MeetingManager {
                 Err(e) => {
                     error!("Meeting job {id} failed: {e:#}");
                     let message = format!("{e:#}");
+                    let code = e
+                        .is::<NoTranscriptionModel>()
+                        .then_some(ApiErrorCode::NoTranscriptionModel);
                     self.set_step(
                         &id,
                         MeetingStep::Failed {
                             message: message.clone(),
+                            code,
                         },
                     );
-                    live::on_job_done(&self.app, &id, JobOutcome::Failed { message });
+                    live::on_job_done(&self.app, &id, JobOutcome::Failed { message, code });
                 }
             }
         }
@@ -867,6 +910,9 @@ impl MeetingManager {
     /// recorded with the microphone, a transcription otherwise. With `full`,
     /// a meeting then gets its summary (and its title).
     fn process(&self, job: &str, dir: &Path, full: bool) -> Result<JobOutcome> {
+        if !crate::managers::model::transcription_model_present(&self.app) {
+            return Err(NoTranscriptionModel.into());
+        }
         let started = Instant::now();
         let found = recovery::read_all(&self.recordings)
             .map_err(|e| anyhow!("{e}"))?

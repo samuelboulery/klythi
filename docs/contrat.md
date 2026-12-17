@@ -233,7 +233,7 @@ clicked). `CALL_APPS` and `BROWSERS`: Windows executables.
 
 | Command | Does | Errors | Emits | Called from |
 | --- | --- | --- | --- | --- |
-| `start_meeting(request: MeetingStart)` | `{ title, app, microphone }`; `app`: that app's sound only (process loopback), null: whole system; no microphone: saved as a transcription | `busy`, `permission_denied`, `io` | `MeetingsState`, `PastilleState` | Meetings, panneau |
+| `start_meeting(request: MeetingStart)` | `{ title, app, microphone }`; `app`: that app's sound only (process loopback), null: whole system; no microphone: saved as a transcription. Refused before anything is recorded without a transcription model chosen and on disk | `busy`, `permission_denied`, `io`, `no_transcription_model` | `MeetingsState`, `PastilleState` | Meetings, panneau |
 | `pause_meeting_recording()` | stops writing, clock stops | `invalid_input` | `MeetingsState`, `PastilleState` | pastille, Meetings |
 | `resume_meeting_recording()` | | `invalid_input` | same | pastille, Meetings |
 | `add_meeting_marker() -> NotebookLine` | favorite at that point | `invalid_input` (none, or paused) | `NotebookChanged`, `PastilleState` | pastille, carnet, shortcut |
@@ -253,7 +253,9 @@ Events:
   `ending { app_name, seconds_left }`, `paused`, `marker { position }`,
   `silent { track }`, `preparing { step: MeetingStep }`,
   `ready { meeting_id, title }`, `to_transcribe { job_id }`,
-  `failed { message, openable }`. Precedence while recording: ending, paused,
+  `failed { message, openable, code }` (`code`: an `ApiErrorCode` or null;
+  `no_transcription_model` is said in the app's words and leads to Models).
+  Precedence while recording: ending, paused,
   marker, silent, starting, recording.
 - `NotebookChanged { lines: { id, position_ms, text | null }[] }`, null text is
   a marker.
@@ -266,7 +268,11 @@ Kept (`meetings::commands`): `get_meetings_state`, `stop_meeting_recording`,
 `retry_meeting_job`, `dismiss_meeting_job`, `open_meeting_recordings_folder`,
 and `MeetingsState { recording, jobs, revision }`. The contract adds
 `RecordingStatus.paused` and `MeetingStep` `pending`,
-`separating_voices { percent }` (already in `meetings/mod.rs`, unused).
+`separating_voices { percent }` (already in `meetings/mod.rs`, unused), and
+`code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode` or null.
+`no_transcription_model` when the recording was to be transcribed with no
+model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
+`dismiss_meeting_job` drops the job and its recovery note, not its audio.
 To retire: `start_meeting_recording(title)`.
 
 Seams (`platform/`, not commands): `mic_users()`, `foreground_app()`,

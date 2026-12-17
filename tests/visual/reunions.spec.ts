@@ -172,8 +172,51 @@ test("traitement en cours : progression, reprise, échec", async ({ page }) => {
   await expect(page.getByRole("alert").first()).toContainText(
     "Débrief : The text model did not answer",
   );
+  // No model: said in the app's words, with the way to Models; the raw
+  // English never shows.
+  const sansModele = page
+    .getByRole("alert")
+    .filter({ hasText: "attend un modèle de transcription" });
+  await expect(sansModele).toContainText("L'audio est conservé");
+  await expect(page.getByText("No transcription model")).toHaveCount(0);
   await page.screenshot({ path: `${DOSSIER}/reunions-traitement.png` });
   await reglesDA(page);
+  // Giving up is asked first.
+  await sansModele.getByRole("button", { name: "Abandonner" }).click();
+  const dialogue = page.getByRole("dialog", { name: /Abandonner/ });
+  await expect(dialogue).toContainText("ne sera pas transcrite");
+  await page.screenshot({ path: `${DOSSIER}/reunions-abandonner.png` });
+  await dialogue.getByRole("button", { name: "Annuler" }).click();
+  await expect(dialogue).toBeHidden();
+  await sansModele.getByRole("button", { name: "Ouvrir Modèles" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Modèles" }),
+  ).toBeVisible();
+});
+
+test("sans modèle de transcription, rien ne s'enregistre", async ({ page }) => {
+  await ouvrir(page, "sanstranscription");
+  await page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: "Enregistrer une réunion" })
+    .click();
+  const dialogue = page.getByRole("dialog", {
+    name: "Enregistrer une réunion",
+  });
+  await expect(
+    dialogue.getByText("Aucun modèle de transcription n'est installé", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    dialogue.getByRole("button", { name: "Enregistrer", exact: true }),
+  ).toBeDisabled();
+  await page.screenshot({ path: `${DOSSIER}/reunions-sans-transcription.png` });
+  await dialogue.getByRole("button", { name: "Ouvrir Modèles" }).click();
+  await expect(dialogue).toBeHidden();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Modèles" }),
+  ).toBeVisible();
 });
 
 test("démarrer un enregistrement : source, micro, titre", async ({ page }) => {

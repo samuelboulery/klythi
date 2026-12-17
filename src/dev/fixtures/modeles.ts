@@ -92,11 +92,15 @@ export const modelesSimules = (): ModelInfo[] => [
 export const MODELE_COURANT = "canary-1b-v2";
 
 /**
- * `get_engine_state`: no model at a first launch (`?accueil`), a load that
- * failed under `?moteur=echec`, otherwise ready with the current model.
+ * `get_engine_state`: no model at a first launch (`?accueil`) or under
+ * `?reunions=sanstranscription`, a load that failed under `?moteur=echec`,
+ * otherwise ready with the current model.
  */
 export const engineState = (): EngineState => {
-  if (premierLancement())
+  if (
+    premierLancement() ||
+    location.search.includes("reunions=sanstranscription")
+  )
     return { status: { state: "missing" }, model_name: null };
   if (location.search.includes("moteur=echec")) {
     return {

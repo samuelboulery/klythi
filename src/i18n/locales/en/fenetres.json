@@ -69,7 +69,9 @@
     "fermerCarnetAide": "Close the notebook ({{raccourci}})",
     "pause": "Pause",
     "reprendre": "Resume",
-    "deplier": "Unfold the bar"
+    "deplier": "Unfold the bar",
+    "sansModele": "No transcription model",
+    "modeles": "Models"
   },
   "carnet": {
     "nom": "Meeting notebook",

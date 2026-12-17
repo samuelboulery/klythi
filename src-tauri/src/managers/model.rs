@@ -273,6 +273,17 @@ impl ModelDescriptor {
     }
 }
 
+/// klythi: a transcription model is chosen and its files are on disk, loaded
+/// or not (an idle engine has none loaded, which is not "no model"). What a
+/// meeting or a file needs before it is recorded or queued.
+pub fn transcription_model_present(app: &AppHandle) -> bool {
+    let selected = get_settings(app).selected_model;
+    !selected.is_empty()
+        && app
+            .try_state::<Arc<ModelManager>>()
+            .is_some_and(|m| m.get_model_path(&selected).is_ok())
+}
+
 /// Resolve the user's persisted language *intent* (`"auto"` or a language code)
 /// into the language a given model will actually use.
 ///

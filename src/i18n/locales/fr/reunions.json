@@ -53,7 +53,9 @@
     "titreChamp": "Titre",
     "facultatif": "Facultatif",
     "sansMicro": "Sans le micro, l'enregistrement est gardé comme une transcription, pas comme une réunion.",
-    "confirmer": "Enregistrer"
+    "confirmer": "Enregistrer",
+    "sansModele": "Aucun modèle de transcription n'est installé\u00a0: la réunion ne pourrait pas être transcrite.",
+    "ouvrirModeles": "Ouvrir Modèles"
   },
   "enCours": {
     "pause": "Pause",
@@ -76,7 +78,14 @@
     "transcription": "Transcription de la piste {{piste}}",
     "voix": "Distinction des voix",
     "compteRendu": "Rédaction du compte rendu ({{etape}} sur {{total}})",
-    "echec": "{{titre}}\u00a0: {{message}}"
+    "echec": "{{titre}}\u00a0: {{message}}",
+    "sansModele": "{{titre}} attend un modèle de transcription. L'audio est conservé\u00a0: installez un modèle, puis réessayez.",
+    "ouvrirModeles": "Ouvrir Modèles",
+    "abandon": {
+      "titre": "Abandonner « {{titre}} »\u00a0?",
+      "texte": "La réunion quitte cette liste et ne sera pas transcrite. Son audio reste dans le dossier des enregistrements.",
+      "confirmer": "Abandonner"
+    }
   },
   "renommer": {
     "titre": "Renommer la réunion",
@@ -183,6 +192,7 @@
     "permission_denied": "Accès refusé par le système.",
     "unsupported": "Pas disponible sur ce système.",
     "io": "Lecture ou écriture impossible.",
-    "invalid_input": "Valeur refusée."
+    "invalid_input": "Valeur refusée.",
+    "no_transcription_model": "Aucun modèle de transcription n'est installé."
   }
 }

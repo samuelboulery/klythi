@@ -12,7 +12,8 @@ import { sansAccent } from "@/ecrans/reunions/liste";
 // Simulated meetings. `?reunions=` picks a scenario for the captures:
 // `vide` (none), `erreur` (the list cannot be read), `enregistrement` (one is
 // being recorded), `traitement` (jobs in every state), `sansmodele` (no text
-// model: reports and questions fail). Dates are relative to now.
+// model: reports and questions fail), `sanstranscription` (no transcription
+// model: nothing can be recorded). Dates are relative to now.
 
 const scenario = new URLSearchParams(location.search).get("reunions");
 
@@ -218,7 +219,20 @@ const jobs = (): MeetingJob[] =>
         {
           id: "j4",
           title: "Débrief",
-          step: { state: "failed", message: "The text model did not answer" },
+          step: {
+            state: "failed",
+            message: "The text model did not answer",
+            code: null,
+          },
+        },
+        {
+          id: "j5",
+          title: "",
+          step: {
+            state: "failed",
+            message: "No transcription model is chosen",
+            code: "no_transcription_model",
+          },
         },
       ]
     : [];

@@ -69,7 +69,9 @@
     "fermerCarnetAide": "Fermer le carnet ({{raccourci}})",
     "pause": "Pause",
     "reprendre": "Reprendre",
-    "deplier": "Déplier la barre"
+    "deplier": "Déplier la barre",
+    "sansModele": "Aucun modèle de transcription",
+    "modeles": "Modèles"
   },
   "carnet": {
     "nom": "Carnet de réunion",

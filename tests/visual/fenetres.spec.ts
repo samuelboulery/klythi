@@ -431,8 +431,20 @@ const FORMES: {
       shape: "failed",
       message: "La transcription a échoué.",
       openable: true,
+      code: null,
     },
     texte: "La transcription a échoué.",
+    ambre: false,
+  },
+  {
+    nom: "sans-modele",
+    shape: {
+      shape: "failed",
+      message: "No transcription model is chosen",
+      openable: false,
+      code: "no_transcription_model",
+    },
+    texte: "Aucun modèle de transcription",
     ambre: false,
   },
 ];

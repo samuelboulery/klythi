@@ -1507,8 +1507,9 @@ async exportDictations(query: DictationQuery, format: DictationExportFormat, pat
  * Starts a recording. Replaces `start_meeting_recording(title)`, to retire
  * once the screens use this. `Busy` while one is recording or a stopped one
  * waits to be transcribed (`MeetingStep::Pending`); `PermissionDenied` for
- * the microphone; `Io` when no track can open. Emits `MeetingsState` and
- * `PastilleState` (`Starting`).
+ * the microphone; `Io` when no track can open; `NoTranscriptionModel` when
+ * no transcription model is chosen or on disk, before anything is recorded.
+ * Emits `MeetingsState` and `PastilleState` (`Starting`).
  * 
  * klythi records the whole system's sound in "Autres" even when `app` is
  * given: process loopback is not written yet. `app` is the call whose end
@@ -3413,7 +3414,13 @@ export type MeetingStep = { state: "waiting" } |
  * klythi contract: telling the voices of the others' track apart
  * (`api::voices`). 0 to 100.
  */
-{ state: "separating_voices"; percent: number } | { state: "summarizing"; step: number; total: number } | { state: "failed"; message: string }
+{ state: "separating_voices"; percent: number } | { state: "summarizing"; step: number; total: number } | 
+/**
+ * `code`: klythi, what the interface can say in its own words
+ * (`no_transcription_model`: the audio waits for a model); `message`
+ * is English, for the log, otherwise shown.
+ */
+{ state: "failed"; message: string; code: ApiErrorCode | null }
 export type MeetingTrackFile = { label: string; path: string }
 export type MeetingsAnswer = { 
 /**
@@ -3692,8 +3699,10 @@ export type PastilleShape =
 { shape: "to_transcribe"; job_id: string } | 
 /**
  * `openable`: a button leads to the Meetings screen, which details it.
+ * `code`: klythi, what the pastille can say in its own words
+ * (`no_transcription_model` leads to Models); `message` is English.
  */
-{ shape: "failed"; message: string; openable: boolean }
+{ shape: "failed"; message: string; openable: boolean; code: ApiErrorCode | null }
 /**
  * Everything the pastille draws. Emitted on every change of shape, and four
  * times a second while recording (clock and levels).
