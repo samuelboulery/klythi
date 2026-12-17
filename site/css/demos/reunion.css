@@ -280,9 +280,7 @@
   border-radius: 50%;
   background: var(--surface-selection);
 }
-.d-reunion-proposition,
-.d-reunion-ignore,
-.d-reunion-enregistrement {
+.d-reunion-ignore {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -290,103 +288,183 @@
   gap: var(--espace-moyen);
   width: 100%;
 }
-.d-reunion-capsule {
+
+/* Pastille de l'app : rail accroché au bord droit de l'écran, carte à côté */
+.d-reunion-ancre {
+  position: absolute;
+  top: 14%;
+  right: 0;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--espace-petit) var(--espace-moyen);
-  min-height: 34px;
-  padding: var(--espace-demi) var(--espace-demi) var(--espace-demi) 14px;
-  border-radius: var(--rayon-plein);
-  box-shadow: var(--ombre-flottant);
-  font-size: var(--app-second);
-  color: var(--encre-titre);
-  max-width: 100%;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: var(--espace-petit);
 }
-.d-reunion-capsule-point {
+.d-reunion-ancre[hidden] {
+  display: none;
+}
+.d-reunion-glisse {
+  animation: d-reunion-glisse var(--duree-ample) var(--ease-ample) both;
+}
+@keyframes d-reunion-glisse {
+  from {
+    transform: translateX(64px);
+  }
+}
+.d-reunion-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-demi);
+  width: 56px;
+  padding: var(--espace-demi) 0 var(--espace-petit);
+  border: 1px solid var(--arete-controle);
+  border-right: 0;
+  border-radius: 20px 0 0 20px;
+  background: var(--surface-taillee);
+  box-shadow: var(--ombre-flottant);
+}
+/* Les deux joints arrondis qui font couler le rail dans le bord de l'écran. */
+.d-reunion-joint {
+  position: absolute;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.d-reunion-joint--haut {
+  top: -18px;
+  background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface-taillee) 18px);
+}
+.d-reunion-joint--bas {
+  bottom: -18px;
+  background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface-taillee) 18px);
+}
+.d-reunion-puce {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-repos);
+  color: var(--encre-titre);
+}
+.d-reunion-puce-anneau {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.d-reunion-puce-fond {
+  stroke: var(--surface-survol);
+}
+.d-reunion-puce-arc {
+  stroke: var(--ambre-repli);
+  transition: opacity 120ms linear;
+}
+[data-forme="proposee"] .d-reunion-puce {
+  color: var(--accent-obsidienne);
+}
+[data-forme="proposee"] .d-reunion-puce-arc {
+  stroke: var(--accent-obsidienne);
+  animation: d-reunion-tourne 9s linear infinite;
+  transform-origin: 22px 22px;
+}
+@keyframes d-reunion-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.est-en-pause .d-reunion-puce {
+  color: var(--encre-second);
+}
+.est-en-pause .d-reunion-puce-arc {
+  stroke: var(--encre-faible);
+}
+.d-reunion-duree {
+  font-size: var(--app-mention);
+  font-weight: 600;
+  color: var(--ambre-repli);
+}
+.est-en-pause .d-reunion-duree {
+  color: var(--encre-second);
+}
+.d-reunion-rail-commandes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-demi);
+}
+[data-forme="proposee"] .d-reunion-duree,
+[data-forme="proposee"] .d-reunion-rail-commandes {
+  display: none;
+}
+.d-reunion-deplie {
+  animation: k-flottant var(--duree-doux) var(--ease-doux) both;
+}
+.d-reunion-filet {
+  width: 24px;
+  height: 1px;
+  margin: var(--espace-fin) 0;
+  background: var(--arete-controle);
+}
+.d-reunion-niveau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-fin);
+  width: 40px;
+}
+.d-reunion-niveau--moi {
+  color: var(--accent-obsidienne);
+}
+.d-reunion-niveau--autres {
+  color: var(--voix-2);
+}
+.d-reunion-niveau-rond {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+.d-reunion-niveau-rond svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.d-reunion-niveau-rond circle:last-child {
+  transition: stroke-dasharray 90ms linear;
+}
+.d-reunion-niveau-fond {
+  stroke: var(--surface-selection);
+}
+.d-reunion-niveau-point {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent-obsidienne);
-  flex: none;
+  background: currentColor;
+  opacity: calc(0.35 + 0.65 * min(1, var(--niveau, 0) * 4));
 }
-.d-reunion-capsule-boutons {
-  display: flex;
-  gap: var(--espace-serre);
-}
-.d-reunion-capsule-action {
-  min-height: var(--hauteur-controle);
-  padding: 0 12px;
-  border-radius: var(--rayon-plein);
-  background: var(--surface-bouton);
-  color: var(--encre-titre);
-  font-size: var(--app-second);
-  font-weight: 500;
-  transition: background-color var(--duree-doux) var(--ease-doux);
-}
-.d-reunion-capsule-action:hover {
-  background: var(--surface-survol);
-}
-.d-reunion-capsule-action--accent {
-  background: var(--voile-accent);
-  color: var(--accent-obsidienne);
-  font-weight: 600;
-}
-.d-reunion-capsule-action--accent:hover {
-  background: var(--voile-accent);
-  color: var(--eclat-comete);
-}
-@container d-reunion (max-width: 420px) {
-  .d-reunion-capsule {
-    border-radius: var(--rayon-carte);
-    padding: var(--espace-petit) var(--espace-moyen);
-  }
-}
-
-/* Pastille d'enregistrement */
-.d-reunion-pastille {
-  flex-wrap: wrap;
-  justify-content: center;
-  height: auto;
-  min-height: 40px;
-  padding: var(--espace-serre) var(--espace-demi) var(--espace-serre) 14px;
-  gap: var(--espace-petit) 10px;
-  max-width: 100%;
-}
-.d-reunion-pastille.est-en-pause .d-reunion-point {
-  animation: none;
-  opacity: 0.5;
-}
-.d-reunion-filet-v {
-  width: 1px;
-  height: 16px;
-  background: var(--arete-bandeau);
-}
-.d-reunion-niveau {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espace-demi);
-  color: var(--encre-second);
+.d-reunion-niveau-nom {
   font-size: var(--app-mention);
+  color: var(--encre-second);
 }
-.d-reunion-mini-onde {
-  height: 14px;
-}
-.d-reunion-rond-bouton {
+.d-reunion-rail-bouton {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--surface-bouton);
   color: var(--encre-titre);
   transition: background-color var(--duree-doux) var(--ease-doux);
 }
-.d-reunion-rond-bouton:hover {
+.d-reunion-rail-bouton:hover {
   background: var(--surface-survol);
 }
-.d-reunion-rond-bouton[aria-disabled="true"] {
+.d-reunion-rail-bouton:disabled {
   cursor: not-allowed;
   color: var(--encre-faible);
   background: var(--surface-repos);
@@ -395,57 +473,71 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--encre-titre);
+  background: currentColor;
 }
-.d-reunion-pistes {
+.d-reunion-carte {
   display: flex;
   flex-direction: column;
   gap: var(--espace-petit);
-  width: min(100%, 640px);
+  width: max-content;
+  max-width: 260px;
   padding: var(--espace-moyen);
-  border-radius: var(--rayon-ligne);
+  border-radius: var(--rayon-carte);
   box-shadow: var(--ombre-flottant);
+  font-size: var(--app-second);
+  color: var(--encre-corps);
 }
-.d-reunion-piste {
-  display: grid;
-  grid-template-columns: 7.5em 1fr;
+.d-reunion-carte[hidden] {
+  display: none;
+}
+.d-reunion-carte-titre {
+  font-weight: 600;
+  color: var(--encre-titre);
+}
+.d-reunion-carte-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-serre);
+}
+.d-reunion-carte-action {
+  min-height: var(--hauteur-controle);
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--surface-bouton);
+  color: var(--encre-titre);
+  font-size: var(--app-second);
+  font-weight: 500;
+  transition: background-color var(--duree-doux) var(--ease-doux);
+}
+.d-reunion-carte-action:hover {
+  background: var(--surface-survol);
+}
+.d-reunion-carte-action--principal {
+  background: var(--accent-plein);
+  color: var(--blanc);
+  font-weight: 600;
+}
+.d-reunion-carte-action--principal:hover {
+  background: var(--accent-plein-survol);
+}
+.d-reunion-carte-repere {
+  display: inline-flex;
   align-items: center;
-  gap: var(--espace-moyen);
+  gap: var(--espace-serre);
+  color: var(--encre-titre);
 }
-.d-reunion-piste-libelle {
-  font-size: var(--app-mention);
+.d-reunion-carte-repere svg {
+  color: var(--ambre-repli);
+}
+.d-reunion-carte-second {
   color: var(--encre-second);
 }
-.d-reunion-piste-onde {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  height: 48px;
-  overflow: hidden;
-}
-.d-reunion-piste-onde > span {
-  flex: none;
-  width: 2px;
-  height: 44px;
-  border-radius: 1px;
-  background: var(--ambre-repli);
-  transform: scaleY(max(0.05, var(--niveau, 0.06)));
-  opacity: calc(0.35 + 0.65 * var(--niveau, 0.06));
-}
-.d-reunion-pastille.est-en-pause ~ .d-reunion-pistes .d-reunion-piste-onde > span {
-  background: var(--surface-piste);
-}
 @container d-reunion (max-width: 480px) {
-  .d-reunion-piste {
-    grid-template-columns: 1fr;
-    gap: var(--espace-serre);
+  .d-reunion-ancre {
+    top: 8%;
   }
-  .d-reunion-piste-onde {
-    height: 36px;
-  }
-  .d-reunion-piste-onde > span {
-    height: 34px;
+  .d-reunion-carte {
+    max-width: 200px;
   }
 }
 
@@ -1122,22 +1214,22 @@
 /* ---------------------------------------------------------- Contraste élevé */
 @media (forced-colors: active) {
   .d-reunion-fenetre,
-  .d-reunion-pistes,
-  .d-reunion-capsule-action,
+  .d-reunion-rail,
+  .d-reunion-carte,
+  .d-reunion-carte-action,
   .d-reunion-bouton-app,
   .d-reunion-question,
   .d-reunion-segment,
   .d-reunion-onglet,
   .d-reunion-renvoi,
-  .d-reunion-rond-bouton,
+  .d-reunion-rail-bouton,
   .d-reunion-etape-rond {
     border: 1px solid ButtonText;
   }
-  .d-reunion-piste-onde > span,
   .d-reunion-segments > span,
   .d-reunion-barre-remplie,
   .d-reunion-carre,
-  .d-reunion-capsule-point {
+  .d-reunion-niveau-point {
     forced-color-adjust: none;
     background: CanvasText;
   }
