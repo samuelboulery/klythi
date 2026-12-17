@@ -29,6 +29,7 @@ export const NAMESPACES = [
   "reglages",
   "modeles",
   "fenetres",
+  "accueil",
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

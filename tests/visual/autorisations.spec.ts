@@ -69,38 +69,6 @@ test("Windows : jamais d'écran d'autorisations", async ({ page }) => {
   await expect(page.getByRole("heading", TITRE)).toHaveCount(0);
 });
 
-test("Windows, premier lancement : ce que klythi écoute et garde", async ({
-  page,
-}) => {
-  await page.goto("/?bienvenue");
-  await expect(
-    page.getByRole("heading", { name: "Bienvenue dans klythi" }),
-  ).toBeVisible();
-  await expect(page.getByText("Rien n'est envoyé.")).toBeVisible();
-  const commencer = page.getByRole("button", { name: "Commencer" });
-  await expect(commencer).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("navigation").first()).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Bienvenue dans klythi" }),
-  ).toHaveCount(0);
-});
-
-test("premier lancement : la langue se choisit avant de commencer", async ({
-  page,
-}) => {
-  await page.goto("/?bienvenue");
-  await page
-    .getByRole("combobox", { name: "Langue de l'interface" })
-    .selectOption("en");
-  await expect(
-    page.getByRole("heading", { name: /^Welcome to Klythi/i }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("combobox", { name: "Interface language" }),
-  ).toHaveValue("en");
-});
-
 test("sans modèle de transcription : l'étape qui en propose un", async ({
   page,
 }) => {

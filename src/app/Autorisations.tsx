@@ -6,7 +6,11 @@ import { Bandeau, Bouton, Groupe, Icone } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
 import { ChoixLangue } from "./ChoixLangue";
 import { Fond } from "./Shell";
-import { necessaires, useAutorisationsMac } from "./useAutorisationsMac";
+import {
+  necessaires,
+  useAutorisationsMac,
+  type AutorisationsMac,
+} from "./useAutorisationsMac";
 
 interface LigneProps {
   icone: ReactNode;
@@ -60,26 +64,18 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
 };
 
 /**
- * macOS first launch, and any launch where the microphone or Accessibility
- * is missing: asks for each, in order, and lets the user through once both
- * are granted. The other apps' sound is optional: macOS asks for it at the
- * first meeting recording, so it only gets a button once refused.
+ * The permissions as rows: the two needed ones, asked in order, then the
+ * optional one. Shared by the permissions screen and the getting-started.
  */
-export const Autorisations = ({
-  onTerminer,
+export const ListeAutorisations = ({
+  autorisations,
+  onErreur,
 }: {
-  /** `pret`: the microphone and Accessibility are granted. */
-  onTerminer: (pret: boolean) => void;
+  autorisations: AutorisationsMac;
+  onErreur: (message: string | null) => void;
 }) => {
   const { t } = useTranslation("reglages");
-  const [erreur, setErreur] = useState<string | null>(null);
-  const { etat, echec, accessibiliteDemandee, demander } = useAutorisationsMac(
-    true,
-    (message) => setErreur(t("accueil.permissions.demandeEchec", { message })),
-  );
-  const indicationId = useId();
-
-  const pret = etat !== null && necessaires(etat);
+  const { etat, accessibiliteDemandee, demander } = autorisations;
   // Asked one after the other: the microphone's prompt first.
   const suivante: MacPermission | null = !etat
     ? null
@@ -99,7 +95,7 @@ export const Autorisations = ({
         suivante !== permission
       }
       onClick={() => {
-        setErreur(null);
+        onErreur(null);
         void demander(permission);
       }}
     >
@@ -110,6 +106,90 @@ export const Autorisations = ({
   const micro = etat?.microphone ?? "unknown";
   const accessibilite = etat?.accessibility ?? "unknown";
   const sonSysteme = etat?.system_audio ?? "unknown";
+
+  return (
+    <>
+      <Groupe titre={t("accueil.permissions.necessaires")}>
+        <Ligne
+          icone={<Icone symbole="mic" cote={16} />}
+          titre={t("accueil.permissions.micro")}
+          aide={
+            micro === "denied"
+              ? t("accueil.permissions.microRefuse")
+              : t("accueil.permissions.microAide")
+          }
+          acces={micro}
+          action={bouton(
+            "microphone",
+            micro === "not_asked"
+              ? t("accueil.permissions.autoriser")
+              : t("accueil.permissions.ouvrir"),
+          )}
+        />
+        <Ligne
+          icone={<PersonStanding size={16} strokeWidth={1.5} />}
+          titre={t("accueil.permissions.accessibilite")}
+          aide={
+            accessibiliteDemandee
+              ? t("accueil.permissions.accessibiliteAttente")
+              : t("accueil.permissions.accessibiliteAide")
+          }
+          acces={accessibilite}
+          action={bouton(
+            "accessibility",
+            accessibiliteDemandee
+              ? t("accueil.permissions.ouvrir")
+              : t("accueil.permissions.autoriser"),
+          )}
+        />
+      </Groupe>
+
+      <Groupe titre={t("accueil.permissions.facultatives")}>
+        <Ligne
+          icone={<AudioLines size={16} strokeWidth={1.5} />}
+          titre={t("accueil.permissions.sonSysteme")}
+          aide={
+            sonSysteme === "denied"
+              ? t("accueil.permissions.sonSystemeRefuse")
+              : t("accueil.permissions.sonSystemeAide")
+          }
+          acces={sonSysteme}
+          action={
+            sonSysteme === "denied" ? (
+              bouton("system_audio", t("accueil.permissions.ouvrir"))
+            ) : (
+              <span className="flex h-controle items-center text-second text-encre-faible">
+                {t("accueil.permissions.facultatif")}
+              </span>
+            )
+          }
+        />
+      </Groupe>
+    </>
+  );
+};
+
+/**
+ * macOS first launch, and any launch where the microphone or Accessibility
+ * is missing: asks for each, in order, and lets the user through once both
+ * are granted. The other apps' sound is optional: macOS asks for it at the
+ * first meeting recording, so it only gets a button once refused.
+ */
+export const Autorisations = ({
+  onTerminer,
+}: {
+  /** `pret`: the microphone and Accessibility are granted. */
+  onTerminer: (pret: boolean) => void;
+}) => {
+  const { t } = useTranslation("reglages");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const autorisations = useAutorisationsMac(true, (message) =>
+    setErreur(t("accueil.permissions.demandeEchec", { message })),
+  );
+  const { etat, echec } = autorisations;
+  const indicationId = useId();
+
+  const pret = etat !== null && necessaires(etat);
 
   return (
     <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
@@ -135,62 +215,10 @@ export const Autorisations = ({
           {echec && <Bandeau message={t("accueil.permissions.echec")} />}
           {erreur && <Bandeau message={erreur} />}
 
-          <Groupe titre={t("accueil.permissions.necessaires")}>
-            <Ligne
-              icone={<Icone symbole="mic" cote={16} />}
-              titre={t("accueil.permissions.micro")}
-              aide={
-                micro === "denied"
-                  ? t("accueil.permissions.microRefuse")
-                  : t("accueil.permissions.microAide")
-              }
-              acces={micro}
-              action={bouton(
-                "microphone",
-                micro === "not_asked"
-                  ? t("accueil.permissions.autoriser")
-                  : t("accueil.permissions.ouvrir"),
-              )}
-            />
-            <Ligne
-              icone={<PersonStanding size={16} strokeWidth={1.5} />}
-              titre={t("accueil.permissions.accessibilite")}
-              aide={
-                accessibiliteDemandee
-                  ? t("accueil.permissions.accessibiliteAttente")
-                  : t("accueil.permissions.accessibiliteAide")
-              }
-              acces={accessibilite}
-              action={bouton(
-                "accessibility",
-                accessibiliteDemandee
-                  ? t("accueil.permissions.ouvrir")
-                  : t("accueil.permissions.autoriser"),
-              )}
-            />
-          </Groupe>
-
-          <Groupe titre={t("accueil.permissions.facultatives")}>
-            <Ligne
-              icone={<AudioLines size={16} strokeWidth={1.5} />}
-              titre={t("accueil.permissions.sonSysteme")}
-              aide={
-                sonSysteme === "denied"
-                  ? t("accueil.permissions.sonSystemeRefuse")
-                  : t("accueil.permissions.sonSystemeAide")
-              }
-              acces={sonSysteme}
-              action={
-                sonSysteme === "denied" ? (
-                  bouton("system_audio", t("accueil.permissions.ouvrir"))
-                ) : (
-                  <span className="flex h-controle items-center text-second text-encre-faible">
-                    {t("accueil.permissions.facultatif")}
-                  </span>
-                )
-              }
-            />
-          </Groupe>
+          <ListeAutorisations
+            autorisations={autorisations}
+            onErreur={setErreur}
+          />
 
           <footer className="flex items-center gap-moyen pt-serre">
             <p

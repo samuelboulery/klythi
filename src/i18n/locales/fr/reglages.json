@@ -349,6 +349,9 @@
     "titre": "Klythi",
     "version": "Version",
     "versionEchec": "La version n'a pas pu être lue.",
+    "priseEnMain": "Prise en main",
+    "priseEnMainAide": "Le raccourci, une dictée d'essai, les modes et les réunions, en deux minutes.",
+    "revoirPriseEnMain": "Revoir",
     "credit": "Créé à partir de Handy",
     "creditAide": "Klythi est une adaptation de Handy, un projet libre de dictée locale.",
     "projet": "Voir le projet",
@@ -417,18 +420,6 @@
       "plusTard": "Plus tard",
       "continuer": "Continuer"
     },
-    "raccourci": {
-      "titre": "Votre raccourci",
-      "texte": "{{geste}} : le texte s'écrit dans l'app au premier plan. Tout reste sur cet ordinateur.",
-      "geste": {
-        "push_to_talk": "Maintenez {{touche}}, parlez, puis relâchez",
-        "toggle": "Appuyez sur {{touche}}, parlez, puis appuyez encore",
-        "hold_or_toggle": "Maintenez {{touche}} en parlant, ou appuyez une fois puis encore"
-      },
-      "changer": "Changer de touche",
-      "modeleOk": "Modèle prêt, sur cet ordinateur.",
-      "modeleAttente": "Le modèle se télécharge encore. La dictée marchera dès qu'il sera prêt."
-    },
     "retour": "Retour",
     "plusTard": "Plus tard",
     "ouvrir": "Ouvrir Klythi",
@@ -443,22 +434,6 @@
     },
     "bienvenue": "Bienvenue dans Klythi",
     "etapeSur": "Étape {{n}} sur {{total}} : {{nom}}",
-    "terminerEchec": "Le premier lancement n'a pas pu se terminer : {{message}}",
-    "premier": {
-      "legende": "Premier lancement",
-      "titre": "Bienvenue dans Klythi",
-      "texte": "Klythi écrit ce que vous dictez et prend les notes de vos réunions. Tout se fait sur cet ordinateur.",
-      "ecoute": "Ce que Klythi écoute",
-      "micro": "Votre micro",
-      "microAide": "Seulement pendant une dictée ou l'enregistrement d'une réunion. Il est fermé le reste du temps.",
-      "son": "Le son des autres apps",
-      "sonAide": "Seulement pendant l'enregistrement d'une réunion, pour entendre vos interlocuteurs. Prévenez-les avant d'enregistrer.",
-      "garde": "Ce que Klythi garde",
-      "local": "Sur cet ordinateur",
-      "localAide": "L'audio, les transcriptions et les voix reconnues restent dans le dossier de Klythi. Rien n'est envoyé.",
-      "modeles": "Des modèles à télécharger",
-      "modelesAide": "La transcription et les comptes rendus tournent ici, avec des modèles téléchargés une fois depuis la rubrique Modèles.",
-      "continuer": "Commencer"
-    }
+    "terminerEchec": "Le premier lancement n'a pas pu se terminer : {{message}}"
   }
 }

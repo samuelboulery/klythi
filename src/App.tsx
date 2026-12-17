@@ -3,8 +3,12 @@ import { useTranslation } from "react-i18next";
 import { type } from "@tauri-apps/plugin-os";
 import "./App.css";
 import { Autorisations } from "./app/Autorisations";
-import { Bienvenue, bienvenueVue } from "./app/Bienvenue";
 import { PremierModele, premierModeleDemande } from "./app/PremierModele";
+import { PriseEnMain } from "./app/priseEnMain/PriseEnMain";
+import {
+  priseEnMainAuLancement,
+  usePriseEnMain,
+} from "./app/priseEnMain/memoire";
 import { useNouveautesPremierLancement } from "./app/useNouveautes";
 import { necessaires } from "./app/useAutorisationsMac";
 import { Shell } from "./app/Shell";
@@ -30,64 +34,59 @@ function App() {
     initializeRTL(i18n.language);
   }, [i18n.language]);
 
-  // macOS first: the permissions screen until the microphone and
-  // Accessibility are granted (or the user goes on without them). Nothing
-  // that needs them starts before, so no system prompt jumps ahead of it.
-  // Windows and Linux ask for nothing: their first launch says what klythi
-  // listens to and keeps (`Bienvenue`), then they go straight to the app.
-  // Everywhere, while no transcription model is chosen, a step offers one
-  // (`PremierModele`) before the app.
+  // At launch: what the permissions (macOS) and the transcription model
+  // say. A first launch, with either missing, opens the getting-started
+  // (`PriseEnMain`). Later launches only ask again for what went missing:
+  // the permissions screen on macOS (`Autorisations`), then a step that
+  // offers a model (`PremierModele`), before the app.
   const [ecran, setEcran] = useState<
     | "verification"
+    | "priseEnMain"
     | "autorisations"
-    | "bienvenue"
     | "verificationModele"
     | "modele"
     | "app"
-  >(() =>
-    type() === "macos"
-      ? "verification"
-      : bienvenueVue()
-        ? "verificationModele"
-        : "bienvenue",
-  );
+  >("verification");
   useEffect(() => {
-    if (ecran !== "verification") return;
-    commands
-      .getMacosPermissions()
-      .then((p) =>
-        setEcran(necessaires(p) ? "verificationModele" : "autorisations"),
-      )
-      .catch((e) => {
-        console.warn("macOS permissions could not be read:", e);
-        setEcran("autorisations");
-      });
+    if (ecran !== "verification" && ecran !== "verificationModele") return;
+    // After the permissions screen, whatever it ended with, only the model.
+    const permissions: Promise<boolean> =
+      ecran === "verification" && type() === "macos"
+        ? commands
+            .getMacosPermissions()
+            .then(necessaires)
+            .catch((e) => {
+              console.warn("macOS permissions could not be read:", e);
+              return false;
+            })
+        : Promise.resolve(true);
+    const modeleManquant: Promise<boolean> = !premierModeleDemande()
+      ? Promise.resolve(false)
+      : commands
+          .getEngineState()
+          .then((r) => r.status === "ok" && r.data.status.state === "missing")
+          .catch((e) => {
+            console.warn("the transcription model could not be read:", e);
+            return false;
+          });
+    void Promise.all([permissions, modeleManquant]).then(([ok, manquant]) => {
+      setEcran(
+        ecran === "verification" && priseEnMainAuLancement(!ok || manquant)
+          ? "priseEnMain"
+          : !ok
+            ? "autorisations"
+            : manquant
+              ? "modele"
+              : "app",
+      );
+    });
   }, [ecran]);
-  useEffect(() => {
-    if (ecran !== "verificationModele") return;
-    if (!premierModeleDemande()) {
-      setEcran("app");
-      return;
-    }
-    commands
-      .getEngineState()
-      .then((r) =>
-        setEcran(
-          r.status === "ok" && r.data.status.state === "missing"
-            ? "modele"
-            : "app",
-        ),
-      )
-      .catch((e) => {
-        console.warn("the transcription model could not be read:", e);
-        setEcran("app");
-      });
-  }, [ecran]);
+  // Opened again from the invitation or from Settings.
+  const priseEnMain = usePriseEnMain((s) => s.ouverte);
+  const fermerPriseEnMain = usePriseEnMain((s) => s.fermer);
 
   // A first launch has no news to show: what this build brings is marked read.
-  useNouveautesPremierLancement(
-    ecran === "autorisations" || ecran === "bienvenue",
-  );
+  useNouveautesPremierLancement(ecran === "priseEnMain");
 
   // Initialize Enigo, shortcuts, and refresh audio devices once the app opens
   useEffect(() => {
@@ -132,10 +131,12 @@ function App() {
   return (
     <>
       <div dir={direction}>
-        {ecran === "autorisations" ? (
+        {ecran === "priseEnMain" ? (
+          <PriseEnMain depart="debut" onTerminer={() => setEcran("app")} />
+        ) : priseEnMain ? (
+          <PriseEnMain depart={priseEnMain} onTerminer={fermerPriseEnMain} />
+        ) : ecran === "autorisations" ? (
           <Autorisations onTerminer={() => setEcran("verificationModele")} />
-        ) : ecran === "bienvenue" ? (
-          <Bienvenue onTerminer={() => setEcran("verificationModele")} />
         ) : ecran === "modele" ? (
           <PremierModele onTerminer={() => setEcran("app")} />
         ) : (

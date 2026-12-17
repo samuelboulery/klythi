@@ -19,25 +19,33 @@ export const premierModeleDemande = (): boolean =>
   !import.meta.env.VITE_MOCK ||
   new URLSearchParams(location.search).has("premiermodele");
 
+/** A model is chosen, or one is downloading: dictation will work. */
+export const useModeleEnRoute = () => {
+  const courant = useModelStore((s) => s.currentModel);
+  const telechargements = useModelStore((s) => s.downloadingModels);
+  return courant !== "" || Object.keys(telechargements).length > 0;
+};
+
 /**
- * Shown at launch while no transcription model is chosen, after the welcome
- * or the permissions: nothing can be dictated or transcribed without one, and
- * a meeting recorded meanwhile would wait. Offers the models recommended for
- * the spoken language; a download goes on once the app is open.
+ * The models recommended for the spoken language, the macOS one first where
+ * it exists (nothing to download), then the rest of the catalog. Shared by
+ * this step and the getting-started.
  */
-export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
-  const { t, i18n } = useTranslation("reglages");
+export const ModelesConseilles = ({
+  titre,
+  note,
+}: {
+  titre: string;
+  note: string;
+}) => {
+  const { i18n } = useTranslation("reglages");
   const { settings } = useSettings();
   const choisie = settings?.selected_language;
   const langue = !choisie || choisie === "auto" ? i18n.language : choisie;
   const models = useModelStore((s) => s.models);
   const courant = useModelStore((s) => s.currentModel);
-  const telechargements = useModelStore((s) => s.downloadingModels);
   const erreur = useModelStore((s) => s.error);
-  const aller = useNavigation((s) => s.aller);
 
-  // The macOS one first where it exists (nothing to download), then the
-  // recommended ones, then the rest of the catalog.
   const rang = (m: (typeof models)[number]) =>
     m.id === SYSTEME ? 2 : recommande(m, langue) ? 1 : 0;
   const proposes = [...models]
@@ -45,7 +53,33 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
     .sort((a, b) => rang(b) - rang(a))
     .slice(0, PROPOSES);
 
-  const enRoute = courant !== "" || Object.keys(telechargements).length > 0;
+  return (
+    <>
+      {erreur && <Bandeau message={erreur} />}
+      <Groupe titre={titre} note={note}>
+        {proposes.map((m) => (
+          <Modele
+            key={m.id}
+            info={m}
+            courant={m.id === courant}
+            conseille={recommande(m, langue)}
+          />
+        ))}
+      </Groupe>
+    </>
+  );
+};
+
+/**
+ * Shown at launch while no transcription model is chosen, after the welcome
+ * or the permissions: nothing can be dictated or transcribed without one, and
+ * a meeting recorded meanwhile would wait. Offers the models recommended for
+ * the spoken language; a download goes on once the app is open.
+ */
+export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
+  const { t } = useTranslation("reglages");
+  const aller = useNavigation((s) => s.aller);
+  const enRoute = useModeleEnRoute();
 
   return (
     <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
@@ -67,20 +101,10 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
               {t("accueil.modele.texte")}
             </p>
           </header>
-          {erreur && <Bandeau message={erreur} />}
-          <Groupe
+          <ModelesConseilles
             titre={t("accueil.modele.conseilles")}
             note={t("accueil.modele.note")}
-          >
-            {proposes.map((m) => (
-              <Modele
-                key={m.id}
-                info={m}
-                courant={m.id === courant}
-                conseille={recommande(m, langue)}
-              />
-            ))}
-          </Groupe>
+          />
           <div className="flex items-center justify-between gap-moyen">
             <Bouton
               variante="fantome"

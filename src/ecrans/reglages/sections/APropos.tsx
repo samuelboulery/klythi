@@ -5,6 +5,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
 import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
+import { usePriseEnMain } from "@/app/priseEnMain/memoire";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,
@@ -28,6 +29,7 @@ export const APropos = () => {
   const maj = useMiseAJour();
   const { getSetting, updateSetting } = useSettings();
   const { revoir } = useNouveautes();
+  const ouvrirPriseEnMain = usePriseEnMain((s) => s.ouvrir);
 
   useEffect(() => {
     getVersion()
@@ -79,6 +81,14 @@ export const APropos = () => {
         >
           <Bouton onClick={() => void ouvrir(pageNouveautes(i18n.language))}>
             {t("apropos.maj.notes")}
+          </Bouton>
+        </Rangee>
+        <Rangee
+          libelle={t("apropos.priseEnMain")}
+          aide={t("apropos.priseEnMainAide")}
+        >
+          <Bouton onClick={() => ouvrirPriseEnMain("raccourci")}>
+            {t("apropos.revoirPriseEnMain")}
           </Bouton>
         </Rangee>
         <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>

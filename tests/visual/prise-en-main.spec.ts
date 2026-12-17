@@ -1,0 +1,161 @@
+import { expect, test, type Page } from "@playwright/test";
+import { commandesSansFixture } from "./outils";
+
+const DOSSIER = "test-results/captures/prise-en-main";
+
+const titre = (page: Page, nom: string) =>
+  page.getByRole("heading", { level: 1, name: nom });
+
+const capturer = async (page: Page, nom: string) => {
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${DOSSIER}/${nom}.png` });
+};
+
+test("premier lancement, Windows : le parcours de bout en bout", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
+  await expect(page.getByText("Rien n'est envoyé.")).toBeVisible();
+  // Windows asks for no permission: no such step.
+  await expect(page.getByRole("button", { name: /Autorisations/ })).toHaveCount(
+    0,
+  );
+  await capturer(page, "1-bienvenue");
+  const commencer = page.getByRole("button", { name: "Commencer" });
+  await expect(commencer).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  const continuer = page.getByRole("button", { name: "Continuer" });
+  await expect(continuer).toBeDisabled();
+  await expect(page.getByText("Terminer plus tard")).toHaveCount(0);
+  await capturer(page, "2-modele");
+  await page
+    .getByRole("button", { name: /^Télécharger/ })
+    .first()
+    .click();
+  await expect(continuer).toBeEnabled();
+  await continuer.click();
+
+  await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Terminer plus tard" }),
+  ).toBeVisible();
+  await page.getByText("Appuyer, parler, appuyer").click();
+  await expect(
+    page.getByRole("radio", { name: /Appuyer, parler/ }),
+  ).toBeChecked();
+  await capturer(page, "3-raccourci");
+  await continuer.click();
+
+  await expect(titre(page, "Dites quelque chose")).toBeVisible();
+  const champ = page.getByRole("textbox", { name: "Le texte s'écrit ici" });
+  await expect(champ).toBeFocused();
+  await capturer(page, "4-dictee");
+  // What Klythi pastes lands in the box: the step counts it as done.
+  await champ.fill("Un essai de dictée.");
+  await expect(page.getByText("Première dictée réussie.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Passer" })).toHaveCount(0);
+  await continuer.click();
+
+  await expect(
+    titre(page, "La même phrase, six façons de l'écrire"),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Courriel" }).click();
+  await expect(
+    page.getByText("Pourriez-vous prévenir l'équipe ?"),
+  ).toBeVisible();
+  await capturer(page, "5-modes");
+  await continuer.click();
+
+  await expect(titre(page, "Vos visios, prises en notes")).toBeVisible();
+  await capturer(page, "6-reunions");
+  await continuer.click();
+
+  await expect(titre(page, "Klythi est réglé")).toBeVisible();
+  await expect(page.getByText("Réussie")).toBeVisible();
+  await capturer(page, "7-pret");
+  await page.getByRole("button", { name: "Ouvrir Klythi" }).click();
+  await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("premier lancement : une étape finie se revoit depuis le rail", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  await page.getByRole("button", { name: "Bienvenue, faite" }).click();
+  await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
+  // A step not reached yet cannot be jumped to.
+  await expect(page.getByRole("button", { name: /Modes/ })).toBeDisabled();
+});
+
+test("premier lancement : la langue se choisit avant de commencer", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain");
+  await page
+    .getByRole("combobox", { name: "Langue de l'interface" })
+    .selectOption("en");
+  await expect(titre(page, "Klythi writes what you say")).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Interface language" }),
+  ).toHaveValue("en");
+});
+
+test("premier lancement, macOS : les autorisations après la bienvenue", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&plateforme=macos&autorisations=manquantes");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Deux autorisations, une fois")).toBeVisible();
+  const continuer = page.getByRole("button", { name: "Continuer" });
+  await expect(continuer).toBeDisabled();
+  await page
+    .getByRole("group", { name: "Micro" })
+    .getByRole("button", { name: "Autoriser…" })
+    .click();
+  await page
+    .getByRole("group", { name: "Accessibilité" })
+    .getByRole("button", { name: "Autoriser…" })
+    .click();
+  await expect(continuer).toBeEnabled();
+  await capturer(page, "macos-autorisations");
+  await continuer.click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  await capturer(page, "macos-modele");
+});
+
+test("déjà installé : l'invitation ouvre le parcours au raccourci", async ({
+  page,
+}) => {
+  await page.goto("/?invitation");
+  await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  await expect(
+    page.getByText("Nouveau : la prise en main en deux minutes", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await capturer(page, "invitation");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(5);
+  await page.getByRole("button", { name: "Terminer plus tard" }).click();
+  await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  // Answered once: the strip is gone.
+  await expect(
+    page.getByText("Nouveau : la prise en main", { exact: false }),
+  ).toHaveCount(0);
+});
+
+test("Réglages, À propos : revoir la prise en main", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  await page.getByRole("button", { name: "Réglages", exact: true }).click();
+  await page.getByRole("button", { name: "À propos" }).click();
+  await page.getByRole("button", { name: /^Prise en main/ }).click();
+  await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+});
