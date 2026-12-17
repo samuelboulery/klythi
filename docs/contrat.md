@@ -83,7 +83,7 @@ fork return `Result<_, string>` and keep it until they are retired.
 | `set_klythi_settings(settings) -> KlythiSettings` | checks, saves whole, returns as kept | `invalid_input` (first field refused) | `KlythiSettingsChanged`, `ModesChanged` | Settings, Modes, Models, Meetings |
 
 Event `KlythiSettingsChanged { settings }`: after any write, including the
-ones commands make (modes, detection rules, pastille anchor).
+ones commands make (modes, detection rules, pastille dock).
 
 `KlythiSettings` (field `klythi` of `AppSettings`, `#[serde(default)]` on
 every struct, defaults from the Mac):
@@ -98,12 +98,11 @@ every struct, defaults from the Mac):
 | `dictation.trash_days`                                        | 30, 1 to 365                                                                                                                                                                                                                                                      |
 | `meeting.detect_calls`                                        | false                                                                                                                                                                                                                                                             |
 | `meeting.process_after_stop`                                  | true                                                                                                                                                                                                                                                              |
-| `meeting.pastille_anchor`                                     | `auto`                                                                                                                                                                                                                                                            |
+| `meeting.pastille_dock`                                       | `{ edge: right, position: 0.3 }` (`left`, `right`, `top`; position 0 to 1 along the edge)                                                                                                                                                                         |
 | `meeting.recognize_voices`                                    | true                                                                                                                                                                                                                                                              |
 | `meeting.summary_instructions`                                | "" (max 1000, template `perso`)                                                                                                                                                                                                                                   |
 | `meeting.always_record_apps`, `never_record_apps`             | []                                                                                                                                                                                                                                                                |
 | `meeting.marker_shortcut`, `notebook_shortcut`                | `alt+m`, `alt+n` (`option+` on macOS)                                                                                                                                                                                                                             |
-| `meeting.carnet_frame`                                        | null                                                                                                                                                                                                                                                              |
 | `text_model.source`                                           | `local` (the Mac app defaults to `apple`; klythi to the source every platform has)                                                                                                                                                                                |
 | `text_model.local_model`                                      | `gemma-4-E2B-it-Q4_0.gguf`, or an absolute `.gguf` path                                                                                                                                                                                                           |
 | `text_model.ollama_url`                                       | `http://127.0.0.1:11434`                                                                                                                                                                                                                                          |
@@ -474,18 +473,31 @@ Labels: `main`, `recording_overlay` (HUD), `pastille`, `carnet`, `panneau`.
 Small windows are created hidden at startup and styled by
 `platform::style_window` (no taskbar button, no focus except the carnet,
 hidden from capture). The HUD lets every click through
-(`set_ignore_cursor_events`), as the Mac's does: it has no button. Carnet: 380 x 460, min 300 x 220, frame kept.
+(`set_ignore_cursor_events`), as the Mac's does: it has no button.
+
+Pastille: docked on the left or right edge of the work area (default right,
+30 % down) or on top. On top, a Mac with a notch centers it over the notch,
+above the menu bar, and the interface leaves the notch's width empty; any
+other screen keeps the x where it was dropped. The window is sized to its
+content (`set_pastille_size`), so nothing transparent catches clicks. A drop
+docks on the nearest edge, or on top within 48 px of the top. Carnet: 372 x 480,
+fixed, opened against the pastille on its inner side (below it on top).
 
 | Command                                      | Does                                             | Errors                                     | Called from                          |
 | -------------------------------------------- | ------------------------------------------------ | ------------------------------------------ | ------------------------------------ |
 | `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                   |                                            | pastille ("Ouvrir"), panneau, carnet |
 | `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused | `invalid_input`                            | pastille, panneau                    |
 | `close_window(window)`                       | hides                                            | `invalid_input` (pastille while recording) | carnet, panneau                      |
-| `pastille_drag_ended() -> PastilleAnchor`    | snaps, saves the anchor                          |                                            | pastille                             |
+| `pastille_drag_ended() -> PastilleDock`      | docks on the nearest edge, saves the dock        |                                            | pastille                             |
+| `set_pastille_dragging(dragging)`            | stops placing the pastille while it moves        |                                            | pastille                             |
+| `set_pastille_size(width, height)`           | fits the window to the content (logical px)      | `invalid_input`                            | pastille                             |
+| `get_pastille_layout() -> PastilleLayout`    | edge and notch width, also as an event           |                                            | pastille                             |
 | `quit_app()`                                 | stops and keeps a recording, quits               |                                            | panneau                              |
 
 Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.
+Event `PastilleLayout { edge, notch_width: number | null }`: after the
+pastille is placed on another edge or screen.
 To retire: `show_main_window_command`.
 
 Panneau, as on the Mac: a left click on the tray icon opens it against the

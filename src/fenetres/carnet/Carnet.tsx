@@ -1,7 +1,8 @@
-// Meeting carnet, the `carnet` window (Mac: Carnet.swift, VueCarnet): notes
-// typed during the recording, each kept at its moment, and the markers. As on
-// the Mac a line is neither edited nor deleted. The live transcript of the Mac
-// is out of scope: only the notes are shown.
+// Meeting carnet, the `carnet` window (Mac: Carnet.swift, VueCarnet): the
+// pastille's panel, opened against it by its notes button, its microphone
+// or the shortcut. Notes typed during the recording, each kept at its
+// moment, and the markers, with the button that adds one. As on the Mac a
+// line is neither edited nor deleted. The live transcript is not there yet.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,10 +11,10 @@ import {
   type ApiError,
   type KlythiSettings,
   type NotebookLine,
+  type PastilleState,
 } from "@/bindings";
-import { Bandeau, Icone, Touches } from "@/ui";
+import { Bandeau, Icone, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
-import { Poignee } from "../pastille/Pastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
 import { horloge, libelleRaccourci, trierCarnet } from "../regles";
 
@@ -24,6 +25,7 @@ export const Carnet = () => {
   const [saisie, setSaisie] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState<string | null>(null);
+  const [etat, setEtat] = useState<PastilleState | null>(null);
   const champ = useRef<HTMLInputElement>(null);
   const fin = useRef<HTMLLIElement>(null);
   const mac = estMac();
@@ -41,6 +43,9 @@ export const Carnet = () => {
       commands.getKlythiSettings(),
       surEchec,
     ).then((m) => m && setKlythi(m));
+    executer("get_pastille_state", commands.getPastilleState(), surEchec).then(
+      (e) => e && setEtat(e),
+    );
     // The carnet takes the keyboard when it opens (Carnet.swift, onAppear).
     champ.current?.focus();
     const reprendre = () => champ.current?.focus();
@@ -51,6 +56,7 @@ export const Carnet = () => {
 
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
+  useEvenement(events.pastilleState, setEtat);
 
   // The last line stays in sight; each new note or marker scrolls back to it.
   useEffect(() => {
@@ -60,6 +66,10 @@ export const Carnet = () => {
   const raccourci =
     libelleRaccourci(klythi?.meeting.notebook_shortcut, mac) ??
     (mac ? "⌥N" : "Alt+N");
+  const repere =
+    libelleRaccourci(klythi?.meeting.marker_shortcut, mac) ??
+    (mac ? "⌥M" : "Alt+M");
+  const enPause = etat?.shape.shape === "paused";
 
   const fermer = () =>
     executer("close_window", commands.closeWindow("carnet"), surEchec);
@@ -93,6 +103,22 @@ export const Carnet = () => {
     }
   };
 
+  const poserRepere = () => {
+    setEchec(null);
+    void executer(
+      "add_meeting_marker",
+      commands.addMeetingMarker(),
+      surEchec,
+    ).then((ligne) => {
+      if (ligne)
+        setLignes((avant) =>
+          avant.some((l) => l.id === ligne.id)
+            ? avant
+            : trierCarnet([...avant, ligne]),
+        );
+    });
+  };
+
   return (
     <div
       data-fenetre="carnet"
@@ -106,19 +132,29 @@ export const Carnet = () => {
       }}
       className="surface-taillee flex h-screen w-screen flex-col overflow-hidden rounded-carte text-encre-corps"
     >
-      <header
-        data-tauri-drag-region
-        className="flex h-10 shrink-0 items-center gap-petit border-b border-arete-filet pl-petit pr-[7px]"
-      >
-        <Poignee aide={t("carnet.glisser")} />
-        <h1
-          data-tauri-drag-region
-          className="text-second font-semibold text-encre-titre"
-        >
+      <header className="flex h-12 shrink-0 items-center gap-petit pl-large pr-petit">
+        <span
+          aria-hidden
+          className={cx(
+            "size-2 shrink-0 rounded-full",
+            enPause ? "bg-encre-faible" : "bg-ambre-repli",
+          )}
+        />
+        <h1 className="text-corps font-semibold text-encre-titre">
           {t("carnet.titre")}
         </h1>
-        <span data-tauri-drag-region className="flex-1" />
-        <Touches libelle={raccourci} />
+        {etat && (
+          <span
+            aria-label={t("pastille.duree")}
+            className={cx(
+              "text-second font-semibold tabular-nums",
+              enPause ? "text-encre-second" : "text-ambre-repli",
+            )}
+          >
+            {horloge(etat.elapsed_secs)}
+          </span>
+        )}
+        <span className="flex-1" />
         <BoutonPastille
           symbole="xmark"
           titre={t("carnet.fermer")}
@@ -126,44 +162,53 @@ export const Carnet = () => {
           onClick={() => void fermer()}
         />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col px-large pt-moyen">
+      <div className="flex min-h-0 flex-1 flex-col px-large">
         {lignes.length === 0 && (
-          <p className="text-second text-encre-second">{t("carnet.invite")}</p>
+          <p className="py-bloc text-center text-second text-encre-second">
+            {t("carnet.invite")}
+          </p>
         )}
         <ol
           aria-label={t("carnet.lignes")}
-          className="flex min-h-0 flex-1 flex-col gap-demi overflow-y-auto"
+          className="flex min-h-0 flex-1 flex-col gap-petit overflow-y-auto pb-petit"
         >
           {lignes.map((ligne) => (
             <li
               key={ligne.id}
               data-ligne={ligne.text === null ? "repere" : "note"}
-              className="flex items-baseline gap-petit"
+              className="flex items-start gap-petit rounded-ligne bg-surface-repos px-moyen py-petit"
             >
-              <span className="min-w-10 text-mention tabular-nums text-encre-faible">
+              <span
+                aria-hidden
+                className={cx(
+                  "flex pt-fin",
+                  ligne.text === null
+                    ? "text-ambre-repli"
+                    : "text-encre-second",
+                )}
+              >
+                <Icone
+                  symbole={ligne.text === null ? "flag" : "note.text"}
+                  cote={13}
+                />
+              </span>
+              <span className="flex-1 select-text text-second text-encre-corps">
+                {ligne.text ?? t("carnet.repere")}
+              </span>
+              <span className="text-mention tabular-nums text-encre-faible">
                 {horloge(ligne.position_ms / 1000)}
               </span>
-              {ligne.text === null ? (
-                <span className="flex items-center gap-serre self-center text-mention text-ambre-repli">
-                  <Icone symbole="flag" cote={12} />
-                  {t("carnet.repere")}
-                </span>
-              ) : (
-                <span className="line-clamp-2 select-text text-second">
-                  {ligne.text}
-                </span>
-              )}
             </li>
           ))}
           <li ref={fin} aria-hidden className="h-0" />
         </ol>
       </div>
       {echec && (
-        <div className="px-large pt-petit">
+        <div className="px-large pb-petit">
           <Bandeau message={echec} />
         </div>
       )}
-      <div className="px-large pb-large pt-petit">
+      <div className="flex items-center gap-demi border-t border-arete-filet px-moyen py-moyen">
         <input
           ref={champ}
           value={saisie}
@@ -171,7 +216,14 @@ export const Carnet = () => {
           onKeyDown={touche}
           aria-label={t("carnet.note")}
           placeholder={t("carnet.noteInvite")}
-          className="focus-contour h-controle w-full rounded-controle bg-surface-repos px-petit text-second text-encre-corps placeholder:text-encre-faible"
+          className="focus-contour h-controle min-w-0 flex-1 rounded-controle bg-surface-repos px-petit text-second text-encre-corps placeholder:text-encre-faible"
+        />
+        <BoutonPastille
+          symbole="flag"
+          titre={t("pastille.poserRepere")}
+          aide={t("pastille.poserRepereAide", { raccourci: repere })}
+          disabled={enPause}
+          onClick={poserRepere}
         />
       </div>
     </div>

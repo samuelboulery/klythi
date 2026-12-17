@@ -12,9 +12,8 @@ use specta::Type;
 
 use crate::api::export::{ExportFormat, ExportOptions};
 use crate::api::modes::{default_modes, Mode};
-use crate::api::recording::PastilleAnchor;
+use crate::api::recording::PastilleDock;
 use crate::api::text_model::{TextModelSource, DEFAULT_LOCAL_MODEL, OLLAMA_DEFAULT_URL};
-use crate::api::windows::WindowFrame;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 #[serde(default)]
@@ -104,7 +103,8 @@ pub struct MeetingSettings {
     /// Transcribe and summarize as soon as the recording stops (the Mac's
     /// `enchainerArret`). Off: the pastille offers "Transcrire".
     pub process_after_stop: bool,
-    pub pastille_anchor: PastilleAnchor,
+    /// Where the pastille sits, kept from its last drop.
+    pub pastille_dock: PastilleDock,
     /// Give a known person's name to a voice that matches (the Mac's
     /// `reconnaitreVoix`).
     pub recognize_voices: bool,
@@ -120,8 +120,6 @@ pub struct MeetingSettings {
     /// and Option+N (Alt on Windows).
     pub marker_shortcut: Option<String>,
     pub notebook_shortcut: Option<String>,
-    /// Last frame of the carnet; `None`: `CARNET_DEFAULT_SIZE`, centered.
-    pub carnet_frame: Option<WindowFrame>,
 }
 
 /// The Alt key in Handy's binding format.
@@ -135,14 +133,13 @@ impl Default for MeetingSettings {
         Self {
             detect_calls: false,
             process_after_stop: true,
-            pastille_anchor: PastilleAnchor::Auto,
+            pastille_dock: PastilleDock::default(),
             recognize_voices: true,
             summary_instructions: String::new(),
             always_record_apps: Vec::new(),
             never_record_apps: Vec::new(),
             marker_shortcut: Some(format!("{ALT}+m")),
             notebook_shortcut: Some(format!("{ALT}+n")),
-            carnet_frame: None,
         }
     }
 }

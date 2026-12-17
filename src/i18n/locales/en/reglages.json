@@ -110,7 +110,7 @@
         "none": "None"
       },
       "position": "Window position",
-      "positionAide": "At the edge of the screen, above or below the text being typed.",
+      "positionAide": "Against an edge of the screen. You can also drag it with the mouse, up and down or to another edge.",
       "positions": {
         "bottom": "Bottom of the screen",
         "top": "Top of the screen"
@@ -272,13 +272,12 @@
     "position": "Meeting bar position",
     "positionAide": "You can also drag it with the mouse, and it snaps to the nearest edge.",
     "ancres": {
-      "auto": "On the call window",
-      "top_left": "Top left",
-      "top_center": "Top center",
-      "top_right": "Top right",
-      "bottom_left": "Bottom left",
-      "bottom_center": "Bottom center",
-      "bottom_right": "Bottom right"
+      "left": "Left",
+      "right": "Right",
+      "top": "Top"
+    },
+    "ancresMac": {
+      "top": "Top, around the notch"
     }
   },
   "historique": {

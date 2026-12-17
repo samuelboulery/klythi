@@ -24,6 +24,9 @@
   /* The comet's own stroke: white on every theme. On a light theme it runs
      over the accent icon (5.4:1 or more), where the accent would vanish. */
   --color-trait-comete: #ffffff;
+  /* The pastille docked on a Mac's top edge: the black of the notch it
+     wraps, on every theme. */
+  --color-encoche: #000000;
   /* Text set on a filled button. */
   --color-blanc: #ffffff;
   --color-transparent: transparent;

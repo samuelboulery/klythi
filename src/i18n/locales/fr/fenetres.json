@@ -34,7 +34,6 @@
   },
   "pastille": {
     "nom": "Pastille de réunion",
-    "glisser": "Glisser pour déplacer, double-clic pour réduire",
     "duree": "Durée enregistrée",
     "niveau": "Niveau, {{nom}}",
     "aucunSon": "aucun son",
@@ -70,14 +69,12 @@
     "fermerCarnetAide": "Fermer le carnet ({{raccourci}})",
     "pause": "Pause",
     "reprendre": "Reprendre",
-    "deplier": "Déplier la barre",
     "sansModele": "Aucun modèle de transcription",
     "modeles": "Modèles"
   },
   "carnet": {
     "nom": "Carnet de réunion",
-    "titre": "Carnet",
-    "glisser": "Glisser pour déplacer",
+    "titre": "Notes et repères",
     "fermer": "Fermer le carnet",
     "fermerAide": "Fermer le carnet ({{raccourci}})",
     "invite": "Tapez une note, Entrée la garde à l'instant enregistré. Elle sera dans la transcription.",

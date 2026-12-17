@@ -11,10 +11,11 @@ use std::ffi::c_void;
 use log::{debug, warn};
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
+use objc2::MainThreadMarker;
 use objc2_app_kit::{
     NSApplicationActivationPolicy, NSFloatingWindowLevel, NSPopUpMenuWindowLevel,
-    NSRunningApplication, NSWindow, NSWindowCollectionBehavior, NSWindowSharingType,
-    NSWindowStyleMask, NSWorkspace,
+    NSRunningApplication, NSScreen, NSStatusWindowLevel, NSWindow, NSWindowCollectionBehavior,
+    NSWindowSharingType, NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
 use tauri_nspanel::WebviewWindowExt;
@@ -578,4 +579,58 @@ fn dress(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
         ns_window.setHasShadow(false);
     }
     Ok(())
+}
+
+/* ---------- the notch ---------- */
+
+/// How long `notch_width` waits for the main thread.
+const NOTCH_WAIT: std::time::Duration = std::time::Duration::from_millis(500);
+
+pub fn notch_width(app: &tauri::AppHandle, (w, h): (f64, f64)) -> Option<f64> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    if let Err(e) = app.run_on_main_thread(move || {
+        let _ = tx.send(read_notch(w, h));
+    }) {
+        warn!("The notch could not be read: {e}");
+        return None;
+    }
+    rx.recv_timeout(NOTCH_WAIT).ok().flatten()
+}
+
+/// Runs on the main thread: the screen of that size, its notch between the
+/// two areas left of it and right of it in the menu bar.
+fn read_notch(w: f64, h: f64) -> Option<f64> {
+    let mtm = MainThreadMarker::new()?;
+    let screens = NSScreen::screens(mtm);
+    let screen = screens.iter().find(|s| {
+        let size = s.frame().size;
+        (size.width - w).abs() < 1.0 && (size.height - h).abs() < 1.0
+    })?;
+    if screen.safeAreaInsets().top <= 0.0 {
+        return None;
+    }
+    let width = screen.frame().size.width
+        - screen.auxiliaryTopLeftArea().size.width
+        - screen.auxiliaryTopRightArea().size.width;
+    (width > 0.0).then_some(width)
+}
+
+pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
+    let target = window.clone();
+    let result = window.run_on_main_thread(move || {
+        let Ok(pointer) = target.ns_window() else {
+            return;
+        };
+        // SAFETY: on the main thread, `pointer` is this app's live NSWindow
+        // (the pastille's NSPanel), owned by Tauri for the window's life.
+        let ns_window = unsafe { &*(pointer as *const NSWindow) };
+        ns_window.setLevel(if over {
+            NSStatusWindowLevel
+        } else {
+            NSFloatingWindowLevel
+        });
+    });
+    if let Err(e) = result {
+        warn!("The pastille's level could not change: {e}");
+    }
 }

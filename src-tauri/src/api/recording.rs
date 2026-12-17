@@ -81,19 +81,35 @@ pub const BROWSERS: &[&str] = &[
     "vivaldi.exe",
 ];
 
-/// Where the pastille sits. The Mac's `AncrePastille`.
+/// The edge of the screen the pastille sits against.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
-pub enum PastilleAnchor {
-    /// On the call's window; top center without one.
+pub enum PastilleEdge {
+    Left,
     #[default]
-    Auto,
-    TopLeft,
-    TopCenter,
-    TopRight,
-    BottomLeft,
-    BottomCenter,
-    BottomRight,
+    Right,
+    /// The top edge. On a Mac, centered, over the menu bar and around the
+    /// notch when the screen has one.
+    Top,
+}
+
+/// Where the pastille sits: an edge, and a place along it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct PastilleDock {
+    pub edge: PastilleEdge,
+    /// From 0 to 1 along the edge: where the pastille's top is on a side,
+    /// where its middle is on the top edge (unused on a Mac, centered).
+    pub position: f64,
+}
+
+impl Default for PastilleDock {
+    fn default() -> Self {
+        Self {
+            edge: PastilleEdge::Right,
+            position: 0.3,
+        }
+    }
 }
 
 /// What the pastille says. The Mac's `ContenuPastille.Forme`, same

@@ -18,12 +18,13 @@ use log::{debug, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
 };
 use tauri_specta::Event;
 
 use super::modes::AppRef;
-use super::recording::{self, PastilleAnchor};
+use super::recording::{self, PastilleDock, PastilleEdge};
 use super::{ApiError, ApiErrorCode, ApiResult};
 use crate::meetings::MeetingManager;
 use crate::platform::{self, WindowStyle};
@@ -36,11 +37,11 @@ pub const PASTILLE_LABEL: &str = "pastille";
 pub const CARNET_LABEL: &str = "carnet";
 pub const PANNEAU_LABEL: &str = "panneau";
 
-/// The carnet's size on first opening and its smallest size, in logical
-/// pixels, as on the Mac. Its frame is then kept in
-/// `MeetingSettings::carnet_frame`.
-pub const CARNET_DEFAULT_SIZE: (u32, u32) = (380, 460);
-pub const CARNET_MIN_SIZE: (u32, u32) = (300, 220);
+/// The carnet, the pastille's panel of notes and markers, in logical
+/// pixels: it opens against the pastille, on the side of the screen's middle.
+pub const CARNET_SIZE: (u32, u32) = (372, 480);
+/// Space between the pastille and its carnet.
+const CARNET_GAP: f64 = 8.0;
 
 /// A window of the app, serialized as its label.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -84,23 +85,18 @@ pub struct NavigateTo {
     pub route: MainRoute,
 }
 
-/// A frame in logical pixels.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Type)]
-pub struct WindowFrame {
-    pub x: f64,
-    pub y: f64,
-    pub width: f64,
-    pub height: f64,
-}
-
-/// The pastille's window, wider than the longest capsule, which the page
-/// draws inside it on a transparent ground (`Pastille.taille`).
-pub const PASTILLE_SIZE: (u32, u32) = (560, 42);
+/// The pastille's window before its page has measured itself. The page then
+/// sets the size of what it draws (`set_pastille_size`): the window is
+/// exactly that, so it never catches the clicks around it.
+pub const PASTILLE_START_SIZE: (u32, u32) = (80, 140);
+/// A drop with the cursor this close to the top of the screen (logical
+/// pixels) docks the pastille on the top edge.
+const TOP_ZONE: f64 = 48.0;
 /// The tray panel (`VueMenu.largeur`; height as the page draws it at rest).
 pub const PANNEAU_SIZE: (u32, u32) = (308, 434);
 /// Space kept to a screen's edge (`Pastille.marge`).
 const MARGIN: f64 = 6.0;
-/// The pastille follows the call's window this often (`Pastille.suivre`).
+/// The pastille is put back in its place this often (a screen may change).
 const PLACE_EVERY: Duration = Duration::from_secs(1);
 /// A click on the tray icon right after the panneau closed (on that very
 /// click) closes it, not opens it again.
@@ -129,11 +125,6 @@ impl Rect {
     fn contains(&self, (x, y): (f64, f64)) -> bool {
         x >= self.x && x < self.right() && y >= self.y && y < self.bottom()
     }
-    fn overlap(&self, o: &Rect) -> f64 {
-        let w = self.right().min(o.right()) - self.x.max(o.x);
-        let h = self.bottom().min(o.bottom()) - self.y.max(o.y);
-        w.max(0.0) * h.max(0.0)
-    }
 }
 
 /// `x` for a width `w` centered on `mid`, kept in `zone`.
@@ -142,107 +133,91 @@ fn clamp_x(mid: f64, w: f64, zone: &Rect, margin: f64) -> f64 {
     (mid - w / 2.0).clamp(min, (zone.right() - w - margin).max(min))
 }
 
-fn cote(anchor: PastilleAnchor) -> i32 {
-    match anchor {
-        PastilleAnchor::TopLeft | PastilleAnchor::BottomLeft => -1,
-        PastilleAnchor::TopRight | PastilleAnchor::BottomRight => 1,
-        _ => 0,
-    }
-}
-
-/// Where the pastille goes (`AncrePastille.origine` and `Pastille.origine`,
-/// Pastille.swift). An anchor: against that edge of `zone`. `Auto`: centered
-/// on the top edge of the call's window, just above it, or just inside when
-/// there is no room above; top center of `zone` without a window. Never out
-/// of `zone`.
+/// Where the pastille's window goes, against its edge with no margin: the
+/// page draws the edge's rounded join. `work` leaves out the taskbar or the
+/// menu bar, `full` is the whole screen. `centered_top`: on a Mac, the top
+/// edge is the middle of the screen, over the menu bar, around the notch.
 pub(crate) fn pastille_origin(
-    anchor: PastilleAnchor,
-    zone: Rect,
-    call: Option<Rect>,
+    dock: PastilleDock,
+    work: Rect,
+    full: Rect,
     (w, h): (f64, f64),
-    margin: f64,
+    centered_top: bool,
 ) -> (f64, f64) {
-    let top = zone.y + margin;
-    let bottom = zone.bottom() - h - margin;
-    if anchor != PastilleAnchor::Auto {
-        let x = match cote(anchor) {
-            -1 => zone.x + margin,
-            1 => zone.right() - w - margin,
-            _ => zone.x + zone.w / 2.0 - w / 2.0,
-        };
-        let high = matches!(
-            anchor,
-            PastilleAnchor::TopLeft | PastilleAnchor::TopCenter | PastilleAnchor::TopRight
-        );
-        return (x, if high { top } else { bottom });
-    }
-    let Some(f) = call else {
-        return (zone.x + zone.w / 2.0 - w / 2.0, top);
-    };
-    let x = clamp_x(f.x + f.w / 2.0, w, &zone, margin);
-    let mut y = f.y - h - margin;
-    if y < top {
-        y = f.y + margin;
-    }
-    (x, y.clamp(top, bottom.max(top)))
-}
-
-/// The anchor nearest to a point of `zone`: its third across, its half
-/// down (`AncrePastille.proche`).
-pub(crate) fn nearest_anchor((x, y): (f64, f64), zone: Rect) -> PastilleAnchor {
-    let third = if x < zone.x + zone.w / 3.0 {
-        0
-    } else if x > zone.right() - zone.w / 3.0 {
-        2
+    let p = if dock.position.is_finite() {
+        dock.position.clamp(0.0, 1.0)
     } else {
-        1
+        0.0
     };
-    let high = y <= zone.y + zone.h / 2.0;
-    match (high, third) {
-        (true, 0) => PastilleAnchor::TopLeft,
-        (true, 1) => PastilleAnchor::TopCenter,
-        (true, _) => PastilleAnchor::TopRight,
-        (false, 0) => PastilleAnchor::BottomLeft,
-        (false, 1) => PastilleAnchor::BottomCenter,
-        (false, _) => PastilleAnchor::BottomRight,
+    match dock.edge {
+        PastilleEdge::Left | PastilleEdge::Right => {
+            let x = if dock.edge == PastilleEdge::Left {
+                work.x
+            } else {
+                work.right() - w
+            };
+            let y = (work.y + p * work.h).clamp(work.y, (work.bottom() - h).max(work.y));
+            (x, y)
+        }
+        PastilleEdge::Top if centered_top => (full.x + full.w / 2.0 - w / 2.0, full.y),
+        PastilleEdge::Top => (clamp_x(work.x + p * work.w, w, &work, 0.0), work.y),
     }
 }
 
-/// Brings a frame back into `zone`, shrunk if needed: a frame kept from a
-/// screen since unplugged stays reachable (`PanneauCarnet.ramener`).
-pub(crate) fn bring_into(frame: Rect, zone: Rect, margin: f64) -> Rect {
-    let w = frame.w.min(zone.w - 2.0 * margin);
-    let h = frame.h.min(zone.h - 2.0 * margin);
-    Rect {
-        x: frame.x.max(zone.x + margin).min(zone.right() - w - margin),
-        y: frame.y.max(zone.y + margin).min(zone.bottom() - h - margin),
-        w,
-        h,
+/// Where a dropped pastille docks: on the top edge when the cursor is let
+/// go near it, else on the nearer side, at the height its window was left.
+pub(crate) fn dock_at(cursor: (f64, f64), frame: Rect, work: Rect, top_zone: f64) -> PastilleDock {
+    let along = |v: f64, from: f64, size: f64| {
+        if size > 0.0 {
+            ((v - from) / size).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    };
+    if cursor.1 < work.y + top_zone {
+        return PastilleDock {
+            edge: PastilleEdge::Top,
+            position: along(frame.center().0, work.x, work.w),
+        };
+    }
+    let edge = if frame.center().0 < work.x + work.w / 2.0 {
+        PastilleEdge::Left
+    } else {
+        PastilleEdge::Right
+    };
+    PastilleDock {
+        edge,
+        position: along(frame.y, work.y, work.h),
     }
 }
 
-/// The carnet never moved: under the pastille, above it when there is no
-/// room below, against its side (`PanneauCarnet.origine`).
+/// The carnet against the pastille, on the side of the screen's middle:
+/// beside it on a side, under it on the top edge. `offset`: how far below
+/// the window's top the pastille's body starts (the page draws the rounded
+/// join above it).
 pub(crate) fn carnet_origin(
     pastille: Rect,
+    edge: PastilleEdge,
     zone: Rect,
     (w, h): (f64, f64),
-    align: i32,
-    margin: f64,
+    gap: f64,
+    offset: f64,
 ) -> (f64, f64) {
-    let wanted = match align {
-        a if a < 0 => pastille.x,
-        a if a > 0 => pastille.right() - w,
-        _ => pastille.x + pastille.w / 2.0 - w / 2.0,
-    };
-    let x = clamp_x(wanted + w / 2.0, w, &zone, margin);
-    let below = pastille.bottom();
-    let y = if below + h <= zone.bottom() - margin {
-        below
-    } else {
-        (pastille.y - h).max(zone.y + margin)
-    };
-    (x, y.max(zone.y + margin))
+    let max_y = (zone.bottom() - h).max(zone.y);
+    match edge {
+        PastilleEdge::Left => (
+            pastille.right() + gap,
+            (pastille.y + offset).clamp(zone.y, max_y),
+        ),
+        PastilleEdge::Right => (
+            pastille.x - w - gap,
+            (pastille.y + offset).clamp(zone.y, max_y),
+        ),
+        PastilleEdge::Top => (
+            clamp_x(pastille.center().0, w, &zone, gap),
+            (pastille.bottom() + gap).clamp(zone.y, max_y),
+        ),
+    }
 }
 
 /// The panneau against the tray icon: above it when the taskbar is at the
@@ -264,44 +239,13 @@ pub(crate) fn panel_origin(icon: Rect, zone: Rect, (w, h): (f64, f64), margin: f
     )
 }
 
-/// A screen: its work area (without the taskbar) and its scale.
+/// A screen: its work area (without the taskbar or the menu bar), the
+/// whole screen, and its scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Screen {
     pub work: Rect,
+    pub full: Rect,
     pub scale: f64,
-}
-
-/// A kept carnet frame (logical pixels) on today's screens: the screen it
-/// overlaps most (the first one when none), then brought into it.
-pub(crate) fn restore_frame(frame: WindowFrame, screens: &[Screen]) -> Option<Rect> {
-    let logical = |s: &Screen| Rect {
-        x: s.work.x / s.scale,
-        y: s.work.y / s.scale,
-        w: s.work.w / s.scale,
-        h: s.work.h / s.scale,
-    };
-    let wanted = Rect {
-        x: frame.x,
-        y: frame.y,
-        w: frame.width,
-        h: frame.height,
-    };
-    let screen = screens
-        .iter()
-        .max_by(|a, b| {
-            logical(a)
-                .overlap(&wanted)
-                .total_cmp(&logical(b).overlap(&wanted))
-        })
-        .filter(|s| logical(s).overlap(&wanted) > 0.0)
-        .or(screens.first())?;
-    let physical = Rect {
-        x: wanted.x * screen.scale,
-        y: wanted.y * screen.scale,
-        w: wanted.w * screen.scale,
-        h: wanted.h * screen.scale,
-    };
-    Some(bring_into(physical, screen.work, MARGIN * screen.scale))
 }
 
 /* ---------- the windows ---------- */
@@ -313,6 +257,12 @@ struct Shown {
     last_place: Option<Instant>,
     /// Where the pastille was dropped, for this session (`ecranAncre`).
     dropped_on: Option<Rect>,
+    /// The size the pastille's page draws, in logical pixels.
+    pastille_size: Option<(f64, f64)>,
+    /// Being dragged: Rust leaves the window where the cursor takes it.
+    dragging: bool,
+    /// What the pastille's page was last told about its place.
+    layout: Option<PastilleLayout>,
     /// The tray icon, from its last click.
     tray_icon: Option<Rect>,
     panneau_hidden_at: Option<Instant>,
@@ -346,6 +296,12 @@ fn screens(app: &AppHandle) -> Vec<Screen> {
                         y: area.position.y as f64,
                         w: area.size.width as f64,
                         h: area.size.height as f64,
+                    },
+                    full: Rect {
+                        x: m.position().x as f64,
+                        y: m.position().y as f64,
+                        w: m.size().width as f64,
+                        h: m.size().height as f64,
                     },
                     scale: m.scale_factor(),
                 }
@@ -420,7 +376,7 @@ fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
     let style = match label {
         PASTILLE_LABEL => {
             builder = builder
-                .inner_size(PASTILLE_SIZE.0 as f64, PASTILLE_SIZE.1 as f64)
+                .inner_size(PASTILLE_START_SIZE.0 as f64, PASTILLE_START_SIZE.1 as f64)
                 .resizable(false)
                 .shadow(false)
                 .focusable(false)
@@ -429,9 +385,9 @@ fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
         }
         CARNET_LABEL => {
             builder = builder
-                .inner_size(CARNET_DEFAULT_SIZE.0 as f64, CARNET_DEFAULT_SIZE.1 as f64)
-                .min_inner_size(CARNET_MIN_SIZE.0 as f64, CARNET_MIN_SIZE.1 as f64)
-                .resizable(true);
+                .inner_size(CARNET_SIZE.0 as f64, CARNET_SIZE.1 as f64)
+                .resizable(false)
+                .shadow(false);
             WindowStyle::Carnet
         }
         PANNEAU_LABEL => {
@@ -480,130 +436,116 @@ fn hide(window: &WebviewWindow) {
     }
 }
 
-fn anchor(app: &AppHandle) -> PastilleAnchor {
+fn dock(app: &AppHandle) -> PastilleDock {
     crate::settings::get_settings(app)
         .klythi
         .meeting
-        .pastille_anchor
+        .pastille_dock
 }
 
-/// Puts the pastille where it belongs (`Pastille.placer`). Returns its frame.
-fn place_pastille(
-    app: &AppHandle,
-    window: &WebviewWindow,
-    target: Option<&AppRef>,
-) -> Option<Rect> {
-    let anchor = anchor(app);
-    let call = target.and_then(|app_ref| match platform::window_rect(&app_ref.id) {
-        Ok(rect) => rect.map(|(x, y, w, h)| Rect {
-            x: x as f64,
-            y: y as f64,
-            w: w as f64,
-            h: h as f64,
-        }),
-        Err(e) => {
-            debug!("The call's window is not known: {e}");
-            None
-        }
-    });
-    let dropped = with_shown(|s| s.dropped_on);
+/// The pastille's place on the screen, as its page draws it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Type, Event)]
+pub struct PastilleLayout {
+    pub edge: PastilleEdge,
+    /// On a Mac docked on top of a screen with a notch: the notch's width
+    /// in logical pixels, which the page leaves empty in its middle.
+    pub notch_width: Option<f64>,
+}
+
+/// How far below the pastille window's top its body starts on a side: the
+/// page draws the rounded join to the screen's edge above it.
+const JOIN: f64 = 18.0;
+
+/// Puts the pastille where it belongs. Returns its frame and its screen.
+fn place_pastille(app: &AppHandle, window: &WebviewWindow) -> Option<(Rect, Screen)> {
+    let dock = dock(app);
+    let (dropped, size) = with_shown(|s| (s.dropped_on, s.pastille_size));
     let all = screens(app);
-    let screen = match (anchor, dropped) {
-        (a, Some(work)) if a != PastilleAnchor::Auto => {
-            all.iter().find(|s| s.work == work).copied()
+    let screen = dropped
+        .and_then(|work| all.iter().find(|s| s.work == work).copied())
+        .or_else(|| screen_at(app, None))?;
+    let centered_top = cfg!(target_os = "macos");
+    let on_top = dock.edge == PastilleEdge::Top;
+    let notch_width = if on_top && centered_top {
+        platform::notch_width(
+            app,
+            (screen.full.w / screen.scale, screen.full.h / screen.scale),
+        )
+    } else {
+        None
+    };
+    let layout = PastilleLayout {
+        edge: dock.edge,
+        notch_width,
+    };
+    if with_shown(|s| s.layout.replace(layout)) != Some(layout) {
+        platform::set_over_menu_bar(window, on_top && centered_top);
+        if let Err(e) = layout.emit(app) {
+            warn!("Failed to emit PastilleLayout: {e}");
         }
-        _ => None,
     }
-    .or_else(|| call.and_then(|c| all.iter().find(|s| s.work.contains(c.center())).copied()))
-    .or_else(|| screen_at(app, None))?;
-    let size = (
-        PASTILLE_SIZE.0 as f64 * screen.scale,
-        PASTILLE_SIZE.1 as f64 * screen.scale,
-    );
-    let (x, y) = pastille_origin(anchor, screen.work, call, size, MARGIN * screen.scale);
+    let (lw, lh) = size.unwrap_or((PASTILLE_START_SIZE.0 as f64, PASTILLE_START_SIZE.1 as f64));
+    let wanted = LogicalSize::new(lw, lh).to_physical::<u32>(screen.scale);
+    if window.inner_size().ok() != Some(wanted) {
+        if let Err(e) = window.set_size(wanted) {
+            warn!("The pastille could not take its size: {e}");
+        }
+    }
+    let size = (wanted.width as f64, wanted.height as f64);
+    let (x, y) = pastille_origin(dock, screen.work, screen.full, size, centered_top);
     move_to(window, (x, y));
-    Some(Rect {
-        x,
-        y,
-        w: size.0,
-        h: size.1,
-    })
+    Some((
+        Rect {
+            x,
+            y,
+            w: size.0,
+            h: size.1,
+        },
+        screen,
+    ))
 }
 
-fn place_carnet(app: &AppHandle, carnet: &WebviewWindow, pastille: Option<Rect>) {
-    let kept = crate::settings::get_settings(app)
-        .klythi
-        .meeting
-        .carnet_frame;
-    let all = screens(app);
-    if let Some(frame) = kept.and_then(|f| restore_frame(f, &all)) {
-        move_to(carnet, (frame.x, frame.y));
-        let size = tauri::PhysicalSize::new(frame.w.round() as u32, frame.h.round() as u32);
-        if carnet.inner_size().ok() != Some(size) {
-            if let Err(e) = carnet.set_size(size) {
-                warn!("The carnet could not take its kept size: {e}");
-            }
-        }
-        return;
-    }
-    let Some(pastille) = pastille else {
+/// The carnet against the pastille's body.
+fn place_carnet(app: &AppHandle, carnet: &WebviewWindow) {
+    let Some((pastille, screen)) = app
+        .get_webview_window(PASTILLE_LABEL)
+        .and_then(|p| Some((p.outer_position().ok()?, p.outer_size().ok()?)))
+        .and_then(|(p, s)| {
+            let frame = Rect {
+                x: p.x as f64,
+                y: p.y as f64,
+                w: s.width as f64,
+                h: s.height as f64,
+            };
+            Some((frame, screen_at(app, Some(frame.center()))?))
+        })
+    else {
         return;
     };
-    let Some(screen) = screen_at(app, Some(pastille.center())) else {
-        return;
-    };
+    let edge = dock(app).edge;
     let size = (
-        CARNET_DEFAULT_SIZE.0 as f64 * screen.scale,
-        CARNET_DEFAULT_SIZE.1 as f64 * screen.scale,
+        CARNET_SIZE.0 as f64 * screen.scale,
+        CARNET_SIZE.1 as f64 * screen.scale,
     );
-    // The capsule is drawn 2 px inside the pastille's window, top and bottom.
-    let capsule = Rect {
-        y: pastille.y + 2.0 * screen.scale,
-        h: pastille.h - 4.0 * screen.scale,
-        ..pastille
+    let offset = if edge == PastilleEdge::Top {
+        0.0
+    } else {
+        JOIN * screen.scale
     };
     let origin = carnet_origin(
-        capsule,
+        pastille,
+        edge,
         screen.work,
         size,
-        cote(anchor(app)),
-        MARGIN * screen.scale,
+        CARNET_GAP * screen.scale,
+        offset,
     );
     move_to(carnet, origin);
 }
 
-/// Keeps the carnet's frame for the next opening (`PanneauCarnet.retenir`).
-fn keep_carnet_frame(app: &AppHandle, carnet: &WebviewWindow) {
-    let (Ok(position), Ok(size), Ok(scale)) = (
-        carnet.outer_position(),
-        carnet.inner_size(),
-        carnet.scale_factor(),
-    ) else {
-        return;
-    };
-    let frame = WindowFrame {
-        x: position.x as f64 / scale,
-        y: position.y as f64 / scale,
-        width: size.width as f64 / scale,
-        height: size.height as f64 / scale,
-    };
-    if frame.width >= CARNET_MIN_SIZE.0 as f64 && frame.height >= CARNET_MIN_SIZE.1 as f64 {
-        recording::update_meeting_settings(app, |meeting| meeting.carnet_frame = Some(frame));
-    }
-}
-
 fn show_carnet(app: &AppHandle) -> ApiResult<()> {
     let carnet = ensure(app, CARNET_LABEL)?;
-    let pastille = app
-        .get_webview_window(PASTILLE_LABEL)
-        .and_then(|p| Some((p.outer_position().ok()?, p.outer_size().ok()?)))
-        .map(|(p, s)| Rect {
-            x: p.x as f64,
-            y: p.y as f64,
-            w: s.width as f64,
-            h: s.height as f64,
-        });
-    place_carnet(app, &carnet, pastille);
+    place_carnet(app, &carnet);
     carnet
         .show()
         .map_err(|e| internal("The carnet could not show", e))?;
@@ -617,7 +559,6 @@ fn show_carnet(app: &AppHandle) -> ApiResult<()> {
 
 fn hide_carnet(app: &AppHandle) {
     if let Some(carnet) = app.get_webview_window(CARNET_LABEL) {
-        keep_carnet_frame(app, &carnet);
         hide(&carnet);
     }
     with_shown(|s| s.carnet = false);
@@ -625,17 +566,20 @@ fn hide_carnet(app: &AppHandle) {
 
 /// Called by the meeting watch, off the main thread, four times a second:
 /// shows, places and hides the pastille and the carnet as their state says.
+/// The pastille no longer follows the call's window (`_target`): it stays on
+/// the edge where it was dropped.
 pub(crate) fn sync_meeting_windows(
     app: &AppHandle,
     visible: bool,
-    target: Option<&AppRef>,
+    _target: Option<&AppRef>,
     carnet_open: bool,
 ) {
-    let (was_shown, carnet_shown, place_due) = with_shown(|s| {
+    let (was_shown, carnet_shown, place_due, dragging) = with_shown(|s| {
         (
             s.pastille,
             s.carnet,
             s.last_place.is_none_or(|at| at.elapsed() >= PLACE_EVERY),
+            s.dragging,
         )
     });
     if !visible {
@@ -657,8 +601,8 @@ pub(crate) fn sync_meeting_windows(
             return;
         }
     };
-    if place_due || !was_shown {
-        place_pastille(app, &window, target);
+    if (place_due || !was_shown) && !dragging {
+        place_pastille(app, &window);
         with_shown(|s| s.last_place = Some(Instant::now()));
     }
     if !was_shown {
@@ -673,6 +617,26 @@ pub(crate) fn sync_meeting_windows(
     } else if carnet_open && !carnet_shown {
         if let Err(e) = show_carnet(app) {
             warn!("{e}");
+        }
+    } else if carnet_shown && place_due && !dragging {
+        if let Some(carnet) = app.get_webview_window(CARNET_LABEL) {
+            place_carnet(app, &carnet);
+        }
+    }
+}
+
+/// The pastille's page changed size: the window follows at once, still
+/// against its edge, and the carnet with it.
+fn replace_now(app: &AppHandle) {
+    if with_shown(|s| s.dragging || !s.pastille) {
+        return;
+    }
+    if let Some(window) = app.get_webview_window(PASTILLE_LABEL) {
+        place_pastille(app, &window);
+    }
+    if with_shown(|s| s.carnet) {
+        if let Some(carnet) = app.get_webview_window(CARNET_LABEL) {
+            place_carnet(app, &carnet);
         }
     }
 }
@@ -837,31 +801,87 @@ pub async fn close_window(app: AppHandle, window: AppWindow) -> ApiResult<()> {
     }
 }
 
-/// The pastille was dropped after a drag: it snaps to the nearest anchor
-/// (thirds across, halves down, as on the Mac), which is saved in
-/// `MeetingSettings::pastille_anchor` and returned. Emits
-/// `KlythiSettingsChanged`.
+/// The pastille was dropped after a drag: it docks on the nearest edge
+/// (`dock_at`), saved in `MeetingSettings::pastille_dock` and returned.
+/// Emits `KlythiSettingsChanged`.
 #[tauri::command]
 #[specta::specta]
-pub async fn pastille_drag_ended(app: AppHandle) -> ApiResult<PastilleAnchor> {
+pub async fn pastille_drag_ended(app: AppHandle) -> ApiResult<PastilleDock> {
     let cursor = app
         .cursor_position()
         .map_err(|e| internal("The cursor could not be read", e))?;
     let point = (cursor.x, cursor.y);
-    let screen = screen_at(&app, Some(point))
+    let all = screens(&app);
+    // The menu bar is outside the work area: a drop on it is on its screen.
+    let screen = all
+        .iter()
+        .find(|s| s.full.contains(point))
+        .copied()
+        .or_else(|| screen_at(&app, Some(point)))
         .ok_or_else(|| ApiError::new(ApiErrorCode::Internal, "No screen"))?;
-    let anchor = nearest_anchor(point, screen.work);
-    recording::update_meeting_settings(&app, |meeting| meeting.pastille_anchor = anchor);
-    // Placed again at once, on the screen it was dropped on.
+    let frame = app
+        .get_webview_window(PASTILLE_LABEL)
+        .and_then(|w| Some((w.outer_position().ok()?, w.outer_size().ok()?)))
+        .map(|(p, s)| Rect {
+            x: p.x as f64,
+            y: p.y as f64,
+            w: s.width as f64,
+            h: s.height as f64,
+        })
+        .unwrap_or(Rect {
+            x: point.0,
+            y: point.1,
+            w: 0.0,
+            h: 0.0,
+        });
+    let dock = dock_at(point, frame, screen.work, TOP_ZONE * screen.scale);
+    recording::update_meeting_settings(&app, |meeting| meeting.pastille_dock = dock);
     with_shown(|s| {
         s.dropped_on = Some(screen.work);
+        s.dragging = false;
         s.last_place = None;
     });
-    Ok(anchor)
+    replace_now(&app);
+    Ok(dock)
 }
 
-/// Quits the app (the panneau's "Quitter"), as the tray menu does: a meeting
-/// being recorded is stopped and kept for its recovery note first.
+/// The pastille is pressed for a drag (`true`) or let go without moving
+/// (`false`): while it is dragged, Rust does not put it back in its place.
+#[tauri::command]
+#[specta::specta]
+pub fn set_pastille_dragging(dragging: bool) -> ApiResult<()> {
+    with_shown(|s| s.dragging = dragging);
+    Ok(())
+}
+
+/// The size of what the pastille's page draws, in logical pixels: the
+/// window takes it, against its edge.
+#[tauri::command]
+#[specta::specta]
+pub async fn set_pastille_size(app: AppHandle, width: f64, height: f64) -> ApiResult<()> {
+    if !(width.is_finite() && height.is_finite()) || width < 1.0 || height < 1.0 {
+        return Err(ApiError::new(
+            ApiErrorCode::InvalidInput,
+            "The pastille's size must be positive",
+        ));
+    }
+    let size = (width.min(1200.0), height.min(1200.0));
+    if with_shown(|s| s.pastille_size.replace(size)) != Some(size) {
+        replace_now(&app);
+    }
+    Ok(())
+}
+
+/// Where the pastille sits, for its page (then `PastilleLayout` events).
+#[tauri::command]
+#[specta::specta]
+pub fn get_pastille_layout(app: AppHandle) -> ApiResult<PastilleLayout> {
+    Ok(with_shown(|s| s.layout).unwrap_or(PastilleLayout {
+        edge: dock(&app).edge,
+        notch_width: None,
+    }))
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn quit_app(app: AppHandle) -> ApiResult<()> {
@@ -882,126 +902,123 @@ mod tests {
         w: 1440.0,
         h: 875.0,
     };
-    const T: (f64, f64) = (460.0, 42.0);
-
     fn rect(x: f64, y: f64, w: f64, h: f64) -> Rect {
         Rect { x, y, w, h }
     }
 
     // The Mac's cases (`Pastille.verifier`), y counted from the top here.
+    const FULL: Rect = Rect {
+        x: 0.0,
+        y: -25.0,
+        w: 1440.0,
+        h: 900.0,
+    };
+
+    fn dock(edge: PastilleEdge, position: f64) -> PastilleDock {
+        PastilleDock { edge, position }
+    }
+
     #[test]
-    fn the_pastille_sits_on_the_call_or_its_anchor() {
-        let auto = PastilleAnchor::Auto;
+    fn the_pastille_sits_against_its_edge() {
+        let size = (56.0, 120.0);
         assert_eq!(
-            pastille_origin(auto, ZONE, None, T, 6.0),
-            (490.0, 6.0),
-            "top center"
-        );
-        // Window from y 275 (Cocoa 100..600): just above its top edge.
-        let call = rect(200.0, 275.0, 800.0, 500.0);
-        assert_eq!(
-            pastille_origin(auto, ZONE, Some(call), T, 6.0),
-            (370.0, 227.0)
-        );
-        // Window against the top: inside, under its edge.
-        let high = rect(200.0, 0.0, 800.0, 500.0);
-        assert_eq!(
-            pastille_origin(auto, ZONE, Some(high), T, 6.0),
-            (370.0, 6.0)
-        );
-        let right = rect(1300.0, 475.0, 400.0, 300.0);
-        assert_eq!(pastille_origin(auto, ZONE, Some(right), T, 6.0).0, 974.0);
-        assert_eq!(
-            pastille_origin(PastilleAnchor::TopRight, ZONE, Some(call), T, 6.0),
-            (974.0, 6.0)
+            pastille_origin(dock(PastilleEdge::Right, 0.0), ZONE, FULL, size, false),
+            (1384.0, 0.0)
         );
         assert_eq!(
-            pastille_origin(PastilleAnchor::BottomLeft, ZONE, None, T, 6.0),
-            (6.0, 827.0)
+            pastille_origin(dock(PastilleEdge::Left, 0.5), ZONE, FULL, size, false),
+            (0.0, 437.5)
+        );
+        // Never past the bottom, whatever the kept position.
+        assert_eq!(
+            pastille_origin(dock(PastilleEdge::Right, 1.0), ZONE, FULL, size, false).1,
+            755.0
         );
         assert_eq!(
-            pastille_origin(PastilleAnchor::BottomCenter, ZONE, None, T, 6.0),
-            (490.0, 827.0)
+            pastille_origin(dock(PastilleEdge::Left, f64::NAN), ZONE, FULL, size, false),
+            (0.0, 0.0)
+        );
+        // Top: where it was dropped on Windows, the middle of the whole
+        // screen (over the menu bar) on a Mac.
+        let wide = (300.0, 58.0);
+        assert_eq!(
+            pastille_origin(dock(PastilleEdge::Top, 0.25), ZONE, FULL, wide, false),
+            (210.0, 0.0)
+        );
+        assert_eq!(
+            pastille_origin(dock(PastilleEdge::Top, 0.0), ZONE, FULL, wide, false).0,
+            0.0
+        );
+        assert_eq!(
+            pastille_origin(dock(PastilleEdge::Top, 0.25), ZONE, FULL, wide, true),
+            (570.0, -25.0)
         );
     }
 
     #[test]
-    fn a_dropped_pastille_snaps_to_the_nearest_anchor() {
-        assert_eq!(nearest_anchor((100.0, 75.0), ZONE), PastilleAnchor::TopLeft);
+    fn a_dropped_pastille_docks_on_the_nearest_edge() {
+        let frame = rect(300.0, 200.0, 56.0, 120.0);
         assert_eq!(
-            nearest_anchor((720.0, 438.0), ZONE),
-            PastilleAnchor::BottomCenter
+            dock_at((320.0, 260.0), frame, ZONE, 48.0),
+            dock(PastilleEdge::Left, 200.0 / 875.0)
         );
+        let right = rect(1000.0, 437.5, 56.0, 120.0);
         assert_eq!(
-            nearest_anchor((1400.0, 437.0), ZONE),
-            PastilleAnchor::TopRight
+            dock_at((1020.0, 500.0), right, ZONE, 48.0),
+            dock(PastilleEdge::Right, 0.5)
         );
-        for anchor in [
-            PastilleAnchor::TopLeft,
-            PastilleAnchor::TopCenter,
-            PastilleAnchor::TopRight,
-            PastilleAnchor::BottomLeft,
-            PastilleAnchor::BottomCenter,
-            PastilleAnchor::BottomRight,
+        // Let go near the top: on the top edge, where its middle was.
+        assert_eq!(
+            dock_at((380.0, 20.0), rect(312.0, 0.0, 96.0, 120.0), ZONE, 48.0),
+            dock(PastilleEdge::Top, 0.25)
+        );
+        // On a Mac's menu bar, above the work area: on top too.
+        assert_eq!(
+            dock_at((720.0, -10.0), rect(672.0, -20.0, 96.0, 58.0), ZONE, 48.0).edge,
+            PastilleEdge::Top
+        );
+        // Kept positions put it back where it was dropped.
+        for d in [
+            dock(PastilleEdge::Left, 0.25),
+            dock(PastilleEdge::Right, 0.5),
         ] {
-            let (x, y) = pastille_origin(anchor, ZONE, None, T, 6.0);
-            assert_eq!(nearest_anchor((x + T.0 / 2.0, y + T.1 / 2.0), ZONE), anchor);
+            let size = (56.0, 120.0);
+            let (x, y) = pastille_origin(d, ZONE, FULL, size, false);
+            let frame = rect(x, y, size.0, size.1);
+            assert_eq!(dock_at(frame.center(), frame, ZONE, 48.0), d);
         }
     }
 
     #[test]
-    fn a_kept_frame_comes_back_into_a_visible_screen() {
-        // Kept on a second screen, now unplugged: back on the first one.
-        let screens = [Screen {
-            work: rect(0.0, 0.0, 1920.0, 1040.0),
-            scale: 1.0,
-        }];
-        let gone = WindowFrame {
-            x: 2500.0,
-            y: 300.0,
-            width: 380.0,
-            height: 460.0,
-        };
-        let back = restore_frame(gone, &screens).unwrap();
-        assert_eq!(back, rect(1534.0, 300.0, 380.0, 460.0));
-        // Larger than the screen: shrunk into it.
-        let huge = WindowFrame {
-            x: -50.0,
-            y: -50.0,
-            width: 4000.0,
-            height: 3000.0,
-        };
+    fn the_carnet_opens_against_the_pastille_and_the_panneau_by_the_tray() {
+        let size = (372.0, 480.0);
+        let right = rect(1384.0, 200.0, 56.0, 156.0);
         assert_eq!(
-            restore_frame(huge, &screens).unwrap(),
-            rect(6.0, 6.0, 1908.0, 1028.0)
+            carnet_origin(right, PastilleEdge::Right, ZONE, size, 8.0, 18.0),
+            (1004.0, 218.0)
         );
-        // On a scaled screen, logical frames become physical pixels.
-        let hidpi = [Screen {
-            work: rect(0.0, 0.0, 2880.0, 1752.0),
-            scale: 2.0,
-        }];
-        let kept = WindowFrame {
-            x: 100.0,
-            y: 100.0,
-            width: 380.0,
-            height: 460.0,
-        };
+        let left = rect(0.0, 200.0, 56.0, 156.0);
         assert_eq!(
-            restore_frame(kept, &hidpi).unwrap(),
-            rect(200.0, 200.0, 760.0, 920.0)
+            carnet_origin(left, PastilleEdge::Left, ZONE, size, 8.0, 18.0),
+            (64.0, 218.0)
         );
-        assert_eq!(restore_frame(kept, &[]), None);
-    }
-
-    #[test]
-    fn the_carnet_opens_under_the_pastille_and_the_panneau_by_the_tray() {
-        let size = (380.0, 460.0);
-        let pastille = rect(490.0, 8.0, 460.0, 38.0);
-        assert_eq!(carnet_origin(pastille, ZONE, size, 0, 6.0), (530.0, 46.0));
-        assert_eq!(carnet_origin(pastille, ZONE, size, -1, 6.0).0, 490.0);
-        // No room below: above.
-        let low = rect(490.0, 829.0, 460.0, 38.0);
-        assert_eq!(carnet_origin(low, ZONE, size, 0, 6.0).1, 369.0);
+        // Low on the screen: raised to fit.
+        let low = rect(0.0, 700.0, 56.0, 156.0);
+        assert_eq!(
+            carnet_origin(low, PastilleEdge::Left, ZONE, size, 8.0, 18.0).1,
+            395.0
+        );
+        // On top: under it, centered, kept on the screen.
+        let top = rect(570.0, 0.0, 300.0, 58.0);
+        assert_eq!(
+            carnet_origin(top, PastilleEdge::Top, ZONE, size, 8.0, 0.0),
+            (534.0, 66.0)
+        );
+        let corner = rect(0.0, 0.0, 100.0, 58.0);
+        assert_eq!(
+            carnet_origin(corner, PastilleEdge::Top, ZONE, size, 8.0, 0.0).0,
+            8.0
+        );
         // Taskbar at the bottom: above the icon; at the top: below.
         let zone = rect(0.0, 0.0, 1920.0, 1040.0);
         let icon = rect(1700.0, 1048.0, 24.0, 24.0);

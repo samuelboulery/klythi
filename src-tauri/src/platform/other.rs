@@ -40,3 +40,9 @@ pub fn window_rect(_app_id: &str) -> ApiResult<Option<super::ScreenRect>> {
 pub fn selected_text() -> ApiResult<Option<String>> {
     Err(unavailable("selected_text"))
 }
+
+pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> {
+    None
+}
+
+pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}
