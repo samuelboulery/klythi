@@ -349,6 +349,9 @@
     "titre": "Klythi",
     "version": "Version",
     "versionEchec": "The version could not be read.",
+    "priseEnMain": "Getting started",
+    "priseEnMainAide": "The shortcut, a trial dictation, modes and meetings, in two minutes.",
+    "revoirPriseEnMain": "Show again",
     "credit": "Built from Handy",
     "creditAide": "Klythi is an adaptation of Handy, a free local dictation project.",
     "projet": "View the project",
@@ -417,18 +420,6 @@
       "plusTard": "Later",
       "continuer": "Continue"
     },
-    "raccourci": {
-      "titre": "Your shortcut",
-      "texte": "{{geste}}: the text is written in the app you are using. Everything stays on this computer.",
-      "geste": {
-        "push_to_talk": "Hold {{touche}}, speak, then release",
-        "toggle": "Press {{touche}}, speak, then press again",
-        "hold_or_toggle": "Hold {{touche}} while speaking, or press once then again"
-      },
-      "changer": "Change the key",
-      "modeleOk": "Model ready, on this computer.",
-      "modeleAttente": "The model is still downloading. Dictation works as soon as it is ready."
-    },
     "retour": "Back",
     "plusTard": "Later",
     "ouvrir": "Open Klythi",
@@ -443,22 +434,6 @@
     },
     "bienvenue": "Welcome to Klythi",
     "etapeSur": "Step {{n}} of {{total}}: {{nom}}",
-    "terminerEchec": "The first launch could not finish: {{message}}",
-    "premier": {
-      "legende": "First launch",
-      "titre": "Welcome to Klythi",
-      "texte": "Klythi writes what you dictate and takes the notes of your meetings. Everything happens on this computer.",
-      "ecoute": "What Klythi listens to",
-      "micro": "Your microphone",
-      "microAide": "Only during a dictation or while a meeting is recorded. It is closed the rest of the time.",
-      "son": "The sound of other apps",
-      "sonAide": "Only while a meeting is recorded, to hear the other participants. Tell them before you record.",
-      "garde": "What Klythi keeps",
-      "local": "On this computer",
-      "localAide": "Audio, transcripts and recognized voices stay in Klythi's folder. Nothing is sent.",
-      "modeles": "Models to download",
-      "modelesAide": "Transcription and summaries run here, with models downloaded once from the Models section.",
-      "continuer": "Get started"
-    }
+    "terminerEchec": "The first launch could not finish: {{message}}"
   }
 }

@@ -1,0 +1,178 @@
+{
+  "rail": {
+    "marque": "Klythi",
+    "nom": "Getting started steps",
+    "etapes": {
+      "bienvenue": "Welcome",
+      "autorisations": "Permissions",
+      "modele": "Model",
+      "raccourci": "Shortcut",
+      "dictee": "First dictation",
+      "modes": "Modes",
+      "reunions": "Meetings",
+      "pret": "All set"
+    },
+    "fait": "{{etape}}, done",
+    "reste_one": "{{count}} step, about 1 min",
+    "reste_other": "{{count}} steps, about {{minutes}} min",
+    "plusTard": "Finish later"
+  },
+  "pied": {
+    "retour": "Back",
+    "passer": "Skip",
+    "continuer": "Continue",
+    "commencer": "Get started",
+    "ouvrir": "Open Klythi"
+  },
+  "bienvenue": {
+    "legende": "Welcome",
+    "titre": "Klythi writes what you say",
+    "texte": "Press a shortcut, speak, and the text appears in the app you're using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
+    "ecoute": "What Klythi listens to",
+    "micro": "Your microphone",
+    "microAide": "Only during a dictation or a meeting, never all the time.",
+    "son": "Other apps' sound",
+    "sonAide": "During a recorded meeting, to hear the other people.",
+    "garde": "What it keeps",
+    "local": "Everything stays on this computer",
+    "localAide": "Transcription, modes and meeting notes run here. Nothing is sent."
+  },
+  "autorisations": {
+    "legende": "macOS permissions",
+    "titre": "Two permissions, once",
+    "texte": "macOS asks for them one after the other. You can remove them in System Settings."
+  },
+  "modele": {
+    "legende": "Transcription model",
+    "titre": "Choose who listens to you",
+    "texte": "The model transcribes your voice on this computer. It downloads while you go on.",
+    "conseilles": "Recommended",
+    "note": "You can change it any time, in Models.",
+    "texteTitre": "For modes, optional",
+    "texteNom": "Text model",
+    "texteAide": "Rewrites your dictations to suit the mode. Raw voice works without it.",
+    "textePret": "Ready: {{nom}}",
+    "texteTelecharger": "Download {{taille}}",
+    "texteTelechargement": "Downloading {{nom}}",
+    "texteApple": "Apple Intelligence",
+    "texteAppleAide": "Already on your Mac, nothing to download.",
+    "texteChoisir": "Use"
+  },
+  "raccourci": {
+    "legende": "Your shortcut",
+    "titre": "One key to speak, anywhere",
+    "texte": "It works in every app, even when Klythi is hidden. You'll try it in the next step.",
+    "touche": "Dictation shortcut",
+    "comment": "How you'd rather speak",
+    "gestes": {
+      "push_to_talk": "Hold to talk",
+      "push_to_talkAide": "You speak while the key is held down.",
+      "toggle": "Press, speak, press",
+      "toggleAide": "For long dictations, hands free.",
+      "hold_or_toggle": "Both",
+      "hold_or_toggleAide": "Hold, or tap once to start and once more to finish."
+    }
+  },
+  "dictee": {
+    "legende": "First dictation",
+    "titre": "Say something",
+    "consigne": {
+      "push_to_talk": "Click in the box, hold {{touche}}, read the sentence, then let go.",
+      "toggle": "Click in the box, press {{touche}}, read the sentence, then press again.",
+      "hold_or_toggle": "Click in the box, hold {{touche}}, read the sentence, then let go."
+    },
+    "exemple": "For example, read",
+    "phrase": "“I wanted to let you know that Thursday's meeting has moved to 3 pm, we should tell the team.”",
+    "champ": "The text appears here",
+    "placeholder": "The cursor is ready…",
+    "reussie": "First dictation done.",
+    "attente": "The model is still downloading, dictation will work in a moment.",
+    "chargement": "The model is loading…",
+    "sansModele": "No model chosen: go back to the Model step.",
+    "echec": "The model could not load: {{message}}"
+  },
+  "modes": {
+    "legende": "Modes",
+    "titre": "One sentence, six ways to write it",
+    "texte": "A mode rewrites your dictation before pasting it. Pick one to see what it does with your sentence.",
+    "liste": "Modes",
+    "dit": "You said",
+    "ditConsigne": "Selected text, then you say",
+    "ecrit": "Klythi writes",
+    "sansTexte": "This mode needs a text model. Raw voice works without one.",
+    "choisirTexte": "Choose a text model",
+    "phrase": "Um, I wanted to let you know that Thursday's meeting has moved to 3 pm, and we should tell the team.",
+    "exemples": {
+      "brut": {
+        "nom": "Raw voice",
+        "apres": "Um, I wanted to let you know that Thursday's meeting has moved to 3 pm, and we should tell the team.",
+        "quand": "The default mode: what you say, punctuated, not rewritten."
+      },
+      "nettoyage": {
+        "nom": "Cleanup",
+        "apres": "I wanted to let you know that Thursday's meeting has moved to 3 pm. We should tell the team.",
+        "quand": "Removes hesitations and fixes punctuation."
+      },
+      "message": {
+        "nom": "Message",
+        "apres": "Thursday's meeting is now at 3 pm, can you tell the team?",
+        "quand": "Short and direct. Link it to a chat app in Modes: it turns on by itself there."
+      },
+      "courriel": {
+        "nom": "Email",
+        "apres": "Hello,\n\nThursday's meeting has moved to 3 pm. Could you let the team know?\n\nThanks,",
+        "quand": "Greetings and paragraphs. Link it to your email app."
+      },
+      "note": {
+        "nom": "Note",
+        "apres": "• Thursday's meeting moved to 3 pm\n• Tell the team",
+        "quand": "As a list, for your notes."
+      },
+      "consigne": {
+        "nom": "Instruction",
+        "avant": "“Thursday's meeting has moved to 3 pm.” then “make it more formal”",
+        "apres": "Please note that Thursday's meeting has been rescheduled to 3 pm.",
+        "quand": "Select some text, say what to do with it: Klythi replaces it."
+      }
+    },
+    "citation": "“{{phrase}}”"
+  },
+  "reunions": {
+    "legende": "Meetings",
+    "titre": "Your video calls, as notes",
+    "texte": "When a video call takes the microphone, a pill on the edge of the screen offers to record. Afterwards, the transcript by speaker and the summary.",
+    "detectee": "Meeting detected",
+    "enregistrer": "Record",
+    "ignorer": "Ignore",
+    "detecter": "Offer to record when a meeting starts",
+    "detecterAide": "Nothing is recorded until you click. The pill moves to any edge.",
+    "notes": "Markers and notes during the call",
+    "notesAide": "Open the pill to mark a moment or jot an idea without leaving the call."
+  },
+  "pret": {
+    "legende": "All set",
+    "titre": "Klythi is ready",
+    "texte": "Close the window whenever you like: Klythi stays in the menu bar and the shortcut works everywhere.",
+    "texteWindows": "Close the window whenever you like: Klythi stays by the clock and the shortcut works everywhere.",
+    "modele": "Model",
+    "raccourci": "Shortcut",
+    "dictee": "First dictation",
+    "modes": "Modes",
+    "reunions": "Meetings",
+    "aucun": "None",
+    "telechargement": "{{nom}}, downloading",
+    "reussie": "Done",
+    "aEssayer": "To try",
+    "texteOk": "Text model ready",
+    "texteNon": "Raw voice only",
+    "proposees": "Offered when a call starts",
+    "manuelles": "Started by hand",
+    "revoir": "To see this again: Settings, About."
+  },
+  "invitation": {
+    "titre": "New: get started in two minutes",
+    "texte": "Try the shortcut, make a dictation, see the six modes and the meeting pill. Your settings don't change.",
+    "nonMerci": "No thanks",
+    "commencer": "Get started"
+  }
+}

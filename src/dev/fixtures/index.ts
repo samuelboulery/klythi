@@ -1,7 +1,7 @@
 // Answers of the simulated backend, one per command, typed on src/bindings.ts.
 // A screen that calls a command missing here fails loudly, naming it: add the
 // command below (data in the file of its section, invented and neutral).
-import type { commands, MacPermission } from "@/bindings";
+import type { commands, MacPermission, ShortcutActivation } from "@/bindings";
 import { emit } from "@tauri-apps/api/event";
 import * as dictees from "./dictees";
 import * as modes from "./modes";
@@ -150,6 +150,10 @@ export const commandFixtures: CommandFixtures = {
     settings.app_language = args.language as string;
     const payload = { setting: "app_language", value: settings.app_language };
     setTimeout(() => void emit("settings-changed", payload), 0);
+    return null;
+  },
+  changeShortcutActivationSetting: (args) => {
+    settings.shortcut_activation = args.activation as ShortcutActivation;
     return null;
   },
   changeShowWhatsNewOnUpdateSetting: (args) => {

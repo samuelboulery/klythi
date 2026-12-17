@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { commands, events, type EngineState } from "@/bindings";
+import { useOsType } from "@/hooks/useOsType";
+import { useSettings } from "@/hooks/useSettings";
+import { useModelStore } from "@/stores/modelStore";
+import { keycapLabels } from "@/lib/utils/keyboard";
+import { Bandeau, BarreDouce, Touches } from "@/ui";
+import { EnteteEtape } from "./Cadre";
+
+/** The dictation shortcut as keys, and how it is pressed. */
+export const useRaccourci = () => {
+  const { t } = useTranslation("commun");
+  const os = useOsType();
+  const { settings } = useSettings();
+  const binding = settings?.bindings?.transcribe?.current_binding ?? "";
+  // As the sidebar writes it, the space bar in the interface's language.
+  const touches = binding
+    ? keycapLabels(binding, os).map((touche) =>
+        touche === "Space" ? t("raccourcis.espace") : touche,
+      )
+    : [];
+  return {
+    libelle: touches.join(os === "macos" ? "" : "+"),
+    activation: settings?.shortcut_activation ?? "hold_or_toggle",
+  };
+};
+
+/** Where the transcription model stands, kept up to date. */
+const useMoteur = () => {
+  const [moteur, setMoteur] = useState<EngineState | null>(null);
+  useEffect(() => {
+    let vivant = true;
+    commands
+      .getEngineState()
+      .then((r) => {
+        if (vivant && r.status === "ok") setMoteur(r.data);
+      })
+      .catch((e) => console.error("get_engine_state failed:", e));
+    const ecoute = events.engineState.listen((e) => setMoteur(e.payload));
+    return () => {
+      vivant = false;
+      void ecoute.then((f) => f());
+    };
+  }, []);
+  return moteur;
+};
+
+/**
+ * A real dictation into a box of this window: the shortcut records, the
+ * model transcribes, Klythi pastes here as it would anywhere. The first
+ * text that lands is the success.
+ */
+export const EtapeDictee = ({
+  reussie,
+  onReussie,
+}: {
+  reussie: boolean;
+  onReussie: () => void;
+}) => {
+  const { t } = useTranslation("accueil");
+  const { libelle, activation } = useRaccourci();
+  const moteur = useMoteur();
+  const [texte, setTexte] = useState("");
+  const etat = moteur?.status.state;
+
+  return (
+    <>
+      <EnteteEtape
+        legende={t("dictee.legende")}
+        titre={t("dictee.titre")}
+        texte={t(`dictee.consigne.${activation}`, { touche: libelle })}
+      />
+      <section className="surface-taillee flex flex-col gap-petit rounded-carte p-large">
+        <p className="text-legende uppercase text-encre-faible">
+          {t("dictee.exemple")}
+        </p>
+        <p className="text-titre-section font-normal text-encre-corps">
+          {t("dictee.phrase")}
+        </p>
+      </section>
+      <label className="flex flex-col gap-petit">
+        <span className="text-legende uppercase text-encre-faible">
+          {t("dictee.champ")}
+        </span>
+        <textarea
+          // The box the paste lands in: focused at once, as a first try
+          // should need nothing but the shortcut.
+          autoFocus
+          rows={3}
+          value={texte}
+          placeholder={t("dictee.placeholder")}
+          onChange={(e) => {
+            setTexte(e.target.value);
+            if (e.target.value.trim()) onReussie();
+          }}
+          className="focus-contour w-full resize-none select-text rounded-ligne border border-arete-bandeau bg-surface-effleuree px-moyen py-petit text-titre-section font-normal text-encre-titre placeholder:text-encre-eteinte focus-visible:border-surface-contour"
+        />
+      </label>
+      <div className="flex min-h-controle items-center gap-moyen">
+        {libelle && <Touches libelle={libelle} />}
+        <p aria-live="polite" className="text-second text-encre-second">
+          {reussie
+            ? t("dictee.reussie")
+            : etat === "missing"
+              ? null
+              : etat === "loading"
+                ? t("dictee.chargement")
+                : null}
+        </p>
+      </div>
+      {etat === "missing" && <EnAttente />}
+      {moteur?.status.state === "failed" && (
+        <Bandeau
+          message={t("dictee.echec", { message: moteur.status.message })}
+        />
+      )}
+    </>
+  );
+};
+
+/** No model yet: one is downloading, or none was chosen. */
+const EnAttente = () => {
+  const { t } = useTranslation("accueil");
+  const telechargements = useModelStore((s) => s.downloadingModels);
+  const progres = useModelStore((s) => s.downloadProgress);
+  const id = Object.keys(telechargements)[0];
+  if (!id) return <Bandeau message={t("dictee.sansModele")} />;
+  const p = progres[id];
+  return (
+    <BarreDouce
+      libelle={t("dictee.attente")}
+      valeur={p && p.total > 0 ? p.downloaded / p.total : undefined}
+    />
+  );
+};
