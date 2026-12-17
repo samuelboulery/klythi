@@ -291,6 +291,8 @@ export const useModelStore = create<ModelsStore>()(
           }),
         );
         get().loadModels();
+        // A first download is chosen at once (`announce_downloaded`).
+        get().loadCurrentModel();
       });
 
       listen<{ model_id: string; error: string }>(

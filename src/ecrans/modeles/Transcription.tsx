@@ -11,19 +11,19 @@ import { Ligne } from "./Ligne";
 const VISIBLES = 4;
 
 /** The speech recognition of macOS: built in, nothing to download or delete. */
-const SYSTEME = "apple-speech";
+export const SYSTEME = "apple-speech";
 
 /**
  * A model is recommended only when it understands the language of Réglages
  * (the interface's when that one is "auto"): "fr" matches "fr" and "fr-FR".
  */
-const recommande = (info: ModelInfo, langue: string) =>
+export const recommande = (info: ModelInfo, langue: string) =>
   info.is_recommended &&
   info.supported_languages.some(
     (l) => l.split("-")[0].toLowerCase() === langue.split("-")[0].toLowerCase(),
   );
 
-const Modele = ({
+export const Modele = ({
   info,
   courant,
   conseille,

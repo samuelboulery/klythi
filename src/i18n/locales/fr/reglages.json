@@ -467,6 +467,16 @@
       "modeles": "Des modèles à télécharger",
       "modelesAide": "La transcription et les comptes rendus tournent ici, avec des modèles téléchargés une fois depuis la rubrique Modèles.",
       "continuer": "Commencer"
+    },
+    "modele": {
+      "legende": "Avant de commencer",
+      "titre": "Un modèle pour transcrire",
+      "texte": "Klythi transcrit votre voix sur cet ordinateur, avec un modèle téléchargé une fois. Sans modèle, ni dictée ni réunion ne peuvent être transcrites.",
+      "conseilles": "Modèles conseillés",
+      "note": "Le téléchargement continue une fois Klythi ouvert. Vous pourrez en changer dans Modèles.",
+      "tous": "Voir tous les modèles",
+      "plusTard": "Plus tard",
+      "continuer": "Continuer"
     }
   }
 }

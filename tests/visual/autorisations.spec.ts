@@ -100,3 +100,37 @@ test("premier lancement : la langue se choisit avant de commencer", async ({
     page.getByRole("combobox", { name: "Interface language" }),
   ).toHaveValue("en");
 });
+
+test("sans modèle de transcription : l'étape qui en propose un", async ({
+  page,
+}) => {
+  await page.goto("/?premiermodele");
+  await expect(
+    page.getByRole("heading", { name: "Un modèle pour transcrire" }),
+  ).toBeVisible();
+  await expect(page.getByText("Recommandé").first()).toBeVisible();
+  const continuer = page.getByRole("button", { name: "Continuer" });
+  await expect(continuer).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Plus tard" })).toBeVisible();
+  await page.screenshot({ path: "test-results/captures/premier-modele.png" });
+  await page
+    .getByRole("button", { name: /^Télécharger/ })
+    .first()
+    .click();
+  await expect(continuer).toBeEnabled();
+  await continuer.click();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Un modèle pour transcrire" }),
+  ).toHaveCount(0);
+});
+
+test("sans modèle : « Voir tous les modèles » ouvre Modèles", async ({
+  page,
+}) => {
+  await page.goto("/?premiermodele");
+  await page.getByRole("button", { name: "Voir tous les modèles" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Modèles" }),
+  ).toBeVisible();
+});

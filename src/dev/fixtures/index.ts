@@ -7,7 +7,7 @@ import * as dictees from "./dictees";
 import * as modes from "./modes";
 import * as transcriptions from "./transcriptions";
 import {
-  MODELE_COURANT,
+  modeleCourant,
   auxModels,
   engineState,
   knownPeople,
@@ -108,7 +108,7 @@ export const commandFixtures: CommandFixtures = {
     gpu_devices: [],
   }),
   getAvailableModels: () => modelesSimules(),
-  getCurrentModel: () => MODELE_COURANT,
+  getCurrentModel: () => modeleCourant(),
   downloadModel: (args) => {
     marquerTelecharge(args.modelId as string);
     return null;
