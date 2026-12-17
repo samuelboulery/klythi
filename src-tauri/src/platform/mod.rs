@@ -80,6 +80,20 @@ pub fn style_window(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiRes
     imp::style_window(window, style)
 }
 
+/// The width of the notch, in logical pixels, of the screen of that logical
+/// size (`NSScreen.auxiliaryTopLeftArea` and `auxiliaryTopRightArea`, macOS
+/// 12 and later); `None` without a notch and on other systems. Waits for
+/// the main thread: never call it from there.
+pub fn notch_width(app: &tauri::AppHandle, screen: (f64, f64)) -> Option<f64> {
+    imp::notch_width(app, screen)
+}
+
+/// Puts the pastille over the menu bar, where the notch is (macOS, docked
+/// on top), or back to the floating level. Nothing elsewhere.
+pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
+    imp::set_over_menu_bar(window, over)
+}
+
 /// A window's frame in physical pixels: x, y, width, height.
 pub type ScreenRect = (i32, i32, i32, i32);
 

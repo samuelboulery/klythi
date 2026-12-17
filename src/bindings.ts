@@ -2240,12 +2240,11 @@ async closeWindow(window: AppWindow) : Promise<Result<null, ApiError>> {
 }
 },
 /**
- * The pastille was dropped after a drag: it snaps to the nearest anchor
- * (thirds across, halves down, as on the Mac), which is saved in
- * `MeetingSettings::pastille_anchor` and returned. Emits
- * `KlythiSettingsChanged`.
+ * The pastille was dropped after a drag: it docks on the nearest edge
+ * (`dock_at`), saved in `MeetingSettings::pastille_dock` and returned.
+ * Emits `KlythiSettingsChanged`.
  */
-async pastilleDragEnded() : Promise<Result<PastilleAnchor, ApiError>> {
+async pastilleDragEnded() : Promise<Result<PastilleDock, ApiError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("pastille_drag_ended") };
 } catch (e) {
@@ -2254,9 +2253,40 @@ async pastilleDragEnded() : Promise<Result<PastilleAnchor, ApiError>> {
 }
 },
 /**
- * Quits the app (the panneau's "Quitter"), as the tray menu does: a meeting
- * being recorded is stopped and kept for its recovery note first.
+ * The pastille is pressed for a drag (`true`) or let go without moving
+ * (`false`): while it is dragged, Rust does not put it back in its place.
  */
+async setPastilleDragging(dragging: boolean) : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_pastille_dragging", { dragging }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The size of what the pastille's page draws, in logical pixels: the
+ * window takes it, against its edge.
+ */
+async setPastilleSize(width: number, height: number) : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_pastille_size", { width, height }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Where the pastille sits, for its page (then `PastilleLayout` events).
+ */
+async getPastilleLayout() : Promise<Result<PastilleLayout, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_pastille_layout") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async quitApp() : Promise<Result<null, ApiError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("quit_app") };
@@ -2351,6 +2381,7 @@ modesChanged: ModesChanged,
 navigateTo: NavigateTo,
 notebookChanged: NotebookChanged,
 noticesChanged: NoticesChanged,
+pastilleLayout: PastilleLayout,
 pastilleState: PastilleState,
 recordingStateEvent: RecordingStateEvent,
 streamPhaseEvent: StreamPhaseEvent,
@@ -2374,6 +2405,7 @@ modesChanged: "modes-changed",
 navigateTo: "navigate-to",
 notebookChanged: "notebook-changed",
 noticesChanged: "notices-changed",
+pastilleLayout: "pastille-layout",
 pastilleState: "pastille-state",
 recordingStateEvent: "recording-state-event",
 streamPhaseEvent: "stream-phase-event",
@@ -3374,7 +3406,11 @@ detect_calls: boolean;
  * Transcribe and summarize as soon as the recording stops (the Mac's
  * `enchainerArret`). Off: the pastille offers "Transcrire".
  */
-process_after_stop: boolean; pastille_anchor: PastilleAnchor; 
+process_after_stop: boolean; 
+/**
+ * Where the pastille sits, kept from its last drop.
+ */
+pastille_dock: PastilleDock; 
 /**
  * Give a known person's name to a voice that matches (the Mac's
  * `reconnaitreVoix`).
@@ -3398,11 +3434,7 @@ never_record_apps: string[];
  * Shortcuts active while recording only. The Mac's defaults: Option+M
  * and Option+N (Alt on Windows).
  */
-marker_shortcut: string | null; notebook_shortcut: string | null; 
-/**
- * Last frame of the carnet; `None`: `CARNET_DEFAULT_SIZE`, centered.
- */
-carnet_frame: WindowFrame | null }
+marker_shortcut: string | null; notebook_shortcut: string | null }
 /**
  * What to record. The Mac's recording screen: the whole system or one app,
  * with or without the microphone.
@@ -3668,13 +3700,32 @@ export type OverlayStyle = "none" | "minimal" | "live"
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 /**
- * Where the pastille sits. The Mac's `AncrePastille`.
+ * Where the pastille sits: an edge, and a place along it.
  */
-export type PastilleAnchor = 
+export type PastilleDock = { edge: PastilleEdge; 
 /**
- * On the call's window; top center without one.
+ * From 0 to 1 along the edge: where the pastille's top is on a side,
+ * where its middle is on the top edge (unused on a Mac, centered).
  */
-"auto" | "top_left" | "top_center" | "top_right" | "bottom_left" | "bottom_center" | "bottom_right"
+position: number }
+/**
+ * The edge of the screen the pastille sits against.
+ */
+export type PastilleEdge = "left" | "right" | 
+/**
+ * The top edge. On a Mac, centered, over the menu bar and around the
+ * notch when the screen has one.
+ */
+"top"
+/**
+ * The pastille's place on the screen, as its page draws it.
+ */
+export type PastilleLayout = { edge: PastilleEdge; 
+/**
+ * On a Mac docked on top of a screen with a notch: the notch's width
+ * in logical pixels, which the page leaves empty in its middle.
+ */
+notch_width: number | null }
 /**
  * What the pastille says. The Mac's `ContenuPastille.Forme`, same
  * precedence: ending, paused, marker, silent, starting, recording.
@@ -4208,10 +4259,6 @@ tool_found: boolean;
  * Both voice models are downloaded (`api::aux_models`).
  */
 models_ready: boolean }
-/**
- * A frame in logical pixels.
- */
-export type WindowFrame = { x: number; y: number; width: number; height: number }
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

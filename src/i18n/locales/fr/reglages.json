@@ -110,7 +110,7 @@
         "none": "Aucune"
       },
       "position": "Position de la fenêtre",
-      "positionAide": "Au bord de l'écran, au-dessus ou au-dessous du texte en cours de saisie.",
+      "positionAide": "Contre un bord de l'écran. Elle se glisse aussi à la souris, en hauteur ou d'un bord à l'autre.",
       "positions": {
         "bottom": "En bas de l'écran",
         "top": "En haut de l'écran"
@@ -272,13 +272,12 @@
     "position": "Position de la pastille de réunion",
     "positionAide": "Elle se glisse aussi à la souris, et s'aimante au bord le plus proche.",
     "ancres": {
-      "auto": "Sur la fenêtre de la visio",
-      "top_left": "En haut à gauche",
-      "top_center": "En haut au centre",
-      "top_right": "En haut à droite",
-      "bottom_left": "En bas à gauche",
-      "bottom_center": "En bas au centre",
-      "bottom_right": "En bas à droite"
+      "left": "À gauche",
+      "right": "À droite",
+      "top": "En haut"
+    },
+    "ancresMac": {
+      "top": "En haut, dans l'encoche"
     }
   },
   "historique": {

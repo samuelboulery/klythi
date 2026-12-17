@@ -952,6 +952,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::windows::open_window,
             api::windows::close_window,
             api::windows::pastille_drag_ended,
+            api::windows::set_pastille_dragging,
+            api::windows::set_pastille_size,
+            api::windows::get_pastille_layout,
             api::windows::quit_app,
             api::permissions::get_macos_permissions,
             api::permissions::request_macos_permission,
@@ -983,6 +986,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::text_model::ModelDownload,
             api::files::FileJobsChanged,
             api::windows::NavigateTo,
+            api::windows::PastilleLayout,
             api::updates::UpdateState,
         ])
 }

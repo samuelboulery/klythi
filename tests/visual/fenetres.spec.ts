@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  alignementPastille,
   aPlat,
   barresAllumees,
   CLOCHE,
@@ -24,8 +23,8 @@ const DOSSIER = "test-results/captures";
 /** Window sizes: HUD bubble plus its 16 px shadow margin, the Mac's others. */
 const TAILLES = {
   hud: { width: 392 + 32, height: 260 },
-  pastille: { width: 560, height: 42 },
-  carnet: { width: 380, height: 460 },
+  pastille: { width: 420, height: 360 },
+  carnet: { width: 372, height: 480 },
   panneau: { width: 308, height: 640 },
 };
 
@@ -173,9 +172,6 @@ test("règles : pastille, panneau, raccourcis", () => {
   expect(
     pourcentPreparation({ state: "summarizing", step: 1, total: 3 }),
   ).toBeNull();
-  expect(alignementPastille("top_left")).toBe("debut");
-  expect(alignementPastille("bottom_right")).toBe("fin");
-  expect(alignementPastille("auto")).toBe("centre");
   expect(aPlat("deux\nlignes ")).toBe("deux lignes");
   expect(phraseErreur("Modèle absent (/tmp/x). Téléchargez-le.")).toBe(
     "Modèle absent.",
@@ -467,18 +463,21 @@ test.describe("pastille", () => {
 
   test("commandes pendant l'enregistrement, au clavier", async ({ page }) => {
     await ouvrir(page, "pastille");
-    for (const nom of [
-      "Poser un repère",
-      "Ouvrir le carnet",
-      "Pause",
-      "Arrêter",
-    ]) {
+    await expect(
+      page.getByRole("button", { name: "Poser un repère" }),
+    ).toHaveCount(0);
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "Ouvrir le carnet" }),
+    ).toBeFocused();
+    for (const nom of ["Poser un repère", "Pause", "Arrêter"]) {
       await expect(page.getByRole("button", { name: nom })).toBeVisible();
     }
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("button", { name: "Poser un repère" }),
     ).toBeFocused();
+    await capturer(page, "pastille-ouverte", true);
     await emettre(page, "pastille-state", pastille({ shape: "paused" }));
     await expect(
       page.getByRole("button", { name: "Poser un repère" }),
@@ -536,7 +535,8 @@ test.describe("carnet", () => {
     await expect(
       page.getByText("Tapez une note, Entrée la garde"),
     ).toBeVisible();
-    await capturer(page, "carnet-vide", false);
+    // The amber dot in the header says the recording runs.
+    await capturer(page, "carnet-vide", true);
   });
 });
 

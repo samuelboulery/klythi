@@ -93,18 +93,8 @@ export const phraseErreur = (message: string): string => {
   return t.length > 160 ? `${t.slice(0, 159).trim()}…` : t;
 };
 
-/**
- * Side of the 560 px window the capsule keeps to: against the screen edge of
- * its anchor, to grow towards the middle (Pastille.swift, AncrePastille.alignement).
- */
-export const alignementPastille = (
-  ancre: string | null | undefined,
-): "debut" | "centre" | "fin" =>
-  ancre?.endsWith("_left")
-    ? "debut"
-    : ancre?.endsWith("_right")
-      ? "fin"
-      : "centre";
+/** How long the unfolded pastille waits, once the cursor left it, to fold back (ms). */
+export const replieApres = 500;
 
 /**
  * A Handy binding ("ctrl+alt+m") as the app writes it: "Ctrl+Alt+M" on

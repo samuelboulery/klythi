@@ -466,3 +466,11 @@ pub fn selected_text() -> ApiResult<Option<String>> {
         Ok((!text.trim().is_empty()).then_some(text))
     }
 }
+
+/// Windows screens have no notch.
+pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> {
+    None
+}
+
+/// The taskbar is at the bottom: on top, the pastille is a window like any.
+pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}

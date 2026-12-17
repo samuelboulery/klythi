@@ -88,14 +88,13 @@ export const klythiSettings: KlythiSettings = {
   meeting: {
     detect_calls: false,
     process_after_stop: true,
-    pastille_anchor: "auto",
+    pastille_dock: { edge: "right", position: 0.3 },
     recognize_voices: true,
     summary_instructions: "",
     always_record_apps: [],
     never_record_apps: [],
     marker_shortcut: null,
     notebook_shortcut: null,
-    carnet_frame: null,
   },
   text_model: {
     source: "local",

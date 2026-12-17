@@ -34,7 +34,6 @@
   },
   "pastille": {
     "nom": "Meeting bar",
-    "glisser": "Drag to move, double-click to fold",
     "duree": "Recorded time",
     "niveau": "Level, {{nom}}",
     "aucunSon": "no sound",
@@ -70,14 +69,12 @@
     "fermerCarnetAide": "Close the notebook ({{raccourci}})",
     "pause": "Pause",
     "reprendre": "Resume",
-    "deplier": "Unfold the bar",
     "sansModele": "No transcription model",
     "modeles": "Models"
   },
   "carnet": {
     "nom": "Meeting notebook",
-    "titre": "Notebook",
-    "glisser": "Drag to move",
+    "titre": "Notes and markers",
     "fermer": "Close the notebook",
     "fermerAide": "Close the notebook ({{raccourci}})",
     "invite": "Type a note, Enter keeps it at the recorded moment. It will be in the transcript.",

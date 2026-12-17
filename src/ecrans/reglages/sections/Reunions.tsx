@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { platform } from "@tauri-apps/plugin-os";
 import { open } from "@tauri-apps/plugin-dialog";
 import { commands, type SummaryTemplate } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
@@ -17,15 +18,7 @@ import { libelleErreur } from "../erreur";
 import { useKlythi } from "../useKlythi";
 
 const LIMITE_CONSIGNE = 1000;
-const ANCRES = [
-  "auto",
-  "top_left",
-  "top_center",
-  "top_right",
-  "bottom_left",
-  "bottom_center",
-  "bottom_right",
-] as const;
+const BORDS = ["left", "top", "right"] as const;
 
 /** The Mac's "Réunions" section: detection, summary, folder, bar position. */
 export const Reunions = () => {
@@ -176,15 +169,21 @@ export const Reunions = () => {
           aide={t("reunions.positionAide")}
         >
           <Selecteur
-            valeur={reunion.pastille_anchor}
+            valeur={reunion.pastille_dock.edge}
             onChange={(v) =>
               void modifier((s) => {
-                s.meeting.pastille_anchor = v;
+                s.meeting.pastille_dock = {
+                  ...s.meeting.pastille_dock,
+                  edge: v,
+                };
               })
             }
-            options={ANCRES.map((a) => ({
-              valeur: a,
-              libelle: t(`reunions.ancres.${a}`),
+            options={BORDS.map((b) => ({
+              valeur: b,
+              libelle:
+                b === "top" && platform() === "macos"
+                  ? t("reunions.ancresMac.top")
+                  : t(`reunions.ancres.${b}`),
             }))}
           />
         </Rangee>
