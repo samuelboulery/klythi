@@ -375,7 +375,10 @@
       "nouveautesAide": "Once, at the top of the window, after an update that brings something.",
       "revoir": "Show again",
       "revoirLibelle": "Latest news",
-      "revoirAide": "Puts them back at the top of the window."
+      "revoirAide": "Puts them back at the top of the window.",
+      "notes": "Open",
+      "notesLibelle": "All the news",
+      "notesAide": "Every release, with its pictures, on klythi.app."
     }
   },
   "accueil": {
@@ -406,25 +409,14 @@
       "demandeEchec": "The request did not go through: {{message}}"
     },
     "modele": {
-      "titre": "Choose the transcription model",
-      "texte": "It hears your voice and runs on this computer. You can change it in the Models section.",
-      "recommande": "Recommended",
-      "telecharger": "Download ({{taille}})",
-      "telechargement": "Downloading {{nom}}…",
-      "pret": "Ready",
-      "annuler": "Cancel",
-      "reessayer": "Try again",
-      "echec": "The download of {{nom}} stopped.",
-      "verification": "Checking the file…",
-      "moins": "Show fewer",
-      "aucun": "No model is offered.",
-      "roles": {
-        "pick": "Recommended",
-        "faster": "Faster",
-        "accurate": "More accurate"
-      },
-      "plus_one": "Show the other model",
-      "plus_other": "Show the {{count}} others"
+      "legende": "Before you start",
+      "titre": "A model to transcribe",
+      "texte": "Klythi transcribes your voice on this computer, with a model downloaded once. Without a model, neither dictations nor meetings can be transcribed.",
+      "conseilles": "Suggested models",
+      "note": "The download goes on once Klythi is open. You can change it in Models.",
+      "tous": "See all models",
+      "plusTard": "Later",
+      "continuer": "Continue"
     },
     "raccourci": {
       "titre": "Your shortcut",
@@ -468,16 +460,6 @@
       "modeles": "Models to download",
       "modelesAide": "Transcription and summaries run here, with models downloaded once from the Models section.",
       "continuer": "Get started"
-    },
-    "modele": {
-      "legende": "Before you start",
-      "titre": "A model to transcribe",
-      "texte": "Klythi transcribes your voice on this computer, with a model downloaded once. Without a model, neither dictations nor meetings can be transcribed.",
-      "conseilles": "Suggested models",
-      "note": "The download goes on once Klythi is open. You can change it in Models.",
-      "tous": "See all models",
-      "plusTard": "Later",
-      "continuer": "Continue"
     }
   }
 }

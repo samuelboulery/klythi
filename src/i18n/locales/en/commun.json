@@ -64,10 +64,14 @@
     "reglageRefuse": "Setting refused"
   },
   "nouveautes": {
-    "titre": "What's new in Klythi",
+    "titre": "What's new",
     "compris": "Got it",
-    "entrees": {
-      "1": "Klythi now updates itself: when a new version is out, it offers it in Settings, About, and installs it in one click. Your settings and data stay in place."
-    }
+    "voir": "Show",
+    "image": "Image {{n}}",
+    "precedente": "Previous",
+    "suivante": "Next",
+    "autres_one": "and {{count}} more",
+    "autres_other": "and {{count}} more",
+    "toutes": "All the news"
   }
 }

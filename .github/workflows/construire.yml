@@ -451,6 +451,22 @@ jobs:
           cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
           cp "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz')" publies/Klythi-macOS.app.tar.gz
           signature=$(cat "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')")
+          # Notes de version : celles de notes-version/ que la release
+          # précédente n'avait pas, puis l'installation pour les testeurs.
+          deja=""
+          depuis=""
+          precedente=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name + " " + .published_at' 2>/dev/null || true)
+          if [ -n "$precedente" ]; then
+            tag_prec=${precedente%% *}
+            if git fetch --depth=1 origin tag "$tag_prec" 2>/dev/null; then
+              deja=$(git ls-tree --name-only "$tag_prec" notes-version/ | xargs -r -n1 basename | paste -sd, -)
+            fi
+            # Une release d'avant notes-version/ : rien jusqu'à sa date.
+            if [ -z "$deja" ]; then depuis=$(echo "${precedente##* }" | cut -c1-10); fi
+          fi
+          node scripts/notes-version.mjs --github --deja "$deja" --depuis "$depuis" > notes.md
+          if [ -s notes.md ]; then printf '\n---\n\n' >> notes.md; fi
+          cat scripts/notes-version-test.md >> notes.md
           node -e '
             const [version, signature, url, numero] = process.argv.slice(1);
             const manifeste = {
@@ -466,5 +482,5 @@ jobs:
           gh release create "$tag" publies/* \
             --target "$GITHUB_SHA" \
             --title "Klythi ${version} bêta ${NUMERO}" \
-            --notes-file scripts/notes-version-test.md \
+            --notes-file notes.md \
             --latest

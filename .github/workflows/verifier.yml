@@ -41,6 +41,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:da
       - run: pnpm check:translations
+      - run: pnpm check:notes
       - run: node scripts/fetch-sidecars.mjs --self-test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:ui

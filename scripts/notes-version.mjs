@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+// Release notes: one folder per version under notes-version/<date>/, the only
+// source for the app's "Nouveautés", the site's /nouveautes/ page and the
+// GitHub release text.
+//
+//   notes-version/2026-12-17/
+//     note.json   titles and app summaries (fr, en), images with alt texts,
+//                 optional "systemes" (macos, windows)
+//     fr.md       the short article for the site, in French
+//     en.md       the same in English
+//     *.webp      one or two images, 1040 px wide
+//
+// node scripts/notes-version.mjs            writes the app and site files
+// node scripts/notes-version.mjs --github [--deja <dates>] [--depuis <date>]
+//                                            prints the release's notes for GitHub
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dossierNotes = path.join(racine, "notes-version");
+const SITE = "https://klythi.app";
+
+const LANGUES = ["fr", "en"];
+const MOIS = {
+  fr: "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" "),
+  en: "January February March April May June July August September October November December".split(" "),
+};
+const dateLisible = (date, langue) => {
+  const [a, m, j] = date.split("-").map(Number);
+  return langue === "fr" ? `${j} ${MOIS.fr[m - 1]} ${a}` : `${MOIS.en[m - 1]} ${j}, ${a}`;
+};
+
+/** Paragraphs, "- " lists, **bold** and `code`: all a note needs. */
+const blocs = (md) =>
+  md
+    .trim()
+    .split(/\n{2,}/)
+    .map((bloc) => {
+      const lignes = bloc.split("\n");
+      if (lignes.every((l) => l.startsWith("- ")))
+        return { type: "liste", elements: lignes.map((l) => enLigne(l.slice(2))) };
+      const seul = bloc.match(/^\*\*(.+)\*\*$/);
+      if (seul) return { type: "intertitre", texte: seul[1] };
+      return { type: "paragraphe", texte: enLigne(lignes.join(" ")) };
+    });
+const enLigne = (texte) =>
+  texte
+    .split(/(\*\*[^*]+\*\*|`[^`]+`)/)
+    .filter(Boolean)
+    .map((m) =>
+      m.startsWith("**") ? { gras: m.slice(2, -2) } : m.startsWith("`") ? { code: m.slice(1, -1) } : m,
+    );
+
+/** Width and height of a .webp, from its header. */
+const tailleWebp = (fichier) => {
+  const b = fs.readFileSync(fichier);
+  if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP")
+    throw new Error(`${fichier} : pas un .webp`);
+  const type = b.toString("ascii", 12, 16);
+  if (type === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (type === "VP8L") {
+    const v = b.readUInt32LE(21);
+    return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+};
+
+const lire = () =>
+  fs
+    .readdirSync(dossierNotes)
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort()
+    .map((date, i) => {
+      const dossier = path.join(dossierNotes, date);
+      const note = JSON.parse(fs.readFileSync(path.join(dossier, "note.json"), "utf8"));
+      const images = note.images ?? [];
+      if (images.length > 2) throw new Error(`${date} : deux images au plus`);
+      for (const im of images) {
+        const fichier = path.join(dossier, im.fichier);
+        if (!fs.existsSync(fichier)) throw new Error(`${date} : ${im.fichier} manque`);
+        const [l, h] = tailleWebp(fichier);
+        if (Math.abs(l / h - 16 / 9) > 0.02) throw new Error(`${date} : ${im.fichier} n'est pas en 16:9 (${l}×${h})`);
+        if (l < 1120) throw new Error(`${date} : ${im.fichier} fait moins de 1120 px de large`);
+        if (!im.fr || !im.en) throw new Error(`${date} : texte alternatif de ${im.fichier} manquant`);
+        Object.assign(im, { largeur: l, hauteur: h });
+      }
+      const textes = {};
+      for (const l of LANGUES) {
+        if (!note[l]?.titre || !note[l]?.resume) throw new Error(`${date} : titre ou résumé ${l} manque`);
+        textes[l] = { ...note[l], article: blocs(fs.readFileSync(path.join(dossier, `${l}.md`), "utf8")) };
+      }
+      return { id: i + 1, date, systemes: note.systemes, images, textes };
+    });
+
+const echapper = (s) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const htmlEnLigne = (segments) =>
+  segments
+    .map((s) =>
+      typeof s === "string" ? echapper(s) : s.gras ? `<strong>${echapper(s.gras)}</strong>` : `<code>${echapper(s.code)}</code>`,
+    )
+    .join("");
+const htmlArticle = (article) =>
+  article
+    .map((b) =>
+      b.type === "liste"
+        ? `<ul>${b.elements.map((e) => `<li>${htmlEnLigne(e)}</li>`).join("")}</ul>`
+        : b.type === "intertitre"
+          ? `<h3>${echapper(b.texte)}</h3>`
+          : `<p>${htmlEnLigne(b.texte)}</p>`,
+    )
+    .join("\n          ");
+
+// --- App: a TypeScript module, images imported so Vite bundles them.
+const ecrireApp = (notes) => {
+  const imports = [];
+  const corps = notes.map((n) => {
+    const images = n.images.map((im) => {
+      const nom = `image${imports.length}`;
+      imports.push(`import ${nom} from "../../notes-version/${n.date}/${im.fichier}";`);
+      return `{ src: ${nom}, alt: ${JSON.stringify({ fr: im.fr, en: im.en })} }`;
+    });
+    return `  {
+    id: ${n.id},
+    date: ${JSON.stringify(n.date)},${n.systemes ? `\n    systemes: ${JSON.stringify(n.systemes)},` : ""}
+    images: [${images.join(", ")}],
+    textes: ${JSON.stringify(n.textes)},
+  },`;
+  });
+  const sortie = `// Generated by scripts/notes-version.mjs from notes-version/. Do not edit.
+${imports.join("\n")}
+import type { NoteVersion } from "./notesVersion";
+
+export const NOTES: readonly NoteVersion[] = [
+${corps.join("\n")}
+];
+`;
+  fs.writeFileSync(path.join(racine, "src/app/notesVersion.gen.ts"), sortie);
+};
+
+// --- Site: a static page per language, images copied beside it.
+const PAGE = {
+  fr: {
+    titre: "Nouveautés de Klythi",
+    description: "Ce qui change dans Klythi, version après version.",
+    chapeau: "Ce qui change dans Klythi, version après version. Les mises à jour arrivent toutes seules sur Mac et par le Microsoft Store sur Windows.",
+    accueil: "Retour à l'accueil",
+    autre: "English",
+    autreLien: "/nouveautes/en/",
+    lien: "/nouveautes/",
+    mention: "Cette page ne charge aucune ressource extérieure et ne mesure pas les visites.",
+  },
+  en: {
+    titre: "What's new in Klythi",
+    description: "What changes in Klythi, release after release.",
+    chapeau: "What changes in Klythi, release after release. Updates arrive on their own on a Mac and through the Microsoft Store on Windows.",
+    accueil: "Back to the home page",
+    autre: "Français",
+    autreLien: "/nouveautes/",
+    lien: "/nouveautes/en/",
+    mention: "This page loads nothing from elsewhere and does not count visits.",
+  },
+};
+
+const htmlNote = (n, l) => {
+  const t = n.textes[l];
+  const figures = n.images
+    .map(
+      (im) =>
+        `<figure class="version__figure"><img src="/nouveautes/images/${n.date}/${im.fichier}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async"></figure>`,
+    )
+    .join("\n          ");
+  const systemes = n.systemes
+    ? `<span class="version__systeme">${n.systemes.map((s) => (s === "macos" ? "macOS" : "Windows")).join(", ")}</span>`
+    : "";
+  return `<article class="version" id="${n.date}" aria-labelledby="titre-${n.date}">
+        <div class="version__date">
+          <p class="legende"><time datetime="${n.date}">${dateLisible(n.date, l)}</time></p>
+          ${systemes}
+        </div>
+        <div class="version__contenu">
+          <h2 id="titre-${n.date}"><a href="#${n.date}">${echapper(t.titre)}</a></h2>
+          <p class="chapeau">${echapper(t.resume)}</p>${
+            n.images.length
+              ? `
+          <div class="version__images version__images--${n.images.length}">
+          ${figures}
+          </div>`
+              : ""
+          }
+          <div class="version__corps">
+          ${htmlArticle(t.article)}
+          </div>
+        </div>
+      </article>`;
+};
+
+const ecrireSite = (notes) => {
+  const dossierSite = path.join(racine, "site/nouveautes");
+  fs.rmSync(dossierSite, { recursive: true, force: true });
+  for (const n of notes)
+    for (const im of n.images) {
+      const cible = path.join(dossierSite, "images", n.date);
+      fs.mkdirSync(cible, { recursive: true });
+      fs.copyFileSync(path.join(dossierNotes, n.date, im.fichier), path.join(cible, im.fichier));
+    }
+  for (const l of LANGUES) {
+    const p = PAGE[l];
+    const articles = [...notes].reverse().map((n) => htmlNote(n, l)).join("\n\n      ");
+    const page = `<!doctype html>
+<html lang="${l}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>${p.titre}</title>
+  <meta name="description" content="${p.description}">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="${SITE}${p.lien}">
+  <link rel="alternate" hreflang="fr" href="${SITE}/nouveautes/">
+  <link rel="alternate" hreflang="en" href="${SITE}/nouveautes/en/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/nouveautes.css">
+</head>
+<!-- Generated by scripts/notes-version.mjs from notes-version/. Do not edit. -->
+<body class="page-versions">
+  <div class="fond-halo" aria-hidden="true"></div>
+  <header class="entete">
+    <div class="conteneur entete__barre">
+      <a class="marque" href="/">
+        <img src="/assets/klythi-256.png" alt="" width="28" height="28">
+        <span>Klythi</span>
+      </a>
+      <a class="legal__langue" href="${p.autreLien}" hreflang="${l === "fr" ? "en" : "fr"}" lang="${l === "fr" ? "en" : "fr"}">${p.autre}</a>
+    </div>
+  </header>
+
+  <main id="contenu" class="conteneur versions">
+    <header class="versions__tete">
+      <h1>${p.titre}</h1>
+      <p class="chapeau">${p.chapeau}</p>
+    </header>
+
+      ${articles}
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p class="pied__mention"><a href="/">${p.accueil}</a> · ${p.mention}</p>
+    </div>
+  </footer>
+</body>
+</html>
+`;
+    const fichier = path.join(dossierSite, l === "fr" ? "index.html" : "en/index.html");
+    fs.mkdirSync(path.dirname(fichier), { recursive: true });
+    fs.writeFileSync(fichier, page);
+  }
+};
+
+// --- GitHub: the notes a release brings, French then English, images
+// from the site. `--deja a,b` leaves out the folders the last release had.
+// `--depuis <date>`, for a last release from before notes-version/: leaves
+// out the notes dated that day or before.
+const texteGitHub = (notes, deja, depuis) => {
+  const nouvelles = notes
+    .filter((n) => !deja.includes(n.date) && !(depuis && n.date <= depuis))
+    .reverse();
+  const md = (n, l) => {
+    const t = n.textes[l];
+    const images = n.images.map((im) => `![${im[l]}](${SITE}/nouveautes/images/${n.date}/${im.fichier})`).join("\n");
+    const article = t.article
+      .map((b) =>
+        b.type === "liste"
+          ? b.elements.map((e) => `- ${mdEnLigne(e)}`).join("\n")
+          : b.type === "intertitre"
+            ? `#### ${b.texte}`
+            : mdEnLigne(b.texte),
+      )
+      .join("\n\n");
+    return `### ${t.titre}\n\n${t.resume}\n\n${images ? `${images}\n\n` : ""}${article}`;
+  };
+  if (nouvelles.length === 0) return "";
+  const langue = (l) => nouvelles.map((n) => md(n, l)).join("\n\n");
+  return `${langue("fr")}\n\n<details lang="en"><summary>English</summary>\n\n${langue("en")}\n\n</details>\n\n[klythi.app/nouveautes](${SITE}/nouveautes/)\n`;
+};
+const mdEnLigne = (segments) =>
+  segments.map((s) => (typeof s === "string" ? s : s.gras ? `**${s.gras}**` : `\`${s.code}\``)).join("");
+
+const notes = lire();
+const argument = (nom) => {
+  const i = process.argv.indexOf(nom);
+  return i === -1 ? undefined : (process.argv[i + 1] ?? "");
+};
+if (process.argv.includes("--github"))
+  process.stdout.write(
+    texteGitHub(notes, (argument("--deja") ?? "").split(",").filter(Boolean), argument("--depuis")),
+  );
+else {
+  ecrireApp(notes);
+  ecrireSite(notes);
+  console.log(`${notes.length} notes de version écrites.`);
+}
