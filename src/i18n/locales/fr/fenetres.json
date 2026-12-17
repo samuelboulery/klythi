@@ -13,7 +13,8 @@
     "cancelled": "Annulé.",
     "io": "Un fichier n'a pas pu être lu ou écrit.",
     "network": "Le service n'a pas répondu.",
-    "internal": "Erreur interne de Klythi."
+    "internal": "Erreur interne de Klythi.",
+    "text_engine_failed": "Le moteur de texte n'a pas démarré. Réessayez, ou redémarrez Klythi."
   },
   "hud": {
     "laTouche": "la touche",

@@ -13,7 +13,8 @@
     "cancelled": "Opération annulée.",
     "io": "Lecture ou écriture impossible.",
     "network": "Le serveur ne répond pas. Vérifiez qu'il tourne et que l'adresse est la bonne.",
-    "internal": "Une erreur est survenue."
+    "internal": "Une erreur est survenue.",
+    "text_engine_failed": "Le moteur de texte n'a pas démarré."
   },
   "transcription": {
     "titre": "Transcription de la voix",

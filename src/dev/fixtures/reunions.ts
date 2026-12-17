@@ -234,6 +234,15 @@ const jobs = (): MeetingJob[] =>
             code: "no_transcription_model",
           },
         },
+        {
+          id: "j6",
+          title: "Revue de sprint",
+          step: {
+            state: "failed",
+            message: "the text engine stopped while starting",
+            code: "text_engine_failed",
+          },
+        },
       ]
     : [];
 

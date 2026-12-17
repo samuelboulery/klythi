@@ -429,7 +429,7 @@ fn another_crash_is_an_error_with_the_end_of_the_log() {
         .plans
         .push_back(Plan::ExitsAtOnce(1));
     let error = b.supervisor.ensure(&b.layout, &b.model).unwrap_err();
-    assert_eq!(error.code, ApiErrorCode::Internal);
+    assert_eq!(error.code, ApiErrorCode::TextEngineFailed);
     assert!(
         error.message.contains("exit code Some(1)"),
         "{}",

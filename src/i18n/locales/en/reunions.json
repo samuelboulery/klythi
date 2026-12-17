@@ -81,6 +81,15 @@
     "echec": "{{titre}}: {{message}}",
     "sansModele": "{{titre}} is waiting for a transcription model. The audio is kept: install a model, then try again.",
     "ouvrirModeles": "Open Models",
+    "moteurTexte": "{{titre}}: Klythi's text engine did not start, so the summary was not written. The transcript is kept in the library.",
+    "voirJournal": "View the log",
+    "journal": {
+      "titre": "Text engine log",
+      "texte": "Its last lines say why it stopped. Copy them to send with your feedback.",
+      "copier": "Copy",
+      "vide": "The engine wrote nothing before it stopped.",
+      "copieImpossible": "The log could not be copied."
+    },
     "abandon": {
       "titre": "Give up “{{titre}}”?",
       "texte": "The meeting leaves this list and won't be transcribed. Its audio stays in the recordings folder.",
@@ -193,6 +202,7 @@
     "unsupported": "Not available on this system.",
     "io": "Cannot read or write.",
     "invalid_input": "Value refused.",
-    "no_transcription_model": "No transcription model is installed."
+    "no_transcription_model": "No transcription model is installed.",
+    "text_engine_failed": "The text engine did not start."
   }
 }

@@ -13,7 +13,8 @@
     "cancelled": "Cancelled.",
     "io": "A file could not be read or written.",
     "network": "The service did not answer.",
-    "internal": "Internal Klythi error."
+    "internal": "Internal Klythi error.",
+    "text_engine_failed": "The text engine did not start. Try again, or restart Klythi."
   },
   "hud": {
     "laTouche": "the key",

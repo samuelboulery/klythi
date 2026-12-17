@@ -13,7 +13,8 @@
     "cancelled": "Operation cancelled.",
     "io": "Could not read or write.",
     "network": "The network does not answer.",
-    "internal": "Something went wrong."
+    "internal": "Something went wrong.",
+    "text_engine_failed": "The text engine did not start."
   },
   "sommaire": {
     "nom": "Settings sections",

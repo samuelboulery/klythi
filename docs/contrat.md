@@ -15,14 +15,14 @@ last stub is filled.
 
 ## Owners
 
-| Owner | Files | Scope |
-| --- | --- | --- |
-| T | `text_model.rs`, `aux_models.rs` | llama-server, catalog, Ollama, downloads |
-| R | `recording.rs`, `windows.rs` (pastille, carnet), `platform/` | recording, pause, markers, notebook, call detection, window styles |
-| D | `dictation.rs`, `modes.rs`, `history.rs`, HUD in `windows.rs` | dictation, modes, history, HUD |
-| P | `voices.rs` | voice separation and memory, `klythi-voix`, titles, questions |
-| L | `library.rs`, `files.rs`, `export.rs` | library, editor, file queue, exports |
-| orchestrator | `settings.rs`, `lib.rs`, `klythi_settings.rs`, `Cargo.toml`, capabilities, main and panneau in `windows.rs` | wiring |
+| Owner        | Files                                                                                                       | Scope                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| T            | `text_model.rs`, `aux_models.rs`                                                                            | llama-server, catalog, Ollama, downloads                           |
+| R            | `recording.rs`, `windows.rs` (pastille, carnet), `platform/`                                                | recording, pause, markers, notebook, call detection, window styles |
+| D            | `dictation.rs`, `modes.rs`, `history.rs`, HUD in `windows.rs`                                               | dictation, modes, history, HUD                                     |
+| P            | `voices.rs`                                                                                                 | voice separation and memory, `klythi-voix`, titles, questions      |
+| L            | `library.rs`, `files.rs`, `export.rs`                                                                       | library, editor, file queue, exports                               |
+| orchestrator | `settings.rs`, `lib.rs`, `klythi_settings.rs`, `Cargo.toml`, capabilities, main and panneau in `windows.rs` | wiring                                                             |
 
 Screens and windows: Dictations, Modes, Transcriptions, Meetings, Models,
 Settings (main window), HUD (`recording_overlay`), pastille, carnet, panneau.
@@ -32,13 +32,13 @@ Settings (main window), HUD (`recording_overlay`), pastille, carnet, panneau.
 One type for every new command:
 
 ```ts
-type ApiError = { code: ApiErrorCode; message: string }
+type ApiError = { code: ApiErrorCode; message: string };
 ```
 
 `code` is stable and is what the interface branches on and translates:
 `not_implemented`, `not_found`, `invalid_input`, `busy`, `no_text_model`,
 `no_transcription_model`, `missing_model`, `missing_tool`,
-`permission_denied`, `unsupported`, `cancelled`, `io`, `network`, `internal`.
+`text_engine_failed`, `permission_denied`, `unsupported`, `cancelled`, `io`, `network`, `internal`.
 `message` is English, for the log and a detail line. Commands already in the
 fork return `Result<_, string>` and keep it until they are retired.
 
@@ -77,9 +77,9 @@ fork return `Result<_, string>` and keep it until they are retired.
 
 ## Settings (`settings.rs`, orchestrator)
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `get_klythi_settings() -> KlythiSettings` | reads | | | every screen |
+| Command                                           | Does                                 | Errors                                | Emits                                   | Called from                       |
+| ------------------------------------------------- | ------------------------------------ | ------------------------------------- | --------------------------------------- | --------------------------------- |
+| `get_klythi_settings() -> KlythiSettings`         | reads                                |                                       |                                         | every screen                      |
 | `set_klythi_settings(settings) -> KlythiSettings` | checks, saves whole, returns as kept | `invalid_input` (first field refused) | `KlythiSettingsChanged`, `ModesChanged` | Settings, Modes, Models, Meetings |
 
 Event `KlythiSettingsChanged { settings }`: after any write, including the
@@ -88,31 +88,31 @@ ones commands make (modes, detection rules, pastille anchor).
 `KlythiSettings` (field `klythi` of `AppSettings`, `#[serde(default)]` on
 every struct, defaults from the Mac):
 
-| Field | Default |
-| --- | --- |
-| `modes: Mode[]` | the six shipped modes (below) |
-| `active_mode_id: string \| null` | null (first of the list) |
-| `dictation.next_mode_shortcut` | null |
-| `dictation.keep_history` | true |
-| `dictation.history_days` | 0 (never to trash), max 3650 |
-| `dictation.trash_days` | 30, 1 to 365 |
-| `meeting.detect_calls` | false |
-| `meeting.process_after_stop` | true |
-| `meeting.pastille_anchor` | `auto` |
-| `meeting.recognize_voices` | true |
-| `meeting.summary_instructions` | "" (max 1000, template `perso`) |
-| `meeting.always_record_apps`, `never_record_apps` | [] |
-| `meeting.marker_shortcut`, `notebook_shortcut` | `alt+m`, `alt+n` (`option+` on macOS) |
-| `meeting.carnet_frame` | null |
-| `text_model.source` | `local` (the Mac app defaults to `apple`; klythi to the source every platform has) |
-| `text_model.local_model` | `gemma-4-E2B-it-Q4_0.gguf`, or an absolute `.gguf` path |
-| `text_model.ollama_url` | `http://127.0.0.1:11434` |
-| `text_model.ollama_model` | "" |
-| `files.language` | null (the dictation's) |
-| `files.auto_cleanup` | false |
-| `files.auto_export`, `auto_export_formats`, `auto_export_dir` | false, `["txt"]`, null (next to the media) |
-| `files.export_options` | `ExportOptions` defaults |
-| `theme: ColorTheme` | `obsidienne`; also `systeme` (Obsidienne or Porcelaine by the OS), `nuit`, `ardoise`, `aubergine`, `lagune`, `porcelaine`, `sauge`, `glycine`, `lin`, `brume`, `contraste-sombre`, `contraste-clair`. Every window sets `data-theme` from it (`src/lib/theme.ts`) |
+| Field                                                         | Default                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modes: Mode[]`                                               | the six shipped modes (below)                                                                                                                                                                                                                                     |
+| `active_mode_id: string \| null`                              | null (first of the list)                                                                                                                                                                                                                                          |
+| `dictation.next_mode_shortcut`                                | null                                                                                                                                                                                                                                                              |
+| `dictation.keep_history`                                      | true                                                                                                                                                                                                                                                              |
+| `dictation.history_days`                                      | 0 (never to trash), max 3650                                                                                                                                                                                                                                      |
+| `dictation.trash_days`                                        | 30, 1 to 365                                                                                                                                                                                                                                                      |
+| `meeting.detect_calls`                                        | false                                                                                                                                                                                                                                                             |
+| `meeting.process_after_stop`                                  | true                                                                                                                                                                                                                                                              |
+| `meeting.pastille_anchor`                                     | `auto`                                                                                                                                                                                                                                                            |
+| `meeting.recognize_voices`                                    | true                                                                                                                                                                                                                                                              |
+| `meeting.summary_instructions`                                | "" (max 1000, template `perso`)                                                                                                                                                                                                                                   |
+| `meeting.always_record_apps`, `never_record_apps`             | []                                                                                                                                                                                                                                                                |
+| `meeting.marker_shortcut`, `notebook_shortcut`                | `alt+m`, `alt+n` (`option+` on macOS)                                                                                                                                                                                                                             |
+| `meeting.carnet_frame`                                        | null                                                                                                                                                                                                                                                              |
+| `text_model.source`                                           | `local` (the Mac app defaults to `apple`; klythi to the source every platform has)                                                                                                                                                                                |
+| `text_model.local_model`                                      | `gemma-4-E2B-it-Q4_0.gguf`, or an absolute `.gguf` path                                                                                                                                                                                                           |
+| `text_model.ollama_url`                                       | `http://127.0.0.1:11434`                                                                                                                                                                                                                                          |
+| `text_model.ollama_model`                                     | ""                                                                                                                                                                                                                                                                |
+| `files.language`                                              | null (the dictation's)                                                                                                                                                                                                                                            |
+| `files.auto_cleanup`                                          | false                                                                                                                                                                                                                                                             |
+| `files.auto_export`, `auto_export_formats`, `auto_export_dir` | false, `["txt"]`, null (next to the media)                                                                                                                                                                                                                        |
+| `files.export_options`                                        | `ExportOptions` defaults                                                                                                                                                                                                                                          |
+| `theme: ColorTheme`                                           | `obsidienne`; also `systeme` (Obsidienne or Porcelaine by the OS), `nuit`, `ardoise`, `aubergine`, `lagune`, `porcelaine`, `sauge`, `glycine`, `lin`, `brume`, `contraste-sombre`, `contraste-clair`. Every window sets `data-theme` from it (`src/lib/theme.ts`) |
 
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements
@@ -122,12 +122,13 @@ audio retention, `meeting_template`, `meeting_notes_dir`,
 
 ## Dictation and HUD (`dictation.rs`, D)
 
-| Command | Does | Called from |
-| --- | --- | --- |
-| `get_hud_state() -> HudState` | the HUD now, for a window that opens late | HUD, panneau, Dictations |
-| `get_engine_state() -> EngineState` | the transcription engine now | panneau, Dictations |
+| Command                             | Does                                      | Called from              |
+| ----------------------------------- | ----------------------------------------- | ------------------------ |
+| `get_hud_state() -> HudState`       | the HUD now, for a window that opens late | HUD, panneau, Dictations |
+| `get_engine_state() -> EngineState` | the transcription engine now              | panneau, Dictations      |
 
 Events:
+
 - `HudState { phase, mode_name, mode_id, preview, mode_list, listening_since_ms, audio_ms }`
   on every change, to every window. `phase`: `hidden`, `listening { locked }`,
   `transcribing`, `formatting`, `error { message }` (3 s, split at the first
@@ -169,16 +170,16 @@ model (then the raw text is pasted). Resolution at key press: the mode of the
 pressed mode shortcut, then the first mode whose `apps` holds
 `platform::foreground_app()`, then the active mode, then the first.
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `list_modes() -> ModesChanged` | modes and active id | | | Modes, panneau, HUD |
-| `create_mode(draft: ModeDraft) -> Mode` | appends | `invalid_input` | `ModesChanged` | Modes |
-| `update_mode(mode) -> Mode` | replaces by id | `not_found`, `invalid_input` | `ModesChanged` | Modes |
-| `delete_mode(id)` | removes, never the last | `not_found`, `invalid_input` | `ModesChanged` | Modes |
-| `reorder_modes(ids)` | new order, every id once | `invalid_input` | `ModesChanged` | Modes |
-| `set_active_mode(id)` | mode used when no app claims one | `not_found` | `ModesChanged` | Modes, panneau |
-| `next_mode() -> Mode` | next, wrapping; during a dictation only that dictation | | `ModesChanged` or `HudState` | shortcut |
-| `list_running_apps() -> AppRef[]` | apps with a window, for the app picker | `unsupported` (macOS) | | Modes, Settings |
+| Command                                 | Does                                                   | Errors                       | Emits                        | Called from         |
+| --------------------------------------- | ------------------------------------------------------ | ---------------------------- | ---------------------------- | ------------------- |
+| `list_modes() -> ModesChanged`          | modes and active id                                    |                              |                              | Modes, panneau, HUD |
+| `create_mode(draft: ModeDraft) -> Mode` | appends                                                | `invalid_input`              | `ModesChanged`               | Modes               |
+| `update_mode(mode) -> Mode`             | replaces by id                                         | `not_found`, `invalid_input` | `ModesChanged`               | Modes               |
+| `delete_mode(id)`                       | removes, never the last                                | `not_found`, `invalid_input` | `ModesChanged`               | Modes               |
+| `reorder_modes(ids)`                    | new order, every id once                               | `invalid_input`              | `ModesChanged`               | Modes               |
+| `set_active_mode(id)`                   | mode used when no app claims one                       | `not_found`                  | `ModesChanged`               | Modes, panneau      |
+| `next_mode() -> Mode`                   | next, wrapping; during a dictation only that dictation |                              | `ModesChanged` or `HudState` | shortcut            |
+| `list_running_apps() -> AppRef[]`       | apps with a window, for the app picker                 | `unsupported` (macOS)        |                              | Modes, Settings     |
 
 Event `ModesChanged { modes, active_id }`. `AppRef { id, name }`: `id` is the
 lowercase executable on Windows (`outlook.exe`), the bundle id on macOS.
@@ -202,19 +203,19 @@ To retire (modes replace them): `change_post_process_enabled_setting`,
 Needs `app_name`, `app_id`, `mode_name`, `raw_text`, `deleted_at` columns in
 Handy's SQLite table (a migration of D).
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `list_dictations(query: DictationQuery) -> DictationPage` | page, latest first; `search` in text and app, case and accents ignored; `trashed`; `cursor`, `limit` (50, max 200) | | | Dictations, panneau (`limit: 1`) |
-| `get_dictation(id) -> Dictation` | one | `not_found` | | Dictations |
-| `trash_dictations(ids)` | sets `deleted_at` | | `Updated` or `Reset` | Dictations |
-| `trash_all_dictations()` | whole history to trash | | `Reset` | Dictations |
-| `restore_dictation(id) -> Dictation` | out of trash | `not_found` | `Updated` | Dictations |
-| `purge_dictation(id)` | for good, with audio | `not_found`, `invalid_input` | `Purged` | Dictations |
-| `empty_dictation_trash()` | | | `Reset` | Dictations |
-| `copy_dictation(id, raw)` | to clipboard; `raw`: the recognized text | `not_found`, `invalid_input` | | Dictations, panneau |
-| `reprocess_dictation(id, mode_id) -> string` | runs a mode again, keeps nothing | `not_found`, `invalid_input`, `no_text_model` | | Dictations |
-| `set_dictation_text(id, text) -> Dictation` | replaces, old text to `raw_text` | `not_found`, `invalid_input` | `Updated` | Dictations |
-| `export_dictations(query, format: "txt" \| "json", path)` | all matching entries | `io` | | Dictations |
+| Command                                                   | Does                                                                                                               | Errors                                        | Emits                | Called from                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | -------------------- | -------------------------------- |
+| `list_dictations(query: DictationQuery) -> DictationPage` | page, latest first; `search` in text and app, case and accents ignored; `trashed`; `cursor`, `limit` (50, max 200) |                                               |                      | Dictations, panneau (`limit: 1`) |
+| `get_dictation(id) -> Dictation`                          | one                                                                                                                | `not_found`                                   |                      | Dictations                       |
+| `trash_dictations(ids)`                                   | sets `deleted_at`                                                                                                  |                                               | `Updated` or `Reset` | Dictations                       |
+| `trash_all_dictations()`                                  | whole history to trash                                                                                             |                                               | `Reset`              | Dictations                       |
+| `restore_dictation(id) -> Dictation`                      | out of trash                                                                                                       | `not_found`                                   | `Updated`            | Dictations                       |
+| `purge_dictation(id)`                                     | for good, with audio                                                                                               | `not_found`, `invalid_input`                  | `Purged`             | Dictations                       |
+| `empty_dictation_trash()`                                 |                                                                                                                    |                                               | `Reset`              | Dictations                       |
+| `copy_dictation(id, raw)`                                 | to clipboard; `raw`: the recognized text                                                                           | `not_found`, `invalid_input`                  |                      | Dictations, panneau              |
+| `reprocess_dictation(id, mode_id) -> string`              | runs a mode again, keeps nothing                                                                                   | `not_found`, `invalid_input`, `no_text_model` |                      | Dictations                       |
+| `set_dictation_text(id, text) -> Dictation`               | replaces, old text to `raw_text`                                                                                   | `not_found`, `invalid_input`                  | `Updated`            | Dictations                       |
+| `export_dictations(query, format: "txt" \| "json", path)` | all matching entries                                                                                               | `io`                                          |                      | Dictations                       |
 
 Event `DictationHistoryChanged`: `added { entry }`, `updated { entry }`,
 `purged { id }`, `reset`.
@@ -231,22 +232,23 @@ Constants: poll 5 s, proposal 30 s, end countdown 60 s, marker flash 2.5 s,
 consent reminder 8 s, silent track 20 s, announce 10 s (`ready` stays until
 clicked). `CALL_APPS` and `BROWSERS`: Windows executables.
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `start_meeting(request: MeetingStart)` | `{ title, app, microphone }`; `app`: that app's sound only (process loopback), null: whole system; no microphone: saved as a transcription. Refused before anything is recorded without a transcription model chosen and on disk | `busy`, `permission_denied`, `io`, `no_transcription_model` | `MeetingsState`, `PastilleState` | Meetings, panneau |
-| `pause_meeting_recording()` | stops writing, clock stops | `invalid_input` | `MeetingsState`, `PastilleState` | pastille, Meetings |
-| `resume_meeting_recording()` | | `invalid_input` | same | pastille, Meetings |
-| `add_meeting_marker() -> NotebookLine` | favorite at that point | `invalid_input` (none, or paused) | `NotebookChanged`, `PastilleState` | pastille, carnet, shortcut |
-| `get_meeting_notebook() -> NotebookLine[]` | | | | carnet |
-| `add_meeting_note(text) -> NotebookLine` | at Enter, pauses left out; allowed while paused | `invalid_input` | `NotebookChanged` | carnet |
-| `get_pastille_state() -> PastilleState` | | | | pastille |
-| `set_pastille_collapsed(collapsed)` | recording, paused, marker only | | `PastilleState` | pastille |
-| `dismiss_pastille()` | puts away `ready`, `failed`, `to_transcribe` | | `PastilleState` | pastille |
-| `answer_meeting_proposal(answer)` | `record`, `ignore`, `always_for_app`, `never_for_app` | `invalid_input` | `PastilleState`, `KlythiSettingsChanged` | pastille |
-| `continue_meeting_recording()` | cancels the proposed end | `invalid_input` | `PastilleState` | pastille |
-| `process_meeting_job(id)` | queues a `pending` job, transcription only | `not_found` | `MeetingsState` | pastille, Meetings |
+| Command                                    | Does                                                                                                                                                                                                                             | Errors                                                      | Emits                                    | Called from                |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | -------------------------- |
+| `start_meeting(request: MeetingStart)`     | `{ title, app, microphone }`; `app`: that app's sound only (process loopback), null: whole system; no microphone: saved as a transcription. Refused before anything is recorded without a transcription model chosen and on disk | `busy`, `permission_denied`, `io`, `no_transcription_model` | `MeetingsState`, `PastilleState`         | Meetings, panneau          |
+| `pause_meeting_recording()`                | stops writing, clock stops                                                                                                                                                                                                       | `invalid_input`                                             | `MeetingsState`, `PastilleState`         | pastille, Meetings         |
+| `resume_meeting_recording()`               |                                                                                                                                                                                                                                  | `invalid_input`                                             | same                                     | pastille, Meetings         |
+| `add_meeting_marker() -> NotebookLine`     | favorite at that point                                                                                                                                                                                                           | `invalid_input` (none, or paused)                           | `NotebookChanged`, `PastilleState`       | pastille, carnet, shortcut |
+| `get_meeting_notebook() -> NotebookLine[]` |                                                                                                                                                                                                                                  |                                                             |                                          | carnet                     |
+| `add_meeting_note(text) -> NotebookLine`   | at Enter, pauses left out; allowed while paused                                                                                                                                                                                  | `invalid_input`                                             | `NotebookChanged`                        | carnet                     |
+| `get_pastille_state() -> PastilleState`    |                                                                                                                                                                                                                                  |                                                             |                                          | pastille                   |
+| `set_pastille_collapsed(collapsed)`        | recording, paused, marker only                                                                                                                                                                                                   |                                                             | `PastilleState`                          | pastille                   |
+| `dismiss_pastille()`                       | puts away `ready`, `failed`, `to_transcribe`                                                                                                                                                                                     |                                                             | `PastilleState`                          | pastille                   |
+| `answer_meeting_proposal(answer)`          | `record`, `ignore`, `always_for_app`, `never_for_app`                                                                                                                                                                            | `invalid_input`                                             | `PastilleState`, `KlythiSettingsChanged` | pastille                   |
+| `continue_meeting_recording()`             | cancels the proposed end                                                                                                                                                                                                         | `invalid_input`                                             | `PastilleState`                          | pastille                   |
+| `process_meeting_job(id)`                  | queues a `pending` job, transcription only                                                                                                                                                                                       | `not_found`                                                 | `MeetingsState`                          | pastille, Meetings         |
 
 Events:
+
 - `PastilleState { shape, elapsed_secs, mic_level, others_level, notebook_open, collapsed }`,
   on each change and 4 a second while recording. `shape` (`shape` tag):
   `hidden`, `proposed { app }`, `recording`, `starting`,
@@ -272,6 +274,9 @@ and `MeetingsState { recording, jobs, revision }`. The contract adds
 `code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode` or null.
 `no_transcription_model` when the recording was to be transcribed with no
 model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
+`text_engine_failed` (or another code of the text model) when the summary
+failed: the transcript is saved, `retry_meeting_job` asks for the summary
+again.
 `dismiss_meeting_job` drops the job and its recovery note, not its audio.
 To retire: `start_meeting_recording(title)`.
 
@@ -281,18 +286,18 @@ Windows: stubs; macOS and Linux: `unsupported`.
 
 ## Voices, titles, questions (`voices.rs`, P)
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `get_voices_status() -> VoicesStatus` | `{ enabled, tool_found, models_ready }` | | | Meetings, Transcriptions, Models |
-| `separate_voices(id)` | queues separation (files: "Distinguer les voix"; meetings do it after the stop), undoable | `not_found`, `missing_tool`, `missing_model`, `busy`, `io` | `MeetingsState` (`separating_voices`) | Transcriptions |
-| `list_unnamed_voices(id) -> UnnamedVoice[]` | numbered voices, most talkative first; screen shows 4 | `not_found` | | Meetings, Transcriptions ("Qui parlait ?") |
-| `list_known_people() -> KnownPerson[]` | | | | "Déjà connu" menu, Models |
-| `rename_known_person(from, to)` | onto an existing name: merged | `not_found`, `invalid_input` | `KnownPeopleChanged` | Models |
-| `forget_known_person(name)` | | `not_found` | `KnownPeopleChanged` | Models |
-| `list_summary_templates() -> SummaryTemplate[]` | `general`, `decisions`, `equipe`, `entretien`, `cours`, `perso` | | | Meetings, Settings |
-| `title_meeting(id) -> string` | asks the text model, renames | `not_found`, `no_text_model`, `busy` | revision | Meetings |
-| `ask_meeting(id, question) -> string` | free question on one project | `not_found`, `invalid_input`, `no_text_model`, `busy` | | Meetings, Transcriptions |
-| `ask_meetings(question) -> MeetingsAnswer` | across all meetings, cited passages | `invalid_input`, `no_text_model`, `busy` | | Meetings |
+| Command                                         | Does                                                                                      | Errors                                                     | Emits                                 | Called from                                |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------- | ------------------------------------------ |
+| `get_voices_status() -> VoicesStatus`           | `{ enabled, tool_found, models_ready }`                                                   |                                                            |                                       | Meetings, Transcriptions, Models           |
+| `separate_voices(id)`                           | queues separation (files: "Distinguer les voix"; meetings do it after the stop), undoable | `not_found`, `missing_tool`, `missing_model`, `busy`, `io` | `MeetingsState` (`separating_voices`) | Transcriptions                             |
+| `list_unnamed_voices(id) -> UnnamedVoice[]`     | numbered voices, most talkative first; screen shows 4                                     | `not_found`                                                |                                       | Meetings, Transcriptions ("Qui parlait ?") |
+| `list_known_people() -> KnownPerson[]`          |                                                                                           |                                                            |                                       | "Déjà connu" menu, Models                  |
+| `rename_known_person(from, to)`                 | onto an existing name: merged                                                             | `not_found`, `invalid_input`                               | `KnownPeopleChanged`                  | Models                                     |
+| `forget_known_person(name)`                     |                                                                                           | `not_found`                                                | `KnownPeopleChanged`                  | Models                                     |
+| `list_summary_templates() -> SummaryTemplate[]` | `general`, `decisions`, `equipe`, `entretien`, `cours`, `perso`                           |                                                            |                                       | Meetings, Settings                         |
+| `title_meeting(id) -> string`                   | asks the text model, renames                                                              | `not_found`, `no_text_model`, `busy`                       | revision                              | Meetings                                   |
+| `ask_meeting(id, question) -> string`           | free question on one project                                                              | `not_found`, `invalid_input`, `no_text_model`, `busy`      |                                       | Meetings, Transcriptions                   |
+| `ask_meetings(question) -> MeetingsAnswer`      | across all meetings, cited passages                                                       | `invalid_input`, `no_text_model`, `busy`                   |                                       | Meetings                                   |
 
 Event `KnownPeopleChanged { people }`. Naming a voice and merging two voices
 of a meeting stay `rename_meeting_speaker(id, from, to)` (kept); the report
@@ -312,17 +317,18 @@ bridge, 8 000 characters at once, offered on macOS only. `problem` for
 `apple_not_ready`. Catalog (as on the Mac): Gemma 4 E2B (default), Qwen3
 1,7B, Gemma 4 E4B, with sizes and sha256.
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `get_text_model_status() -> TextModelStatus` | `{ source, model, problem, server }` | | | Models, Settings, Modes |
-| `list_local_text_models() -> LocalTextModel[]` | catalog and disk | | | Models |
-| `download_text_model(id)` | returns at once | `not_found`, `busy` | `ModelDownload` | Models |
-| `cancel_text_model_download(id)` | removes the partial file | `not_found` | `ModelDownload` (`cancelled`) | Models |
-| `delete_text_model(id)` | stops the server first if needed | `not_found` | | Models |
-| `list_ollama_models(base_url) -> string[]` | | `invalid_input`, `network` | | Models |
-| `start_text_server()` | returns once it answers | `missing_tool`, `no_text_model`, `internal` | `TextServerState` | Models |
-| `stop_text_server()` | | | `TextServerState` | Models |
-| `test_text_model() -> TextModelTest` | one short request, `{ answer, elapsed_ms }` | `no_text_model`, `network`, `busy` | | Models |
+| Command                                        | Does                                                                                                   | Errors                                                | Emits                         | Called from             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------- | ----------------------- |
+| `get_text_model_status() -> TextModelStatus`   | `{ source, model, problem, server }`                                                                   |                                                       |                               | Models, Settings, Modes |
+| `list_local_text_models() -> LocalTextModel[]` | catalog and disk                                                                                       |                                                       |                               | Models                  |
+| `download_text_model(id)`                      | returns at once                                                                                        | `not_found`, `busy`                                   | `ModelDownload`               | Models                  |
+| `cancel_text_model_download(id)`               | removes the partial file                                                                               | `not_found`                                           | `ModelDownload` (`cancelled`) | Models                  |
+| `delete_text_model(id)`                        | stops the server first if needed                                                                       | `not_found`                                           |                               | Models                  |
+| `list_ollama_models(base_url) -> string[]`     |                                                                                                        | `invalid_input`, `network`                            |                               | Models                  |
+| `start_text_server()`                          | returns once it answers                                                                                | `missing_tool`, `no_text_model`, `text_engine_failed` | `TextServerState`             | Models                  |
+| `stop_text_server()`                           |                                                                                                        |                                                       | `TextServerState`             | Models                  |
+| `text_engine_log() -> string`                  | last 40 lines of `llama-server.log`, read by the app (the Store redirects its folder), empty when none | `io`                                                  |                               | Meetings                |
+| `test_text_model() -> TextModelTest`           | one short request, `{ answer, elapsed_ms }`                                                            | `no_text_model`, `network`, `busy`                    |                               | Models                  |
 
 Events: `TextServerState` (`stopped`, `starting { model }`, `running { model }`,
 `failed { message }`); `ModelDownload { family: "text" | "voice", model_id, status }`,
@@ -346,28 +352,28 @@ asks for the speech recognition permission at its first load.
 Segmentation (pyannote 3.0, `model.onnx`, 5.99 MB) and voiceprint (CAM++,
 29.6 MB), in `modeles/`.
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `list_aux_models() -> AuxModel[]` | | | | Models |
-| `download_aux_models()` | the missing ones | | `ModelDownload` (`voice`) | Models, "Qui parlait ?" |
-| `cancel_aux_models_download()` | | | `ModelDownload` | Models |
-| `delete_aux_models()` | | `busy` | | Models |
+| Command                           | Does             | Errors | Emits                     | Called from             |
+| --------------------------------- | ---------------- | ------ | ------------------------- | ----------------------- |
+| `list_aux_models() -> AuxModel[]` |                  |        |                           | Models                  |
+| `download_aux_models()`           | the missing ones |        | `ModelDownload` (`voice`) | Models, "Qui parlait ?" |
+| `cancel_aux_models_download()`    |                  |        | `ModelDownload`           | Models                  |
+| `delete_aux_models()`             |                  | `busy` |                           | Models                  |
 
 ## Library and editor (`library.rs`, L)
 
 Writes go through `MeetingManager::library()` then `touch_library()`, which
 grows `MeetingsState.revision`: lists read again when it changes.
 
-| Command | Does | Errors | Called from |
-| --- | --- | --- | --- |
-| `list_library(query: LibraryQuery) -> LibraryItem[]` | `search` (title, name, tags, text; case, accents, width ignored), `kind`, `tag`, `favorites_only`, `sort` (`modified`, `created`, `title`) | | Transcriptions, Meetings |
-| `open_project(id) -> ProjectDetail` | opens with an undo stack | `not_found`, `busy` | Transcriptions, Meetings |
-| `close_project(id)` | drops the stack | | Transcriptions, Meetings |
-| `edit_project(id, op: EditOp) -> ProjectDetail` | applies, saves | `not_found`, `invalid_input`, `busy`, `io` | editor |
-| `undo_project(id) -> ProjectDetail` | | `not_found`, `invalid_input` | editor (Ctrl+Z) |
-| `set_project_tags(id, tags) -> string[]` | trimmed, deduped, known spelling kept | `not_found` | Transcriptions, Meetings |
-| `list_library_tags() -> string[]` | | | Transcriptions, Meetings |
-| `reveal_project_source(id)` | media in the file manager | `not_found`, `io` | Transcriptions, Meetings |
+| Command                                              | Does                                                                                                                                       | Errors                                     | Called from              |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------ |
+| `list_library(query: LibraryQuery) -> LibraryItem[]` | `search` (title, name, tags, text; case, accents, width ignored), `kind`, `tag`, `favorites_only`, `sort` (`modified`, `created`, `title`) |                                            | Transcriptions, Meetings |
+| `open_project(id) -> ProjectDetail`                  | opens with an undo stack                                                                                                                   | `not_found`, `busy`                        | Transcriptions, Meetings |
+| `close_project(id)`                                  | drops the stack                                                                                                                            |                                            | Transcriptions, Meetings |
+| `edit_project(id, op: EditOp) -> ProjectDetail`      | applies, saves                                                                                                                             | `not_found`, `invalid_input`, `busy`, `io` | editor                   |
+| `undo_project(id) -> ProjectDetail`                  |                                                                                                                                            | `not_found`, `invalid_input`               | editor (Ctrl+Z)          |
+| `set_project_tags(id, tags) -> string[]`             | trimmed, deduped, known spelling kept                                                                                                      | `not_found`                                | Transcriptions, Meetings |
+| `list_library_tags() -> string[]`                    |                                                                                                                                            |                                            | Transcriptions, Meetings |
+| `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
 
 `EditOp` (tag `op`): `set_text { index, text }`, `merge_with_next { index }`,
 `split { index, at_char }` (time pro rata of characters, speaker and favorite
@@ -385,12 +391,12 @@ To retire: `get_meeting` and `MeetingDetail`. Seam for P:
 
 ## Files (`files.rs`, L)
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
+| Command                                      | Does                                     | Errors                                    | Emits             | Called from                            |
+| -------------------------------------------- | ---------------------------------------- | ----------------------------------------- | ----------------- | -------------------------------------- |
 | `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions (button, drag and drop) |
-| `list_file_jobs() -> FileJob[]` | | | | Transcriptions |
-| `cancel_file_job(id)` | waiting or running | `not_found` | `FileJobsChanged` | Transcriptions |
-| `dismiss_file_job(id)` | finished ones | `not_found`, `busy` | `FileJobsChanged` | Transcriptions |
+| `list_file_jobs() -> FileJob[]`              |                                          |                                           |                   | Transcriptions                         |
+| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                               | `FileJobsChanged` | Transcriptions                         |
+| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                       | `FileJobsChanged` | Transcriptions                         |
 
 Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 `transcribing { percent }`, `done { project_id }`, `cancelled`,
@@ -403,21 +409,21 @@ Formats: `txt`, `md`, `srt`, `vtt`, `docx`, `json`, `csv`, `html`, `perso`.
 (defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`).
 Speakers always prefix their segments, as on the Mac.
 
-| Command | Does | Errors | Called from |
-| --- | --- | --- | --- |
-| `export_project_text(id, format, options) -> string` | for copy and preview, not docx | `not_found`, `invalid_input` | editor |
-| `export_project(id, format, path, options) -> string` | writes to the picked path | `not_found`, `invalid_input`, `io` | editor, auto export |
-| `export_project_beside(id, format, path, options) -> string` | "write next to the media": never replaces a file (`name-2.ext`, `name-3.ext`), returns the path written | `not_found`, `invalid_input`, `io` | editor |
-| `export_file_name(id, format, with_words) -> string` | save dialog default | `not_found` | editor |
+| Command                                                      | Does                                                                                                    | Errors                             | Called from         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------- |
+| `export_project_text(id, format, options) -> string`         | for copy and preview, not docx                                                                          | `not_found`, `invalid_input`       | editor              |
+| `export_project(id, format, path, options) -> string`        | writes to the picked path                                                                               | `not_found`, `invalid_input`, `io` | editor, auto export |
+| `export_project_beside(id, format, path, options) -> string` | "write next to the media": never replaces a file (`name-2.ext`, `name-3.ext`), returns the path written | `not_found`, `invalid_input`, `io` | editor              |
+| `export_file_name(id, format, with_words) -> string`         | save dialog default                                                                                     | `not_found`                        | editor              |
 
 To retire: `meeting_text`, `export_meeting`, `meeting_file_name`.
 
 ## Replacements file (`replacements.rs`, K1)
 
-| Command | Does | Errors | Called from |
-| --- | --- | --- | --- |
+| Command                                           | Does                                                                                                                             | Errors                                                                                                          | Called from    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
 | `import_replacements(path) -> { added, ignored }` | adds the rules of a JSON or CSV file to `text_replacements` and saves; `ignored` counts duplicates and lines that are not a rule | `invalid_input` (relative path, folder, over 1 MiB, not UTF-8, bad JSON, past 200 rules: nothing changes), `io` | settings, Text |
-| `export_replacements(path) -> number` | writes the list as the Mac's JSON, returns the count | `invalid_input`, `io` | settings, Text |
+| `export_replacements(path) -> number`             | writes the list as the Mac's JSON, returns the count                                                                             | `invalid_input`, `io`                                                                                           | settings, Text |
 
 ## macOS permissions (`permissions.rs`)
 
@@ -426,11 +432,11 @@ launch while the microphone or Accessibility is missing. Off macOS the reads
 answer `supported: false` with everything `granted`, and the two others
 `unsupported`; Windows keeps `get_windows_microphone_permission_status`.
 
-| Command | Does | Errors | Called from |
-| --- | --- | --- | --- |
-| `get_macos_permissions() -> MacPermissions` | reads the three answers, prompts nothing | | App (startup), permissions screen (every second while shown) |
-| `request_macos_permission(permission: MacPermission)` | the system prompt: microphone while `not_asked`, Accessibility while missing; otherwise opens System Settings at its pane | `unsupported`, `internal` | permissions screen |
-| `open_macos_privacy_settings(permission)` | opens System Settings, Privacy & Security, at the pane | `unsupported`, `internal` | permissions screen (Accessibility, second click) |
+| Command                                               | Does                                                                                                                      | Errors                    | Called from                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------ |
+| `get_macos_permissions() -> MacPermissions`           | reads the three answers, prompts nothing                                                                                  |                           | App (startup), permissions screen (every second while shown) |
+| `request_macos_permission(permission: MacPermission)` | the system prompt: microphone while `not_asked`, Accessibility while missing; otherwise opens System Settings at its pane | `unsupported`, `internal` | permissions screen                                           |
+| `open_macos_privacy_settings(permission)`             | opens System Settings, Privacy & Security, at the pane                                                                    | `unsupported`, `internal` | permissions screen (Accessibility, second click)             |
 
 `MacPermissions { supported, microphone, accessibility, system_audio }`, each
 an `Access`: `granted`, `denied` (or restricted), `not_asked`, `unknown`.
@@ -450,11 +456,11 @@ actions answer `unsupported`. A check runs 30 s after launch, then every
 6 hours, while `KlythiSettings.updates.auto_check` is on; an automatic check
 that fails leaves the state as it was.
 
-| Command | Does | Errors | Emits | Called from |
-| --- | --- | --- | --- | --- |
-| `get_update_state() -> UpdateState` | the state, no check | | | settings (About), sidebar |
-| `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed` | `busy` (a check or download runs), `unsupported` | `UpdateState` | settings (About), tray |
-| `install_update()` | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About) |
+| Command                             | Does                                                                                                    | Errors                                                                                                 | Emits                                     | Called from               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------- |
+| `get_update_state() -> UpdateState` | the state, no check                                                                                     |                                                                                                        |                                           | settings (About), sidebar |
+| `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed`                                       | `busy` (a check or download runs), `unsupported`                                                       | `UpdateState`                             | settings (About), tray    |
+| `install_update()`                  | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About)          |
 
 Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
 `idle`, `checking`, `up_to_date`, `available { version }`,
@@ -470,13 +476,13 @@ Small windows are created hidden at startup and styled by
 hidden from capture). The HUD lets every click through
 (`set_ignore_cursor_events`), as the Mac's does: it has no button. Carnet: 380 x 460, min 300 x 220, frame kept.
 
-| Command | Does | Errors | Called from |
-| --- | --- | --- | --- |
-| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo` | | pastille ("Ouvrir"), panneau, carnet |
-| `open_window(window: AppWindow)` | carnet while recording; HUD and pastille refused | `invalid_input` | pastille, panneau |
-| `close_window(window)` | hides | `invalid_input` (pastille while recording) | carnet, panneau |
-| `pastille_drag_ended() -> PastilleAnchor` | snaps, saves the anchor | | pastille |
-| `quit_app()` | stops and keeps a recording, quits | | panneau |
+| Command                                      | Does                                             | Errors                                     | Called from                          |
+| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------ | ------------------------------------ |
+| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                   |                                            | pastille ("Ouvrir"), panneau, carnet |
+| `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused | `invalid_input`                            | pastille, panneau                    |
+| `close_window(window)`                       | hides                                            | `invalid_input` (pastille while recording) | carnet, panneau                      |
+| `pastille_drag_ended() -> PastilleAnchor`    | snaps, saves the anchor                          |                                            | pastille                             |
+| `quit_app()`                                 | stops and keeps a recording, quits               |                                            | panneau                              |
 
 Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.

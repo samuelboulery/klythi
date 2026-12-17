@@ -13,7 +13,8 @@
     "cancelled": "Operation cancelled.",
     "io": "Could not read or write.",
     "network": "The server does not answer. Check that it runs and that the address is right.",
-    "internal": "Something went wrong."
+    "internal": "Something went wrong.",
+    "text_engine_failed": "The text engine did not start."
   },
   "transcription": {
     "titre": "Voice transcription",

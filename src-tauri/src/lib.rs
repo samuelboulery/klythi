@@ -924,6 +924,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::text_model::list_ollama_models,
             api::text_model::start_text_server,
             api::text_model::stop_text_server,
+            api::text_model::text_engine_log,
             api::text_model::test_text_model,
             api::aux_models::list_aux_models,
             api::aux_models::download_aux_models,

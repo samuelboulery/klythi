@@ -187,6 +187,8 @@ export const commandFixtures: CommandFixtures = {
   deleteTextModel: ok,
   startTextServer: ok,
   stopTextServer: ok,
+  textEngineLog: () =>
+    "load_backend: loaded CPU backend from ggml-cpu-haswell.dll\nmain: exiting due to model loading error",
   downloadAuxModels: ok,
   cancelAuxModelsDownload: ok,
   deleteAuxModels: ok,

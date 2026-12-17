@@ -194,6 +194,27 @@ test("traitement en cours : progression, reprise, échec", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("moteur de texte arrêté : message clair et journal lisible", async ({
+  page,
+}) => {
+  await ouvrir(page, "traitement");
+  const moteur = page.getByRole("alert").filter({ hasText: "Revue de sprint" });
+  await expect(moteur).toContainText(
+    "le moteur de texte de Klythi n'a pas démarré",
+  );
+  await expect(moteur).toContainText("La transcription est conservée");
+  await expect(page.getByText("stopped while starting")).toHaveCount(0);
+  await moteur.getByRole("button", { name: "Voir le journal" }).click();
+  const journal = page.getByRole("dialog", {
+    name: "Journal du moteur de texte",
+  });
+  await expect(journal).toContainText("model loading error");
+  await expect(journal.getByRole("button", { name: "Copier" })).toBeEnabled();
+  await page.screenshot({ path: `${DOSSIER}/reunions-journal-moteur.png` });
+  await journal.getByRole("button", { name: "Fermer" }).click();
+  await expect(journal).toBeHidden();
+});
+
 test("sans modèle de transcription, rien ne s'enregistre", async ({ page }) => {
   await ouvrir(page, "sanstranscription");
   await page
