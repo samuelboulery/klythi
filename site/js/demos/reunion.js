@@ -2,6 +2,7 @@
 // transcrite, ses voix nommées, son compte rendu et des questions.
 // Tout est simulé : aucun son, aucun micro, aucune donnée réelle.
 // Textes repris de atelier/COPY.md.
+import { iconeRubrique } from "./icones-app.js";
 
 const NB = "\u00a0";
 /** Espaces insécables du français : avant ? ! : ; et dans les guillemets. */
@@ -115,15 +116,8 @@ const svg = (chemin, taille = 16) => {
   return s;
 };
 const ICONES = {
-  dictees: '<path d="M8 2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0v-3a2 2 0 0 1 2-2Z M4.5 7.5a3.5 3.5 0 0 0 7 0 M8 11v2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  modes: '<path d="M3 4.5h10M3 8h10M3 11.5h10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="5" cy="11.5" r="1.4" fill="currentColor"/>',
-  transcriptions: '<path d="M4 2.5h5l3 3v8H4z M9 2.5v3h3 M6 8.5h4M6 11h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
-  reunions: '<circle cx="6" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="6.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0 M9.5 10.2a3 3 0 0 1 4 2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  reglages: '<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  modeles: '<path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z M2.5 5 8 8.2 13.5 5 M8 8.2v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
   coche: '<path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   lecture: '<path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/>',
-  pause: '<path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 };
 const secVersHorloge = (s) => {
   const m = Math.floor(s / 60);
@@ -250,7 +244,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       ["reglages", "Réglages"],
       ["modeles", "Modèles"],
     ].map(([id, l]) =>
-      el("span", { class: `d-reunion-lat${id === "reunions" ? " est-active" : ""}` }, svg(ICONES[id]), el("span", { text: l })),
+      el("span", { class: `d-reunion-lat${id === "reunions" ? " est-active" : ""}` }, iconeRubrique(id), el("span", { text: l })),
     ),
   );
 
@@ -264,77 +258,100 @@ export function mount(root, { reducedMotion = false } = {}) {
     el("span", { class: "d-reunion-visio-tuile" }, el("span", { class: "d-reunion-visio-tete" })),
   );
 
-  const boutonEnregistrer = el("button", { type: "button", class: "d-reunion-capsule-action d-reunion-capsule-action--accent", text: "Enregistrer", onclick: () => { arreterAuto(); enregistrer({ focus: true }); } });
-  const boutonIgnorer = el("button", { type: "button", class: "d-reunion-capsule-action", text: "Ignorer", onclick: () => { arreterAuto(); ignorer(); } });
-  const proposition = el(
-    "div",
-    { class: "d-reunion-proposition" },
-    el(
-      "div",
-      { class: "d-reunion-capsule carte-taillee", role: "group", "aria-labelledby": "" },
-      el("span", { class: "d-reunion-capsule-point", "aria-hidden": "true" }),
-      el("span", { class: "d-reunion-capsule-texte", text: "Visio utilise le micro" }),
-      el("span", { class: "d-reunion-capsule-boutons" }, boutonEnregistrer, boutonIgnorer),
-    ),
-    el("p", { class: "d-reunion-rappel", text: "Prévenez les participants" }),
-  );
-  const idCapsule = `d-reunion-capsule-${Math.random().toString(36).slice(2, 8)}`;
-  proposition.firstChild.children[1].id = idCapsule;
-  proposition.firstChild.setAttribute("aria-labelledby", idCapsule);
-
-  const boutonReproposer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => { allerEtape(1, { focus: true }); } });
-  const ignore = el("div", { class: "d-reunion-ignore", hidden: true }, boutonReproposer);
-
-  // Pastille d'enregistrement.
-  const duree = el("span", { class: "pastille-ecoute__duree d-reunion-duree", text: "00:00" });
-  const ondeNiveau = (cle) => {
-    const o = el("span", { class: "onde d-reunion-mini-onde", "aria-hidden": "true" });
-    for (const p of [7, 11, 7]) o.append(el("span", { style: `--plafond:${p}px;--niveau:0.4` }));
-    o.dataset.piste = cle;
-    return o;
+  /* La pastille de l'app : un rail accroché au bord droit de l'écran, avec
+     une carte à côté pour ce qui demande une réponse (src/fenetres/pastille). */
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
   };
-  const miniMoi = ondeNiveau("moi");
-  const miniAutres = ondeNiveau("autres");
-  const boutonPause = el("button", { type: "button", class: "d-reunion-rond-bouton", "aria-label": "Pause", title: "Pause", onclick: () => basculerPause() }, svg(ICONES.pause, 12));
-  const boutonArreter = el(
-    "button",
-    { type: "button", class: "d-reunion-rond-bouton d-reunion-arreter", "aria-label": "Arrêter", title: "Arrêter", onclick: () => { arreterAuto(); arreter({ focus: true }); } },
-    el("span", { class: "d-reunion-carre", "aria-hidden": "true" }),
-  );
-  const pastille = el(
+  const tour = (r) => 2 * Math.PI * r;
+  const ICONE_MICRO = {
+    traits: [
+      "M9.2 5.8A2.8 2.8 0 0 1 12 3A2.8 2.8 0 0 1 14.8 5.8V10.6A2.8 2.8 0 0 1 12 13.4A2.8 2.8 0 0 1 9.2 10.6Z",
+      "M6 11.4a6 6 0 0 0 12 0",
+      "M12 17.4V20.6",
+    ],
+  };
+  const ICONE_DRAPEAU = { traits: ["M6 21V4", "M6 4.6h11.2l-2.4 3.9 2.4 3.9H6"] };
+  const ICONE_PAUSE = { traits: ["M9 6v12", "M15 6v12"] };
+  const ICONE_REPRENDRE = { traits: ["M8 5.5v13l10-6.5Z"] };
+  const iconeTrace = ({ traits }, cote) => {
+    const s = svgEl("svg", { viewBox: "0 0 24 24", width: cote, height: cote, fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
+    for (const d of traits) s.append(svgEl("path", { d }));
+    return s;
+  };
+
+  // Le rond du repos : le micro dans un anneau (pointillé bleu quand Klythi
+  // propose, ambre pendant l'enregistrement, son opacité suit le niveau).
+  const anneauPuce = svgEl("circle", { cx: "22", cy: "22", r: "19.5", fill: "none", "stroke-width": "2.5", "stroke-linecap": "round", class: "d-reunion-puce-arc" });
+  const svgPuce = svgEl("svg", { width: "44", height: "44", viewBox: "0 0 44 44", "aria-hidden": "true", class: "d-reunion-puce-anneau" });
+  svgPuce.append(svgEl("circle", { cx: "22", cy: "22", r: "19.5", fill: "none", "stroke-width": "2", class: "d-reunion-puce-fond" }), anneauPuce);
+  const puce = el("span", { class: "d-reunion-puce", "aria-hidden": "true" }, svgPuce, iconeTrace(ICONE_MICRO, 18));
+  const duree = el("span", { class: "d-reunion-duree", text: "00:00" });
+
+  // Niveau d'une piste : un anneau qui se remplit et un point, le nom dessous.
+  const creerNiveau = (nom, ton) => {
+    const arc = svgEl("circle", { cx: "15", cy: "15", r: "13", fill: "none", "stroke-width": "2.5", "stroke-linecap": "round", stroke: "currentColor", "stroke-dasharray": `0 ${tour(13)}` });
+    const s = svgEl("svg", { width: "30", height: "30", viewBox: "0 0 30 30", "aria-hidden": "true" });
+    s.append(svgEl("circle", { cx: "15", cy: "15", r: "13", fill: "none", "stroke-width": "2.5", class: "d-reunion-niveau-fond" }), arc);
+    const noeud = el(
+      "span",
+      { class: `d-reunion-niveau d-reunion-niveau--${ton}`, role: "img", "aria-label": `Niveau ${nom}` },
+      el("span", { class: "d-reunion-niveau-rond" }, s, el("span", { class: "d-reunion-niveau-point" })),
+      el("span", { class: "d-reunion-niveau-nom", text: nom, "aria-hidden": "true" }),
+    );
+    return { noeud, arc, lisse: 0.1 };
+  };
+  const niveauMoi = creerNiveau("Moi", "moi");
+  const niveauAutres = creerNiveau("Autres", "autres");
+  const filet = () => el("span", { class: "d-reunion-filet", "aria-hidden": "true" });
+  const boutonRail = (libelle, icone, onclick, classe = "") => {
+    const b = el("button", { type: "button", class: `d-reunion-rail-bouton ${classe}`.trim(), "aria-label": libelle, title: libelle, onclick });
+    b.append(icone);
+    return b;
+  };
+  const boutonRepere = boutonRail("Poser un repère", iconeTrace(ICONE_DRAPEAU, 14), () => poserRepere());
+  const boutonPause = boutonRail("Pause", iconeTrace(ICONE_PAUSE, 14), () => basculerPause());
+  const boutonArreter = boutonRail("Arrêter", el("span", { class: "d-reunion-carre", "aria-hidden": "true" }), () => { arreterAuto(); arreter({ focus: true }); });
+  const commandesRail = el(
     "div",
-    { class: "pastille-ecoute d-reunion-pastille", role: "group", "aria-label": "Enregistrement en cours" },
-    el("span", { class: "pastille-ecoute__point d-reunion-point", "aria-hidden": "true" }),
-    duree,
-    el("span", { class: "d-reunion-filet-v", "aria-hidden": "true" }),
-    el("span", { class: "d-reunion-niveau" }, el("span", { text: "Moi" }), miniMoi),
-    el("span", { class: "d-reunion-niveau" }, el("span", { text: "Autres" }), miniAutres),
-    el("span", { class: "d-reunion-filet-v", "aria-hidden": "true" }),
+    { class: "d-reunion-rail-commandes" },
+    filet(),
+    niveauMoi.noeud,
+    niveauAutres.noeud,
+    filet(),
+    boutonRepere,
     boutonPause,
     boutonArreter,
   );
-
-  const BARRES = 150;
-  const creerPiste = (libelle) => {
-    const ondes = el("div", { class: "d-reunion-piste-onde", "aria-hidden": "true" });
-    for (let i = 0; i < BARRES; i++) ondes.append(el("span"));
-    return {
-      noeud: el("div", { class: "d-reunion-piste" }, el("span", { class: "d-reunion-piste-libelle", text: libelle }), ondes),
-      barres: [...ondes.children],
-      niveaux: new Array(BARRES).fill(0.06),
-      lisse: 0.1,
-    };
-  };
-  const pisteMoi = creerPiste("Votre micro");
-  const pisteAutres = creerPiste("Son de la visio");
-  const enregistrement = el(
+  const rail = el(
     "div",
-    { class: "d-reunion-enregistrement", hidden: true },
-    pastille,
-    el("div", { class: "d-reunion-pistes carte-taillee" }, pisteMoi.noeud, pisteAutres.noeud),
-    el("p", { class: "d-reunion-rappel", text: "Prévenez les participants." }),
+    { class: "d-reunion-rail" },
+    el("span", { class: "d-reunion-joint d-reunion-joint--haut", "aria-hidden": "true" }),
+    el("span", { class: "d-reunion-joint d-reunion-joint--bas", "aria-hidden": "true" }),
+    puce,
+    duree,
+    commandesRail,
   );
-  const sceneVisio = el("div", { class: "d-reunion-scene d-reunion-scene--visio" }, visio, proposition, ignore, enregistrement);
+
+  // Cartes à côté du rail.
+  const boutonEnregistrer = el("button", { type: "button", class: "d-reunion-carte-action d-reunion-carte-action--principal", text: "Enregistrer", onclick: () => { arreterAuto(); enregistrer({ focus: true }); } });
+  const boutonIgnorer = el("button", { type: "button", class: "d-reunion-carte-action", text: "Ignorer", onclick: () => { arreterAuto(); ignorer(); } });
+  const idCarte = `d-reunion-carte-${Math.random().toString(36).slice(2, 8)}`;
+  const carteProposition = el(
+    "div",
+    { class: "d-reunion-carte carte-taillee", role: "group", "aria-labelledby": idCarte },
+    el("span", { class: "d-reunion-carte-titre", id: idCarte, text: "Visio utilise le micro" }),
+    el("span", { class: "d-reunion-carte-ligne" }, boutonEnregistrer, boutonIgnorer),
+  );
+  const carteInfo = el("div", { class: "d-reunion-carte carte-taillee", "aria-hidden": "true", hidden: true });
+  const ancre = el("div", { class: "d-reunion-ancre", "data-forme": "proposee" }, rail, carteProposition, carteInfo);
+
+  const boutonReproposer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => { allerEtape(1, { focus: true }); } });
+  const ignore = el("div", { class: "d-reunion-ignore", hidden: true }, boutonReproposer);
+  const sceneVisio = el("div", { class: "d-reunion-scene d-reunion-scene--visio" }, visio, ancre, ignore);
 
   /* Scène 2 : traitement. */
   const titreTraitement = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: "Enregistrement fini" });
@@ -648,15 +665,41 @@ export function mount(root, { reducedMotion = false } = {}) {
   }
 
   /* ---------------------------------------------------- Étape 1 : visio */
+  let tCarte = null;
+  const cacherCarteInfo = () => {
+    clearTimeout(tCarte);
+    tCarte = null;
+    carteInfo.hidden = true;
+  };
+  /* Une carte brève à côté du rail (« Prévenez les participants », repère).
+     Mouvement réduit : elle reste jusqu'à la suivante. */
+  function carteBreve(contenu, ms) {
+    cacherCarteInfo();
+    carteInfo.replaceChildren(...contenu);
+    carteInfo.hidden = false;
+    rejouer(carteInfo, "d-reunion-flotte");
+    if (!reduit && ms) tCarte = setTimeout(() => { carteInfo.hidden = true; }, ms);
+  }
+  function formeAncre(forme) {
+    ancre.dataset.forme = forme;
+    const c = tour(19.5);
+    anneauPuce.setAttribute("stroke-dasharray", forme === "proposee" ? "4 6" : `${c} ${c}`);
+    if (forme !== "enregistre") anneauPuce.style.opacity = "1";
+  }
+
   function montrerProposition({ focus = false, annonce = true } = {}) {
     arreterEnregistrement();
+    cacherCarteInfo();
     etat.phase = "proposition";
     etat.etape = 1;
+    etat.enPause = false;
     montrerScene("visio");
-    proposition.hidden = false;
+    ancre.hidden = false;
+    carteProposition.hidden = false;
     ignore.hidden = true;
-    enregistrement.hidden = true;
-    rejouer(proposition.firstChild, "d-reunion-flotte");
+    formeAncre("proposee");
+    duree.textContent = "00:00";
+    rejouer(ancre, "d-reunion-glisse");
     majEtapes();
     if (annonce) annoncer(LIVE.proposition);
     if (focus) focaliser(boutonEnregistrer);
@@ -664,7 +707,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   function ignorer() {
     etat.phase = "ignore";
-    proposition.hidden = true;
+    ancre.hidden = true;
     ignore.hidden = false;
     focaliser(boutonReproposer);
   }
@@ -676,16 +719,18 @@ export function mount(root, { reducedMotion = false } = {}) {
     etat.etape = 1;
     etat.enPause = false;
     montrerScene("visio");
-    proposition.hidden = true;
+    ancre.hidden = false;
+    carteProposition.hidden = true;
     ignore.hidden = true;
-    enregistrement.hidden = false;
-    rejouer(enregistrement, "d-reunion-entre");
+    formeAncre("enregistre");
+    rejouer(commandesRail, "d-reunion-deplie");
     majPause();
     etat.secondes = reduit ? DUREE_REUNION : 0;
     duree.textContent = secVersHorloge(etat.secondes);
+    carteBreve([el("span", { text: nb("Prévenez les participants") })], 3200);
     if (reduit) {
       // Jauges fixes, lisibles : un instant de parole figé.
-      figerOndes();
+      figerNiveaux();
     } else {
       demarrerOndes();
     }
@@ -694,16 +739,24 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (focus) focaliser(boutonArreter);
   }
 
-  function figerOndes() {
-    const fixe = (piste, phase) =>
-      piste.barres.forEach((b, i) => {
-        const x = Math.abs(Math.sin(i * 0.37 + phase)) * 0.7 + 0.15;
-        b.style.setProperty("--niveau", x.toFixed(2));
-      });
-    fixe(pisteMoi, 0.4);
-    fixe(pisteAutres, 1.7);
-    miniMoi.querySelectorAll("span").forEach((s, i) => s.style.setProperty("--niveau", [0.5, 0.9, 0.6][i]));
-    miniAutres.querySelectorAll("span").forEach((s, i) => s.style.setProperty("--niveau", [0.4, 0.7, 0.5][i]));
+  function poserNiveau(n, v) {
+    const c = tour(13);
+    n.arc.setAttribute("stroke-dasharray", `${(c * Math.min(Math.max(v, 0), 1)).toFixed(2)} ${c.toFixed(2)}`);
+    n.arc.style.opacity = v > 0.01 ? "1" : "0";
+    n.noeud.style.setProperty("--niveau", v.toFixed(2));
+  }
+  function figerNiveaux() {
+    poserNiveau(niveauMoi, 0.55);
+    poserNiveau(niveauAutres, 0.8);
+    anneauPuce.style.opacity = "1";
+  }
+  function poserRepere() {
+    if (etat.phase !== "enregistrement") return;
+    carteBreve(
+      [el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_DRAPEAU, 12), el("span", { text: `Repère à ${secVersHorloge(etat.secondes)}` }))],
+      2200,
+    );
+    annoncer(`Repère posé à ${secVersHorloge(etat.secondes)}.`);
   }
 
   function demarrerOndes() {
@@ -714,32 +767,25 @@ export function mount(root, { reducedMotion = false } = {}) {
       etat.secondes = Math.min(DUREE_REUNION, etat.secondes + (dt / 1000) * 36);
       duree.textContent = secVersHorloge(etat.secondes);
       cumul += dt;
-      if (cumul < 60) return;
+      if (cumul < 90) return;
       cumul = 0;
       // Qui parle : tours de parole de 0.8 à 2 s, avec des silences courts.
-      parole.reste -= 60;
+      parole.reste -= 90;
       if (parole.reste <= 0) {
         const r = Math.random();
         parole = r < 0.45 ? { moi: 1, autres: 0 } : r < 0.9 ? { moi: 0, autres: 1 } : { moi: 0, autres: 0 };
         parole.reste = 800 + Math.random() * 1200;
       }
-      pousser(pisteMoi, parole.moi);
-      pousser(pisteAutres, parole.autres);
-      niveauMini(miniMoi, pisteMoi);
-      niveauMini(miniAutres, pisteAutres);
+      pousser(niveauMoi, parole.moi);
+      pousser(niveauAutres, parole.autres);
+      anneauPuce.style.opacity = (0.35 + 0.65 * Math.max(niveauMoi.lisse, niveauAutres.lisse)).toFixed(2);
     };
     animations.add(animOnde);
   }
-  function pousser(piste, parle) {
-    const cible = parle ? 0.35 + Math.random() * 0.65 : 0.05 + Math.random() * 0.1;
-    piste.lisse = piste.lisse * 0.45 + cible * 0.55;
-    piste.niveaux.shift();
-    piste.niveaux.push(piste.lisse);
-    piste.barres.forEach((b, i) => b.style.setProperty("--niveau", piste.niveaux[i].toFixed(3)));
-  }
-  function niveauMini(mini, piste) {
-    const n = piste.niveaux[BARRES - 1];
-    mini.querySelectorAll("span").forEach((s, i) => s.style.setProperty("--niveau", Math.min(1, n * [0.7, 1, 0.8][i]).toFixed(2)));
+  function pousser(n, parle) {
+    const cible = parle ? 0.4 + Math.random() * 0.6 : 0.03 + Math.random() * 0.08;
+    n.lisse = n.lisse * 0.5 + cible * 0.5;
+    poserNiveau(n, n.lisse);
   }
   function arreterEnregistrement() {
     if (animOnde) animations.delete(animOnde);
@@ -749,22 +795,28 @@ export function mount(root, { reducedMotion = false } = {}) {
     etat.enPause = !etat.enPause;
     majPause();
     if (etat.enPause) {
-      [pisteMoi, pisteAutres].forEach((p) => p.barres.forEach((b) => b.style.setProperty("--niveau", "0.04")));
-      [miniMoi, miniAutres].forEach((m) => m.querySelectorAll("span").forEach((s) => s.style.setProperty("--niveau", "0.1")));
+      poserNiveau(niveauMoi, 0);
+      poserNiveau(niveauAutres, 0);
+      carteBreve([el("span", { class: "d-reunion-carte-second", text: "En pause" })], 0);
+    } else {
+      cacherCarteInfo();
+      if (reduit) figerNiveaux();
     }
   }
   function majPause() {
     const l = etat.enPause ? "Reprendre" : "Pause";
     boutonPause.setAttribute("aria-label", l);
     boutonPause.title = l;
-    boutonPause.replaceChildren(svg(etat.enPause ? ICONES.lecture : ICONES.pause, 12));
-    pastille.classList.toggle("est-en-pause", etat.enPause);
+    boutonPause.replaceChildren(iconeTrace(etat.enPause ? ICONE_REPRENDRE : ICONE_PAUSE, 14));
+    boutonRepere.disabled = etat.enPause;
+    ancre.classList.toggle("est-en-pause", etat.enPause);
   }
 
   /* ------------------------------------------------- Étape 2 : traitement */
   let tTraitement = null;
   function arreter({ focus = false } = {}) {
     arreterEnregistrement();
+    cacherCarteInfo();
     annoncer(LIVE.arret);
     lancerTraitement({ focus });
   }
@@ -1141,6 +1193,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     destroy() {
       clearInterval(horloge);
       clearTimeout(tAnnonce);
+      clearTimeout(tCarte);
       taches.clear();
       animations.clear();
       io.disconnect();
