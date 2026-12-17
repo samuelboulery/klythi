@@ -138,9 +138,12 @@ pub enum PastilleShape {
         job_id: String,
     },
     /// `openable`: a button leads to the Meetings screen, which details it.
+    /// `code`: klythi, what the pastille can say in its own words
+    /// (`no_transcription_model` leads to Models); `message` is English.
     Failed {
         message: String,
         openable: bool,
+        code: Option<ApiErrorCode>,
     },
 }
 
@@ -335,10 +338,21 @@ struct Ending {
 /// What follows a stop on the pastille (`EtatApp.SuiteReunion`).
 #[derive(Clone, Debug, PartialEq)]
 enum After {
-    Preparing { job_id: String },
-    Ready { meeting_id: String, title: String },
-    ToTranscribe { job_id: String },
-    Failed { message: String, openable: bool },
+    Preparing {
+        job_id: String,
+    },
+    Ready {
+        meeting_id: String,
+        title: String,
+    },
+    ToTranscribe {
+        job_id: String,
+    },
+    Failed {
+        message: String,
+        openable: bool,
+        code: Option<ApiErrorCode>,
+    },
 }
 
 /// What the detection asks for.
@@ -597,9 +611,10 @@ impl Watch {
         self.announce(
             match outcome {
                 JobOutcome::Ready { meeting_id, title } => After::Ready { meeting_id, title },
-                JobOutcome::Failed { message } => After::Failed {
+                JobOutcome::Failed { message, code } => After::Failed {
                     message,
                     openable: true,
+                    code,
                 },
             },
             now,
@@ -692,9 +707,14 @@ impl Watch {
                 Some(After::ToTranscribe { job_id }) => PastilleShape::ToTranscribe {
                     job_id: job_id.clone(),
                 },
-                Some(After::Failed { message, openable }) => PastilleShape::Failed {
+                Some(After::Failed {
+                    message,
+                    openable,
+                    code,
+                }) => PastilleShape::Failed {
                     message: message.clone(),
                     openable: *openable,
+                    code: *code,
                 },
             }
         };
@@ -865,6 +885,7 @@ fn start_for_call(app: &AppHandle, manager: &Arc<MeetingManager>, target: AppRef
             _ => After::Failed {
                 message: e.message,
                 openable: false,
+                code: Some(e.code),
             },
         };
         watch().announce(after, Instant::now());
@@ -941,6 +962,7 @@ pub(crate) fn on_stop_failed(app: &AppHandle, message: &str) {
         After::Failed {
             message: message.to_string(),
             openable: false,
+            code: None,
         },
         Instant::now(),
     );
@@ -974,8 +996,9 @@ pub(crate) fn toggle_notebook(app: &AppHandle) -> ApiResult<()> {
 /// Starts a recording. Replaces `start_meeting_recording(title)`, to retire
 /// once the screens use this. `Busy` while one is recording or a stopped one
 /// waits to be transcribed (`MeetingStep::Pending`); `PermissionDenied` for
-/// the microphone; `Io` when no track can open. Emits `MeetingsState` and
-/// `PastilleState` (`Starting`).
+/// the microphone; `Io` when no track can open; `NoTranscriptionModel` when
+/// no transcription model is chosen or on disk, before anything is recorded.
+/// Emits `MeetingsState` and `PastilleState` (`Starting`).
 ///
 /// klythi records the whole system's sound in "Autres" even when `app` is
 /// given: process loopback is not written yet. `app` is the call whose end
@@ -1435,6 +1458,7 @@ mod tests {
             "another",
             JobOutcome::Failed {
                 message: "x".into(),
+                code: None,
             },
             now,
         );

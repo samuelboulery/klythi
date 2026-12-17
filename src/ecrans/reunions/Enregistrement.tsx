@@ -1,6 +1,7 @@
 import { Pause, Play, Square } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigation } from "@/app/navigation";
 import {
   commands,
   type AppRef,
@@ -47,11 +48,18 @@ export const DialogueEnregistrer = ({
   const [titre, setTitre] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  // No transcription model: the meeting would fail once stopped, so it is
+  // said here and the recording is not offered.
+  const [sansModele, setSansModele] = useState(false);
+  const aller = useNavigation((s) => s.aller);
 
   useEffect(() => {
     if (!ouvert) return;
     let vivant = true;
     setErreur(null);
+    void appeler(commands.getEngineState()).then((r) => {
+      if (vivant && r.ok) setSansModele(r.data.status.state === "missing");
+    });
     void appeler(commands.listRunningApps()).then((r) => {
       if (!vivant) return;
       if (r.ok) setApps(r.data);
@@ -77,7 +85,8 @@ export const DialogueEnregistrer = ({
     if (r.ok) {
       setTitre("");
       surDemarre();
-    } else setErreur(libelleErreur(t, r));
+    } else if (r.code === "no_transcription_model") setSansModele(true);
+    else setErreur(libelleErreur(t, r));
   };
 
   return (
@@ -89,7 +98,7 @@ export const DialogueEnregistrer = ({
       confirmer={{
         libelle: t("demarrer.confirmer"),
         action: () => void demarrer(),
-        desactive: enCours,
+        desactive: enCours || sansModele,
       }}
     >
       <div className="flex flex-col gap-petit">
@@ -123,6 +132,21 @@ export const DialogueEnregistrer = ({
           <p className="text-second text-encre-second">
             {t("demarrer.sansMicro")}
           </p>
+        )}
+        {sansModele && (
+          <Bandeau
+            message={t("demarrer.sansModele")}
+            actions={
+              <Bouton
+                onClick={() => {
+                  surFermer();
+                  aller("modeles");
+                }}
+              >
+                {t("demarrer.ouvrirModeles")}
+              </Bouton>
+            }
+          />
         )}
         {erreur && <Bandeau message={erreur} />}
       </div>
@@ -294,6 +318,9 @@ export const Traitements = ({
   surErreur: (message: string) => void;
 }) => {
   const { t } = useTranslation("reunions");
+  const aller = useNavigation((s) => s.aller);
+  // Given up, a job leaves the list and the app forgets its audio: asked first.
+  const [aAbandonner, setAAbandonner] = useState<MeetingJob | null>(null);
   const agir = async (
     commande: Promise<
       | { status: "ok"; data: null }
@@ -306,22 +333,33 @@ export const Traitements = ({
   const echecs = jobs.filter((j) => j.step.state === "failed");
   const autres = jobs.filter((j) => j.step.state !== "failed");
   const abandonner = (j: MeetingJob) => (
-    <Bouton onClick={() => void commands.dismissMeetingJob(j.id)}>
+    <Bouton onClick={() => setAAbandonner(j)}>
       {t("traitement.abandonner")}
     </Bouton>
   );
+  const sansModele = (j: MeetingJob) =>
+    j.step.state === "failed" && j.step.code === "no_transcription_model";
 
   return (
     <>
       {echecs.map((j) => (
         <Bandeau
           key={j.id}
-          message={t("traitement.echec", {
-            titre: j.title || t("sansTitre"),
-            message: j.step.state === "failed" ? j.step.message : "",
-          })}
+          message={
+            sansModele(j)
+              ? t("traitement.sansModele", { titre: j.title || t("sansTitre") })
+              : t("traitement.echec", {
+                  titre: j.title || t("sansTitre"),
+                  message: j.step.state === "failed" ? j.step.message : "",
+                })
+          }
           actions={
             <>
+              {sansModele(j) && (
+                <Bouton onClick={() => aller("modeles")}>
+                  {t("traitement.ouvrirModeles")}
+                </Bouton>
+              )}
               <Bouton onClick={() => void agir(commands.retryMeetingJob(j.id))}>
                 {t("reessayer")}
               </Bouton>
@@ -366,6 +404,22 @@ export const Traitements = ({
           </Carte>
         </section>
       )}
+      <Dialogue
+        ouvert={aAbandonner !== null}
+        titre={t("traitement.abandon.titre", {
+          titre: aAbandonner?.title || t("sansTitre"),
+        })}
+        texte={t("traitement.abandon.texte")}
+        annuler={t("annuler")}
+        onFermer={() => setAAbandonner(null)}
+        confirmer={{
+          libelle: t("traitement.abandon.confirmer"),
+          action: () => {
+            if (aAbandonner) void commands.dismissMeetingJob(aAbandonner.id);
+            setAAbandonner(null);
+          },
+        }}
+      />
     </>
   );
 };

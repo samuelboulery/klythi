@@ -556,12 +556,7 @@ impl Backend for AppBackend {
     // A model chosen and on disk, loaded or not: `transcribe_speech` loads it
     // (an idle engine has none loaded, which is not "no model").
     fn has_model(&self) -> bool {
-        let selected = crate::settings::get_settings(&self.app).selected_model;
-        !selected.is_empty()
-            && self
-                .app
-                .try_state::<Arc<crate::managers::model::ModelManager>>()
-                .is_some_and(|m| m.get_model_path(&selected).is_ok())
+        crate::managers::model::transcription_model_present(&self.app)
     }
 
     fn dictation_busy(&self) -> bool {
