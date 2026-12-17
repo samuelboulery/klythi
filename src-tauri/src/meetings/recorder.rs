@@ -44,6 +44,12 @@ const OPEN_TIMEOUT: Duration = Duration::from_secs(5);
 /// Wait before opening a failed device again; doubles up to the maximum.
 const RETRY: Duration = Duration::from_secs(1);
 const RETRY_MAX: Duration = Duration::from_secs(8);
+/// A microphone delivers a block every few milliseconds, silence included.
+/// Nothing for this long means its stream stopped without reporting an
+/// error, which WASAPI does when the device it captures from goes away
+/// (a headset switching to its call profile as a call starts, another
+/// default microphone): cpal then waits for audio forever.
+const STALL: Duration = Duration::from_secs(2);
 
 /// The recording's clock: time since the start, pauses left out
 /// (`EtatEnregistrement.duree`, VueEnregistrement.swift).
@@ -419,6 +425,13 @@ fn release_while_paused(label: &str) -> bool {
     label == ME
 }
 
+/// Whether `label`'s stream has stalled: no block since `last_block`. Only
+/// the microphone is watched: the computer's sound delivers nothing while
+/// nothing plays.
+fn stalled(label: &str, last_block: Instant, now: Instant) -> bool {
+    label == ME && now.saturating_duration_since(last_block) > STALL
+}
+
 /// Records one track until `stop`, reopening its device when it fails.
 /// Reports the first open on `opened`. Returns the samples written.
 #[allow(clippy::too_many_arguments)]
@@ -475,6 +488,10 @@ fn record_track(
     let mut opened = Some(opened);
     let mut file: Option<TrackFile> = None;
     let mut retry = RETRY;
+    // For the log at the end: how often the device was opened, when it last
+    // delivered a block.
+    let mut opens = 0u32;
+    let mut last_delivery: Option<Instant> = None;
 
     while !stop() {
         failed.store(false, Ordering::Release);
@@ -490,6 +507,7 @@ fn record_track(
                     None => file = Some(TrackFile::create(path, rate)?),
                 }
                 info!("Meeting track {label} opened at {rate} Hz");
+                opens += 1;
                 meter.set_problem(None);
                 if let Some(opened) = opened.take() {
                     let _ = opened.send(Ok(()));
@@ -512,9 +530,15 @@ fn record_track(
         let track = file.as_mut().expect("the file exists once a stream opened");
         let opened_at = Instant::now();
         let release_now = || release_while_paused(label) && read_clock(&clock, Clock::is_paused);
+        let mut last_block = Instant::now();
         while !stop() && !failed.load(Ordering::Acquire) && !release_now() {
             if let Ok((mono, at)) = blocks.recv_timeout(Duration::from_millis(100)) {
                 record_block(track, &meter, &clock, &mono, at)?;
+                last_block = Instant::now();
+                last_delivery = Some(at);
+            } else if stalled(label, last_block, Instant::now()) {
+                warn!("Meeting track {label} delivered nothing for {STALL:?}: reopening it");
+                failed.store(true, Ordering::Release);
             }
         }
         drop(stream);
@@ -543,7 +567,19 @@ fn record_track(
     // What the device delivered before the stream closed.
     while let Ok((mono, at)) = blocks.try_recv() {
         record_block(&mut file, &meter, &clock, &mono, at)?;
+        last_delivery = Some(at);
     }
+    // Says whether a silent stretch of the track came from the device or
+    // from the room; no audio, no text.
+    let began = read_clock(&clock, |c| c.began);
+    let after_start = |at: Option<Instant>| {
+        at.map_or(0.0, |at| at.saturating_duration_since(began).as_secs_f64())
+    };
+    info!(
+        "Meeting track {label}: opened {opens} time(s), last block {:.1}s and last sound {:.1}s after the start",
+        after_start(last_delivery),
+        meter.last_sound_ms() as f64 / 1000.0
+    );
     file.finish(read_clock(&clock, |c| c.recorded(Instant::now())))
 }
 
@@ -784,6 +820,15 @@ mod tests {
     fn only_the_microphone_is_closed_during_a_pause() {
         assert!(release_while_paused(ME));
         assert!(!release_while_paused(OTHERS));
+    }
+
+    #[test]
+    fn a_silent_microphone_stream_is_reopened_but_not_the_computers_sound() {
+        let last = Instant::now();
+        assert!(!stalled(ME, last, last + Duration::from_millis(500)));
+        assert!(stalled(ME, last, last + STALL + Duration::from_millis(100)));
+        // A loopback delivers nothing while nothing plays.
+        assert!(!stalled(OTHERS, last, last + Duration::from_secs(60)));
     }
 
     #[test]

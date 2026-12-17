@@ -24,6 +24,7 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -150,6 +151,84 @@ function stage(from, to) {
   return staged.sort();
 }
 
+/**
+ * Windows: klythi.exe ships its own ggml.dll and ggml-base.dll (from
+ * transcribe-cpp, another version) at the root of the install. In the Store
+ * package, Windows looks for a DLL in the package root before the folder of
+ * the executable that asks for it, so llama-server loaded klythi's ggml and
+ * stopped at once with 0xC0000139 (entry point not found). llama.cpp's own
+ * copies get names of their own, and every import of them is renamed.
+ */
+const RENAMED_DLLS = {
+  "ggml.dll": "lgml.dll",
+  "ggml-base.dll": "lgml-base.dll",
+};
+
+/**
+ * Renames, in place, the DLLs a PE file imports (`renames`: lower-case old
+ * name to new name, never longer). Returns how many imports changed.
+ */
+function renameImports(pe, renames) {
+  const fail = (why) => {
+    throw new Error(`not a PE file this script can patch: ${why}`);
+  };
+  if (pe.length < 0x40 || pe.readUInt16LE(0) !== 0x5a4d) fail("no MZ header");
+  const header = pe.readUInt32LE(0x3c);
+  if (pe.readUInt32LE(header) !== 0x4550) fail("no PE signature");
+  const sections = pe.readUInt16LE(header + 6);
+  const optional = header + 24;
+  const optionalSize = pe.readUInt16LE(header + 20);
+  const magic = pe.readUInt16LE(optional);
+  const directories =
+    magic === 0x20b
+      ? optional + 112
+      : magic === 0x10b
+        ? optional + 96
+        : fail("unknown optional header");
+  const table = optional + optionalSize;
+  const offsetOf = (rva) => {
+    for (let i = 0; i < sections; i++) {
+      const at = table + i * 40;
+      const start = pe.readUInt32LE(at + 12);
+      const size = Math.max(pe.readUInt32LE(at + 8), pe.readUInt32LE(at + 16));
+      if (rva >= start && rva < start + size)
+        return pe.readUInt32LE(at + 20) + rva - start;
+    }
+    return fail(`address ${rva} is in no section`);
+  };
+  const imports = pe.readUInt32LE(directories + 8);
+  if (imports === 0) return 0;
+  let changed = 0;
+  for (let at = offsetOf(imports); ; at += 20) {
+    const nameRva = pe.readUInt32LE(at + 12);
+    if (nameRva === 0) break;
+    const start = offsetOf(nameRva);
+    const end = pe.indexOf(0, start);
+    const name = pe.toString("latin1", start, end);
+    const to = renames[name.toLowerCase()];
+    if (to === undefined) continue;
+    if (to.length > name.length) fail(`${to} is longer than ${name}`);
+    pe.fill(0, start, end);
+    pe.write(to, start, "latin1");
+    changed++;
+  }
+  return changed;
+}
+
+/** Gives llama.cpp's ggml DLLs in `dir` their own names (see RENAMED_DLLS). */
+function renameGgml(dir) {
+  for (const name of readdirSync(dir)) {
+    if (!/\.(dll|exe)$/i.test(name)) continue;
+    const path = join(dir, name);
+    const pe = readFileSync(path);
+    if (renameImports(pe, RENAMED_DLLS) > 0) writeFileSync(path, pe);
+  }
+  for (const [from, to] of Object.entries(RENAMED_DLLS)) {
+    if (!existsSync(join(dir, from))) throw new Error(`no ${from} to rename`);
+    renameSync(join(dir, from), join(dir, to));
+  }
+}
+
 async function fetchTarget(target) {
   const lock = readLock();
   const entry = lock.targets[target];
@@ -164,7 +243,7 @@ async function fetchTarget(target) {
     target.startsWith("win-") ? "llama-server.exe" : "llama-server",
   );
   const stampPath = join(dest, ".sidecar");
-  const stamp = `${lock.tag} ${entry.sha256}\n`;
+  const stamp = `${lock.tag} ${entry.sha256} lgml\n`;
   if (
     existsSync(server) &&
     existsSync(stampPath) &&
@@ -188,7 +267,11 @@ async function fetchTarget(target) {
     const from = extract(archive, join(work, "x"));
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
-    const staged = stage(from, dest);
+    let staged = stage(from, dest);
+    if (target.startsWith("win-")) {
+      renameGgml(dest);
+      staged = readdirSync(dest).sort();
+    }
     if (!existsSync(server))
       throw new Error(`${entry.file} holds no ${server.split(/[\\/]/).pop()}`);
     writeFileSync(stampPath, stamp);
@@ -239,6 +322,39 @@ function selfTest() {
   for (const name of keep) assert.ok(wanted(name), `${name} should be staged`);
   for (const name of drop)
     assert.ok(!wanted(name), `${name} should be left out`);
+  // A PE32+ file with one section holding two imports.
+  const pe = Buffer.alloc(0x400);
+  pe.writeUInt16LE(0x5a4d, 0);
+  pe.writeUInt32LE(0x80, 0x3c);
+  pe.writeUInt32LE(0x4550, 0x80);
+  pe.writeUInt16LE(1, 0x86);
+  pe.writeUInt16LE(240, 0x94);
+  pe.writeUInt16LE(0x20b, 0x98);
+  pe.writeUInt32LE(0x1000, 0x98 + 112 + 8);
+  const section = 0x98 + 240;
+  pe.writeUInt32LE(0x200, section + 8);
+  pe.writeUInt32LE(0x1000, section + 12);
+  pe.writeUInt32LE(0x200, section + 16);
+  pe.writeUInt32LE(0x200, section + 20);
+  pe.writeUInt32LE(0x1100, 0x200 + 12);
+  pe.writeUInt32LE(0x1120, 0x200 + 20 + 12);
+  pe.write("GGML-BASE.dll", 0x300, "latin1");
+  pe.write("KERNEL32.dll", 0x320, "latin1");
+  assert.equal(renameImports(pe, RENAMED_DLLS), 1);
+  assert.equal(
+    pe.toString("latin1", 0x300, pe.indexOf(0, 0x300)),
+    "lgml-base.dll",
+  );
+  assert.equal(
+    pe.toString("latin1", 0x320, pe.indexOf(0, 0x320)),
+    "KERNEL32.dll",
+  );
+  for (const [from, to] of Object.entries(RENAMED_DLLS))
+    assert.ok(
+      to.length <= from.length,
+      `${to} must not be longer than ${from}`,
+    );
+
   const lock = readLock();
   assert.ok(Object.keys(lock.targets).length > 0, "the lock lists no target");
   for (const entry of Object.values(lock.targets)) {
