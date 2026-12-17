@@ -7,6 +7,7 @@ import SecureInputWarning from "@/components/SecureInputWarning";
 import { Bandeau } from "@/ui";
 import { AppelPropose } from "./AppelPropose";
 import { Nouveautes } from "./Nouveautes";
+import { Invitation } from "./priseEnMain/Invitation";
 import { BarreLaterale } from "./BarreLaterale";
 import { BarreTitre } from "./BarreTitre";
 import { Ecran } from "./ecrans";
@@ -64,6 +65,7 @@ export const Shell = () => {
           <SecureInputWarning />
           <AppelPropose />
           <Nouveautes />
+          <Invitation />
           {/* The screen fades in from 6px lower; the one it replaces leaves at once. */}
           <div key={rubrique} className="min-h-0 flex-1 animate-ecran">
             <ErrorBoundary
