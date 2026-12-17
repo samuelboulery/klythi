@@ -127,6 +127,24 @@ jobs:
           }
           Add-Content $env:GITHUB_ENV "KLYTHI_VC_REDIST_DIRS=$dirs"
           Add-Content $env:GITHUB_ENV "KLYTHI_VS_ROOT=$vs"
+          # llama-server est dans resources\llama\<variante>\, pas à côté de
+          # klythi.exe : installé par NSIS, il prendrait le runtime de System32,
+          # absent ou trop ancien sur certains PC. Il a donc sa propre copie.
+          $variantes = @(@{ dossier = $env:CIBLE; arch = $arch })
+          if ($env:CIBLE -eq 'win-arm64') { $variantes += @{ dossier = 'win-x64'; arch = 'x64' } }
+          foreach ($v in $variantes) {
+            $dest = Join-Path 'src-tauri\resources\llama' $v.dossier
+            if (-not (Test-Path (Join-Path $dest 'llama-server.exe'))) { throw "llama-server absent de $dest" }
+            $src = Get-ChildItem (Join-Path $vs "VC\Redist\MSVC\$ver\$($v.arch)") -Directory -Filter "Microsoft.VC*.CRT" | Sort-Object Name | Select-Object -Last 1
+            if (-not $src) { throw "CRT $($v.arch) introuvable" }
+            foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+              $f = Join-Path $src.FullName $dll
+              if ($v.arch -eq 'arm64' -and $dll -eq 'vcruntime140_1.dll' -and -not (Test-Path $f)) { continue }
+              Copy-Item $f $dest
+            }
+            Get-ChildItem $src.FullName -Filter 'msvcp140_*.dll' | Copy-Item -Destination $dest
+            Write-Host "Runtime VC++ $($v.arch) copié dans $dest"
+          }
 
       # La même action que Handy : elle prend le SDK chez LunarG et le garde en cache
       # (Chocolatey a répondu 504 au premier essai).

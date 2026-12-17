@@ -36,6 +36,17 @@ Sous Windows ARM64, `klythi-voix` se construit en x64
 (`--target x86_64-pc-windows-msvc`, exécuté émulé) et l'installeur embarque
 aussi `llama/win-x64`. Le détail est dans `crates/klythi-voix/README.md`.
 
+Sous Windows, `fetch-sidecars.mjs` renomme `ggml.dll` et `ggml-base.dll` de
+llama.cpp en `lgml.dll` et `lgml-base.dll`, et réécrit leurs imports. Dans le
+paquet du Store, Windows cherche une DLL à la racine du paquet avant le dossier
+de l'exécutable : llama-server y trouvait le `ggml.dll` de transcribe-cpp,
+posé à côté de `klythi.exe`, et s'arrêtait au démarrage avec 0xC0000139 (point
+d'entrée introuvable). Chaque dossier `llama/<cible>/` reçoit aussi
+`msvcp140.dll` et `vcruntime140.dll` (et `vcruntime140_1.dll` en x64) de la
+même architecture, copiés du redistribuable de Visual Studio (étape
+« Redistribuable VC++ » de `construire.yml`), pour l'installeur NSIS sur un PC
+sans runtime à jour.
+
 ## Installeur
 
 ```bash
