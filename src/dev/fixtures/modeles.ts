@@ -52,9 +52,18 @@ const catalogue = [
 /** Recommended by the catalog; the second one hears English only. */
 const RECOMMANDES: string[] = ["canary-1b-v2", "parakeet-unified-en-0.6b"];
 
-/** `?accueil`: a first launch, nothing on disk yet. */
+/**
+ * `?accueil`: a first launch, nothing on disk yet. `?premiermodele` too, and
+ * the app opens on the step that offers a model (`PremierModele`).
+ */
 export const premierLancement = () =>
-  typeof location !== "undefined" && location.search.includes("accueil");
+  typeof location !== "undefined" &&
+  (location.search.includes("accueil") ||
+    new URLSearchParams(location.search).has("premiermodele"));
+
+/** The model a first launch has chosen: its first download, or none. */
+export const modeleCourant = () =>
+  premierLancement() ? ([...telecharges][0] ?? "") : MODELE_COURANT;
 
 /** Models finished downloading since the page loaded (the mock's own state). */
 const telecharges = new Set<string>();
@@ -98,7 +107,7 @@ export const MODELE_COURANT = "canary-1b-v2";
  */
 export const engineState = (): EngineState => {
   if (
-    premierLancement() ||
+    (premierLancement() && telecharges.size === 0) ||
     location.search.includes("reunions=sanstranscription")
   )
     return { status: { state: "missing" }, model_name: null };

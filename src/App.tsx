@@ -4,6 +4,7 @@ import { type } from "@tauri-apps/plugin-os";
 import "./App.css";
 import { Autorisations } from "./app/Autorisations";
 import { Bienvenue, bienvenueVue } from "./app/Bienvenue";
+import { PremierModele, premierModeleDemande } from "./app/PremierModele";
 import { useNouveautesPremierLancement } from "./app/useNouveautes";
 import { necessaires } from "./app/useAutorisationsMac";
 import { Shell } from "./app/Shell";
@@ -34,19 +35,52 @@ function App() {
   // that needs them starts before, so no system prompt jumps ahead of it.
   // Windows and Linux ask for nothing: their first launch says what klythi
   // listens to and keeps (`Bienvenue`), then they go straight to the app.
+  // Everywhere, while no transcription model is chosen, a step offers one
+  // (`PremierModele`) before the app.
   const [ecran, setEcran] = useState<
-    "verification" | "autorisations" | "bienvenue" | "app"
+    | "verification"
+    | "autorisations"
+    | "bienvenue"
+    | "verificationModele"
+    | "modele"
+    | "app"
   >(() =>
-    type() === "macos" ? "verification" : bienvenueVue() ? "app" : "bienvenue",
+    type() === "macos"
+      ? "verification"
+      : bienvenueVue()
+        ? "verificationModele"
+        : "bienvenue",
   );
   useEffect(() => {
     if (ecran !== "verification") return;
     commands
       .getMacosPermissions()
-      .then((p) => setEcran(necessaires(p) ? "app" : "autorisations"))
+      .then((p) =>
+        setEcran(necessaires(p) ? "verificationModele" : "autorisations"),
+      )
       .catch((e) => {
         console.warn("macOS permissions could not be read:", e);
         setEcran("autorisations");
+      });
+  }, [ecran]);
+  useEffect(() => {
+    if (ecran !== "verificationModele") return;
+    if (!premierModeleDemande()) {
+      setEcran("app");
+      return;
+    }
+    commands
+      .getEngineState()
+      .then((r) =>
+        setEcran(
+          r.status === "ok" && r.data.status.state === "missing"
+            ? "modele"
+            : "app",
+        ),
+      )
+      .catch((e) => {
+        console.warn("the transcription model could not be read:", e);
+        setEcran("app");
       });
   }, [ecran]);
 
@@ -93,15 +127,17 @@ function App() {
     };
   }, [settings?.debug_mode, updateSetting]);
 
-  if (ecran === "verification") return null;
+  if (ecran === "verification" || ecran === "verificationModele") return null;
 
   return (
     <>
       <div dir={direction}>
         {ecran === "autorisations" ? (
-          <Autorisations onTerminer={() => setEcran("app")} />
+          <Autorisations onTerminer={() => setEcran("verificationModele")} />
         ) : ecran === "bienvenue" ? (
-          <Bienvenue onTerminer={() => setEcran("app")} />
+          <Bienvenue onTerminer={() => setEcran("verificationModele")} />
+        ) : ecran === "modele" ? (
+          <PremierModele onTerminer={() => setEcran("app")} />
         ) : (
           <Shell />
         )}

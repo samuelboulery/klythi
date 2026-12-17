@@ -1514,6 +1514,17 @@ impl ModelManager {
         Ok(deleted)
     }
 
+    /// klythi: a transcription model is on disk. With none chosen yet, it
+    /// is chosen at once (not at the next launch), so a first download is
+    /// ready to dictate and to transcribe a meeting; then the interface hears
+    /// of it, after the choice.
+    fn announce_downloaded(&self, model_id: &str) {
+        if let Err(e) = self.auto_select_model_if_needed() {
+            warn!("No model could be chosen after a download: {e}");
+        }
+        let _ = self.app_handle.emit("model-download-complete", model_id);
+    }
+
     fn auto_select_model_if_needed(&self) -> Result<()> {
         let mut settings = get_settings(&self.app_handle);
 
@@ -1901,7 +1912,7 @@ impl ModelManager {
         let detector = self.missing_detector_for(model_info);
         if model_present && detector.is_none() {
             self.update_download_status()?;
-            let _ = self.app_handle.emit("model-download-complete", &model_id);
+            self.announce_downloaded(&model_id);
             return Ok(());
         }
 
@@ -1981,7 +1992,7 @@ impl ModelManager {
         cleanup.disarmed = true;
         self.update_download_status()?;
         self.cancel_flags.lock().unwrap().remove(&model_id);
-        let _ = self.app_handle.emit("model-download-complete", &model_id);
+        self.announce_downloaded(&model_id);
         info!("HF model {} downloaded", model_id);
         Ok(())
     }
@@ -2428,8 +2439,7 @@ impl ModelManager {
         }
         self.cancel_flags.lock().unwrap().remove(model_id);
 
-        // Emit completion event
-        let _ = self.app_handle.emit("model-download-complete", model_id);
+        self.announce_downloaded(model_id);
 
         info!(
             "Successfully downloaded model {} to {:?}",

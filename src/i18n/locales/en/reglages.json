@@ -467,6 +467,16 @@
       "modeles": "Models to download",
       "modelesAide": "Transcription and summaries run here, with models downloaded once from the Models section.",
       "continuer": "Get started"
+    },
+    "modele": {
+      "legende": "Before you start",
+      "titre": "A model to transcribe",
+      "texte": "Klythi transcribes your voice on this computer, with a model downloaded once. Without a model, neither dictations nor meetings can be transcribed.",
+      "conseilles": "Suggested models",
+      "note": "The download goes on once Klythi is open. You can change it in Models.",
+      "tous": "See all models",
+      "plusTard": "Later",
+      "continuer": "Continue"
     }
   }
 }
