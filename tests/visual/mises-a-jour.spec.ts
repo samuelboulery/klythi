@@ -54,8 +54,9 @@ test("macOS : une version attend, le pied de la barre y mène", async ({
 
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {
   await ouvrir(page, "plateforme=macos&nouveautes");
-  const bloc = page.getByRole("region", { name: "Nouveautés de Klythi" });
+  const bloc = page.getByRole("region", { name: "Votre langue, vos couleurs" });
   await expect(bloc).toBeVisible();
+  await expect(bloc.getByText("et 1 autre")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes.png` });
   await verifierDA(page, "main");
   await bloc.getByRole("button", { name: "Compris" }).click();
@@ -64,11 +65,43 @@ test("nouveautés : une fois, puis plus rien", async ({ page }) => {
   await expect(bloc).toHaveCount(0);
 });
 
-test("nouveautés : rien sur Windows quand elles ne parlent que du Mac", async ({
+test("nouveautés : la fenêtre montre chaque version, ses images et son article", async ({
+  page,
+}) => {
+  await ouvrir(page, "plateforme=macos&nouveautes");
+  await page.getByRole("button", { name: "Voir", exact: true }).click();
+  const fenetre = page.getByRole("dialog", {
+    name: "Votre langue, vos couleurs",
+  });
+  await expect(fenetre).toBeVisible();
+  await expect(
+    fenetre.getByRole("img", { name: /thèmes sombres et clairs/ }),
+  ).toBeVisible();
+  await fenetre.getByRole("button", { name: "Image 2" }).click();
+  await expect(
+    fenetre.getByRole("img", { name: /trois modèles de transcription/ }),
+  ).toBeVisible();
+  await expect(fenetre.getByRole("heading", { name: "Corrigé" })).toBeVisible();
+  await page.screenshot({ path: `${DOSSIER}/nouveautes-fenetre.png` });
+  await fenetre.getByRole("button", { name: "Nouveauté suivante" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Klythi se met à jour tout seul" }),
+  ).toBeVisible();
+  await page
+    .getByRole("dialog", { name: "Klythi se met à jour tout seul" })
+    .getByRole("button", { name: "Compris" })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Votre langue, vos couleurs" }),
+  ).toHaveCount(0);
+});
+
+test("nouveautés : sur Windows, pas celles qui ne parlent que du Mac", async ({
   page,
 }) => {
   await ouvrir(page, "nouveautes");
-  await expect(
-    page.getByRole("region", { name: "Nouveautés de Klythi" }),
-  ).toHaveCount(0);
+  const bloc = page.getByRole("region", { name: "Votre langue, vos couleurs" });
+  await expect(bloc).toBeVisible();
+  await expect(bloc.getByText("et 1 autre")).toHaveCount(0);
 });

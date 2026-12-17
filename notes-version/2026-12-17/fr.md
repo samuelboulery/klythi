@@ -1,6 +1,6 @@
 La langue de l'interface se choisit maintenant dans Réglages, Langue et apparence, indépendamment de la langue que vous dictez. Fenêtres, menus et icône de la barre suivent.
 
-Au même endroit, dix thèmes : Obsidienne et quatre autres sombres, cinq clairs, ou le choix de votre système.
+Au même endroit, douze thèmes : cinq sombres dont Obsidienne, cinq clairs et deux à contraste élevé, ou le choix de votre système. Tous respectent les contrastes du RGAA.
 
 Au premier lancement, Klythi ne vous laisse plus devant une app muette : il conseille trois modèles de transcription selon votre machine et commence le téléchargement pendant que vous découvrez le reste.
 

@@ -11,6 +11,12 @@ import type { NoteVersion } from "./notesVersion";
  */
 export const NOUVEAUTES = NOTES;
 
+/** The site's page of every release, in the interface's language. */
+export const pageNouveautes = (langue: string) =>
+  langue.startsWith("en")
+    ? "https://klythi.app/nouveautes/en/"
+    : "https://klythi.app/nouveautes/";
+
 /**
  * Where the user stopped reading, kept in Handy's
  * `whats_new_last_seen_version` as `nouveautes:<id>`. Any other value (an

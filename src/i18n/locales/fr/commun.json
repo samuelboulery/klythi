@@ -71,6 +71,7 @@
     "precedente": "Nouveauté précédente",
     "suivante": "Nouveauté suivante",
     "autres_one": "et {{count}} autre",
-    "autres_other": "et {{count}} autres"
+    "autres_other": "et {{count}} autres",
+    "toutes": "Toutes les nouveautés"
   }
 }

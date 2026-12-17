@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Bouton, Icone } from "@/ui";
 import type { Bloc, NoteVersion, Segment } from "./notesVersion";
-import { useNouveautes } from "./useNouveautes";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { pageNouveautes, useNouveautes } from "./useNouveautes";
 
 type Langue = "fr" | "en";
 const useLangue = (): Langue => {
@@ -133,9 +134,7 @@ const Fenetre = ({
                 variante="icone"
                 aria-label={t("nouveautes.precedente")}
                 disabled={page === 0}
-                icone={
-                  <Icone symbole="chevron.right" className="rotate-180" />
-                }
+                icone={<Icone symbole="chevron.right" className="rotate-180" />}
                 onClick={() => {
                   setPage(page - 1);
                   setImage(0);
@@ -156,7 +155,18 @@ const Fenetre = ({
               />
             </div>
           )}
-          <Bouton className="ml-auto" variante="plein" onClick={onFermer}>
+          <Bouton
+            className="ml-auto"
+            variante="fantome"
+            onClick={() =>
+              void openUrl(pageNouveautes(langue)).catch((e) =>
+                console.error("open url failed:", e),
+              )
+            }
+          >
+            {t("nouveautes.toutes")}
+          </Bouton>
+          <Bouton variante="plein" onClick={onFermer}>
             {t("nouveautes.compris")}
           </Bouton>
         </div>

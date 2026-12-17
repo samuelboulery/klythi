@@ -11,7 +11,8 @@
 //     *.webp      one or two images, 1040 px wide
 //
 // node scripts/notes-version.mjs            writes the app and site files
-// node scripts/notes-version.mjs --github   prints the newest note for GitHub
+// node scripts/notes-version.mjs --github [--deja <dates>] [--depuis <date>]
+//                                            prints the release's notes for GitHub
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +52,20 @@ const enLigne = (texte) =>
       m.startsWith("**") ? { gras: m.slice(2, -2) } : m.startsWith("`") ? { code: m.slice(1, -1) } : m,
     );
 
+/** Width and height of a .webp, from its header. */
+const tailleWebp = (fichier) => {
+  const b = fs.readFileSync(fichier);
+  if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP")
+    throw new Error(`${fichier} : pas un .webp`);
+  const type = b.toString("ascii", 12, 16);
+  if (type === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (type === "VP8L") {
+    const v = b.readUInt32LE(21);
+    return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+};
+
 const lire = () =>
   fs
     .readdirSync(dossierNotes)
@@ -61,8 +76,15 @@ const lire = () =>
       const note = JSON.parse(fs.readFileSync(path.join(dossier, "note.json"), "utf8"));
       const images = note.images ?? [];
       if (images.length > 2) throw new Error(`${date} : deux images au plus`);
-      for (const im of images)
-        if (!fs.existsSync(path.join(dossier, im.fichier))) throw new Error(`${date} : ${im.fichier} manque`);
+      for (const im of images) {
+        const fichier = path.join(dossier, im.fichier);
+        if (!fs.existsSync(fichier)) throw new Error(`${date} : ${im.fichier} manque`);
+        const [l, h] = tailleWebp(fichier);
+        if (Math.abs(l / h - 16 / 9) > 0.02) throw new Error(`${date} : ${im.fichier} n'est pas en 16:9 (${l}×${h})`);
+        if (l < 1120) throw new Error(`${date} : ${im.fichier} fait moins de 1120 px de large`);
+        if (!im.fr || !im.en) throw new Error(`${date} : texte alternatif de ${im.fichier} manquant`);
+        Object.assign(im, { largeur: l, hauteur: h });
+      }
       const textes = {};
       for (const l of LANGUES) {
         if (!note[l]?.titre || !note[l]?.resume) throw new Error(`${date} : titre ou résumé ${l} manque`);
@@ -146,7 +168,7 @@ const htmlNote = (n, l) => {
   const figures = n.images
     .map(
       (im) =>
-        `<figure class="version__figure"><img src="/nouveautes/images/${n.date}/${im.fichier}" alt="${echapper(im[l])}" width="1040" height="700" loading="lazy" decoding="async"></figure>`,
+        `<figure class="version__figure"><img src="/nouveautes/images/${n.date}/${im.fichier}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async"></figure>`,
     )
     .join("\n          ");
   const systemes = n.systemes
@@ -241,10 +263,15 @@ const ecrireSite = (notes) => {
   }
 };
 
-// --- GitHub: the newest note, French then English, images from the site.
-const texteGitHub = (notes) => {
-  const n = notes.at(-1);
-  const md = (l) => {
+// --- GitHub: the notes a release brings, French then English, images
+// from the site. `--deja a,b` leaves out the folders the last release had.
+// `--depuis <date>`, for a last release from before notes-version/: leaves
+// out the notes dated that day or before.
+const texteGitHub = (notes, deja, depuis) => {
+  const nouvelles = notes
+    .filter((n) => !deja.includes(n.date) && !(depuis && n.date <= depuis))
+    .reverse();
+  const md = (n, l) => {
     const t = n.textes[l];
     const images = n.images.map((im) => `![${im[l]}](${SITE}/nouveautes/images/${n.date}/${im.fichier})`).join("\n");
     const article = t.article
@@ -256,15 +283,24 @@ const texteGitHub = (notes) => {
             : mdEnLigne(b.texte),
       )
       .join("\n\n");
-    return `### ${t.titre}\n\n${t.resume}\n\n${images}\n\n${article}`;
+    return `### ${t.titre}\n\n${t.resume}\n\n${images ? `${images}\n\n` : ""}${article}`;
   };
-  return `${md("fr")}\n\n---\n\n${md("en")}\n\n[klythi.app/nouveautes](${SITE}/nouveautes/#${n.date})\n`;
+  if (nouvelles.length === 0) return "";
+  const langue = (l) => nouvelles.map((n) => md(n, l)).join("\n\n");
+  return `${langue("fr")}\n\n<details lang="en"><summary>English</summary>\n\n${langue("en")}\n\n</details>\n\n[klythi.app/nouveautes](${SITE}/nouveautes/)\n`;
 };
 const mdEnLigne = (segments) =>
   segments.map((s) => (typeof s === "string" ? s : s.gras ? `**${s.gras}**` : `\`${s.code}\``)).join("");
 
 const notes = lire();
-if (process.argv.includes("--github")) process.stdout.write(texteGitHub(notes));
+const argument = (nom) => {
+  const i = process.argv.indexOf(nom);
+  return i === -1 ? undefined : (process.argv[i + 1] ?? "");
+};
+if (process.argv.includes("--github"))
+  process.stdout.write(
+    texteGitHub(notes, (argument("--deja") ?? "").split(",").filter(Boolean), argument("--depuis")),
+  );
 else {
   ecrireApp(notes);
   ecrireSite(notes);

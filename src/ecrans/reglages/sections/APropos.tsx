@@ -4,7 +4,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
-import { useNouveautes } from "@/app/useNouveautes";
+import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,
@@ -22,7 +22,7 @@ const LICENCE = "https://github.com/cjpais/Handy/blob/main/LICENSE";
 
 /** Version, updates (macOS), credit to Handy, licences. */
 export const APropos = () => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const [version, setVersion] = useState("");
   const [echec, setEchec] = useState<string | null>(null);
   const maj = useMiseAJour();
@@ -71,6 +71,14 @@ export const APropos = () => {
             onClick={revoir}
           >
             {t("apropos.maj.revoir")}
+          </Bouton>
+        </Rangee>
+        <Rangee
+          libelle={t("apropos.maj.notesLibelle")}
+          aide={t("apropos.maj.notesAide")}
+        >
+          <Bouton onClick={() => void ouvrir(pageNouveautes(i18n.language))}>
+            {t("apropos.maj.notes")}
           </Bouton>
         </Rangee>
         <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>

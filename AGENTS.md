@@ -56,6 +56,9 @@ Read before writing:
 
 - `docs/contrat.md`: every command and event between Rust and the interface.
   A command changes there first.
+- `notes-version/README.md`: one folder per release, the only source of the
+  app's news, klythi.app/nouveautes and the GitHub release text
+  (`pnpm notes` regenerates them).
 - `docs/interface.md`: the design rules, tokens and primitives. A screen uses
   primitives and tokens only; texts live in one i18next namespace per section,
   `fr` and `en`, French by default.

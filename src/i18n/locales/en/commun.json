@@ -71,6 +71,7 @@
     "precedente": "Previous",
     "suivante": "Next",
     "autres_one": "and {{count}} more",
-    "autres_other": "and {{count}} more"
+    "autres_other": "and {{count}} more",
+    "toutes": "All the news"
   }
 }

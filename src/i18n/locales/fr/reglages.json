@@ -71,8 +71,8 @@
     "definir": "Définir",
     "invite": "Tapez le raccourci…",
     "aucun": "aucun raccourci",
-    "saisie": "{{titre}}\u00a0: saisie en cours, cliquer annule",
-    "modifier": "{{titre}}\u00a0: {{raccourci}}, modifier",
+    "saisie": "{{titre}} : saisie en cours, cliquer annule",
+    "modifier": "{{titre}} : {{raccourci}}, modifier",
     "effacer": "Effacer",
     "parDefaut": "Par défaut"
   },
@@ -84,7 +84,7 @@
     },
     "pendant": {
       "titre": "Pendant la dictée",
-      "hesitations": "Retirer les hésitations («\u00a0euh\u00a0», «\u00a0hum\u00a0»)",
+      "hesitations": "Retirer les hésitations (« euh », « hum »)",
       "hesitationsAide": "Appliqué au texte final avant le dictionnaire, sans passer par le modèle de texte.",
       "sons": "Son au début et à la fin de la dictée",
       "couperSon": "Couper le son des autres apps pendant la dictée",
@@ -96,14 +96,14 @@
       "parDefaut": "Micro par défaut du système",
       "debranche": "Micro choisi, débranché",
       "aideParDefaut": "Le micro par défaut du système suit les changements de Windows.",
-      "aideChoisi": "Débranché au moment de dicter\u00a0: le micro par défaut du système prend le relais.",
+      "aideChoisi": "Débranché au moment de dicter : le micro par défaut du système prend le relais.",
       "sortie": "Sortie des sons",
       "sortieAide": "Où jouent le son de début et de fin de dictée."
     },
     "fenetre": {
       "titre": "Fenêtre de dictée",
       "fenetre": "Fenêtre de dictée",
-      "fenetreAide": "Pilule\u00a0: micro et jauge seuls. Aucune\u00a0: rien à l'écran, les erreurs restent affichées.",
+      "fenetreAide": "Pilule : micro et jauge seuls. Aucune : rien à l'écran, les erreurs restent affichées.",
       "styles": {
         "live": "Pilule avec le texte en direct",
         "minimal": "Pilule",
@@ -140,7 +140,7 @@
       "microAide": "Windows doit laisser Klythi écouter le micro.",
       "verifier": "Vérifier les autorisations…",
       "accordee": "Le micro est autorisé.",
-      "refusee": "Le micro est refusé\u00a0: les réglages de confidentialité de Windows s'ouvrent.",
+      "refusee": "Le micro est refusé : les réglages de confidentialité de Windows s'ouvrent.",
       "echec": "La permission du micro n'a pas pu être lue."
     }
   },
@@ -148,7 +148,7 @@
     "titre": "Clavier",
     "note": "Cliquez sur un raccourci, puis tapez la touche ou la combinaison. Échap annule.",
     "dicter": "Dicter",
-    "dicterAide": "Une combinaison est avalée\u00a0: l'app au premier plan ne la reçoit pas.",
+    "dicterAide": "Une combinaison est avalée : l'app au premier plan ne la reçoit pas.",
     "declenchement": "Déclenchement",
     "declenchementAide": "Échap annule une dictée en cours, dans tous les modes.",
     "modes": {
@@ -175,8 +175,8 @@
       "libelle": "Vocabulaire, un terme par ligne ou séparés par des virgules",
       "exemple": "SNCF, Kubernetes, Mme Lefèvre",
       "importer": "Importer un CSV…",
-      "note": "Un terme par ligne, ou séparés par des virgules\u00a0: noms propres, sigles, jargon. {{n}} sur {{max}}.",
-      "trop": "{{n}} termes après ajout, {{max}} au plus\u00a0: rien n'est ajouté.",
+      "note": "Un terme par ligne, ou séparés par des virgules : noms propres, sigles, jargon. {{n}} sur {{max}}.",
+      "trop": "{{n}} termes après ajout, {{max}} au plus : rien n'est ajouté.",
       "aucunTerme": "Aucun terme dans {{nom}}.",
       "illisible": "Fichier illisible ({{nom}}).",
       "importe_one": "{{count}} terme ajouté, {{ecartes}} déjà présent(s) écarté(s).",
@@ -192,11 +192,11 @@
       "supprimer": "Supprimer la règle {{n}}",
       "ajouter": "Ajouter",
       "ponctuation": "Ponctuation dictée",
-      "ponctuationAide": "Ajoute «\u00a0virgule\u00a0», «\u00a0à la ligne\u00a0», «\u00a0point d'interrogation\u00a0»… en français",
+      "ponctuationAide": "Ajoute « virgule », « à la ligne », « point d'interrogation »… en français",
       "importer": "Importer…",
       "exporter": "Exporter…",
       "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus.",
-      "trop": "{{n}} règles après ajout, {{max}} au plus\u00a0: rien n'est ajouté.",
+      "trop": "{{n}} règles après ajout, {{max}} au plus : rien n'est ajouté.",
       "ajoutees_one": "{{count}} règle ajoutée, {{ecartees}} déjà présente(s) écartée(s).",
       "ajoutees_other": "{{count}} règles ajoutées, {{ecartees}} déjà présente(s) écartée(s).",
       "importees_one": "{{count}} règle ajoutée, {{ignorees}} ignorée(s).",
@@ -204,10 +204,10 @@
       "exportees_one": "{{count}} règle exportée.",
       "exportees_other": "{{count}} règles exportées.",
       "import": {
-        "echec": "Import de {{nom}} impossible\u00a0: {{detail}}"
+        "echec": "Import de {{nom}} impossible : {{detail}}"
       },
       "export": {
-        "echec": "Export impossible\u00a0: {{detail}}"
+        "echec": "Export impossible : {{detail}}"
       }
     }
   },
@@ -221,11 +221,11 @@
     "export": {
       "titre": "Options d'export",
       "horodatage": "Horodatage de chaque segment",
-      "horodatageAide": "Documents txt, md, html et docx\u00a0: une ligne par segment, précédée de son début.",
+      "horodatageAide": "Documents txt, md, html et docx : une ligne par segment, précédée de son début.",
       "fin": "Avec l'heure de fin",
       "millisecondes": "Avec les millisecondes",
       "caracteres": "Sous-titres, caractères par ligne",
-      "caracteresAide": "0\u00a0: sans coupure.",
+      "caracteresAide": "0 : sans coupure.",
       "lignes": "Plusieurs lignes par sous-titre",
       "format": "Format personnalisé",
       "formatAide": "Une ligne par segment, champs {numero}, {debut}, {fin}, {duree}, {texte}, {personne}."
@@ -261,7 +261,7 @@
     "gabarit": "Gabarit du compte rendu",
     "gabaritAide": "Ce que contient le compte rendu d'une réunion, enregistrée avec le micro.",
     "consigne": "Instructions du compte rendu",
-    "consigneExemple": "Par exemple\u00a0: trois parties, Contexte, Points ouverts, Suite\u00a0; des phrases courtes",
+    "consigneExemple": "Par exemple : trois parties, Contexte, Points ouverts, Suite ; des phrases courtes",
     "consigneVide": "Sans instructions, le compte rendu est un résumé court.",
     "consigneCompte": "{{n}} caractères sur {{max}} au plus",
     "markdown": "Écrire le compte rendu en Markdown",
@@ -286,12 +286,12 @@
     "garder": "Garder les dictées dans l'historique",
     "limite": "Dictées gardées au plus",
     "duree": "Dictées gardées pendant",
-    "dureeAide": "0\u00a0: sans limite.",
+    "dureeAide": "0 : sans limite.",
     "corbeille": "Corbeille vidée après",
     "vider": "Mettre l'historique à la corbeille",
     "viderBouton": "Mettre l'historique à la corbeille…",
     "confirmer": {
-      "titre": "Mettre tout l'historique à la corbeille\u00a0?",
+      "titre": "Mettre tout l'historique à la corbeille ?",
       "texte": "Elles restent dans la corbeille pendant {{jours}} jours.",
       "action": "Mettre à la corbeille",
       "annuler": "Annuler"
@@ -303,7 +303,7 @@
       "aide": "Fenêtres, menus et icône de la barre. La langue que vous dictez se règle dans Dictée."
     },
     "theme": "Thème",
-    "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA\u00a0; les deux thèmes à contraste élevé visent 7\u00a0:1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
+    "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
     "familles": {
       "systeme": "Automatique",
       "sombres": "Sombres",
@@ -356,7 +356,7 @@
     "licences": "Licences",
     "licencesAide": "Handy est sous licence MIT. Les modèles gardent leur propre licence.",
     "voir": "Voir la licence",
-    "lienEchec": "Le lien n'a pas pu s'ouvrir\u00a0: {{url}}",
+    "lienEchec": "Le lien n'a pas pu s'ouvrir : {{url}}",
     "maj": {
       "titre": "Mises à jour",
       "aide": "Klythi cherche une version plus récente sur GitHub.",
@@ -375,7 +375,10 @@
       "nouveautesAide": "Une fois, en haut de la fenêtre, après une mise à jour qui apporte quelque chose.",
       "revoir": "Revoir",
       "revoirLibelle": "Dernières nouveautés",
-      "revoirAide": "Les remet en haut de la fenêtre."
+      "revoirAide": "Les remet en haut de la fenêtre.",
+      "notes": "Ouvrir",
+      "notesLibelle": "Toutes les nouveautés",
+      "notesAide": "Chaque version, avec ses images, sur klythi.app."
     }
   },
   "accueil": {
@@ -403,32 +406,21 @@
       "passer": "Plus tard",
       "continuer": "Continuer",
       "echec": "Les autorisations n'ont pas pu être lues.",
-      "demandeEchec": "La demande n'a pas abouti\u00a0: {{message}}"
+      "demandeEchec": "La demande n'a pas abouti : {{message}}"
     },
     "modele": {
-      "titre": "Choisir le modèle de transcription",
-      "texte": "Il entend votre voix et tourne sur cet ordinateur. Vous pourrez en changer dans la rubrique Modèles.",
-      "recommande": "Recommandé",
-      "telecharger": "Télécharger ({{taille}})",
-      "telechargement": "Téléchargement de {{nom}}…",
-      "pret": "Prêt",
-      "annuler": "Annuler",
-      "reessayer": "Réessayer",
-      "echec": "Le téléchargement de {{nom}} s'est arrêté.",
-      "verification": "Vérification du fichier…",
-      "moins": "Afficher moins",
-      "aucun": "Aucun modèle n'est proposé.",
-      "roles": {
-        "pick": "Recommandé",
-        "faster": "Plus rapide",
-        "accurate": "Plus précis"
-      },
-      "plus_one": "Afficher l'autre modèle",
-      "plus_other": "Afficher les {{count}} autres"
+      "legende": "Avant de commencer",
+      "titre": "Un modèle pour transcrire",
+      "texte": "Klythi transcrit votre voix sur cet ordinateur, avec un modèle téléchargé une fois. Sans modèle, ni dictée ni réunion ne peuvent être transcrites.",
+      "conseilles": "Modèles conseillés",
+      "note": "Le téléchargement continue une fois Klythi ouvert. Vous pourrez en changer dans Modèles.",
+      "tous": "Voir tous les modèles",
+      "plusTard": "Plus tard",
+      "continuer": "Continuer"
     },
     "raccourci": {
       "titre": "Votre raccourci",
-      "texte": "{{geste}}\u00a0: le texte s'écrit dans l'app au premier plan. Tout reste sur cet ordinateur.",
+      "texte": "{{geste}} : le texte s'écrit dans l'app au premier plan. Tout reste sur cet ordinateur.",
       "geste": {
         "push_to_talk": "Maintenez {{touche}}, parlez, puis relâchez",
         "toggle": "Appuyez sur {{touche}}, parlez, puis appuyez encore",
@@ -443,7 +435,7 @@
     "ouvrir": "Ouvrir Klythi",
     "remplacer": {
       "titre": "Choisir un autre modèle",
-      "texte": "Le modèle utilisé n'est plus pris en charge. Choisissez-en un\u00a0: il sera téléchargé, puis utilisé."
+      "texte": "Le modèle utilisé n'est plus pris en charge. Choisissez-en un : il sera téléchargé, puis utilisé."
     },
     "etape": {
       "permissions": "Autorisations",
@@ -451,8 +443,8 @@
       "shortcut": "Raccourci"
     },
     "bienvenue": "Bienvenue dans Klythi",
-    "etapeSur": "Étape {{n}} sur {{total}}\u00a0: {{nom}}",
-    "terminerEchec": "Le premier lancement n'a pas pu se terminer\u00a0: {{message}}",
+    "etapeSur": "Étape {{n}} sur {{total}} : {{nom}}",
+    "terminerEchec": "Le premier lancement n'a pas pu se terminer : {{message}}",
     "premier": {
       "legende": "Premier lancement",
       "titre": "Bienvenue dans Klythi",
@@ -468,16 +460,6 @@
       "modeles": "Des modèles à télécharger",
       "modelesAide": "La transcription et les comptes rendus tournent ici, avec des modèles téléchargés une fois depuis la rubrique Modèles.",
       "continuer": "Commencer"
-    },
-    "modele": {
-      "legende": "Avant de commencer",
-      "titre": "Un modèle pour transcrire",
-      "texte": "Klythi transcrit votre voix sur cet ordinateur, avec un modèle téléchargé une fois. Sans modèle, ni dictée ni réunion ne peuvent être transcrites.",
-      "conseilles": "Modèles conseillés",
-      "note": "Le téléchargement continue une fois Klythi ouvert. Vous pourrez en changer dans Modèles.",
-      "tous": "Voir tous les modèles",
-      "plusTard": "Plus tard",
-      "continuer": "Continuer"
     }
   }
 }
