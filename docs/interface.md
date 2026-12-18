@@ -58,9 +58,9 @@ removed: only these exist.
 
 - Colors: `fond-obsidienne`, `surface-taillee`, `accent-obsidienne` (selection,
   progress), `accent-plein` (filled button), `ambre-repli` (listening and
-  recording only), `voix-1` to `voix-6` (speaker dots). Ink: `encre-titre`,
-  `encre-carte`, `encre-corps`, `encre-second` (13px and up), `encre-faible`,
-  `encre-eteinte` (disabled only). Fills: `surface-repos`, `surface-survol`,
+  recording only), `voix-1` to `voix-6` (speaker dots). Ink, three for text:
+  `encre-titre` (titles, names), `encre-corps` (body), `encre-second`
+  (metadata, help, placeholders); `encre-eteinte` is for disabled only. Fills: `surface-repos`, `surface-survol`,
   `surface-selection`, `surface-choisie`. Edges: `arete-filet`,
   `arete-controle`, `arete-survol`. Example: `text-encre-second bg-surface-repos`.
 - Spacing: `fin` 2, `serre` 4, `demi` 6, `petit` 8, `moyen` 12, `large` 16,
@@ -69,8 +69,12 @@ removed: only these exist.
 - Radii: `rounded-icone` 7, `rounded-controle` 8, `rounded-ligne` 12,
   `rounded-carte` 16.
 - Text roles, never a bare size: `text-titre-page` (26 light),
-  `text-titre-section` (17 semibold), `text-corps` (13), `text-second` (12),
-  `text-legende` (11 medium, spaced), `text-mention` (11). Nothing under 11px.
+  `text-titre-section` (17 semibold), `text-nom` (15, a row's name: meeting,
+  transcription, mode, model), `text-corps` (13, body and metadata, told
+  apart by ink), `text-legende` (11 medium, spaced, capitals only). Nothing
+  useful under 12px. `text-second` (12) and `text-mention` (11) belong to the
+  small windows (HUD, pastille, carnet, panneau); `pnpm check:da` refuses
+  them elsewhere.
 - Surfaces and motion: `surface-taillee` (carved fill + 1px gradient edge),
   `shadow-flottant`, `mouvement-vif` (press, toggle), `mouvement-doux` (hover,
   appear), `mouvement-ample` (screen change), `focus-contour` (focus ring).

@@ -56,7 +56,7 @@ export const Onglets = <T extends string>({
             onClick={() => onChange(option.valeur)}
             onKeyDown={(e) => deplacer(e, index)}
             className={cx(
-              "focus-contour mouvement-vif h-controle cursor-pointer whitespace-nowrap rounded-controle px-moyen text-second transition-colors hover:brightness-125",
+              "focus-contour mouvement-vif h-controle cursor-pointer whitespace-nowrap rounded-controle px-moyen text-corps transition-colors hover:brightness-125",
               actif
                 ? "bg-surface-selection font-medium text-encre-titre"
                 : "bg-surface-onglet text-encre-second",

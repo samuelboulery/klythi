@@ -88,14 +88,14 @@ export const LigneProjet = ({
             "shrink-0 translate-y-[2px]",
             projet.favorites > 0
               ? "text-accent-obsidienne"
-              : "text-encre-faible",
+              : "text-encre-second",
           )}
         />
         <span className="flex min-w-0 flex-1 flex-col gap-fin">
           <span className="truncate text-corps text-encre-corps">
             {projet.title}
           </span>
-          <span className="truncate text-second text-encre-faible">
+          <span className="truncate text-corps text-encre-second">
             {sousTitre(projet, i18n.language, t)}
           </span>
         </span>
@@ -103,13 +103,13 @@ export const LigneProjet = ({
           {pastilles(projet.tags).map((tag) => (
             <span
               key={tag}
-              className="max-w-[120px] truncate rounded-full bg-surface-repos px-demi py-fin text-mention text-encre-second"
+              className="max-w-[120px] truncate rounded-full bg-surface-repos px-demi py-fin text-corps text-encre-second"
             >
               {tag}
             </span>
           ))}
         </span>
-        <span className="w-[64px] shrink-0 text-right text-second text-encre-faible">
+        <span className="w-[64px] shrink-0 text-right text-corps text-encre-second">
           {nomLangue}
         </span>
         <span className="w-controle shrink-0" aria-hidden="true" />

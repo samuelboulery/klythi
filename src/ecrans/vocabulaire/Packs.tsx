@@ -194,7 +194,7 @@ export const Packs = ({
             >
               <span
                 aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-second font-semibold text-encre-corps"
+                className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
               >
                 {sigle(nom)}
               </span>
@@ -202,10 +202,10 @@ export const Packs = ({
                 <span className="truncate text-corps text-encre-titre">
                   {nom}
                 </span>
-                <span className="truncate text-second text-encre-second">
+                <span className="truncate text-corps text-encre-second">
                   {pack.sample.join(", ")}
                 </span>
-                <span className="text-mention text-encre-faible">
+                <span className="text-corps text-encre-second">
                   {t(SOURCE[pack.source], { count: pack.term_count })}
                 </span>
               </span>
@@ -231,13 +231,13 @@ export const Packs = ({
           {t("packs.enLigne")}
         </h3>
         {enLigne.etat === "attente" && (
-          <p className="text-second text-encre-faible">
+          <p className="text-corps text-encre-second">
             {t("packs.recherche")}
           </p>
         )}
         {enLigne.etat === "panne" && (
           <div className="flex flex-wrap items-center gap-petit">
-            <p className="text-second text-encre-second">
+            <p className="text-corps text-encre-second">
               {t("packs.horsLigne")}
             </p>
             <Bouton variante="fantome" onClick={chercher}>
@@ -252,7 +252,7 @@ export const Packs = ({
             );
             if (offres.length === 0) {
               return (
-                <p className="text-second text-encre-faible">
+                <p className="text-corps text-encre-second">
                   {t("packs.toutEstLa")}
                 </p>
               );
@@ -272,7 +272,7 @@ export const Packs = ({
                     >
                       <span
                         aria-hidden="true"
-                        className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-second font-semibold text-encre-corps"
+                        className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
                       >
                         {sigle(nom)}
                       </span>
@@ -281,11 +281,11 @@ export const Packs = ({
                           {nom}
                         </span>
                         {description && (
-                          <span className="line-clamp-2 text-second text-encre-second">
+                          <span className="line-clamp-2 text-corps text-encre-second">
                             {description}
                           </span>
                         )}
-                        <span className="text-mention text-encre-faible">
+                        <span className="text-corps text-encre-second">
                           {t(maj ? "packs.versionNeuve" : "packs.offre", {
                             count: offre.term_count,
                             version: offre.version,
@@ -312,7 +312,7 @@ export const Packs = ({
             );
           })()}
       </section>
-      <p className="text-second text-encre-faible">{t("packs.note")}</p>
+      <p className="text-corps text-encre-second">{t("packs.note")}</p>
     </div>
   );
 };

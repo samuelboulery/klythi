@@ -45,13 +45,13 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
         <span id={`${id}-titre`} className="text-corps text-encre-titre">
           {titre}
         </span>
-        <span id={`${id}-aide`} className="text-second text-encre-second">
+        <span id={`${id}-aide`} className="text-corps text-encre-second">
           {aide}
         </span>
       </span>
       <span aria-live="polite" className="flex shrink-0 items-center">
         {acces === "granted" ? (
-          <span className="flex h-controle items-center gap-serre text-second text-encre-second">
+          <span className="flex h-controle items-center gap-serre text-corps text-encre-second">
             <Check size={14} aria-hidden="true" />
             {t("accueil.permissions.accordee")}
           </span>
@@ -158,7 +158,7 @@ export const ListeAutorisations = ({
             sonSysteme === "denied" ? (
               bouton("system_audio", t("accueil.permissions.ouvrir"))
             ) : (
-              <span className="flex h-controle items-center text-second text-encre-faible">
+              <span className="flex h-controle items-center text-corps text-encre-second">
                 {t("accueil.permissions.facultatif")}
               </span>
             )
@@ -199,7 +199,7 @@ export const Autorisations = ({
         <div className="m-auto flex w-full max-w-[560px] flex-col gap-page px-page py-bloc animate-ecran">
           <header className="flex flex-col gap-serre">
             <div className="flex items-center justify-between gap-moyen">
-              <p className="text-legende uppercase text-encre-faible">
+              <p className="text-legende uppercase text-encre-second">
                 {t("accueil.permissions.legende")}
               </p>
               <ChoixLangue largeur={120} />
@@ -224,7 +224,7 @@ export const Autorisations = ({
             <p
               id={indicationId}
               aria-live="polite"
-              className="min-w-0 flex-1 text-second text-encre-second"
+              className="min-w-0 flex-1 text-corps text-encre-second"
             >
               {pret
                 ? t("accueil.permissions.pret")

@@ -65,7 +65,7 @@ export const QuestionATous = ({
         </Bouton>
       </form>
       {enCours && (
-        <div className="text-second text-encre-second">
+        <div className="text-corps text-encre-second">
           <Roue libelle={t("question.enCours")} />
         </div>
       )}
@@ -83,7 +83,7 @@ export const QuestionATous = ({
               onClick={() => surOuvrir(p.meeting_id)}
               className="focus-contour mouvement-doux flex w-full cursor-pointer items-baseline gap-moyen px-large py-petit text-left hover:bg-surface-effleuree"
             >
-              <span className="w-[40px] text-second tabular-nums text-encre-faible">
+              <span className="w-[40px] text-corps tabular-nums text-encre-second">
                 [{p.number}]
               </span>
               <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">

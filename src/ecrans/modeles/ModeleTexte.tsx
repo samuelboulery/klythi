@@ -363,7 +363,7 @@ const Ollama = ({
         <div className="flex flex-col gap-petit px-large py-moyen">
           {erreur && <Bandeau message={erreur} />}
           {!adresseLocale(adresse) && (
-            <p className="flex items-center gap-demi text-second text-encre-titre">
+            <p className="flex items-center gap-demi text-corps text-encre-titre">
               <Icone symbole="exclamationmark.triangle" cote={14} />
               {t(
                 adresseEnClair(adresse)

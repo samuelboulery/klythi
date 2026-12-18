@@ -242,7 +242,7 @@ const Galerie = () => {
 
           <Section titre="Carte, EtatVide">
             <Carte>
-              <h3 className="text-titre-section text-encre-carte">Une carte</h3>
+              <h3 className="text-titre-section text-encre-titre">Une carte</h3>
               <p className="text-corps text-encre-second">
                 Surface taillée, grand rayon, contenu à gauche.
               </p>

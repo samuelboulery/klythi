@@ -130,7 +130,7 @@ export const DialogueEnregistrer = ({
           </Rangee>
         </Groupe>
         {!micro && (
-          <p className="text-second text-encre-second">
+          <p className="text-corps text-encre-second">
             {t("demarrer.sansMicro")}
           </p>
         )}
@@ -190,7 +190,7 @@ export const CarteEnregistrement = ({
             aria-hidden="true"
             className={
               pause
-                ? "size-3 rounded-full bg-encre-faible"
+                ? "size-3 rounded-full bg-encre-second"
                 : "size-3 rounded-full bg-ambre-repli"
             }
           />
@@ -200,7 +200,7 @@ export const CarteEnregistrement = ({
                 ? t("enCours.pause")
                 : enregistrement.title || t("enCours.titreDefaut")}
             </p>
-            <p className="text-second text-encre-second">
+            <p className="text-corps text-encre-second">
               {t("enCours.pistes", {
                 pistes: enregistrement.tracks.map((p) => p.label).join(", "),
               })}
@@ -217,7 +217,7 @@ export const CarteEnregistrement = ({
         <div className="flex flex-col gap-serre">
           {enregistrement.tracks.map((piste) => (
             <div key={piste.label} className="flex items-center gap-moyen">
-              <span className="w-[64px] text-second text-encre-second">
+              <span className="w-[64px] text-corps text-encre-second">
                 {piste.label}
               </span>
               <div
@@ -246,7 +246,7 @@ export const CarteEnregistrement = ({
             })}
           />
         )}
-        <p className="text-second text-encre-second">
+        <p className="text-corps text-encre-second">
           {traitementAuto ? t("enCours.noteAuto") : t("enCours.noteManuelle")}
         </p>
         <div className="flex gap-petit">
@@ -400,7 +400,7 @@ export const Traitements = ({
                     </p>
                     {j.step.state === "pending" ? (
                       <div className="flex items-center gap-petit">
-                        <span className="flex-1 text-second text-encre-second">
+                        <span className="flex-1 text-corps text-encre-second">
                           {libelle}
                         </span>
                         <Bouton
@@ -440,7 +440,7 @@ export const Traitements = ({
           },
         }}
       >
-        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-second text-encre-corps">
+        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
           {journal || t("traitement.journal.vide")}
         </pre>
       </Dialogue>

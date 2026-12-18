@@ -44,11 +44,11 @@ export const Moteur = ({ nombre }: { nombre: number }) => {
         <span className="text-corps text-encre-titre">
           {t(`moteur.${cle}.titre`, { modele: nom })}
         </span>
-        <span className="text-second text-encre-second">
+        <span className="text-corps text-encre-second">
           {t(`moteur.${cle}.detail`)}
         </span>
       </span>
-      <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-mention text-encre-corps tabular-nums">
+      <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-corps text-encre-corps tabular-nums">
         {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
       </span>
     </Carte>

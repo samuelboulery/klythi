@@ -122,7 +122,7 @@ export const LigneSegment = ({
         type="button"
         onClick={actions.lireDepuis}
         aria-label={t("segment.lireDepuis", { heure })}
-        className="focus-contour mouvement-doux h-6 w-[56px] shrink-0 cursor-pointer rounded-controle text-left text-second text-encre-faible tabular-nums hover:text-encre-titre"
+        className="focus-contour mouvement-doux h-6 w-[56px] shrink-0 cursor-pointer rounded-controle text-left text-corps text-encre-second tabular-nums hover:text-encre-titre"
       >
         {heure}
       </button>
@@ -136,7 +136,7 @@ export const LigneSegment = ({
                 teinteVoix(segment.speaker),
               )}
             />
-            <span className="truncate text-corps font-medium text-encre-carte">
+            <span className="truncate text-corps font-medium text-encre-titre">
               {segment.speaker}
             </span>
           </>
@@ -174,7 +174,7 @@ export const LigneSegment = ({
         title={favoriLibelle}
         className={cx(
           "focus-contour mouvement-doux grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle hover:text-encre-titre disabled:pointer-events-none",
-          segment.favorite ? "text-accent-obsidienne" : "text-encre-faible",
+          segment.favorite ? "text-accent-obsidienne" : "text-encre-second",
         )}
       >
         <Star

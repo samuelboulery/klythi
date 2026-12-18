@@ -60,7 +60,7 @@ export const QuestionReunion = ({ id }: { id: string }) => {
         </Bouton>
       </form>
       {enCours && (
-        <div className="text-second text-encre-second">
+        <div className="text-corps text-encre-second">
           <Roue libelle={t("fiche.question.enCours")} />
         </div>
       )}

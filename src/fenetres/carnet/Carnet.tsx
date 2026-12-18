@@ -139,7 +139,7 @@ export const Carnet = () => {
           aria-hidden
           className={cx(
             "size-2 shrink-0 rounded-full",
-            enPause ? "bg-encre-faible" : "bg-ambre-repli",
+            enPause ? "bg-encre-second" : "bg-ambre-repli",
           )}
         />
         <h1 className="text-corps font-semibold text-encre-titre">
@@ -197,7 +197,7 @@ export const Carnet = () => {
               <span className="flex-1 select-text text-second text-encre-corps">
                 {ligne.text ?? t("carnet.repere")}
               </span>
-              <span className="text-mention tabular-nums text-encre-faible">
+              <span className="text-mention tabular-nums text-encre-second">
                 {horloge(ligne.position_ms / 1000)}
               </span>
             </li>
@@ -218,7 +218,7 @@ export const Carnet = () => {
           onKeyDown={touche}
           aria-label={t("carnet.note")}
           placeholder={t("carnet.noteInvite")}
-          className="focus-contour h-controle min-w-0 flex-1 rounded-controle bg-surface-repos px-petit text-second text-encre-corps placeholder:text-encre-faible"
+          className="focus-contour h-controle min-w-0 flex-1 rounded-controle bg-surface-repos px-petit text-second text-encre-corps placeholder:text-encre-second"
         />
         <BoutonPastille
           symbole="flag"

@@ -146,7 +146,7 @@ export const Remplacements = () => {
   return (
     <Groupe note={t("remplacements.note", { max: MAX_REMPLACEMENTS })}>
       {lignes.length === 0 && (
-        <p className="px-large py-moyen text-second text-encre-second">
+        <p className="px-large py-moyen text-corps text-encre-second">
           {t("remplacements.aucun")}
         </p>
       )}

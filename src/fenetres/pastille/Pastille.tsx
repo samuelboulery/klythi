@@ -156,7 +156,7 @@ const Pastille0 = ({
             bleu
               ? "stroke-accent-obsidienne"
               : enPause
-                ? "stroke-encre-faible"
+                ? "stroke-encre-second"
                 : "stroke-ambre-repli",
           )}
           style={{ opacity: allume ? 0.35 + 0.65 * niveau : 1 }}

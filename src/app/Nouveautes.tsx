@@ -40,7 +40,7 @@ const Article = ({ blocs }: { blocs: Bloc[] }) => (
       ) : b.type === "intertitre" ? (
         <h3
           key={i}
-          className="pt-petit text-legende uppercase text-encre-faible"
+          className="pt-petit text-legende uppercase text-encre-second"
         >
           {b.texte}
         </h3>
@@ -140,7 +140,7 @@ const Fenetre = ({
                   setImage(0);
                 }}
               />
-              <span className="text-second text-encre-second tabular-nums">
+              <span className="text-corps text-encre-second tabular-nums">
                 {page + 1} / {notes.length}
               </span>
               <Bouton
@@ -218,11 +218,11 @@ export const Nouveautes = () => {
         </p>
         <h2
           id="nouveautes-titre"
-          className="text-second font-medium text-encre-titre"
+          className="text-corps font-medium text-encre-titre"
         >
           {texte.titre}
         </h2>
-        <p className="line-clamp-2 select-text text-second text-encre-second">
+        <p className="line-clamp-2 select-text text-corps text-encre-second">
           {texte.resume}
         </p>
       </div>

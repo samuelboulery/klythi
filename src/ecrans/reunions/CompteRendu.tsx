@@ -123,7 +123,7 @@ export const CompteRendu = ({
                   <span
                     className={
                       a.done
-                        ? "text-corps text-encre-faible line-through"
+                        ? "text-corps text-encre-second line-through"
                         : "text-corps text-encre-corps"
                     }
                   >

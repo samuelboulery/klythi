@@ -218,17 +218,17 @@ export const Modes = () => {
                               {nomMode(m.name)}
                             </span>
                             {parDefaut && (
-                              <span className="shrink-0 text-mention text-encre-faible">
+                              <span className="shrink-0 text-corps text-encre-second">
                                 {t("liste.parDefaut")}
                               </span>
                             )}
                             {m.id in brouillons && (
-                              <span className="shrink-0 text-mention text-encre-faible">
+                              <span className="shrink-0 text-corps text-encre-second">
                                 {t("liste.nonEnregistre")}
                               </span>
                             )}
                           </span>
-                          <span className="truncate text-second text-encre-second">
+                          <span className="truncate text-corps text-encre-second">
                             {resume(
                               { ...m, name: nomMode(m.name) },
                               {

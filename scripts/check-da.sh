@@ -28,5 +28,22 @@ if [ -n "$raw" ]; then
   status=1
 fi
 
+# 3. the small windows' text roles (12 and 11px) stay in src/fenetres: the
+#    main window writes 13px or more, and 11px only for capital captions.
+petit=$(grep -rnoE "(^|[^-a-z])text-(second|mention)\b" src/ui src/app src/ecrans 2>/dev/null)
+if [ -n "$petit" ]; then
+  echo "check:da: text-second or text-mention outside src/fenetres (use text-corps):"
+  echo "$petit"
+  status=1
+fi
+
+# 4. the inks merged by the UI audit (N2) do not come back.
+encres=$(grep -rnE "encre-(carte|faible)" src 2>/dev/null)
+if [ -n "$encres" ]; then
+  echo "check:da: encre-carte and encre-faible are gone (encre-titre, encre-second):"
+  echo "$encres"
+  status=1
+fi
+
 [ $status -eq 0 ] && echo "check:da ok"
 exit $status

@@ -122,7 +122,7 @@ const Pied = () => {
           data-notices
           aria-expanded={panneauOuvert}
           onClick={panneauOuvert ? fermerPanneau : ouvrirPanneau}
-          className="focus-contour flex h-6 cursor-pointer items-center gap-demi rounded-controle text-mention text-encre-titre underline underline-offset-2"
+          className="focus-contour flex h-6 cursor-pointer items-center gap-demi rounded-controle text-corps text-encre-titre underline underline-offset-2"
         >
           <Icone symbole="exclamationmark.triangle" cote={12} />
           {t("alertes", { count: alertes })}
@@ -132,13 +132,13 @@ const Pied = () => {
         <button
           type="button"
           onClick={() => aller("reglages", "apropos")}
-          className="focus-contour flex h-6 cursor-pointer items-center rounded-controle text-mention text-encre-titre underline underline-offset-2"
+          className="focus-contour flex h-6 cursor-pointer items-center rounded-controle text-corps text-encre-titre underline underline-offset-2"
         >
           {t("miseAJour")}
         </button>
       )}
       {raccourci && (
-        <p className="flex items-center gap-petit text-mention text-encre-second">
+        <p className="flex items-center gap-petit text-corps text-encre-second">
           <span
             className="inline-flex items-center gap-serre"
             aria-hidden="true"

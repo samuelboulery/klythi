@@ -261,14 +261,14 @@ export const ListeReunions = () => {
                   })}
                   className="focus-contour mouvement-doux flex min-h-[48px] w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
                 >
-                  <span className="w-[40px] shrink-0 text-second tabular-nums text-encre-faible">
+                  <span className="w-[40px] shrink-0 text-corps tabular-nums text-encre-second">
                     {heure(r.started_at)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">
                     <span className="truncate text-corps text-encre-corps">
                       {r.title || t("sansTitre")}
                     </span>
-                    <span className="truncate text-second text-encre-faible">
+                    <span className="truncate text-corps text-encre-second">
                       {sousTitre(r)}
                     </span>
                   </span>

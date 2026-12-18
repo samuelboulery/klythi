@@ -397,7 +397,7 @@ export const Editeur = ({ id }: { id: string }) => {
         {exports.statut && (
           <p
             role="status"
-            className="flex items-center gap-petit text-second text-encre-second"
+            className="flex items-center gap-petit text-corps text-encre-second"
           >
             <Check size={12} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{exports.statut}</span>
@@ -423,7 +423,7 @@ export const Editeur = ({ id }: { id: string }) => {
           </Bouton>
           <span
             aria-label={t("lecture.position")}
-            className="min-w-[48px] text-second text-encre-second tabular-nums"
+            className="min-w-[48px] text-corps text-encre-second tabular-nums"
           >
             {horodatage(lecteur.tempsMs, millisecondes)}
           </span>
@@ -441,7 +441,7 @@ export const Editeur = ({ id }: { id: string }) => {
             aria-label={t("lecture.vitesse", {
               v: nomVitesse(lecteur.vitesse, i18n.language),
             })}
-            className="min-w-[40px] text-center text-second text-encre-second tabular-nums"
+            className="min-w-[40px] text-center text-corps text-encre-second tabular-nums"
           >
             {nomVitesse(lecteur.vitesse, i18n.language)}
           </span>
@@ -513,7 +513,7 @@ export const Editeur = ({ id }: { id: string }) => {
                 onChange={(e) => setRemplace(e.target.value)}
               />
               <span
-                className="min-w-[72px] text-second text-encre-second tabular-nums"
+                className="min-w-[72px] text-corps text-encre-second tabular-nums"
                 aria-live="polite"
               >
                 {trouvees.length === 0
@@ -541,7 +541,7 @@ export const Editeur = ({ id }: { id: string }) => {
                 {t("recherche.toutRemplacer")}
               </Bouton>
               {bilan && (
-                <span className="text-second text-encre-second">{bilan}</span>
+                <span className="text-corps text-encre-second">{bilan}</span>
               )}
             </div>
           </div>
@@ -694,7 +694,7 @@ export const Editeur = ({ id }: { id: string }) => {
           action: () => void exports.copier(),
         }}
       >
-        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-second text-encre-corps">
+        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
           {exports.apercu}
         </pre>
       </Dialogue>

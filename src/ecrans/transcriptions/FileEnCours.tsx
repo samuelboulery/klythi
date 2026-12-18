@@ -51,7 +51,7 @@ export const FileEnCours = ({
                   </span>
                   <span
                     role={e.state === "failed" ? "alert" : undefined}
-                    className="flex items-center gap-petit text-second text-encre-second"
+                    className="flex items-center gap-petit text-corps text-encre-second"
                   >
                     {e.state === "waiting" && (
                       <Roue cote={12} libelle={t("file.attente")} />

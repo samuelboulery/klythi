@@ -42,7 +42,7 @@ export const NotesEtReperes = ({
   ) => {
     const contenu = (
       <>
-        <span className="w-[56px] shrink-0 text-second tabular-nums text-encre-faible">
+        <span className="w-[56px] shrink-0 text-corps tabular-nums text-encre-second">
           {temps ?? ""}
         </span>
         <span className="min-w-0 flex-1 text-corps text-encre-corps">
@@ -127,12 +127,12 @@ export const Transcription = ({
                     : "flex gap-moyen px-large py-demi"
                 }
               >
-                <span className="w-[56px] shrink-0 pt-fin text-second tabular-nums text-encre-faible">
+                <span className="w-[56px] shrink-0 pt-fin text-corps tabular-nums text-encre-second">
                   {horloge(s.start_ms / 1000)}
                 </span>
                 <p className="min-w-0 flex-1 text-corps text-encre-corps">
                   {s.speaker && (
-                    <span className="mr-petit inline-flex items-center gap-demi font-medium text-encre-carte">
+                    <span className="mr-petit inline-flex items-center gap-demi font-medium text-encre-titre">
                       <span
                         aria-hidden="true"
                         className={`size-2 rounded-full ${POINTS[rangVoix(voix, s.speaker) - 1]}`}

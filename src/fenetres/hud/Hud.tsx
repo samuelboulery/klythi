@@ -321,7 +321,7 @@ export const Hud = () => {
               {rang === choisi && (
                 <span className="absolute left-0 h-4 w-fil rounded-full bg-accent-obsidienne" />
               )}
-              <span className="w-[9px] text-mention tabular-nums text-encre-faible">
+              <span className="w-[9px] text-mention tabular-nums text-encre-second">
                 {rang + 1}
               </span>
               <span
@@ -335,8 +335,8 @@ export const Hud = () => {
             </div>
           ))}
           <div className="flex items-center gap-demi pt-serre">
-            {consigne.raccourci && <Touche libelle={consigne.raccourci} />}
-            <span className="truncate text-mention text-encre-faible">
+            {consigne.raccourci && <Touche libelle={consigne.raccourci} compacte />}
+            <span className="truncate text-mention text-encre-second">
               {consigne.suite}
             </span>
           </div>
@@ -363,7 +363,7 @@ export const Hud = () => {
     if (apercu && mots(apercu) > 0) {
       return (
         <div className="flex items-center gap-petit text-mention">
-          <span className="text-encre-faible">{t("hud.colle")}</span>
+          <span className="text-encre-second">{t("hud.colle")}</span>
           <span className="flex-1" />
           <span className="tabular-nums text-encre-second">
             {t("hud.mots", { count: mots(apercu) })}
