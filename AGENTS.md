@@ -67,11 +67,12 @@ Read before writing:
 
 ```bash
 # Interface (no Tauri, simulated backend, headless)
-pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations
+pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations && pnpm check:fixtures
 pnpm test:unit && pnpm test:ui
 
-# Core
+# Core, and the voices helper
 cd crates/klythi-core && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test
+cd crates/klythi-voix && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test
 
 # App
 cd src-tauri && CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test --lib
@@ -82,7 +83,11 @@ cd src-tauri && cargo clippy -- -D warnings && cargo fmt -- --check
   DTO, without launching the app:
   `cd src-tauri && cargo test --lib export_bindings -- --ignored`.
 - A command the interface calls needs its answer in `src/dev/fixtures/`
-  (one entry per command in `index.ts`); a missing one fails the tests by name.
+  (one entry per command in `index.ts`); a missing one fails the tests by name,
+  and `pnpm check:fixtures` fails on a new one. `scripts/fixtures-manquantes.txt`
+  lists the older ones and may only shrink.
+- Rust is pinned by `rust-toolchain.toml`, the workflows' runners by name
+  (`ubuntu-26.04`, `macos-26`, `windows-2025`): move them on purpose.
 - CI: `.github/workflows/verifier.yml` (core and interface, each push) and
   `construire.yml` (the three installers, started by hand). See `BUILD.md`.
 

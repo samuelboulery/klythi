@@ -17,9 +17,9 @@ import "./i18n";
 import { useModelStore } from "./stores/modelStore";
 import { useNoticeStore } from "./stores/noticeStore";
 import { useTranscriptionJobsStore } from "./stores/transcriptionJobsStore";
-useModelStore.getState().initialize();
-useTranscriptionJobsStore.getState().initialize();
-useNoticeStore.getState().initialize();
+void useModelStore.getState().initialize();
+void useTranscriptionJobsStore.getState().initialize();
+void useNoticeStore.getState().initialize();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

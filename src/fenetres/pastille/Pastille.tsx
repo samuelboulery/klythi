@@ -299,15 +299,17 @@ export const Pastille = () => {
   const surEchec = (e: ApiError | string) => setEchec(phraseEchec(t, e));
 
   useEffect(() => {
-    executer("get_pastille_state", commands.getPastilleState(), surEchec).then(
-      (e) => e && setEtat(e),
-    );
-    executer(
+    void executer(
+      "get_pastille_state",
+      commands.getPastilleState(),
+      surEchec,
+    ).then((e) => e && setEtat(e));
+    void executer(
       "get_klythi_settings",
       commands.getKlythiSettings(),
       surEchec,
     ).then((m) => m && setKlythi(m));
-    executer(
+    void executer(
       "get_pastille_layout",
       commands.getPastilleLayout(),
       surEchec,
@@ -327,7 +329,7 @@ export const Pastille = () => {
         attente = setTimeout(() => {
           glisseRef.current = false;
           setGlisse(false);
-          executer(
+          void executer(
             "pastille_drag_ended",
             commands.pastilleDragEnded(),
             surEchec,

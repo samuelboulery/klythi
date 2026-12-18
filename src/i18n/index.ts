@@ -76,7 +76,7 @@ export const getSupportedLanguage = (
   return SUPPORTED_LANGUAGES.find((l) => l.code === language)?.code ?? null;
 };
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources,
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
@@ -113,7 +113,7 @@ export const syncLanguageFromSettings = async () => {
 };
 
 // Run language sync on init
-syncLanguageFromSettings();
+void syncLanguageFromSettings();
 
 /**
  * Changes the interface language and keeps it: this window at once, then

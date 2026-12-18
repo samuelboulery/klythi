@@ -97,8 +97,8 @@ function App() {
     ]).catch((e) => {
       console.warn("Failed to initialize:", e);
     });
-    refreshAudioDevices();
-    refreshOutputDevices();
+    void refreshAudioDevices();
+    void refreshOutputDevices();
   }, [ecran, refreshAudioDevices, refreshOutputDevices]);
 
   // Handle keyboard shortcuts for debug mode toggle
@@ -113,7 +113,7 @@ function App() {
       if (isDebugShortcut) {
         event.preventDefault();
         const currentDebugMode = settings?.debug_mode ?? false;
-        updateSetting("debug_mode", !currentDebugMode);
+        void updateSetting("debug_mode", !currentDebugMode);
       }
     };
 

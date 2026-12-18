@@ -1,0 +1,7 @@
+# One Rust for every crate, here and in CI (audit Q13): a new stable release
+# no longer breaks main without a change of code. Move it on purpose, with
+# the `toolchain:` of the workflows.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

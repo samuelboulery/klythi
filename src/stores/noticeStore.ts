@@ -124,7 +124,7 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     })),
 
   dismiss: (notice) => {
-    commands.dismissNotice(notice.source, notice.code);
+    void commands.dismissNotice(notice.source, notice.code);
   },
 
   clearLocal: (id) =>

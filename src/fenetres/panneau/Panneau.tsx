@@ -86,18 +86,18 @@ export const Panneau = () => {
     ).then((p) => p && setDerniere(p.entries[0] ?? null));
 
   useEffect(() => {
-    executer("get_hud_state", commands.getHudState(), surEchec).then(
+    void executer("get_hud_state", commands.getHudState(), surEchec).then(
       (h) => h && setHud(h),
     );
-    executer("get_engine_state", commands.getEngineState(), surEchec).then(
+    void executer("get_engine_state", commands.getEngineState(), surEchec).then(
       (m) => m && setMoteur(m),
     );
-    executer("list_modes", commands.listModes(), surEchec).then((m) => {
+    void executer("list_modes", commands.listModes(), surEchec).then((m) => {
       if (!m) return;
       setModes(m.modes);
       setActif(m.active_id);
     });
-    executer("get_app_settings", commands.getAppSettings(), surEchec).then(
+    void executer("get_app_settings", commands.getAppSettings(), surEchec).then(
       (r) => r && setReglages(r),
     );
     commands

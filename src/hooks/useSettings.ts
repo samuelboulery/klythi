@@ -58,7 +58,7 @@ export const useSettings = (): UseSettingsReturn => {
   // Initialize on first mount
   useEffect(() => {
     if (store.isLoading) {
-      store.initialize();
+      void store.initialize();
     }
   }, [store.initialize, store.isLoading]);
 

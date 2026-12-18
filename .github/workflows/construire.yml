@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       checks: read
@@ -78,9 +78,9 @@ jobs:
         run: |
           node -e '
             const toutes = [
-              { id: "win-x64", runner: "windows-latest" },
+              { id: "win-x64", runner: "windows-2025" },
               { id: "win-arm64", runner: "windows-11-arm" },
-              { id: "macos-arm64", runner: "macos-latest" },
+              { id: "macos-arm64", runner: "macos-26" },
             ];
             const c = process.env.CIBLE;
             const include = toutes.filter((t) => c === "toutes" || t.id === c);
@@ -106,7 +106,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # branche stable, 2026-12-18
         with:
-          toolchain: stable
+          toolchain: 1.100.1 # comme rust-toolchain.toml
           # win-arm64 prépare aussi klythi-voix en x64 (le lien statique ARM64 échoue)
           targets: ${{ matrix.id == 'win-arm64' && 'aarch64-pc-windows-msvc,x86_64-pc-windows-msvc' || '' }}
 
@@ -463,7 +463,7 @@ jobs:
   publier:
     needs: construire
     if: inputs.publier && inputs.cible == 'toutes'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:

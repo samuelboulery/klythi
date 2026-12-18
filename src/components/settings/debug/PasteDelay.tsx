@@ -24,7 +24,7 @@ export const PasteDelay: React.FC<PasteDelayProps> = ({
   const { settings, updateSetting, resetSetting, isUpdating } = useSettings();
 
   const handleDelayChange = (value: number) => {
-    updateSetting(settingKey, value);
+    void updateSetting(settingKey, value);
   };
 
   return (
