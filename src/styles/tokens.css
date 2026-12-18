@@ -9,9 +9,12 @@
   --color-*: initial;
 
   /* Color.fondObsidienne, surfaceTaillee, haloFroid, accentObsidienne,
-     accentPlein, ambreRepli. Amber is for listening and recording only. */
-  --color-fond-obsidienne: #07080a;
-  --color-surface-taillee: #0e1114;
+     accentPlein, ambreRepli. Amber is for listening and recording only.
+     The ground is a step lighter than the Mac app's #07080a (UI audit N7,
+     Sam's choice of 2026-12-18), and the cards a step above it; the
+     landing keeps #07080a. */
+  --color-fond-obsidienne: #0e1114;
+  --color-surface-taillee: #14181d;
   --color-halo-froid: #2e4682;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
@@ -192,6 +195,17 @@
       scale: 0.97;
     }
   }
+}
+
+/* Windows reads at 14px with 32px controls, the size of its own apps; the
+   Mac keeps 13 and 28, as the Swift app. Only the main window carries
+   data-platform (src/boot.tsx): the small windows keep their sizes. */
+:root[data-platform="windows"] {
+  --text-nom: 16px;
+  --text-nom--line-height: 22px;
+  --text-corps: 14px;
+  --text-corps--line-height: 20px;
+  --spacing-controle: 32px;
 }
 
 :root {
@@ -480,8 +494,8 @@
 /* Obsidienne: the defaults above, set again so a preview inside another theme can show it. */
 [data-theme="obsidienne"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #07080a;
-  --color-surface-taillee: #0e1114;
+  --color-fond-obsidienne: #0e1114;
+  --color-surface-taillee: #14181d;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
   --color-accent-plein: #3f6ce0;

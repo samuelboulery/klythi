@@ -74,7 +74,9 @@ removed: only these exist.
   apart by ink), `text-legende` (11 medium, spaced, capitals only). Nothing
   useful under 12px. `text-second` (12) and `text-mention` (11) belong to the
   small windows (HUD, pastille, carnet, panneau); `pnpm check:da` refuses
-  them elsewhere.
+  them elsewhere. On Windows the main window reads larger, as Windows' own
+  apps: `text-corps` 14, `text-nom` 16, controls 32 high (tokens scoped by
+  `data-platform`); the Mac keeps 13, 15 and 28.
 - Surfaces and motion: `surface-taillee` (carved fill + 1px gradient edge),
   `shadow-flottant`, `mouvement-vif` (press, toggle), `mouvement-doux` (hover,
   appear), `mouvement-ample` (screen change), `focus-contour` (focus ring).

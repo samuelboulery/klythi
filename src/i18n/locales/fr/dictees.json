@@ -4,7 +4,7 @@
   "afficherPlus": "Afficher plus",
   "chargementPlus": "Chargement de la suite",
   "jours": {
-    "aujourdhui": "Aujourd'hui",
+    "aujourdhui": "Aujourd’hui",
     "hier": "Hier"
   },
   "actions": "Actions",
@@ -20,7 +20,7 @@
   },
   "aucunResultat": {
     "titre": "Aucun résultat pour «\u00a0{{recherche}}\u00a0»",
-    "texte": "Vérifiez l'orthographe ou essayez un autre mot."
+    "texte": "Vérifiez l’orthographe ou essayez un autre mot."
   },
   "derniere": {
     "legende": "Dernière dictée",
@@ -46,16 +46,16 @@
     "efface_one": "Effacée dans {{count}} jour",
     "efface_other": "Effacée dans {{count}} jours",
     "restaurer": "Restaurer",
-    "restaurerAide": "Remettre dans l'historique",
+    "restaurerAide": "Remettre dans l’historique",
     "supprimerDefinitivement": "Supprimer définitivement",
     "confirmer": {
       "titre": "Supprimer cette dictée définitivement\u00a0?",
-      "texte": "Son texte et son audio sont effacés de cet ordinateur. Cette action ne s'annule pas.",
+      "texte": "Son texte et son audio sont effacés de cet ordinateur. Cette action ne s’annule pas.",
       "annuler": "Annuler"
     }
   },
   "confirmer": {
-    "toutTitre": "Mettre tout l'historique à la corbeille\u00a0?",
+    "toutTitre": "Mettre tout l’historique à la corbeille\u00a0?",
     "toutTexte_one": "Elles restent dans la corbeille pendant {{count}} jour.",
     "toutTexte_other": "Elles restent dans la corbeille pendant {{count}} jours.",
     "toutAction_one": "Mettre {{count}} dictée à la corbeille",
@@ -75,7 +75,7 @@
     "mots_other": "{{count}} mots",
     "caracteres_one": "{{count}} caractère",
     "caracteres_other": "{{count}} caractères",
-    "audio": "{{count}} s d'audio",
+    "audio": "{{count}} s d’audio",
     "debit": "{{count}} mots par minute",
     "audioGarde": "Audio gardé\u00a0: {{fichier}}",
     "supprimer": "Supprimer",
@@ -86,15 +86,15 @@
     "retraiter": "Retraiter avec…",
     "retraitementEnCours": "Retraitement en cours",
     "modeRetraite": "Mode {{mode}}",
-    "modeRetraiteGarde": "Mode {{mode}}, gardé dans l'historique",
-    "remplacer": "Remplacer dans l'historique",
+    "modeRetraiteGarde": "Mode {{mode}}, gardé dans l’historique",
+    "remplacer": "Remplacer dans l’historique",
     "copierCeTexte": "Copier ce texte"
   },
   "sansModele": {
-    "message": "Aucun modèle de transcription n'est choisi\u00a0: rien ne peut être dicté.",
+    "message": "Aucun modèle de transcription n’est choisi\u00a0: rien ne peut être dicté.",
     "action": "Ouvrir Modèles"
   },
   "echecModele": {
-    "message": "Le modèle de transcription n'a pas pu se charger\u00a0: rien ne peut être dicté pour l'instant."
+    "message": "Le modèle de transcription n’a pas pu se charger\u00a0: rien ne peut être dicté pour l’instant."
   }
 }

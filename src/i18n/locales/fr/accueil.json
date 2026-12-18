@@ -10,7 +10,7 @@
       "dictee": "Première dictée",
       "modes": "Modes",
       "reunions": "Réunions",
-      "pret": "C'est prêt"
+      "pret": "C’est prêt"
     },
     "fait": "{{etape}}, faite",
     "reste_one": "{{count}} étape, environ 1 min",
@@ -27,20 +27,20 @@
   "bienvenue": {
     "legende": "Bienvenue",
     "titre": "Klythi écrit ce que vous dites",
-    "texte": "Un raccourci, vous parlez, le texte s'écrit dans l'app ouverte. Klythi prend aussi vos réunions en notes. Deux minutes pour le régler et faire une première dictée.",
+    "texte": "Un raccourci, vous parlez, le texte s’écrit dans l’app ouverte. Klythi prend aussi vos réunions en notes. Deux minutes pour le régler et faire une première dictée.",
     "ecoute": "Ce que Klythi écoute",
     "micro": "Votre micro",
     "microAide": "Seulement pendant une dictée ou une réunion, jamais en continu.",
     "son": "Le son des autres apps",
     "sonAide": "Pendant une réunion enregistrée, pour entendre vos interlocuteurs.",
-    "garde": "Ce qu'il garde",
+    "garde": "Ce qu’il garde",
     "local": "Tout reste sur cet ordinateur",
-    "localAide": "Transcription, modes et comptes rendus tournent ici. Rien de ce que vous dites n'est envoyé."
+    "localAide": "Transcription, modes et comptes rendus tournent ici. Rien de ce que vous dites n’est envoyé."
   },
   "autorisations": {
     "legende": "Autorisations macOS",
     "titre": "Deux autorisations, une fois",
-    "texte": "macOS les demande l'une après l'autre. Vous pourrez les retirer dans Réglages Système."
+    "texte": "macOS les demande l’une après l’autre. Vous pourrez les retirer dans Réglages Système."
   },
   "modele": {
     "legende": "Modèle de transcription",
@@ -61,7 +61,7 @@
   "raccourci": {
     "legende": "Votre raccourci",
     "titre": "Une touche pour parler, partout",
-    "texte": "Il marche dans toutes les apps, même quand Klythi est caché. Vous l'essaierez à l'étape suivante.",
+    "texte": "Il marche dans toutes les apps, même quand Klythi est caché. Vous l’essaierez à l’étape suivante.",
     "touche": "Raccourci de dictée",
     "comment": "Comment vous préférez parler",
     "gestes": {
@@ -82,57 +82,57 @@
       "hold_or_toggle": "Cliquez dans le champ, maintenez {{touche}}, lisez la phrase, puis relâchez."
     },
     "exemple": "Par exemple, lisez",
-    "phrase": "« Je voulais te dire que la réunion de jeudi est décalée à 15 heures, il faudrait prévenir l'équipe. »",
-    "champ": "Le texte s'écrit ici",
+    "phrase": "« Je voulais te dire que la réunion de jeudi est décalée à 15 heures, il faudrait prévenir l’équipe. »",
+    "champ": "Le texte s’écrit ici",
     "placeholder": "Le curseur est prêt…",
     "reussie": "Première dictée réussie.",
     "attente": "Le modèle finit de se télécharger, la dictée marchera dans un instant.",
     "chargement": "Le modèle se charge…",
-    "sansModele": "Aucun modèle choisi : revenez à l'étape Modèle.",
-    "echec": "Le modèle n'a pas pu se charger : {{message}}"
+    "sansModele": "Aucun modèle choisi : revenez à l’étape Modèle.",
+    "echec": "Le modèle n’a pas pu se charger : {{message}}"
   },
   "modes": {
     "legende": "Les modes",
-    "titre": "La même phrase, six façons de l'écrire",
-    "texte": "Un mode réécrit votre dictée avant de la coller. Choisissez-en un pour voir ce qu'il fait de votre phrase.",
+    "titre": "La même phrase, six façons de l’écrire",
+    "texte": "Un mode réécrit votre dictée avant de la coller. Choisissez-en un pour voir ce qu’il fait de votre phrase.",
     "liste": "Modes",
     "dit": "Vous avez dit",
     "ditConsigne": "Texte sélectionné, puis vous dites",
     "ecrit": "Klythi écrit",
-    "sansTexte": "Ce mode a besoin d'un modèle de texte. La Voix brute marche sans.",
+    "sansTexte": "Ce mode a besoin d’un modèle de texte. La Voix brute marche sans.",
     "choisirTexte": "Choisir un modèle de texte",
-    "phrase": "Euh, je voulais te dire que la réunion de jeudi est décalée à 15 heures, et il faudrait prévenir l'équipe.",
+    "phrase": "Euh, je voulais te dire que la réunion de jeudi est décalée à 15 heures, et il faudrait prévenir l’équipe.",
     "exemples": {
       "brut": {
         "nom": "Voix brute",
-        "apres": "Euh, je voulais te dire que la réunion de jeudi est décalée à 15 heures, et il faudrait prévenir l'équipe.",
+        "apres": "Euh, je voulais te dire que la réunion de jeudi est décalée à 15 heures, et il faudrait prévenir l’équipe.",
         "quand": "Le mode par défaut : ce que vous dites, ponctué, sans réécriture."
       },
       "nettoyage": {
         "nom": "Nettoyage",
-        "apres": "Je voulais te dire que la réunion de jeudi est décalée à 15 h. Il faudrait prévenir l'équipe.",
+        "apres": "Je voulais te dire que la réunion de jeudi est décalée à 15 h. Il faudrait prévenir l’équipe.",
         "quand": "Retire les hésitations et corrige la ponctuation."
       },
       "message": {
         "nom": "Message",
-        "apres": "La réunion de jeudi passe à 15 h, tu peux prévenir l'équipe ?",
-        "quand": "Court et direct. Associez-le à une messagerie dans Modes : il s'y active tout seul."
+        "apres": "La réunion de jeudi passe à 15 h, tu peux prévenir l’équipe ?",
+        "quand": "Court et direct. Associez-le à une messagerie dans Modes : il s’y active tout seul."
       },
       "courriel": {
         "nom": "Courriel",
-        "apres": "Bonjour,\n\nLa réunion de jeudi est décalée à 15 h. Pourriez-vous prévenir l'équipe ?\n\nMerci,",
+        "apres": "Bonjour,\n\nLa réunion de jeudi est décalée à 15 h. Pourriez-vous prévenir l’équipe ?\n\nMerci,",
         "quand": "Formules et paragraphes. Associez-le à votre app de courriel."
       },
       "note": {
         "nom": "Note",
-        "apres": "• Réunion de jeudi décalée à 15 h\n• Prévenir l'équipe",
+        "apres": "• Réunion de jeudi décalée à 15 h\n• Prévenir l’équipe",
         "quand": "En liste, pour vos notes."
       },
       "consigne": {
         "nom": "Consigne",
         "avant": "« La réunion de jeudi est décalée à 15 h. » puis « passe au vouvoiement, plus formel »",
         "apres": "Nous vous informons que la réunion de jeudi est reportée à 15 h.",
-        "quand": "Sélectionnez un texte, dictez ce qu'il faut en faire : Klythi le remplace."
+        "quand": "Sélectionnez un texte, dictez ce qu’il faut en faire : Klythi le remplace."
       }
     },
     "citation": "« {{phrase}} »"
@@ -140,20 +140,20 @@
   "reunions": {
     "legende": "Les réunions",
     "titre": "Vos visios, prises en notes",
-    "texte": "Quand une visio prend le micro, une pastille sur le bord de l'écran propose d'enregistrer. Après, la transcription par voix et le compte rendu.",
+    "texte": "Quand une visio prend le micro, une pastille sur le bord de l’écran propose d’enregistrer. Après, la transcription par voix et le compte rendu.",
     "detectee": "Réunion détectée",
     "enregistrer": "Enregistrer",
     "ignorer": "Ignorer",
-    "detecter": "Proposer d'enregistrer quand une réunion commence",
-    "detecterAide": "Rien n'est enregistré sans votre clic. La pastille se déplace sur n'importe quel bord.",
-    "notes": "Repères et notes pendant l'appel",
+    "detecter": "Proposer d’enregistrer quand une réunion commence",
+    "detecterAide": "Rien n’est enregistré sans votre clic. La pastille se déplace sur n’importe quel bord.",
+    "notes": "Repères et notes pendant l’appel",
     "notesAide": "Ouvrez la pastille pour marquer un moment ou noter une idée sans quitter la visio."
   },
   "pret": {
-    "legende": "C'est prêt",
+    "legende": "C’est prêt",
     "titre": "Klythi est réglé",
     "texte": "Fermez la fenêtre quand vous voulez : Klythi reste dans la barre des menus et le raccourci marche partout.",
-    "texteWindows": "Fermez la fenêtre quand vous voulez : Klythi reste près de l'horloge et le raccourci marche partout.",
+    "texteWindows": "Fermez la fenêtre quand vous voulez : Klythi reste près de l’horloge et le raccourci marche partout.",
     "modele": "Modèle",
     "raccourci": "Raccourci",
     "dictee": "Première dictée",

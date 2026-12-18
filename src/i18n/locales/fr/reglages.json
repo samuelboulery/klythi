@@ -1,20 +1,20 @@
 {
   "erreurs": {
-    "not_implemented": "Cette fonction n'est pas encore disponible.",
+    "not_implemented": "Cette fonction n’est pas encore disponible.",
     "not_found": "Élément introuvable.",
     "invalid_input": "Valeur refusée.",
     "busy": "Une autre opération est en cours. Réessayez dans un instant.",
-    "no_text_model": "Aucun modèle de texte n'est prêt.",
-    "no_transcription_model": "Aucun modèle de transcription n'est prêt.",
+    "no_text_model": "Aucun modèle de texte n’est prêt.",
+    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
     "missing_model": "Un modèle manque. Téléchargez-le dans la rubrique Modèles.",
-    "missing_tool": "Un outil du moteur est absent de l'installation.",
+    "missing_tool": "Un outil du moteur est absent de l’installation.",
     "permission_denied": "Permission refusée.",
     "unsupported": "Non disponible sur ce système.",
     "cancelled": "Opération annulée.",
     "io": "Lecture ou écriture impossible.",
     "network": "Le réseau ne répond pas.",
     "internal": "Une erreur est survenue.",
-    "text_engine_failed": "Le moteur de texte n'a pas démarré."
+    "text_engine_failed": "Le moteur de texte n’a pas démarré."
   },
   "sommaire": {
     "nom": "Sections des réglages",
@@ -48,7 +48,7 @@
     },
     "apparence": {
       "nom": "Langue et apparence",
-      "detail": "Langue de l'interface, thème"
+      "detail": "Langue de l’interface, thème"
     },
     "avance": {
       "nom": "Avancé",
@@ -89,7 +89,7 @@
       "hesitationsAide": "Appliqué au texte reconnu avant les remplacements, sans passer par le modèle de texte.",
       "sons": "Son au début et à la fin de la dictée",
       "couperSon": "Couper le son des autres apps pendant la dictée",
-      "couperSonAide": "La sortie audio est coupée pendant l'écoute, puis rétablie. Une sortie déjà muette n'est pas touchée."
+      "couperSonAide": "La sortie audio est coupée pendant l’écoute, puis rétablie. Une sortie déjà muette n’est pas touchée."
     },
     "micro": {
       "titre": "Micro",
@@ -104,36 +104,36 @@
     "fenetre": {
       "titre": "Fenêtre de dictée",
       "fenetre": "Fenêtre de dictée",
-      "fenetreAide": "Pilule : micro et jauge seuls. Aucune : rien à l'écran, les erreurs restent affichées.",
+      "fenetreAide": "Pilule : micro et jauge seuls. Aucune : rien à l’écran, les erreurs restent affichées.",
       "styles": {
         "live": "Pilule avec le texte en direct",
         "minimal": "Pilule",
         "none": "Aucune"
       },
       "position": "Position de la fenêtre",
-      "positionAide": "Contre un bord de l'écran. Elle se glisse aussi à la souris, en hauteur ou d'un bord à l'autre.",
+      "positionAide": "Contre un bord de l’écran. Elle se glisse aussi à la souris, en hauteur ou d’un bord à l’autre.",
       "positions": {
-        "bottom": "En bas de l'écran",
-        "top": "En haut de l'écran"
+        "bottom": "En bas de l’écran",
+        "top": "En haut de l’écran"
       }
     },
     "audio": {
       "titre": "Audio des dictées",
-      "garder": "Garder l'audio de chaque dictée collée",
+      "garder": "Garder l’audio de chaque dictée collée",
       "efface": "Effacé au bout de",
       "durees": {
-        "preserve_limit": "Selon la limite de l'historique",
+        "preserve_limit": "Selon la limite de l’historique",
         "days_3": "3 jours",
         "weeks_2": "2 semaines",
         "months_3": "3 mois"
       },
       "dossier": "Dossier des enregistrements",
       "afficher": "Afficher le dossier",
-      "note": "Un fichier par dictée, sur cet ordinateur seulement. La transcription d'un fichier le retranscrit."
+      "note": "Un fichier par dictée, sur cet ordinateur seulement. La transcription d’un fichier le retranscrit."
     },
     "session": {
       "titre": "Ouverture de session",
-      "ouvrir": "Ouvrir Klythi à l'ouverture de session"
+      "ouvrir": "Ouvrir Klythi à l’ouverture de session"
     },
     "permissions": {
       "titre": "Autorisations",
@@ -141,15 +141,15 @@
       "microAide": "Windows doit laisser Klythi écouter le micro.",
       "verifier": "Vérifier les autorisations…",
       "accordee": "Le micro est autorisé.",
-      "refusee": "Le micro est refusé : les réglages de confidentialité de Windows s'ouvrent.",
-      "echec": "La permission du micro n'a pas pu être lue."
+      "refusee": "Le micro est refusé : les réglages de confidentialité de Windows s’ouvrent.",
+      "echec": "La permission du micro n’a pas pu être lue."
     }
   },
   "raccourcis": {
     "titre": "Clavier",
     "note": "Cliquez sur un raccourci, puis tapez la touche ou la combinaison. Échap annule.",
     "dicter": "Dicter",
-    "dicterAide": "Une combinaison est avalée : l'app au premier plan ne la reçoit pas.",
+    "dicterAide": "Une combinaison est avalée : l’app au premier plan ne la reçoit pas.",
     "declenchement": "Déclenchement",
     "declenchementAide": "Échap annule une dictée en cours, dans tous les modes.",
     "modes": {
@@ -158,9 +158,9 @@
       "hold_or_toggle": "Maintenir, ou appui bref puis appui suivant"
     },
     "suivant": "Mode suivant",
-    "suivantAide": "Passe au mode de dictée suivant, de n'importe quelle app. Son nom s'affiche à côté de l'icône.",
+    "suivantAide": "Passe au mode de dictée suivant, de n’importe quelle app. Son nom s’affiche à côté de l’icône.",
     "repere": "Repère de réunion",
-    "repereAide": "Pose un repère dans l'enregistrement en cours. Actif pendant un enregistrement seulement.",
+    "repereAide": "Pose un repère dans l’enregistrement en cours. Actif pendant un enregistrement seulement.",
     "carnet": "Carnet de réunion",
     "carnetAide": "Ouvre ou ferme le carnet de notes. Actif pendant un enregistrement seulement."
   },
@@ -169,7 +169,7 @@
       "titre": "Collage",
       "avant": "Attente avant {{touche}}",
       "apres": "Presse-papiers rendu après",
-      "note": "À allonger seulement si une app colle l'ancien contenu du presse-papiers."
+      "note": "À allonger seulement si une app colle l’ancien contenu du presse-papiers."
     },
     "vocabulaire": {
       "titre": "Vocabulaire et remplacements",
@@ -182,13 +182,13 @@
       "titre": "Transcription de fichiers",
       "langue": "Langue des fichiers",
       "dictee": "Celle de la dictée",
-      "note": "Pour la transcription d'un fichier et des enregistrements de réunion."
+      "note": "Pour la transcription d’un fichier et des enregistrements de réunion."
     },
     "export": {
-      "titre": "Options d'export",
+      "titre": "Options d’export",
       "horodatage": "Horodatage de chaque segment",
       "horodatageAide": "Documents txt, md, html et docx : une ligne par segment, précédée de son début.",
-      "fin": "Avec l'heure de fin",
+      "fin": "Avec l’heure de fin",
       "millisecondes": "Avec les millisecondes",
       "caracteres": "Sous-titres, caractères par ligne",
       "caracteresAide": "0 : sans coupure.",
@@ -197,7 +197,7 @@
       "formatAide": "Une ligne par segment, champs {numero}, {debut}, {fin}, {duree}, {texte}, {personne}."
     },
     "fin": {
-      "titre": "Fin d'une transcription",
+      "titre": "Fin d’une transcription",
       "nettoyer": "Nettoyer le texte à la fin de chaque transcription",
       "nettoyerAide": "Les segments répétés sont fusionnés.",
       "exporter": "Exporter à la fin de chaque transcription",
@@ -205,7 +205,7 @@
       "aCote": "À côté du fichier",
       "choisir": "Choisir…",
       "retirer": "Retirer",
-      "dossierEchec": "Le sélecteur de dossier n'a pas pu s'ouvrir."
+      "dossierEchec": "Le sélecteur de dossier n’a pas pu s’ouvrir."
     },
     "formats": {
       "txt": "Texte (txt)",
@@ -220,12 +220,12 @@
   },
   "reunions": {
     "titre": "Enregistrement et compte rendu",
-    "detecter": "Proposer d'enregistrer quand une réunion commence",
+    "detecter": "Proposer d’enregistrer quand une réunion commence",
     "detecterAide": "La pastille le propose quand Zoom, Teams, Meet dans un navigateur… prend le micro.",
-    "enchainer": "Transcrire et rédiger le compte rendu dès l'arrêt",
-    "enchainerAide": "Pistes, voix, titre et compte rendu s'enchaînent sans clic.",
+    "enchainer": "Transcrire et rédiger le compte rendu dès l’arrêt",
+    "enchainerAide": "Pistes, voix, titre et compte rendu s’enchaînent sans clic.",
     "gabarit": "Gabarit du compte rendu",
-    "gabaritAide": "Ce que contient le compte rendu d'une réunion, enregistrée avec le micro.",
+    "gabaritAide": "Ce que contient le compte rendu d’une réunion, enregistrée avec le micro.",
     "consigne": "Instructions du compte rendu",
     "consigneExemple": "Par exemple : trois parties, Contexte, Points ouverts, Suite ; des phrases courtes",
     "consigneVide": "Sans instructions, le compte rendu est un résumé court.",
@@ -234,20 +234,20 @@
     "markdownAide": "Dans un dossier choisi, par exemple un coffre Obsidian",
     "choisir": "Choisir…",
     "retirer": "Retirer",
-    "dossierEchec": "Le sélecteur de dossier n'a pas pu s'ouvrir.",
+    "dossierEchec": "Le sélecteur de dossier n’a pas pu s’ouvrir.",
     "position": "Position de la pastille de réunion",
-    "positionAide": "Elle se glisse aussi à la souris, et s'aimante au bord le plus proche.",
+    "positionAide": "Elle se glisse aussi à la souris, et s’aimante au bord le plus proche.",
     "ancres": {
       "left": "À gauche",
       "right": "À droite",
       "top": "En haut"
     },
     "ancresMac": {
-      "top": "En haut, dans l'encoche"
+      "top": "En haut, dans l’encoche"
     },
     "apps": {
       "titre": "Apps mémorisées par la pastille",
-      "note": "Vos réponses « Toujours » et « Jamais » à la proposition d'enregistrer. Retirée d'ici, une app est de nouveau proposée.",
+      "note": "Vos réponses « Toujours » et « Jamais » à la proposition d’enregistrer. Retirée d’ici, une app est de nouveau proposée.",
       "toujours": "Toujours enregistrée, sans demander",
       "jamais": "Jamais proposée",
       "retirerNom": "Retirer {{app}}"
@@ -255,15 +255,15 @@
   },
   "historique": {
     "titre": "Dictées gardées",
-    "garder": "Garder les dictées dans l'historique",
+    "garder": "Garder les dictées dans l’historique",
     "limite": "Dictées gardées au plus",
     "duree": "Dictées gardées pendant",
     "dureeAide": "0 : sans limite.",
     "corbeille": "Corbeille vidée après",
-    "vider": "Mettre l'historique à la corbeille",
-    "viderBouton": "Mettre l'historique à la corbeille…",
+    "vider": "Mettre l’historique à la corbeille",
+    "viderBouton": "Mettre l’historique à la corbeille…",
     "confirmer": {
-      "titre": "Mettre tout l'historique à la corbeille ?",
+      "titre": "Mettre tout l’historique à la corbeille ?",
       "texte": "Elles restent dans la corbeille pendant {{jours}} jours.",
       "action": "Mettre à la corbeille",
       "annuler": "Annuler"
@@ -271,7 +271,7 @@
   },
   "apparence": {
     "langue": {
-      "libelle": "Langue de l'interface",
+      "libelle": "Langue de l’interface",
       "aide": "Fenêtres, menus et icône de la barre. La langue que vous dictez se règle dans Dictée."
     },
     "theme": "Thème",
@@ -300,7 +300,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "La façon de coller, l'accélération du moteur, l'icône de la zone de notification.",
+    "note": "La façon de coller, l’accélération du moteur, l’icône de la zone de notification.",
     "collage": "Méthode de collage",
     "collageAide": "Ctrl+V convient presque partout. Changez-la si une app ne reçoit pas le texte.",
     "methodes": {
@@ -321,9 +321,9 @@
   "apropos": {
     "titre": "Klythi",
     "version": "Version",
-    "versionEchec": "La version n'a pas pu être lue.",
+    "versionEchec": "La version n’a pas pu être lue.",
     "priseEnMain": "Prise en main",
-    "priseEnMainAide": "Le raccourci, une dictée d'essai, les modes et les réunions, en deux minutes.",
+    "priseEnMainAide": "Le raccourci, une dictée d’essai, les modes et les réunions, en deux minutes.",
     "revoirPriseEnMain": "Revoir",
     "credit": "Créé à partir de Handy",
     "creditAide": "Klythi est une adaptation de Handy, un projet libre de dictée locale.",
@@ -331,7 +331,7 @@
     "licences": "Licences",
     "licencesAide": "Handy est sous licence MIT. Les modèles gardent leur propre licence.",
     "voir": "Voir la licence",
-    "lienEchec": "Le lien n'a pas pu s'ouvrir : {{url}}",
+    "lienEchec": "Le lien n’a pas pu s’ouvrir : {{url}}",
     "maj": {
       "titre": "Mises à jour",
       "aide": "Klythi cherche une version plus récente sur GitHub.",
@@ -339,7 +339,7 @@
       "reessayer": "Réessayer",
       "recherche": "Recherche en cours…",
       "aJour": "Klythi est à jour.",
-      "disponible": "La version {{version}} est disponible. Klythi redémarre pour l'installer.",
+      "disponible": "La version {{version}} est disponible. Klythi redémarre pour l’installer.",
       "installer": "Installer et relancer",
       "telechargement": "Téléchargement de la version {{version}}",
       "redemarrage": "Version {{version}} installée. Klythi redémarre…",
@@ -367,7 +367,7 @@
       "microAide": "Pour entendre votre voix.",
       "microRefuse": "Refusé. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Micro.",
       "accessibilite": "Accessibilité",
-      "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l'app au premier plan.",
+      "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
       "accessibiliteAttente": "Activez Klythi dans Réglages Système, Confidentialité et sécurité, Accessibilité.",
       "sonSysteme": "Son des autres apps",
       "sonSystemeAide": "Pour enregistrer vos interlocuteurs. macOS le demandera au premier enregistrement.",
@@ -376,12 +376,12 @@
       "ouvrir": "Ouvrir les Réglages",
       "accordee": "Autorisé",
       "facultatif": "Facultatif",
-      "bilan": "Le micro et l'Accessibilité sont nécessaires pour dicter.",
+      "bilan": "Le micro et l’Accessibilité sont nécessaires pour dicter.",
       "pret": "Tout est prêt pour dicter.",
       "passer": "Plus tard",
       "continuer": "Continuer",
-      "echec": "Les autorisations n'ont pas pu être lues.",
-      "demandeEchec": "La demande n'a pas abouti : {{message}}"
+      "echec": "Les autorisations n’ont pas pu être lues.",
+      "demandeEchec": "La demande n’a pas abouti : {{message}}"
     },
     "modele": {
       "legende": "Avant de commencer",
@@ -398,7 +398,7 @@
     "ouvrir": "Ouvrir Klythi",
     "remplacer": {
       "titre": "Choisir un autre modèle",
-      "texte": "Le modèle utilisé n'est plus pris en charge. Choisissez-en un : il sera téléchargé, puis utilisé."
+      "texte": "Le modèle utilisé n’est plus pris en charge. Choisissez-en un : il sera téléchargé, puis utilisé."
     },
     "etape": {
       "permissions": "Autorisations",
@@ -407,6 +407,6 @@
     },
     "bienvenue": "Bienvenue dans Klythi",
     "etapeSur": "Étape {{n}} sur {{total}} : {{nom}}",
-    "terminerEchec": "Le premier lancement n'a pas pu se terminer : {{message}}"
+    "terminerEchec": "Le premier lancement n’a pas pu se terminer : {{message}}"
   }
 }

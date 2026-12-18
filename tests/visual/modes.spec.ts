@@ -50,7 +50,7 @@ test("liste et éditeur du mode actif", async ({ page }) => {
     page.getByRole("button", { name: "Mode Voix brute, par défaut" }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByText("Dans l'ordre de « mode suivant »"),
+    page.getByText("Dans l’ordre de « mode suivant »"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Mode actif" })).toBeDisabled();
   await page.screenshot({ path: `${DOSSIER}/modes-liste.png` });

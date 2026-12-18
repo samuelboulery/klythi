@@ -226,7 +226,7 @@ test("sélecteur annulé : rien ne change ; modèle absent : le message", async 
   await allerA(page, "Transcriptions");
   await page.getByRole("button", { name: "Transcrire un fichier" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Aucun modèle de transcription n'est prêt.",
+    "Aucun modèle de transcription n’est prêt.",
   );
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-modele-absent.png`,
@@ -262,7 +262,7 @@ test("dépôt de fichiers : un seul, puis plusieurs", async ({ page }) => {
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-depot-plusieurs.png`,
   });
-  await d.getByText("Les pistes d'un même projet").click();
+  await d.getByText("Les pistes d’un même projet").click();
   await d.getByRole("button", { name: "Transcrire" }).click();
   await expect(page.getByText("2 pistes : moi.wav, autres.wav")).toBeVisible();
 });
@@ -383,7 +383,7 @@ test("éditeur : recherche, remplacer, tout remplacer", async ({ page }) => {
   await page.getByRole("textbox", { name: "Rechercher" }).fill("introuvable");
   await page.getByRole("button", { name: "Tout remplacer" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "il n'y a rien à modifier",
+    "il n’y a rien à modifier",
   );
 });
 

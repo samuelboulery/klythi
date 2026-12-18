@@ -17,7 +17,7 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await page.goto("/?priseenmain&premiermodele");
   await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
   await expect(
-    page.getByText("Rien de ce que vous dites n'est envoyé."),
+    page.getByText("Rien de ce que vous dites n’est envoyé."),
   ).toBeVisible();
   // Windows asks for no permission: no such step.
   await expect(page.getByRole("button", { name: /Autorisations/ })).toHaveCount(
@@ -52,7 +52,7 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await continuer.click();
 
   await expect(titre(page, "Dites quelque chose")).toBeVisible();
-  const champ = page.getByRole("textbox", { name: "Le texte s'écrit ici" });
+  const champ = page.getByRole("textbox", { name: "Le texte s’écrit ici" });
   await expect(champ).toBeFocused();
   await capturer(page, "4-dictee");
   // What Klythi pastes lands in the box: the step counts it as done.
@@ -62,11 +62,11 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await continuer.click();
 
   await expect(
-    titre(page, "La même phrase, six façons de l'écrire"),
+    titre(page, "La même phrase, six façons de l’écrire"),
   ).toBeVisible();
   await page.getByRole("radio", { name: "Courriel" }).click();
   await expect(
-    page.getByText("Pourriez-vous prévenir l'équipe ?"),
+    page.getByText("Pourriez-vous prévenir l’équipe ?"),
   ).toBeVisible();
   await capturer(page, "5-modes");
   await continuer.click();
@@ -100,7 +100,7 @@ test("premier lancement : la langue se choisit avant de commencer", async ({
 }) => {
   await page.goto("/?priseenmain");
   await page
-    .getByRole("combobox", { name: "Langue de l'interface" })
+    .getByRole("combobox", { name: "Langue de l’interface" })
     .selectOption("en");
   await expect(titre(page, "Klythi writes what you say")).toBeVisible();
   await expect(

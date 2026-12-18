@@ -115,7 +115,7 @@ test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
   const adresse = page.getByRole("textbox", { name: "Adresse" });
   await adresse.fill("http://serveur.exemple.net:11434");
   await adresse.blur();
-  await expect(page.getByText(/n'est pas sur cet ordinateur/)).toBeVisible();
+  await expect(page.getByText(/n’est pas sur cet ordinateur/)).toBeVisible();
   await page.screenshot({
     path: `${DOSSIER}/modeles-ollama.png`,
     fullPage: true,
@@ -196,7 +196,7 @@ test("modèles : sur le Mac, les modèles de macOS sont proposés", async ({
     .getByRole("combobox", { name: "Modèle de texte" })
     .selectOption("apple");
   await expect(
-    page.getByText(/Le modèle d'Apple, intégré à macOS 26/),
+    page.getByText(/Le modèle d’Apple, intégré à macOS 26/),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modeles-macos.png` });
   await page

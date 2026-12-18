@@ -1,18 +1,18 @@
 {
   "marque": "Klythi",
   "autorisations": {
-    "manquantes": "Klythi n'a pas toutes les autorisations de macOS : sans le micro et l'Accessibilité, la dictée ne marche pas.",
+    "manquantes": "Klythi n’a pas toutes les autorisations de macOS : sans le micro et l’Accessibilité, la dictée ne marche pas.",
     "voir": "Voir les autorisations"
   },
   "rubriques": {
     "nom": "Rubriques",
     "dictees": {
       "titre": "Dictées",
-      "sousTitre": "Maintenez la touche du raccourci et parlez. Le texte se colle dans l'app au premier plan."
+      "sousTitre": "Maintenez la touche du raccourci et parlez. Le texte se colle dans l’app au premier plan."
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "Un mode décide du traitement du texte, et des apps ou du raccourci qui l'activent."
+      "sousTitre": "Un mode décide du traitement du texte, et des apps ou du raccourci qui l’activent."
     },
     "transcriptions": {
       "titre": "Transcriptions",
@@ -28,11 +28,11 @@
     },
     "reglages": {
       "titre": "Réglages",
-      "sousTitre": "Tout s'enregistre à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
+      "sousTitre": "Tout s’enregistre à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
     },
     "modeles": {
       "titre": "Modèles",
-      "sousTitre": "Deux modèles différents. L'un entend, l'autre met en forme. Les deux tournent sur cet ordinateur."
+      "sousTitre": "Deux modèles différents. L’un entend, l’autre met en forme. Les deux tournent sur cet ordinateur."
     }
   },
   "aVenir": {
@@ -40,14 +40,14 @@
     "texte": "Cet écran arrive dans une prochaine version."
   },
   "ecran": {
-    "erreur": "Cet écran n'a pas pu s'afficher. Changez de rubrique, puis revenez."
+    "erreur": "Cet écran n’a pas pu s’afficher. Changez de rubrique, puis revenez."
   },
   "fenetre": {
     "reduire": "Réduire",
     "agrandir": "Agrandir",
     "restaurer": "Restaurer",
     "fermer": "Fermer",
-    "erreur": "La fenêtre n'a pas répondu"
+    "erreur": "La fenêtre n’a pas répondu"
   },
   "raccourcis": {
     "dicter": "Dicter"
@@ -92,7 +92,7 @@
   "gabarits": {
     "general": "Résumé court",
     "decisions": "Compte rendu et actions",
-    "equipe": "Point d'équipe",
+    "equipe": "Point d’équipe",
     "entretien": "Entretien",
     "cours": "Cours",
     "perso": "Instructions à moi"

@@ -1,24 +1,24 @@
 {
   "erreurs": {
-    "not_implemented": "Cette fonction n'est pas encore disponible.",
+    "not_implemented": "Cette fonction n’est pas encore disponible.",
     "not_found": "Élément introuvable.",
     "invalid_input": "Valeur refusée.",
     "busy": "Une autre opération est en cours. Réessayez dans un instant.",
-    "no_text_model": "Aucun modèle de texte n'est prêt.",
-    "no_transcription_model": "Aucun modèle de transcription n'est prêt.",
+    "no_text_model": "Aucun modèle de texte n’est prêt.",
+    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
     "missing_model": "Un modèle manque. Téléchargez-le ici.",
-    "missing_tool": "Le moteur embarqué est absent de l'installation.",
+    "missing_tool": "Le moteur embarqué est absent de l’installation.",
     "permission_denied": "Permission refusée.",
     "unsupported": "Non disponible sur ce système.",
     "cancelled": "Opération annulée.",
     "io": "Lecture ou écriture impossible.",
-    "network": "Le serveur ne répond pas. Vérifiez qu'il tourne et que l'adresse est la bonne.",
+    "network": "Le serveur ne répond pas. Vérifiez qu’il tourne et que l’adresse est la bonne.",
     "internal": "Une erreur est survenue.",
-    "text_engine_failed": "Le moteur de texte n'a pas démarré."
+    "text_engine_failed": "Le moteur de texte n’a pas démarré."
   },
   "transcription": {
     "titre": "Transcription de la voix",
-    "note": "Le modèle qui entend votre voix. Il tourne sur cet ordinateur, rien n'est envoyé.",
+    "note": "Le modèle qui entend votre voix. Il tourne sur cet ordinateur, rien n’est envoyé.",
     "disponibles": "À télécharger",
     "aucun": "Aucun modèle sur cet ordinateur. Téléchargez-en un ci-dessous.",
     "utilise": "Utilisé",
@@ -31,7 +31,7 @@
     "telechargement": "Téléchargement de {{nom}}…",
     "verification": "Vérification du fichier…",
     "moins": "Afficher moins",
-    "plus_one": "Afficher l'autre modèle",
+    "plus_one": "Afficher l’autre modèle",
     "plus_other": "Afficher les {{count}} autres",
     "apple": {
       "nom": "Reconnaissance vocale de macOS",
@@ -40,7 +40,7 @@
   },
   "texte": {
     "titre": "Résumé, titre et question",
-    "note": "Ce réglage ne change que le résumé, le titre automatique, les questions et les modes de dictée. Le moteur embarqué tourne dans Klythi, sur cet ordinateur\u00a0: rien à installer, le modèle se télécharge une fois ici et le serveur s'arrête après cinq minutes sans usage. Ollama, lui, doit tourner à côté avec son modèle installé.",
+    "note": "Ce réglage ne change que le résumé, le titre automatique, les questions et les modes de dictée. Le moteur embarqué tourne dans Klythi, sur cet ordinateur\u00a0: rien à installer, le modèle se télécharge une fois ici et le serveur s’arrête après cinq minutes sans usage. Ollama, lui, doit tourner à côté avec son modèle installé.",
     "source": "Modèle de texte",
     "sources": {
       "local": "Modèle embarqué (Gemma, Qwen…)",
@@ -58,7 +58,7 @@
       "supprimer": "Supprimer",
       "autre": "Autre fichier",
       "choisir": "Choisir un .gguf…",
-      "echec": "Le téléchargement s'est arrêté\u00a0: {{message}}"
+      "echec": "Le téléchargement s’est arrêté\u00a0: {{message}}"
     },
     "serveur": {
       "titre": "Serveur local",
@@ -73,55 +73,55 @@
       "adresse": "Adresse",
       "modele": "Modèle",
       "rafraichir": "Rafraîchir",
-      "distante": "Cette adresse n'est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé.",
-      "distanteClair": "Cette adresse n'est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé, sans chiffrement (http)."
+      "distante": "Cette adresse n’est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé.",
+      "distanteClair": "Cette adresse n’est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé, sans chiffrement (http)."
     },
     "essai": {
       "titre": "Essayer le modèle",
       "modele": "Envoie une courte demande à {{nom}}.",
-      "aucun": "Choisissez d'abord un modèle.",
+      "aucun": "Choisissez d’abord un modèle.",
       "bouton": "Essayer",
       "enCours": "Essai en cours…",
       "reponse": "{{reponse}} ({{ms}} ms)"
     },
     "problemes": {
-      "tool_missing": "Le moteur embarqué est absent de l'installation de Klythi.",
+      "tool_missing": "Le moteur embarqué est absent de l’installation de Klythi.",
       "no_local_model": "Aucun modèle embarqué choisi\u00a0: prenez-en un ci-dessus.",
       "not_downloaded": "Modèle embarqué pas encore téléchargé\u00a0: téléchargez-le ci-dessus.",
       "no_ollama_model": "Aucun modèle Ollama choisi\u00a0: prenez-en un ci-dessus.",
-      "bad_ollama_url": "Adresse d'Ollama invalide. Attendu\u00a0: http://127.0.0.1:11434",
+      "bad_ollama_url": "Adresse d’Ollama invalide. Attendu\u00a0: http://127.0.0.1:11434",
       "apple_needs_newer_macos": "Apple Intelligence demande macOS 26 ou plus récent.",
       "apple_not_eligible": "Ce Mac ne peut pas faire tourner Apple Intelligence. Choisissez le modèle embarqué.",
       "apple_turned_off": "Apple Intelligence est coupé\u00a0: activez-le dans Réglages Système, Apple Intelligence et Siri.",
-      "apple_not_ready": "Le modèle d'Apple Intelligence se télécharge encore. Réessayez dans quelques minutes."
+      "apple_not_ready": "Le modèle d’Apple Intelligence se télécharge encore. Réessayez dans quelques minutes."
     },
     "apple": {
       "titre": "Apple Intelligence",
-      "detail": "Le modèle d'Apple, intégré à macOS 26. Il tourne sur ce Mac, rien à télécharger."
+      "detail": "Le modèle d’Apple, intégré à macOS 26. Il tourne sur ce Mac, rien à télécharger."
     }
   },
   "voix": {
     "titre": "Voix des réunions",
-    "note": "Avec ces modèles, la transcription d'une réunion distingue les voix du son des autres\u00a0: «\u00a0Intervenant 1\u00a0», «\u00a0Intervenant 2\u00a0»…, à renommer dans la transcription. Tout reste sur cet ordinateur.",
-    "outilAbsent": "L'outil de séparation des voix est absent de l'installation de Klythi.",
+    "note": "Avec ces modèles, la transcription d’une réunion distingue les voix du son des autres\u00a0: «\u00a0Intervenant 1\u00a0», «\u00a0Intervenant 2\u00a0»…, à renommer dans la transcription. Tout reste sur cet ordinateur.",
+    "outilAbsent": "L’outil de séparation des voix est absent de l’installation de Klythi.",
     "modeles": "Modèles",
     "telecharges": "Téléchargés ({{taille}})",
     "telecharger": "Télécharger ({{taille}})",
     "telechargement": "Téléchargement des modèles de voix…",
     "annuler": "Annuler",
     "supprimer": "Supprimer",
-    "echec": "Le téléchargement s'est arrêté\u00a0: {{message}}",
+    "echec": "Le téléchargement s’est arrêté\u00a0: {{message}}",
     "reconnaitre": "Reconnaître les voix déjà nommées",
     "reconnaitreAide": "Une voix renommée une fois garde son nom dans les transcriptions suivantes.",
     "connue": "Voix connue de cet ordinateur",
     "oublier": "Oublier",
     "oublierNom": "Oublier la voix de {{nom}}",
     "oublierTitre": "Oublier la voix de {{nom}}\u00a0?",
-    "oublierTexte": "Son empreinte vocale est effacée. Klythi ne reconnaîtra plus cette voix tant que vous ne l'aurez pas renommée dans une réunion."
+    "oublierTexte": "Son empreinte vocale est effacée. Klythi ne reconnaîtra plus cette voix tant que vous ne l’aurez pas renommée dans une réunion."
   },
   "confirmer": {
     "titre": "Supprimer {{nom}}\u00a0?",
-    "texte": "Le fichier est effacé de cet ordinateur. Il faudra le télécharger de nouveau pour s'en servir.",
+    "texte": "Le fichier est effacé de cet ordinateur. Il faudra le télécharger de nouveau pour s’en servir.",
     "annuler": "Annuler"
   }
 }
