@@ -114,6 +114,13 @@
     "reconnaitreAide": "Une voix renommée une fois garde son nom dans les transcriptions suivantes.",
     "connue": "Voix connue de cet ordinateur",
     "oublier": "Oublier",
-    "oublierNom": "Oublier la voix de {{nom}}"
+    "oublierNom": "Oublier la voix de {{nom}}",
+    "oublierTitre": "Oublier la voix de {{nom}}\u00a0?",
+    "oublierTexte": "Son empreinte vocale est effacée. Klythi ne reconnaîtra plus cette voix tant que vous ne l'aurez pas renommée dans une réunion."
+  },
+  "confirmer": {
+    "titre": "Supprimer {{nom}}\u00a0?",
+    "texte": "Le fichier est effacé de cet ordinateur. Il faudra le télécharger de nouveau pour s'en servir.",
+    "annuler": "Annuler"
   }
 }

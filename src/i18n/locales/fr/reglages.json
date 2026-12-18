@@ -70,6 +70,7 @@
   "raccourci": {
     "definir": "Définir",
     "invite": "Tapez le raccourci…",
+    "sansModificateur": "Raccourci refusé : une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur (Ctrl, Alt, Maj, ⌘) ou prenez une touche de fonction.",
     "aucun": "aucun raccourci",
     "saisie": "{{titre}} : saisie en cours, cliquer annule",
     "modifier": "{{titre}} : {{raccourci}}, modifier",
@@ -243,6 +244,13 @@
     },
     "ancresMac": {
       "top": "En haut, dans l'encoche"
+    },
+    "apps": {
+      "titre": "Apps mémorisées par la pastille",
+      "note": "Vos réponses « Toujours » et « Jamais » à la proposition d'enregistrer. Retirée d'ici, une app est de nouveau proposée.",
+      "toujours": "Toujours enregistrée, sans demander",
+      "jamais": "Jamais proposée",
+      "retirerNom": "Retirer {{app}}"
     }
   },
   "historique": {

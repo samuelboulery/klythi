@@ -24,6 +24,7 @@ import {
   reveler,
 } from "./actionsProjet";
 import type { Reponse } from "./appel";
+import { Corbeille } from "./Corbeille";
 import { DialogueEtiquette, DialogueRenommer } from "./DialoguesProjet";
 import { FileEnCours } from "./FileEnCours";
 import { choisir, mettreEnFile } from "./fichiers";
@@ -250,6 +251,12 @@ export const ListeTranscriptions = () => {
           ))}
         </Groupe>
       )}
+
+      <Corbeille
+        genre="transcription"
+        signal={liste}
+        surRestaure={() => void recharger()}
+      />
 
       <DialogueRenommer
         ouvert={renommage !== null}

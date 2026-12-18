@@ -17,6 +17,7 @@ import {
   Page,
   Roue,
   type ElementMenu,
+  useConfirmation,
 } from "@/ui";
 import { useNavigation } from "@/app/navigation";
 import { appeler, type Resultat } from "./appel";
@@ -228,6 +229,7 @@ export const Dictees = () => {
   const aller = useNavigation((s) => s.aller);
 
   const message = erreur ?? erreurAction ?? erreurAnnexes;
+  const { demander, dialogue } = useConfirmation();
   const rechercheVide = liste !== null && liste.total === 0 && recherche !== "";
 
   return (
@@ -325,7 +327,15 @@ export const Dictees = () => {
                     variante="icone"
                     aria-label={t("corbeille.supprimerDefinitivement")}
                     title={t("corbeille.supprimerDefinitivement")}
-                    onClick={() => void supprimerDefinitivement(e.id)}
+                    onClick={() =>
+                      demander({
+                        titre: t("corbeille.confirmer.titre"),
+                        texte: t("corbeille.confirmer.texte"),
+                        libelle: t("corbeille.supprimerDefinitivement"),
+                        annuler: t("corbeille.confirmer.annuler"),
+                        action: () => void supprimerDefinitivement(e.id),
+                      })
+                    }
                     icone={<Trash2 size={14} aria-hidden="true" />}
                   />
                 </div>
@@ -390,10 +400,10 @@ export const Dictees = () => {
             );
             void rafraichirAnnexes();
           }}
-          surErreur={setErreurAction}
         />
       )}
 
+      {dialogue}
       <Dialogue
         ouvert={confirmation === "tout"}
         titre={t("confirmer.toutTitre")}

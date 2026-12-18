@@ -5,6 +5,7 @@ import type {
   MeetingsAnswer,
   MeetingsState,
   ProjectDetail,
+  TrashedItem,
   UnnamedVoice,
 } from "@/bindings";
 import { sansAccent } from "@/ecrans/reunions/liste";
@@ -288,6 +289,35 @@ export const supprimer = (id: string) => {
   trouver(id);
   retirees.add(id);
   return null;
+};
+export const listerCorbeille = (): TrashedItem[] =>
+  projets
+    .filter((p) => retirees.has(p.id))
+    .map((p) => ({
+      file: `${p.id}.json`,
+      item: {
+        id: p.id,
+        title: p.title,
+        kind: "meeting",
+        created_at: p.created_at,
+        modified_at: p.modified_at,
+        started_at: p.meeting?.started_at ?? null,
+        duration_secs: p.duration_secs,
+        language: p.language,
+        tags: p.tags,
+        favorites: 0,
+        word_count: 0,
+        has_summary: p.summary !== null,
+        actions_left: 0,
+        source_name: null,
+      },
+    }));
+/** The id of the meeting put back, or undefined when it isn't ours. */
+export const restaurer = (file: string) => {
+  const p = projets.find((x) => `${x.id}.json` === file && retirees.has(x.id));
+  if (!p) return undefined;
+  retirees.delete(p.id);
+  return p.id;
 };
 
 const detailDe = (p: ProjectDetail): MeetingDetail => ({

@@ -4,7 +4,14 @@ import type { ModelInfo } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, BarreDouce, Bouton, Groupe, Roue } from "@/ui";
+import {
+  Bandeau,
+  BarreDouce,
+  Bouton,
+  Groupe,
+  Roue,
+  useConfirmation,
+} from "@/ui";
 import { formatOctets } from "./format";
 import { Ligne } from "./Ligne";
 
@@ -33,6 +40,7 @@ export const Modele = ({
   conseille: boolean;
 }) => {
   const { t, i18n } = useTranslation("modeles");
+  const { demander, dialogue } = useConfirmation();
   const models = useModelStore((s) => s.models);
   const downloadingModels = useModelStore((s) => s.downloadingModels);
   const verifyingModels = useModelStore((s) => s.verifyingModels);
@@ -90,7 +98,15 @@ export const Modele = ({
         <Bouton
           disabled={courant}
           title={courant ? t("transcription.supprimerUtilise") : undefined}
-          onClick={() => void store().deleteModel(info.id)}
+          onClick={() =>
+            demander({
+              titre: t("confirmer.titre", { nom: info.name }),
+              texte: t("confirmer.texte"),
+              libelle: t("transcription.supprimer"),
+              annuler: t("confirmer.annuler"),
+              action: () => void store().deleteModel(info.id),
+            })
+          }
         >
           {t("transcription.supprimer")}
         </Bouton>
@@ -104,13 +120,16 @@ export const Modele = ({
     );
   }
   return (
-    <Ligne
-      nom={systeme ? t("transcription.apple.nom") : info.name}
-      detail={detail}
-      bas={bas}
-    >
-      {actions}
-    </Ligne>
+    <>
+      {dialogue}
+      <Ligne
+        nom={systeme ? t("transcription.apple.nom") : info.name}
+        detail={detail}
+        bas={bas}
+      >
+        {actions}
+      </Ligne>
+    </>
   );
 };
 

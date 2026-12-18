@@ -3,10 +3,13 @@ import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { useOsType } from "@/hooks/useOsType";
 import {
+  CAPTURE_ATTRIBUTE,
   formatKeyCombination,
   getKeyName,
+  isBareKey,
   MODIFIERS,
   normalizeKey,
+  onCaptureLeft,
 } from "@/lib/utils/keyboard";
 import { Bouton, Touches } from "@/ui";
 import { appeler } from "./appel";
@@ -34,6 +37,8 @@ export const EnregistreurRaccourci = ({
   const [ecoute, setEcoute] = useState(false);
   const rappels = useRef({ onChange, onErreur });
   rappels.current = { onChange, onErreur };
+  const refus = useRef("");
+  refus.current = t("raccourci.sansModificateur");
 
   useEffect(() => {
     if (!ecoute) return;
@@ -56,12 +61,16 @@ export const EnregistreurRaccourci = ({
         e.shiftKey && "shift",
         e.metaKey && (os === "macos" ? "command" : "super"),
       ].filter((m): m is string => typeof m === "string");
-      rappels.current.onChange([...modificateurs, touche].join("+"));
       setEcoute(false);
+      const saisi = [...modificateurs, touche].join("+");
+      if (isBareKey(saisi)) return rappels.current.onErreur(refus.current);
+      rappels.current.onChange(saisi);
     };
     window.addEventListener("keydown", surTouche, true);
+    const quitter = onCaptureLeft(() => setEcoute(false));
     return () => {
       actif = false;
+      quitter();
       window.removeEventListener("keydown", surTouche, true);
       if (suspendu) {
         void appeler(commands.resumeAllBindings()).then((r) => {
@@ -78,6 +87,7 @@ export const EnregistreurRaccourci = ({
         aria-pressed={ecoute}
         onClick={() => setEcoute((e) => !e)}
         className="min-w-[96px]"
+        {...{ [CAPTURE_ATTRIBUTE]: ecoute ? "" : undefined }}
       >
         {ecoute ? (
           t("raccourci.ecoute")

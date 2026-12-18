@@ -281,6 +281,18 @@ pub enum LibraryError {
     Delete(#[source] io::Error),
     #[error("Transcription introuvable : {0}")]
     NotFound(Uuid),
+    #[error("Transcription non restaurée : {0}")]
+    Restore(#[source] io::Error),
+    #[error("Fichier absent de la corbeille")]
+    NotInTrash,
+}
+
+/// A project of the trash: the name of its file there, which is what
+/// `Library::restore` takes, and the project as it was deleted.
+#[derive(Debug, Clone)]
+pub struct Trashed {
+    pub file: String,
+    pub project: Project,
 }
 
 /// Order of `Library::filter`.
@@ -502,6 +514,59 @@ impl Library {
         self.projects.retain(|p| p.id != id);
         self.folded.remove(&id);
         Ok(target)
+    }
+
+    /// What the `corbeille` subfolder holds, most recently modified first.
+    /// A file that does not read as a project is left out: it stays there.
+    pub fn trashed(&self) -> Result<Vec<Trashed>, LibraryError> {
+        let entries = match fs::read_dir(self.dir.join(TRASH_DIR)) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => return Err(LibraryError::ReadDir(e)),
+        };
+        let mut found = Vec::new();
+        for entry in entries {
+            let path = entry.map_err(LibraryError::ReadDir)?.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("json") {
+                continue;
+            }
+            let Some(file) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            if let Ok(project) = read_project(&path) {
+                found.push(Trashed {
+                    file: file.to_string(),
+                    project,
+                });
+            }
+        }
+        found.sort_by_key(|t| std::cmp::Reverse(t.project.modified));
+        Ok(found)
+    }
+
+    /// Moves a file of the trash back into the library, under its project's
+    /// id. `file` is a name `trashed` gave, never a path. A project of the
+    /// same id already in the library is not replaced. Returns the id.
+    pub fn restore(&mut self, file: &str) -> Result<Uuid, LibraryError> {
+        let plain = Path::new(file)
+            .file_name()
+            .is_some_and(|name| name == std::ffi::OsStr::new(file));
+        let source = self.dir.join(TRASH_DIR).join(file);
+        if !plain || !file.ends_with(".json") || !source.is_file() {
+            return Err(LibraryError::NotInTrash);
+        }
+        let project = read_project(&source)
+            .map_err(|e| LibraryError::Restore(io::Error::new(io::ErrorKind::InvalidData, e)))?;
+        let target = self.file(project.id);
+        if self.get(project.id).is_some() || target.exists() {
+            return Err(LibraryError::Restore(io::ErrorKind::AlreadyExists.into()));
+        }
+        fs::rename(&source, &target).map_err(LibraryError::Restore)?;
+        let id = project.id;
+        self.folded.insert(id, folded_text(&project));
+        self.projects.push(project);
+        self.projects.sort_by_key(|p| std::cmp::Reverse(p.modified));
+        Ok(id)
     }
 
     /// Search without case or accents in the title, the name, the tags and
@@ -993,6 +1058,49 @@ mod tests {
         assert_ne!(first, second);
         assert!(first.exists() && second.exists());
         assert!(second.to_string_lossy().ends_with("-2.json"));
+    }
+
+    #[test]
+    fn a_trashed_project_comes_back_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut library = Library::open(dir.path()).unwrap();
+        let p = project("Point", date(20, 10));
+        library.save(p.clone()).unwrap();
+        library.delete(p.id).unwrap();
+        let trashed = library.trashed().unwrap();
+        assert_eq!(trashed.len(), 1);
+        assert_eq!(trashed[0].project.id, p.id);
+
+        assert_eq!(library.restore(&trashed[0].file).unwrap(), p.id);
+        assert!(library.get(p.id).is_some());
+        assert!(library.trashed().unwrap().is_empty());
+        // And it is on disk, not only in memory.
+        assert!(Library::open(dir.path()).unwrap().get(p.id).is_some());
+        assert!(matches!(
+            library.restore(&trashed[0].file),
+            Err(LibraryError::NotInTrash)
+        ));
+    }
+
+    #[test]
+    fn restoring_never_replaces_a_project_or_leaves_the_trash() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut library = Library::open(dir.path()).unwrap();
+        let p = project("Point", date(20, 10));
+        library.save(p.clone()).unwrap();
+        library.delete(p.id).unwrap();
+        library.save(p.clone()).unwrap();
+        let file = library.trashed().unwrap()[0].file.clone();
+        assert!(matches!(
+            library.restore(&file),
+            Err(LibraryError::Restore(_))
+        ));
+        assert_eq!(library.trashed().unwrap().len(), 1);
+        // A name is never a path out of the trash.
+        assert!(matches!(
+            library.restore(&format!("../{file}")),
+            Err(LibraryError::NotInTrash)
+        ));
     }
 
     #[test]

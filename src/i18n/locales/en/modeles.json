@@ -114,6 +114,13 @@
     "reconnaitreAide": "A voice renamed once keeps its name in later transcripts.",
     "connue": "Voice known to this computer",
     "oublier": "Forget",
-    "oublierNom": "Forget the voice of {{nom}}"
+    "oublierNom": "Forget the voice of {{nom}}",
+    "oublierTitre": "Forget {{nom}}'s voice?",
+    "oublierTexte": "Their voiceprint is erased. Klythi will no longer recognize this voice until you name it again in a meeting."
+  },
+  "confirmer": {
+    "titre": "Delete {{nom}}?",
+    "texte": "The file is erased from this computer. You will have to download it again to use it.",
+    "annuler": "Cancel"
   }
 }

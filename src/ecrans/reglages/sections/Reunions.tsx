@@ -188,6 +188,38 @@ export const Reunions = () => {
           />
         </Rangee>
       </Groupe>
+      {(reunion.always_record_apps.length > 0 ||
+        reunion.never_record_apps.length > 0) && (
+        <Groupe titre={t("reunions.apps.titre")} note={t("reunions.apps.note")}>
+          {(
+            [
+              ["always_record_apps", "toujours"],
+              ["never_record_apps", "jamais"],
+            ] as const
+          ).flatMap(([liste, choix]) =>
+            reunion[liste].map((app) => (
+              <Rangee
+                key={`${liste}:${app}`}
+                libelle={app}
+                aide={t(`reunions.apps.${choix}`)}
+              >
+                <Bouton
+                  aria-label={t("reunions.apps.retirerNom", { app })}
+                  onClick={() =>
+                    void modifier((s) => {
+                      s.meeting[liste] = s.meeting[liste].filter(
+                        (a) => a !== app,
+                      );
+                    })
+                  }
+                >
+                  {t("reunions.retirer")}
+                </Bouton>
+              </Rangee>
+            )),
+          )}
+        </Groupe>
+      )}
     </>
   );
 };

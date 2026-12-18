@@ -27,6 +27,7 @@ export { Roue, type RoueProps } from "./Roue";
 export { BarreDouce, type BarreDouceProps } from "./BarreDouce";
 export { Menu, type MenuProps, type ElementMenu } from "./Menu";
 export { Dialogue, type DialogueProps } from "./Dialogue";
+export { useConfirmation, type QuestionConfirmation } from "./Confirmation";
 export { Icone, type IconeProps } from "./icones/Icone";
 export { TRACES, SYMBOLES, type Symbole } from "./icones/traces";
 export { cx } from "./cx";

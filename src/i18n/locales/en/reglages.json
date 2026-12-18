@@ -70,6 +70,7 @@
   "raccourci": {
     "definir": "Set",
     "invite": "Type the shortcut…",
+    "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier (Ctrl, Alt, Shift, ⌘) or use a function key.",
     "aucun": "no shortcut",
     "saisie": "{{titre}}: listening, click to cancel",
     "modifier": "{{titre}}: {{raccourci}}, change",
@@ -243,6 +244,13 @@
     },
     "ancresMac": {
       "top": "Top, around the notch"
+    },
+    "apps": {
+      "titre": "Apps the pill remembers",
+      "note": "Your “Always” and “Never” answers to the offer to record. Once removed here, an app is offered again.",
+      "toujours": "Always recorded, without asking",
+      "jamais": "Never offered",
+      "retirerNom": "Remove {{app}}"
     }
   },
   "historique": {

@@ -940,6 +940,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::library::undo_project,
             api::library::set_project_tags,
             api::library::list_library_tags,
+            api::library::list_trashed_projects,
+            api::library::restore_project,
             api::library::reveal_project_source,
             api::files::queue_files,
             api::files::list_file_jobs,
@@ -1396,6 +1398,23 @@ pub fn run(cli_args: CliArgs) {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _res = window.hide();
+
+                // Without the notification area icon nothing brings the
+                // window back and nothing quits: closing it quits, as the
+                // setting says. A meeting being recorded keeps the app (and
+                // its pastille) until it is stopped.
+                #[cfg(not(target_os = "macos"))]
+                if window.label() == "main" {
+                    let app = window.app_handle();
+                    let tray_visible =
+                        get_settings(app).show_tray_icon && !app.state::<CliArgs>().no_tray;
+                    let recording = app
+                        .try_state::<Arc<meetings::MeetingManager>>()
+                        .is_some_and(|meetings| meetings.is_recording());
+                    if !tray_visible && !recording {
+                        app.exit(0);
+                    }
+                }
 
                 #[cfg(target_os = "macos")]
                 {

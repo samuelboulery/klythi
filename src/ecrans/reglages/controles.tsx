@@ -4,11 +4,15 @@ import { useShortcutCapture } from "@/hooks/useShortcutCapture";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import {
+  CAPTURE_ATTRIBUTE,
   getKeyName,
+  isBareKey,
   keycapLabel,
   MODIFIERS,
   normalizeKey,
+  onCaptureLeft,
 } from "@/lib/utils/keyboard";
+import { notify } from "@/stores/noticeStore";
 import { Bouton, ChampTexte, Touches } from "@/ui";
 
 /** "De 0 à 500 ms": the bounds, said in a row's help and under a refused entry. */
@@ -116,6 +120,7 @@ const BoutonRaccourci = ({
             })
       }
       className={ecoute ? "border-surface-contour" : undefined}
+      {...{ [CAPTURE_ATTRIBUTE]: ecoute ? "" : undefined }}
     >
       {ecoute ? (
         partiel ? (
@@ -146,6 +151,9 @@ export const RaccourciDictee = ({ titre }: { titre: string }) => {
     { escapeCancels: true },
   );
   const binding = getSetting("bindings")?.transcribe;
+  useEffect(() => {
+    if (capturing) return onCaptureLeft(cancel);
+  }, [capturing, cancel]);
   return (
     <>
       <BoutonRaccourci
@@ -192,6 +200,8 @@ export const RaccourciKlythi = ({
   const [partiel, setPartiel] = useState("");
   const rappel = useRef(onChange);
   rappel.current = onChange;
+  const refus = useRef("");
+  refus.current = t("raccourci.sansModificateur");
 
   useEffect(() => {
     if (!ecoute) return;
@@ -220,13 +230,20 @@ export const RaccourciKlythi = ({
         (a, b) => +!MODIFIERS.includes(a) - +!MODIFIERS.includes(b),
       );
       setEcoute(false);
-      rappel.current(tri.join("+"));
+      const saisi = tri.join("+");
+      if (isBareKey(saisi)) {
+        notify({ title: refus.current });
+        return;
+      }
+      rappel.current(saisi);
     };
     window.addEventListener("keydown", bas, true);
     window.addEventListener("keyup", haut, true);
+    const quitter = onCaptureLeft(() => setEcoute(false));
     return () => {
       window.removeEventListener("keydown", bas, true);
       window.removeEventListener("keyup", haut, true);
+      quitter();
     };
   }, [ecoute, os]);
 
