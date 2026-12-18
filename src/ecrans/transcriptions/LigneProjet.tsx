@@ -13,9 +13,7 @@ export const sousTitre = (p: LibraryItem, langue: string) => {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(p.modified_at));
-  return p.duration_secs != null
-    ? `${date} · ${duree(p.duration_secs)}`
-    : date;
+  return p.duration_secs != null ? `${date} · ${duree(p.duration_secs)}` : date;
 };
 
 export { motsDe };

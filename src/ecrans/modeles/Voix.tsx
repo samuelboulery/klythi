@@ -146,9 +146,7 @@ export const Voix = () => {
         ) : (
           <Ligne
             nom={t("voix.modeles")}
-            detail={
-              toutInstalle ? t("voix.telecharges", { taille }) : taille
-            }
+            detail={toutInstalle ? t("voix.telecharges", { taille }) : taille}
           >
             {toutInstalle ? (
               <Bouton
