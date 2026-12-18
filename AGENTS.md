@@ -18,8 +18,9 @@ branch is `main` (`murmur` before, GitHub redirects); the repository is
   dependencies and keep their names.
 - **pnpm only** (`pnpm install --frozen-lockfile`, `pnpm build`). Never npm,
   yarn or bun to install.
-- Nothing is ever pushed to `upstream` (Handy). Handy's self-update is off
-  (`FORK_UPDATES_DISABLED`).
+- Nothing is ever pushed to `upstream` (Handy). Self-update checks Klythi's
+  own releases on macOS only; Windows updates come from the Store
+  (`FORK_UPDATES_DISABLED` in `settings.rs`).
 - Never launch the app on the developer's Mac to try it: it grabs global
   shortcuts and the microphone. Windows builds and checks happen in the VM,
   see `scripts/vm/README.md`. Never record from a microphone in development.
@@ -67,7 +68,7 @@ Read before writing:
 
 ```bash
 # Interface (no Tauri, simulated backend, headless)
-pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations && pnpm check:fixtures
+pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations && pnpm check:fixtures && pnpm check:contrat
 pnpm test:unit && pnpm test:ui
 pnpm test:ui:references  # screen images, in Docker (scripts/references.sh)
 # klythi.app alone (also in lint and test:unit)
@@ -89,6 +90,9 @@ cd src-tauri && cargo clippy -- -D warnings && cargo fmt -- --check
   (one entry per command in `index.ts`); a missing one fails the tests by name,
   and `pnpm check:fixtures` fails on a new one. `scripts/fixtures-manquantes.txt`
   lists the older ones and may only shrink.
+- `docs/contrat.md` ends with every registered command, generated from
+  `lib.rs`: run `node scripts/check-contrat.mjs --ecrire` after adding or
+  removing one (`pnpm check:contrat` fails otherwise).
 - Rust is pinned by `rust-toolchain.toml`, the workflows' runners by name
   (`ubuntu-26.04`, `macos-26`, `windows-2025`): move them on purpose.
 - CI: `.github/workflows/verifier.yml` (core and interface, each push) and
@@ -126,8 +130,8 @@ cd src-tauri && cargo clippy -- -D warnings && cargo fmt -- --check
 | `--text-model-check [gguf]`              | starts the bundled text engine, asks one question, prints timings                                  |
 | `--platform-check`                       | prints what the platform seams answer, opens no device                                             |
 
-Remote control of a running instance (kept from Handy): `--toggle-transcription`,
-`--toggle-post-process`, `--cancel`, `--start-hidden`, `--no-tray`, `--debug`.
+Remote control of a running instance (kept from Handy): `--toggle-transcription`
+(or `SIGUSR2` on Unix), `--cancel`, `--start-hidden`, `--no-tray`, `--debug`.
 Debug page: `Ctrl+Shift+D` (`Cmd+Shift+D` on macOS).
 
 ## Error notices

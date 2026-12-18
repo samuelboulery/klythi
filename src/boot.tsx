@@ -16,9 +16,7 @@ import "./i18n";
 // Initialize model store (loads models and sets up event listeners)
 import { useModelStore } from "./stores/modelStore";
 import { useNoticeStore } from "./stores/noticeStore";
-import { useTranscriptionJobsStore } from "./stores/transcriptionJobsStore";
 void useModelStore.getState().initialize();
-void useTranscriptionJobsStore.getState().initialize();
 void useNoticeStore.getState().initialize();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

@@ -18,7 +18,9 @@ const src = join(racine, "src");
 const appelees = new Set();
 for (const f of fichiers(src)) {
   if (f.endsWith("bindings.ts") || f.includes("/dev/")) continue;
-  for (const m of readFileSync(f, "utf8").matchAll(/\bcommands\.(\w+)\(/g))
+  for (const m of readFileSync(f, "utf8").matchAll(
+    /\bcommands\s*\.\s*(\w+)\s*\(/g,
+  ))
     appelees.add(m[1]);
 }
 

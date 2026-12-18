@@ -26,11 +26,6 @@ changeOverlayStyleSetting
 changePasteDelayAfterMsSetting
 changePasteDelayMsSetting
 changePasteMethodSetting
-changePostProcessApiFormatSetting
-changePostProcessApiKeySetting
-changePostProcessBaseUrlSetting
-changePostProcessEnabledSetting
-changePostProcessModelSetting
 changeReliablePasteSetting
 changeSelectedLanguageSetting
 changeShowTrayIconSetting
@@ -47,7 +42,6 @@ changeVadBackendSetting
 changeVadEnabledSetting
 changeWordCorrectionThresholdSetting
 dismissNotice
-fetchPostProcessModels
 isLaptop
 openMicrophonePrivacySettings
 openRecordingsFolder
@@ -57,8 +51,6 @@ resetBinding
 runKeyboardDiagnostic
 setClamshellMicrophone
 setLogLevel
-setPostProcessProvider
-setPostProcessSelectedPrompt
 setSelectedChannel
 setSelectedMicrophone
 setSelectedOutputDevice

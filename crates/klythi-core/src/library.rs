@@ -357,18 +357,32 @@ impl Library {
     /// with the folder itself among `unreadable`, rather than an error:
     /// the app still starts, and says what it couldn't read.
     pub fn open_or_empty(dir: impl Into<PathBuf>) -> Self {
-        let dir = dir.into();
-        match Self::open(dir.clone()) {
-            Ok(library) => library,
-            Err(e) => Self {
-                dir,
-                projects: Vec::new(),
-                unreadable: vec![UnreadableFile {
-                    name: ".".to_string(),
-                    error: e.to_string(),
-                }],
-                folded: HashMap::new(),
-            },
+        let mut library = Self::unloaded(dir);
+        library.load();
+        library
+    }
+
+    /// The library of `dir`, not read yet: `load` reads it, off the
+    /// thread that has to answer quickly.
+    pub fn unloaded(dir: impl Into<PathBuf>) -> Self {
+        Self {
+            dir: dir.into(),
+            projects: Vec::new(),
+            unreadable: Vec::new(),
+            folded: HashMap::new(),
+        }
+    }
+
+    /// `reload`, with a folder that can't be listed among `unreadable`
+    /// rather than an error.
+    pub fn load(&mut self) {
+        if let Err(e) = self.reload() {
+            self.projects.clear();
+            self.folded.clear();
+            self.unreadable = vec![UnreadableFile {
+                name: ".".to_string(),
+                error: e.to_string(),
+            }];
         }
     }
 

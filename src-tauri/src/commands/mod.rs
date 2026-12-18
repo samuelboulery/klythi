@@ -1,26 +1,12 @@
 pub mod audio;
 pub mod history;
 pub mod models;
-pub mod transcription;
 
 use crate::settings::{
     get_settings, update_checks_forced_disabled, write_settings, AppSettings, LogLevel,
 };
-use crate::utils::cancel_current_operation;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
-
-#[tauri::command]
-#[specta::specta]
-pub fn cancel_operation(app: AppHandle) {
-    cancel_current_operation(&app);
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn is_portable() -> bool {
-    crate::portable::is_portable()
-}
 
 #[tauri::command]
 #[specta::specta]
@@ -30,48 +16,14 @@ pub fn is_update_checks_locked() -> bool {
 
 #[tauri::command]
 #[specta::specta]
-pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
-    let app_data_dir = crate::portable::app_data_dir(&app)
-        .map_err(|e| format!("Failed to get app data directory: {}", e))?;
-
-    Ok(app_data_dir.to_string_lossy().to_string())
-}
-
-#[tauri::command]
-#[specta::specta]
 pub fn get_app_settings(app: AppHandle) -> Result<AppSettings, String> {
-    Ok(for_interface(get_settings(&app)))
-}
-
-/// What a stored API key reads as in the interface: presence only.
-/// `change_post_process_api_key_setting` stays the one way to write a key,
-/// and the key field writes only when its text changed.
-pub(crate) const KEY_SET: &str = "********";
-
-/// klythi: the settings as the webview sees them, the API keys masked
-/// (contract, decision 4). A key never leaves the core.
-fn for_interface(mut settings: AppSettings) -> AppSettings {
-    for key in settings.post_process_api_keys.values_mut() {
-        if !key.is_empty() {
-            *key = KEY_SET.to_string();
-        }
-    }
-    settings
+    Ok(get_settings(&app))
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn get_default_settings() -> Result<AppSettings, String> {
     Ok(crate::settings::get_default_settings())
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn get_log_dir_path(app: AppHandle) -> Result<String, String> {
-    let log_dir = crate::portable::app_log_dir(&app)
-        .map_err(|e| format!("Failed to get log directory: {}", e))?;
-
-    Ok(log_dir.to_string_lossy().to_string())
 }
 
 #[specta::specta]
@@ -107,49 +59,6 @@ pub fn open_recordings_folder(app: AppHandle) -> Result<(), String> {
         .map_err(|e| format!("Failed to open recordings folder: {}", e))?;
 
     Ok(())
-}
-
-#[specta::specta]
-#[tauri::command]
-pub fn open_log_dir(app: AppHandle) -> Result<(), String> {
-    let log_dir = crate::portable::app_log_dir(&app)
-        .map_err(|e| format!("Failed to get log directory: {}", e))?;
-
-    let path = log_dir.to_string_lossy().as_ref().to_string();
-    app.opener()
-        .open_path(path, None::<String>)
-        .map_err(|e| format!("Failed to open log directory: {}", e))?;
-
-    Ok(())
-}
-
-#[specta::specta]
-#[tauri::command]
-pub fn open_app_data_dir(app: AppHandle) -> Result<(), String> {
-    let app_data_dir = crate::portable::app_data_dir(&app)
-        .map_err(|e| format!("Failed to get app data directory: {}", e))?;
-
-    let path = app_data_dir.to_string_lossy().as_ref().to_string();
-    app.opener()
-        .open_path(path, None::<String>)
-        .map_err(|e| format!("Failed to open app data directory: {}", e))?;
-
-    Ok(())
-}
-
-/// Check if Apple Intelligence is available on this device.
-/// Called by the frontend when the user selects Apple Intelligence provider.
-#[specta::specta]
-#[tauri::command]
-pub fn check_apple_intelligence_available() -> bool {
-    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-    {
-        crate::apple_intelligence::check_apple_intelligence_availability()
-    }
-    #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
-    {
-        false
-    }
 }
 
 /// Try to initialize Enigo (keyboard/mouse simulation).
@@ -210,37 +119,4 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
 
     log::info!("Shortcuts initialized successfully");
     Ok(())
-}
-
-/// Mark onboarding as finished; called when its last screen closes, so quitting
-/// midway resumes the flow.
-#[specta::specta]
-#[tauri::command]
-pub fn complete_onboarding(app: AppHandle) -> Result<(), String> {
-    let _write = crate::settings::write_lock();
-    let mut settings = crate::settings::get_settings(&app);
-    settings.onboarding_completed = true;
-    crate::settings::write_settings(&app, settings);
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_interface_learns_whether_a_key_is_there_never_the_key() {
-        let mut settings = crate::settings::get_default_settings();
-        settings
-            .post_process_api_keys
-            .insert("openai".into(), "test-secret-value".into());
-        settings
-            .post_process_api_keys
-            .insert("groq".into(), String::new());
-        let json = serde_json::to_string(&for_interface(settings)).unwrap();
-        assert!(!json.contains("test-secret-value"));
-        let sent: serde_json::Value = serde_json::from_str(&json).unwrap();
-        assert_eq!(sent["post_process_api_keys"]["openai"], KEY_SET);
-        assert_eq!(sent["post_process_api_keys"]["groq"], "");
-    }
 }

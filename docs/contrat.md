@@ -2,16 +2,16 @@
 
 Every command, type and event the screens need, in `src-tauri/src/api/`
 (one file per domain) and `src-tauri/src/klythi_settings.rs`, registered in
-`specta_builder()` (`lib.rs`) and exported to `src/bindings.ts`. Bodies are
-stubs that return `ApiError { code: "not_implemented" }`. The Rust doc comments
-are the reference; this page is the map.
+`specta_builder()` (`lib.rs`) and exported to `src/bindings.ts`. Every
+command is implemented; the Rust doc comments are the reference, this page is
+the map, and [Registered commands](#registered-commands) at the end lists all
+of them, generated from `lib.rs`.
 
-Rules for whoever fills a stub: keep the signature (add `AppHandle` or
-`State<...>` parameters freely, they do not reach the bindings; turning a
-command `async` does not change them either), return `ApiError`, and change
-this page and `bindings.ts` in the same commit as any change of shape. Remove
-the module's `#[allow(dead_code, unused_variables)]` in `api/mod.rs` once its
-last stub is filled.
+Rules for whoever changes a command: keep the signature where you can (add
+`AppHandle` or `State<...>` parameters freely, they do not reach the bindings;
+turning a command `async` does not change them either), return `ApiError`,
+and change this page and `bindings.ts` in the same commit as any change of
+shape. Then run `node scripts/check-contrat.mjs --ecrire`.
 
 ## Owners
 
@@ -145,7 +145,7 @@ Events:
   Handy's `model-state-changed`, `model-download-complete`, `model-deleted`,
   `models-updated` and the HUD.
 
-Kept from Handy: `cancel_operation` (Esc), `change_binding`,
+Kept from Handy: `change_binding`,
 `change_shortcut_activation_setting`, `update_text_replacements` (max 200,
 whole words, case and accents ignored, applied before the mode),
 `update_custom_words`, `change_overlay_position_setting`,
@@ -192,9 +192,9 @@ finished. A shortcut already taken (dictation, next mode, another mode,
 marker, notebook; `option` and `alt` are one) or that the keyboard backend
 cannot register is refused with `invalid_input`.
 
-To retire (modes replace them): `change_post_process_enabled_setting`,
-`add_post_process_prompt`, `update_post_process_prompt`,
-`delete_post_process_prompt`, `set_post_process_selected_prompt`.
+Handy's prompts and online post-processing are gone (audit C15): modes
+replace them, and the settings forget their providers and API keys at the
+first launch after the update.
 
 ## History (`history.rs`, D)
 
@@ -219,11 +219,8 @@ Handy's SQLite table (a migration of D).
 Event `DictationHistoryChanged`: `added { entry }`, `updated { entry }`,
 `purged { id }`, `reset`.
 
-Kept: `get_audio_file_path`, `retry_history_entry_transcription`,
-`cancel_history_entry_transcription` (+ `TranscriptionJob`),
-`update_history_limit` (default 200), `update_recording_retention_period`.
-To retire: `get_history_entries`, `delete_history_entry`,
-`toggle_history_entry_saved`, `HistoryUpdatePayload`, `transcribe_file`.
+Kept: `update_history_limit` (default 200),
+`update_recording_retention_period`.
 
 ## Recording, pastille, carnet, detection (`recording.rs`, R)
 
@@ -277,7 +274,6 @@ model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
 failed: the transcript is saved, `retry_meeting_job` asks for the summary
 again.
 `dismiss_meeting_job` drops the job and its recovery note, not its audio.
-To retire: `start_meeting_recording(title)`.
 
 Seams (`platform/`, not commands): `mic_users()`, `foreground_app()`,
 `running_apps()`, `process_name(pid)`, `style_window(window, style)`.
@@ -335,9 +331,6 @@ Events: `TextServerState` (`stopped`, `starting { model }`, `running { model }`,
 `status`: `downloading { downloaded_bytes, total_bytes }`, `verifying`,
 `done`, `cancelled`, `failed { message }`, at most 10 a second per model.
 Seam: `ask(app, instructions, text) -> string`, blocking, for D, P and L.
-To retire, no screen calls them any more: `set_post_process_provider`,
-`change_post_process_base_url_setting`, `change_post_process_model_setting`,
-`fetch_post_process_models`, `change_post_process_api_key_setting`.
 
 The speech recognition of macOS (SpeechAnalyzer on macOS 26,
 SFSpeechRecognizer on the device before) is a transcription model of Handy's
@@ -387,8 +380,8 @@ copied), `set_speaker { index, speaker }`, `rename_speaker { from, to }`
 `merge_into_sentences`, `clean`.
 
 Kept (`meetings::commands`, any project): `rename_meeting`, `delete_meeting`
-(to the library's `corbeille`), `list_meetings`, `set_meeting_action_done`.
-To retire: `get_meeting` and `MeetingDetail`. Seam for P:
+(to the library's `corbeille`), `list_meetings`, `set_meeting_action_done`
+and `rename_meeting_speaker`, which answer a `MeetingDetail`. Seam for P:
 `replace_segments(app, id, segments)`.
 
 ## Files (`files.rs`, L)
@@ -417,8 +410,6 @@ Speakers always prefix their segments, as on the Mac.
 | `export_project(id, format, path, options) -> string`        | writes to the picked path                                                                               | `not_found`, `invalid_input`, `io` | editor, auto export |
 | `export_project_beside(id, format, path, options) -> string` | "write next to the media": never replaces a file (`name-2.ext`, `name-3.ext`), returns the path written | `not_found`, `invalid_input`, `io` | editor              |
 | `export_file_name(id, format, with_words) -> string`         | save dialog default                                                                                     | `not_found`                        | editor              |
-
-To retire: `meeting_text`, `export_meeting`, `meeting_file_name`.
 
 ## Replacements file (`replacements.rs`, K1)
 
@@ -542,7 +533,6 @@ Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.
 Event `PastilleLayout { edge, notch_width: number | null }`: after the
 pastille is placed on another edge or screen.
-To retire: `show_main_window_command`.
 
 Panneau, as on the Mac: a left click on the tray icon opens it against the
 icon (under the menu bar item on macOS, by the clock on Windows; on Linux the
@@ -596,3 +586,224 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
   `ERR_PNPM_IGNORED_BUILDS` (esbuild); it wrote an untracked
   `pnpm-workspace.yaml` with `allowBuilds: esbuild: set this to true or false`
   in this worktree. Decide `esbuild: true` there, per the pnpm rule.
+
+## Registered commands
+
+<!-- commandes:debut -->
+
+206 commands, 198 called by the interface. Generated from
+`specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
+`pnpm check:contrat` fails in CI when this list is stale. A command no
+screen calls is kept on purpose (remote control, a window the tests do not
+open) or is to retire.
+
+| Module                 | Command                                      | Called by the interface |
+| ---------------------- | -------------------------------------------- | ----------------------- |
+| `api::aux_models`      | `cancel_aux_models_download`                 | yes                     |
+| `api::aux_models`      | `delete_aux_models`                          | yes                     |
+| `api::aux_models`      | `download_aux_models`                        | yes                     |
+| `api::aux_models`      | `list_aux_models`                            | yes                     |
+| `api::dictation`       | `get_engine_state`                           | yes                     |
+| `api::dictation`       | `get_hud_state`                              | yes                     |
+| `api::export`          | `export_file_name`                           | yes                     |
+| `api::export`          | `export_project`                             | yes                     |
+| `api::export`          | `export_project_beside`                      | yes                     |
+| `api::export`          | `export_project_text`                        | yes                     |
+| `api::files`           | `cancel_file_job`                            | yes                     |
+| `api::files`           | `dismiss_file_job`                           | yes                     |
+| `api::files`           | `list_file_jobs`                             | yes                     |
+| `api::files`           | `queue_files`                                | yes                     |
+| `api::history`         | `copy_dictation`                             | yes                     |
+| `api::history`         | `empty_dictation_trash`                      | yes                     |
+| `api::history`         | `export_dictations`                          | yes                     |
+| `api::history`         | `get_dictation`                              | no                      |
+| `api::history`         | `list_dictations`                            | yes                     |
+| `api::history`         | `purge_dictation`                            | yes                     |
+| `api::history`         | `reprocess_dictation`                        | yes                     |
+| `api::history`         | `restore_dictation`                          | yes                     |
+| `api::history`         | `set_dictation_text`                         | yes                     |
+| `api::history`         | `trash_all_dictations`                       | yes                     |
+| `api::history`         | `trash_dictations`                           | yes                     |
+| `api::library`         | `close_project`                              | yes                     |
+| `api::library`         | `edit_project`                               | yes                     |
+| `api::library`         | `list_library`                               | yes                     |
+| `api::library`         | `list_library_tags`                          | yes                     |
+| `api::library`         | `list_trashed_projects`                      | yes                     |
+| `api::library`         | `open_project`                               | yes                     |
+| `api::library`         | `restore_project`                            | yes                     |
+| `api::library`         | `reveal_project_source`                      | yes                     |
+| `api::library`         | `set_project_tags`                           | yes                     |
+| `api::library`         | `undo_project`                               | yes                     |
+| `api::modes`           | `create_mode`                                | yes                     |
+| `api::modes`           | `delete_mode`                                | yes                     |
+| `api::modes`           | `list_modes`                                 | yes                     |
+| `api::modes`           | `list_running_apps`                          | yes                     |
+| `api::modes`           | `next_mode`                                  | no                      |
+| `api::modes`           | `reorder_modes`                              | yes                     |
+| `api::modes`           | `set_active_mode`                            | yes                     |
+| `api::modes`           | `update_mode`                                | yes                     |
+| `api::packs`           | `download_pack`                              | yes                     |
+| `api::packs`           | `export_vocabulary_pack`                     | yes                     |
+| `api::packs`           | `import_pack`                                | yes                     |
+| `api::packs`           | `list_pack_catalogue`                        | yes                     |
+| `api::packs`           | `list_packs`                                 | yes                     |
+| `api::packs`           | `remove_pack`                                | yes                     |
+| `api::packs`           | `set_pack_active`                            | yes                     |
+| `api::permissions`     | `get_macos_permissions`                      | yes                     |
+| `api::permissions`     | `open_macos_privacy_settings`                | yes                     |
+| `api::permissions`     | `request_macos_permission`                   | yes                     |
+| `api::recording`       | `add_meeting_marker`                         | yes                     |
+| `api::recording`       | `add_meeting_note`                           | yes                     |
+| `api::recording`       | `answer_meeting_proposal`                    | yes                     |
+| `api::recording`       | `continue_meeting_recording`                 | yes                     |
+| `api::recording`       | `dismiss_pastille`                           | yes                     |
+| `api::recording`       | `get_meeting_notebook`                       | yes                     |
+| `api::recording`       | `get_pastille_state`                         | yes                     |
+| `api::recording`       | `pause_meeting_recording`                    | yes                     |
+| `api::recording`       | `process_meeting_job`                        | yes                     |
+| `api::recording`       | `resume_meeting_recording`                   | yes                     |
+| `api::recording`       | `set_pastille_collapsed`                     | no                      |
+| `api::recording`       | `start_meeting`                              | yes                     |
+| `api::replacements`    | `export_replacements`                        | yes                     |
+| `api::replacements`    | `import_replacements`                        | yes                     |
+| `api::settings`        | `get_klythi_settings`                        | yes                     |
+| `api::settings`        | `set_klythi_settings`                        | yes                     |
+| `api::text_model`      | `cancel_text_model_download`                 | yes                     |
+| `api::text_model`      | `delete_text_model`                          | yes                     |
+| `api::text_model`      | `download_text_model`                        | yes                     |
+| `api::text_model`      | `get_text_model_status`                      | yes                     |
+| `api::text_model`      | `list_local_text_models`                     | yes                     |
+| `api::text_model`      | `list_ollama_models`                         | yes                     |
+| `api::text_model`      | `start_text_server`                          | yes                     |
+| `api::text_model`      | `stop_text_server`                           | yes                     |
+| `api::text_model`      | `test_text_model`                            | yes                     |
+| `api::text_model`      | `text_engine_log`                            | yes                     |
+| `api::updates`         | `check_for_update`                           | yes                     |
+| `api::updates`         | `get_update_state`                           | yes                     |
+| `api::updates`         | `install_update`                             | yes                     |
+| `api::vocabulary`      | `add_vocabulary_term`                        | yes                     |
+| `api::vocabulary`      | `get_vocabulary`                             | yes                     |
+| `api::vocabulary`      | `get_vocabulary_status`                      | yes                     |
+| `api::vocabulary`      | `set_vocabulary`                             | yes                     |
+| `api::vocabulary`      | `try_vocabulary`                             | yes                     |
+| `api::voices`          | `ask_meeting`                                | yes                     |
+| `api::voices`          | `ask_meetings`                               | yes                     |
+| `api::voices`          | `forget_known_person`                        | yes                     |
+| `api::voices`          | `get_voices_status`                          | yes                     |
+| `api::voices`          | `list_known_people`                          | yes                     |
+| `api::voices`          | `list_summary_templates`                     | yes                     |
+| `api::voices`          | `list_unnamed_voices`                        | yes                     |
+| `api::voices`          | `rename_known_person`                        | no                      |
+| `api::voices`          | `separate_voices`                            | yes                     |
+| `api::voices`          | `title_meeting`                              | yes                     |
+| `api::windows`         | `close_window`                               | yes                     |
+| `api::windows`         | `get_pastille_layout`                        | yes                     |
+| `api::windows`         | `open_main_window`                           | yes                     |
+| `api::windows`         | `open_window`                                | yes                     |
+| `api::windows`         | `pastille_drag_ended`                        | yes                     |
+| `api::windows`         | `quit_app`                                   | yes                     |
+| `api::windows`         | `set_pastille_dragging`                      | yes                     |
+| `api::windows`         | `set_pastille_size`                          | yes                     |
+| `commands`             | `get_app_settings`                           | yes                     |
+| `commands`             | `get_default_settings`                       | yes                     |
+| `commands`             | `initialize_enigo`                           | yes                     |
+| `commands`             | `initialize_shortcuts`                       | yes                     |
+| `commands`             | `is_update_checks_locked`                    | yes                     |
+| `commands`             | `open_recordings_folder`                     | yes                     |
+| `commands`             | `set_log_level`                              | yes                     |
+| `commands::audio`      | `change_airpods_mode_setting`                | yes                     |
+| `commands::audio`      | `check_custom_sounds`                        | yes                     |
+| `commands::audio`      | `get_available_microphones`                  | yes                     |
+| `commands::audio`      | `get_available_output_devices`               | yes                     |
+| `commands::audio`      | `get_windows_microphone_permission_status`   | yes                     |
+| `commands::audio`      | `open_microphone_privacy_settings`           | yes                     |
+| `commands::audio`      | `play_test_sound`                            | yes                     |
+| `commands::audio`      | `set_clamshell_microphone`                   | yes                     |
+| `commands::audio`      | `set_selected_channel`                       | yes                     |
+| `commands::audio`      | `set_selected_microphone`                    | yes                     |
+| `commands::audio`      | `set_selected_output_device`                 | yes                     |
+| `commands::audio`      | `update_microphone_mode`                     | yes                     |
+| `commands::history`    | `update_history_limit`                       | yes                     |
+| `commands::history`    | `update_recording_retention_period`          | yes                     |
+| `commands::models`     | `cancel_download`                            | yes                     |
+| `commands::models`     | `delete_model`                               | yes                     |
+| `commands::models`     | `download_model`                             | yes                     |
+| `commands::models`     | `get_available_models`                       | yes                     |
+| `commands::models`     | `get_current_model`                          | yes                     |
+| `commands::models`     | `rescan_local_models`                        | yes                     |
+| `commands::models`     | `set_active_model`                           | yes                     |
+| `helpers::clamshell`   | `is_laptop`                                  | yes                     |
+| `lib`                  | `trigger_update_check`                       | no                      |
+| `meetings::commands`   | `change_meeting_notes_dir_setting`           | yes                     |
+| `meetings::commands`   | `change_meeting_template_setting`            | yes                     |
+| `meetings::commands`   | `delete_meeting`                             | yes                     |
+| `meetings::commands`   | `dismiss_meeting_job`                        | yes                     |
+| `meetings::commands`   | `get_meetings_state`                         | yes                     |
+| `meetings::commands`   | `list_meetings`                              | yes                     |
+| `meetings::commands`   | `open_meeting_recordings_folder`             | yes                     |
+| `meetings::commands`   | `rename_meeting`                             | yes                     |
+| `meetings::commands`   | `rename_meeting_speaker`                     | yes                     |
+| `meetings::commands`   | `retry_meeting_job`                          | yes                     |
+| `meetings::commands`   | `set_meeting_action_done`                    | yes                     |
+| `meetings::commands`   | `stop_meeting_recording`                     | yes                     |
+| `meetings::commands`   | `summarize_meeting`                          | yes                     |
+| `notices`              | `dismiss_notice`                             | yes                     |
+| `notices`              | `get_active_notices`                         | yes                     |
+| `secure_input`         | `get_secure_input_status`                    | yes                     |
+| `secure_input`         | `run_keyboard_diagnostic`                    | yes                     |
+| `shortcut`             | `change_app_language_setting`                | yes                     |
+| `shortcut`             | `change_append_trailing_space_setting`       | yes                     |
+| `shortcut`             | `change_audio_feedback_setting`              | yes                     |
+| `shortcut`             | `change_audio_feedback_volume_setting`       | yes                     |
+| `shortcut`             | `change_auto_submit_key_setting`             | yes                     |
+| `shortcut`             | `change_auto_submit_setting`                 | yes                     |
+| `shortcut`             | `change_autostart_setting`                   | yes                     |
+| `shortcut`             | `change_binding`                             | yes                     |
+| `shortcut`             | `change_chinese_script_setting`              | yes                     |
+| `shortcut`             | `change_clipboard_handling_setting`          | yes                     |
+| `shortcut`             | `change_debug_mode_setting`                  | yes                     |
+| `shortcut`             | `change_experimental_enabled_setting`        | yes                     |
+| `shortcut`             | `change_extra_recording_buffer_setting`      | yes                     |
+| `shortcut`             | `change_filler_word_removal_enabled_setting` | yes                     |
+| `shortcut`             | `change_hold_threshold_ms_setting`           | yes                     |
+| `shortcut`             | `change_keyboard_implementation_setting`     | no                      |
+| `shortcut`             | `change_language_detection_setting`          | yes                     |
+| `shortcut`             | `change_language_detection_window_setting`   | yes                     |
+| `shortcut`             | `change_lazy_stream_close_setting`           | yes                     |
+| `shortcut`             | `change_long_form_chunking_setting`          | yes                     |
+| `shortcut`             | `change_mute_while_recording_setting`        | yes                     |
+| `shortcut`             | `change_overlay_position_setting`            | yes                     |
+| `shortcut`             | `change_overlay_style_setting`               | yes                     |
+| `shortcut`             | `change_paste_delay_after_ms_setting`        | yes                     |
+| `shortcut`             | `change_paste_delay_ms_setting`              | yes                     |
+| `shortcut`             | `change_paste_method_setting`                | yes                     |
+| `shortcut`             | `change_reliable_paste_setting`              | yes                     |
+| `shortcut`             | `change_selected_language_setting`           | yes                     |
+| `shortcut`             | `change_shortcut_activation_setting`         | yes                     |
+| `shortcut`             | `change_show_tray_icon_setting`              | yes                     |
+| `shortcut`             | `change_show_whats_new_on_update_setting`    | yes                     |
+| `shortcut`             | `change_sound_theme_setting`                 | yes                     |
+| `shortcut`             | `change_spoken_languages_setting`            | yes                     |
+| `shortcut`             | `change_start_hidden_setting`                | yes                     |
+| `shortcut`             | `change_theme_setting`                       | yes                     |
+| `shortcut`             | `change_transcribe_accelerator_setting`      | yes                     |
+| `shortcut`             | `change_transcribe_gpu_device`               | yes                     |
+| `shortcut`             | `change_translate_to_english_setting`        | yes                     |
+| `shortcut`             | `change_typing_tool_setting`                 | yes                     |
+| `shortcut`             | `change_update_checks_setting`               | yes                     |
+| `shortcut`             | `change_vad_backend_setting`                 | yes                     |
+| `shortcut`             | `change_vad_enabled_setting`                 | yes                     |
+| `shortcut`             | `change_whats_new_last_seen_version_setting` | yes                     |
+| `shortcut`             | `change_word_correction_threshold_setting`   | yes                     |
+| `shortcut`             | `get_available_accelerators`                 | yes                     |
+| `shortcut`             | `get_available_typing_tools`                 | no                      |
+| `shortcut`             | `get_keyboard_implementation`                | no                      |
+| `shortcut`             | `reset_binding`                              | yes                     |
+| `shortcut`             | `resume_all_bindings`                        | yes                     |
+| `shortcut`             | `suspend_all_bindings`                       | yes                     |
+| `shortcut`             | `update_custom_words`                        | yes                     |
+| `shortcut`             | `update_text_replacements`                   | yes                     |
+| `shortcut::handy_keys` | `start_handy_keys_recording`                 | yes                     |
+| `shortcut::handy_keys` | `stop_handy_keys_recording`                  | yes                     |
+
+<!-- commandes:fin -->

@@ -818,10 +818,6 @@ impl TranscriptionManager {
         self.file_job_active.store(active, Ordering::Release);
     }
 
-    pub fn set_job_active(&self, active: bool) {
-        self.job_active.store(active, Ordering::Release);
-    }
-
     /// Refuses a model switch, unload or delete while a file job holds the
     /// model.
     pub fn ensure_model_unlocked(&self) -> std::result::Result<(), String> {

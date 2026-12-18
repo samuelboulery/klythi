@@ -7,9 +7,6 @@
 //! styled by `platform::style_window`: no taskbar button, never takes focus
 //! (but the carnet, which takes typing), hidden from screen capture as on the
 //! Mac (`sharingType = .none`).
-//!
-//! Already there and kept: `show_main_window_command`, to retire once the
-//! screens use `open_main_window`.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -30,8 +27,7 @@ use crate::meetings::MeetingManager;
 use crate::platform::{self, WindowStyle};
 
 pub const MAIN_LABEL: &str = "main";
-/// Handy's overlay, kept as the dictation HUD (workstream D).
-#[allow(dead_code)]
+/// Handy's overlay, kept as the dictation HUD.
 pub const HUD_LABEL: &str = "recording_overlay";
 pub const PASTILLE_LABEL: &str = "pastille";
 pub const CARNET_LABEL: &str = "carnet";

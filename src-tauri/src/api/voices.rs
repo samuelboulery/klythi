@@ -17,7 +17,7 @@
 //! actions, title) runs in the `meetings` queue and reports through the
 //! `MeetingsState` event; the voices step is `MeetingStep::SeparatingVoices`.
 //!
-//! Numbered voices are named `SPEAKER_PREFIX n` ("Intervenant 1"), the most
+//! Numbered voices are named `klythi_core::actions::SPEAKER_PREFIX n` ("Intervenant 1"), the most
 //! talkative first, as on the Mac. A meeting's voices are separated on its
 //! own after the stop; a transcribed file's only on request
 //! (`separate_voices`, "Distinguer les voix"). Learning happens on every save
@@ -43,14 +43,6 @@ use crate::settings::get_settings;
 /// Name of the helper binary that separates voices and computes voiceprints,
 /// shipped next to the app's executable.
 pub const VOICE_TOOL: &str = "klythi-voix";
-/// Prefix of a voice that is not named yet (`klythi_core::actions`).
-/// Contract constants, for the readers of this file: the code reads the
-/// core's.
-#[allow(dead_code)]
-pub const SPEAKER_PREFIX: &str = klythi_core::actions::SPEAKER_PREFIX;
-/// Voiceprints kept per person, the latest.
-#[allow(dead_code)]
-pub const VOICEPRINTS_PER_PERSON: usize = klythi_core::voiceprints::PER_PERSON;
 /// Longest `MeetingSettings::summary_instructions` (template `perso`).
 pub const SUMMARY_INSTRUCTIONS_CHARS: usize = 1_000;
 
@@ -82,7 +74,7 @@ pub struct UnnamedVoice {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct KnownPerson {
     pub name: String,
-    /// Voiceprints kept, 1 to `VOICEPRINTS_PER_PERSON`.
+    /// Voiceprints kept, 1 to `klythi_core::voiceprints::PER_PERSON`.
     pub samples: u32,
     /// RFC 3339, UTC: when the voice was last learned.
     pub last_heard: String,

@@ -53,23 +53,6 @@ export const settings: AppSettings = {
   paste_method: "ctrl_v",
   clipboard_handling: "dont_modify",
   auto_submit: false,
-  post_process_enabled: false,
-  post_process_provider_id: "openai",
-  post_process_providers: [
-    {
-      id: "openai",
-      label: "OpenAI",
-      base_url: "https://api.openai.com/v1",
-    },
-    {
-      id: "custom",
-      label: "Personnalisé",
-      base_url: "http://localhost:8080/v1",
-      allow_base_url_edit: true,
-    },
-  ],
-  post_process_prompts: [],
-  post_process_selected_prompt_id: null,
   mute_while_recording: false,
   append_trailing_space: true,
   experimental_enabled: false,

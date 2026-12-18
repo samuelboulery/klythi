@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use chrono::{SubsecRound, Utc};
-use klythi_core::export::{self, ExportOptions, Format};
 use klythi_core::library::Sort;
 use klythi_core::summary::Template;
 use klythi_core::{actions, MeetingInfo, Project, Segment};
@@ -182,20 +181,6 @@ pub fn get_meetings_state(meetings: Meetings<'_>) -> MeetingsState {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn start_meeting_recording(
-    meetings: Meetings<'_>,
-    title: Option<String>,
-) -> Result<(), String> {
-    let meetings = Arc::clone(&meetings);
-    // Opening the devices can take seconds.
-    tauri::async_runtime::spawn_blocking(move || meetings.start(title.unwrap_or_default()))
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| format!("{e:#}"))
-}
-
-#[tauri::command]
-#[specta::specta]
 pub async fn stop_meeting_recording(meetings: Meetings<'_>) -> Result<(), String> {
     let meetings = Arc::clone(&meetings);
     tauri::async_runtime::spawn_blocking(move || meetings.stop())
@@ -230,17 +215,6 @@ pub fn list_meetings(meetings: Meetings<'_>, query: String) -> Vec<MeetingListIt
             }
         })
         .collect()
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn get_meeting(meetings: Meetings<'_>, id: String) -> Result<MeetingDetail, String> {
-    let id = parse_id(&id)?;
-    meetings
-        .library()
-        .get(id)
-        .map(detail)
-        .ok_or_else(|| "This meeting is no longer in the library".to_string())
 }
 
 #[tauri::command]
@@ -362,79 +336,6 @@ pub fn dismiss_meeting_job(meetings: Meetings<'_>, id: String) {
     meetings.dismiss(&id);
 }
 
-/// The meeting as text in `format`: `md` is the whole report (summary,
-/// notes, transcript); `txt`, `srt`, `vtt`, `csv`, `html` are the transcript
-/// with its voices.
-fn exported(project: &Project, format: &str) -> Result<String, String> {
-    let transcript = |format: Format, timestamps: bool| {
-        let options = ExportOptions {
-            timestamps,
-            ..ExportOptions::default()
-        };
-        export::text(&export::with_speakers(&project.segments), format, &options)
-    };
-    Ok(match format {
-        "md" => export::meeting_markdown(
-            project,
-            &project.title,
-            &meeting_of(project),
-            &chrono::Local,
-        ),
-        "txt" => transcript(Format::Txt, true),
-        "srt" => transcript(Format::Srt, false),
-        "vtt" => transcript(Format::Vtt, false),
-        "csv" => transcript(Format::Csv, false),
-        "html" => transcript(Format::Html, false),
-        other => return Err(format!("Unknown export format: {other}")),
-    })
-}
-
-/// The meeting's text in `format`, for the clipboard.
-#[tauri::command]
-#[specta::specta]
-pub fn meeting_text(meetings: Meetings<'_>, id: String, format: String) -> Result<String, String> {
-    let id = parse_id(&id)?;
-    let library = meetings.library();
-    let project = library
-        .get(id)
-        .ok_or("This meeting is no longer in the library")?;
-    exported(project, &format)
-}
-
-/// Writes the meeting to `path`, which the user picked in a save dialog.
-#[tauri::command]
-#[specta::specta]
-pub fn export_meeting(
-    meetings: Meetings<'_>,
-    id: String,
-    format: String,
-    path: String,
-) -> Result<(), String> {
-    let id = parse_id(&id)?;
-    let text = {
-        let library = meetings.library();
-        let project = library
-            .get(id)
-            .ok_or("This meeting is no longer in the library")?;
-        exported(project, &format)?
-    };
-    std::fs::write(&path, text).map_err(|e| format!("Failed to write {path}: {e}"))
-}
-
-/// A file name for the meeting's export, without its extension.
-#[tauri::command]
-#[specta::specta]
-pub fn meeting_file_name(meetings: Meetings<'_>, id: String) -> Result<String, String> {
-    let id = parse_id(&id)?;
-    let library = meetings.library();
-    let project = library
-        .get(id)
-        .ok_or("This meeting is no longer in the library")?;
-    let name =
-        export::markdown_file_name(&project.title, meeting_of(project).start, &chrono::Local);
-    Ok(name.trim_end_matches(".md").to_string())
-}
-
 /// Shows the folder the meetings' audio is recorded in.
 #[tauri::command]
 #[specta::specta]
@@ -475,16 +376,6 @@ pub fn change_meeting_notes_dir_setting(app: AppHandle, dir: Option<String>) -> 
     let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.meeting_notes_dir = dir;
-    settings::write_settings(&app, settings);
-    Ok(())
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn change_meeting_auto_summary_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let _write = settings::write_lock();
-    let mut settings = settings::get_settings(&app);
-    settings.meeting_auto_summary = enabled;
     settings::write_settings(&app, settings);
     Ok(())
 }

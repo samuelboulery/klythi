@@ -13,6 +13,51 @@ async changeBinding(id: string, binding: string) : Promise<Result<BindingRespons
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Return which accelerators and GPU devices are available for this build.
+ * 
+ * First-call cost is dominated by enumerating GPU devices through the
+ * transcribe.cpp Metal/Vulkan backend, which loads dynamic libraries and
+ * probes hardware. Run it on the blocking pool so the webview thread
+ * stays responsive — see also the startup pre-warm in `lib.rs`.
+ */
+async getAvailableAccelerators() : Promise<AvailableAccelerators> {
+    return await TAURI_INVOKE("get_available_accelerators");
+},
+async getAvailableTypingTools() : Promise<string[]> {
+    return await TAURI_INVOKE("get_available_typing_tools");
+},
+/**
+ * Change the keyboard implementation with runtime switching.
+ * This will unregister all shortcuts from the old implementation,
+ * validate shortcuts for the new implementation (resetting invalid ones to defaults),
+ * and register them with the new implementation.
+ */
+async changeKeyboardImplementationSetting(implementation: string) : Promise<Result<ImplementationChangeResult, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_keyboard_implementation_setting", { implementation }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Get the current keyboard implementation
+ */
+async getKeyboardImplementation() : Promise<string> {
+    return await TAURI_INVOKE("get_keyboard_implementation");
+},
+/**
+ * Start key recording mode
+ */
+async startHandyKeysRecording(bindingId: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_handy_keys_recording", { bindingId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async resetBinding(id: string) : Promise<Result<BindingResponse, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("reset_binding", { id }) };
@@ -197,9 +242,6 @@ async changePasteMethodSetting(method: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async getAvailableTypingTools() : Promise<string[]> {
-    return await TAURI_INVOKE("get_available_typing_tools");
-},
 async changeTypingToolSetting(tool: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_typing_tool_setting", { tool }) };
@@ -232,97 +274,9 @@ async changeAutoSubmitKeySetting(key: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async changePostProcessEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_post_process_enabled_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async changeExperimentalEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_experimental_enabled_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async changePostProcessBaseUrlSetting(providerId: string, baseUrl: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_post_process_base_url_setting", { providerId, baseUrl }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async changePostProcessApiFormatSetting(providerId: string, apiFormat: PostProcessApiFormat) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_post_process_api_format_setting", { providerId, apiFormat }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async changePostProcessApiKeySetting(providerId: string, apiKey: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_post_process_api_key_setting", { providerId, apiKey }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async changePostProcessModelSetting(providerId: string, model: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_post_process_model_setting", { providerId, model }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async setPostProcessProvider(providerId: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("set_post_process_provider", { providerId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async fetchPostProcessModels(providerId: string) : Promise<Result<string[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("fetch_post_process_models", { providerId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async addPostProcessPrompt(name: string, prompt: string) : Promise<Result<LLMPrompt, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("add_post_process_prompt", { name, prompt }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async updatePostProcessPrompt(id: string, name: string, prompt: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("update_post_process_prompt", { id, name, prompt }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async deletePostProcessPrompt(id: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("delete_post_process_prompt", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async setPostProcessSelectedPrompt(id: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("set_post_process_selected_prompt", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -351,14 +305,6 @@ async updateTextReplacements(replacements: TextReplacement[]) : Promise<Result<n
 async getMeetingsState() : Promise<MeetingsState> {
     return await TAURI_INVOKE("get_meetings_state");
 },
-async startMeetingRecording(title: string | null) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("start_meeting_recording", { title }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async stopMeetingRecording() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("stop_meeting_recording") };
@@ -373,14 +319,6 @@ async stopMeetingRecording() : Promise<Result<null, string>> {
  */
 async listMeetings(query: string) : Promise<MeetingListItem[]> {
     return await TAURI_INVOKE("list_meetings", { query });
-},
-async getMeeting(id: string) : Promise<Result<MeetingDetail, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_meeting", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
 },
 async renameMeeting(id: string, title: string) : Promise<Result<null, string>> {
     try {
@@ -445,39 +383,6 @@ async dismissMeetingJob(id: string) : Promise<void> {
     await TAURI_INVOKE("dismiss_meeting_job", { id });
 },
 /**
- * The meeting's text in `format`, for the clipboard.
- */
-async meetingText(id: string, format: string) : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("meeting_text", { id, format }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Writes the meeting to `path`, which the user picked in a save dialog.
- */
-async exportMeeting(id: string, format: string, path: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("export_meeting", { id, format, path }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * A file name for the meeting's export, without its extension.
- */
-async meetingFileName(id: string) : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("meeting_file_name", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
  * Shows the folder the meetings' audio is recorded in.
  */
 async openMeetingRecordingsFolder() : Promise<Result<null, string>> {
@@ -499,14 +404,6 @@ async changeMeetingTemplateSetting(template: string) : Promise<Result<null, stri
 async changeMeetingNotesDirSetting(dir: string | null) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_meeting_notes_dir_setting", { dir }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async changeMeetingAutoSummarySetting(enabled: boolean) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_meeting_auto_summary_setting", { enabled }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -631,26 +528,6 @@ async changeWhatsNewLastSeenVersionSetting(version: string) : Promise<Result<nul
     else return { status: "error", error: e  as any };
 }
 },
-/**
- * Change the keyboard implementation with runtime switching.
- * This will unregister all shortcuts from the old implementation,
- * validate shortcuts for the new implementation (resetting invalid ones to defaults),
- * and register them with the new implementation.
- */
-async changeKeyboardImplementationSetting(implementation: string) : Promise<Result<ImplementationChangeResult, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_keyboard_implementation_setting", { implementation }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Get the current keyboard implementation
- */
-async getKeyboardImplementation() : Promise<string> {
-    return await TAURI_INVOKE("get_keyboard_implementation");
-},
 async changeShowTrayIconSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_show_tray_icon_setting", { enabled }) };
@@ -670,28 +547,6 @@ async changeTranscribeAcceleratorSetting(accelerator: TranscribeAcceleratorSetti
 async changeTranscribeGpuDevice(device: string | null) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_transcribe_gpu_device", { device }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Return which accelerators and GPU devices are available for this build.
- * 
- * First-call cost is dominated by enumerating GPU devices through the
- * transcribe.cpp Metal/Vulkan backend, which loads dynamic libraries and
- * probes hardware. Run it on the blocking pool so the webview thread
- * stays responsive — see also the startup pre-warm in `lib.rs`.
- */
-async getAvailableAccelerators() : Promise<AvailableAccelerators> {
-    return await TAURI_INVOKE("get_available_accelerators");
-},
-/**
- * Start key recording mode
- */
-async startHandyKeysRecording(bindingId: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("start_handy_keys_recording", { bindingId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -727,30 +582,8 @@ async triggerUpdateCheck() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async showMainWindowCommand() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("show_main_window_command") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async cancelOperation() : Promise<void> {
-    await TAURI_INVOKE("cancel_operation");
-},
-async isPortable() : Promise<boolean> {
-    return await TAURI_INVOKE("is_portable");
-},
 async isUpdateChecksLocked() : Promise<boolean> {
     return await TAURI_INVOKE("is_update_checks_locked");
-},
-async getAppDirPath() : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_app_dir_path") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
 },
 async getAppSettings() : Promise<Result<AppSettings, string>> {
     try {
@@ -763,14 +596,6 @@ async getAppSettings() : Promise<Result<AppSettings, string>> {
 async getDefaultSettings() : Promise<Result<AppSettings, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_default_settings") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getLogDirPath() : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_log_dir_path") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -791,29 +616,6 @@ async openRecordingsFolder() : Promise<Result<null, string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
-},
-async openLogDir() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("open_log_dir") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async openAppDataDir() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("open_app_data_dir") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Check if Apple Intelligence is available on this device.
- * Called by the frontend when the user selects Apple Intelligence provider.
- */
-async checkAppleIntelligenceAvailable() : Promise<boolean> {
-    return await TAURI_INVOKE("check_apple_intelligence_available");
 },
 /**
  * Try to initialize Enigo (keyboard/mouse simulation).
@@ -840,29 +642,9 @@ async initializeShortcuts() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-/**
- * Mark onboarding as finished; called when its last screen closes, so quitting
- * midway resumes the flow.
- */
-async completeOnboarding() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("complete_onboarding") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async getAvailableModels() : Promise<Result<ModelInfo[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_available_models") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getModelInfo(modelId: string) : Promise<Result<ModelInfo | null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_model_info", { modelId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -876,39 +658,9 @@ async downloadModel(modelId: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-/**
- * Download the language detector on its own. Progress, completion,
- * cancellation and failure use the model download events under
- * `LANGUAGE_DETECTOR_ID`.
- */
-async downloadLanguageDetector() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("download_language_detector") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Whether the language detector is on disk.
- */
-async isLanguageDetectorDownloaded() : Promise<boolean> {
-    return await TAURI_INVOKE("is_language_detector_downloaded");
-},
 async deleteModel(modelId: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_model", { modelId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getRetiredModels() : Promise<RetiredModel[]> {
-    return await TAURI_INVOKE("get_retired_models");
-},
-async deleteRetiredModel(modelId: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("delete_retired_model", { modelId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -938,22 +690,6 @@ async getCurrentModel() : Promise<Result<string, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async getTranscriptionModelStatus() : Promise<Result<string | null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_transcription_model_status") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async isModelLoading() : Promise<Result<boolean, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("is_model_loading") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 /**
  * Re-scan local sources (custom models dir + shared HF cache) for models added
  * since launch
@@ -969,14 +705,6 @@ async rescanLocalModels() : Promise<Result<null, string>> {
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getMicrophoneMode() : Promise<Result<boolean, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_microphone_mode") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1009,14 +737,6 @@ async setSelectedMicrophone(deviceName: string) : Promise<Result<null, string>> 
     else return { status: "error", error: e  as any };
 }
 },
-async getSelectedMicrophone() : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_selected_microphone") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async getAvailableOutputDevices() : Promise<Result<AudioDevice[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_available_output_devices") };
@@ -1028,14 +748,6 @@ async getAvailableOutputDevices() : Promise<Result<AudioDevice[], string>> {
 async setSelectedOutputDevice(deviceName: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_selected_output_device", { deviceName }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getSelectedOutputDevice() : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_selected_output_device") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1055,25 +767,6 @@ async setClamshellMicrophone(deviceName: string) : Promise<Result<null, string>>
     else return { status: "error", error: e  as any };
 }
 },
-async getClamshellMicrophone() : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_clamshell_microphone") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async isRecording() : Promise<boolean> {
-    return await TAURI_INVOKE("is_recording");
-},
-async getMicrophoneChannels(deviceName: string) : Promise<Result<number, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_microphone_channels", { deviceName }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async setSelectedChannel(channel: number | null) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_selected_channel", { channel }) };
@@ -1085,90 +778,6 @@ async setSelectedChannel(channel: number | null) : Promise<Result<null, string>>
 async changeAirpodsModeSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_airpods_mode_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async setModelUnloadTimeout(timeout: ModelUnloadTimeout) : Promise<void> {
-    await TAURI_INVOKE("set_model_unload_timeout", { timeout });
-},
-async getModelLoadStatus() : Promise<Result<ModelLoadStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_model_load_status") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * The language transcription on `model_id` will use, for the picker.
- */
-async getLanguageStatus(modelId: string) : Promise<LanguageStatus> {
-    return await TAURI_INVOKE("get_language_status", { modelId });
-},
-async unloadModelManually() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("unload_model_manually") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getHistoryEntries(cursor: number | null, limit: number | null) : Promise<Result<PaginatedHistory, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_history_entries", { cursor, limit }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async toggleHistoryEntrySaved(id: number) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("toggle_history_entry_saved", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getAudioFilePath(fileName: string) : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("get_audio_file_path", { fileName }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async deleteHistoryEntry(id: number) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("delete_history_entry", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Queues the entry to be transcribed again with the current model. Its
- * progress and outcome arrive as `TranscriptionJob` events.
- */
-async retryHistoryEntryTranscription(id: number) : Promise<void> {
-    await TAURI_INVOKE("retry_history_entry_transcription", { id });
-},
-/**
- * Stops the entry's background transcription: a queued one is dropped, a
- * running one stops after the chunk it is on. The entry keeps the text it
- * had before.
- */
-async cancelHistoryEntryTranscription(id: number) : Promise<void> {
-    await TAURI_INVOKE("cancel_history_entry_transcription", { id });
-},
-/**
- * Adds an audio or video file to History and queues its transcription.
- * Fails without adding anything if the file has no audio klythi can read.
- */
-async transcribeFile(path: string) : Promise<Result<HistoryEntry, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("transcribe_file", { path }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1212,12 +821,6 @@ async getActiveNotices() : Promise<Notice[]> {
  */
 async dismissNotice(source: NoticeSource, code: NoticeCode) : Promise<void> {
     await TAURI_INVOKE("dismiss_notice", { source, code });
-},
-/**
- * Hides the overlay notice; it stays active in the tray and footer.
- */
-async dismissOverlayNotice() : Promise<void> {
-    await TAURI_INVOKE("dismiss_overlay_notice");
 },
 async getKlythiSettings() : Promise<Result<KlythiSettings, ApiError>> {
     try {
@@ -1280,7 +883,7 @@ async listModes() : Promise<Result<ModesChanged, ApiError>> {
 /**
  * Adds a mode at the end of the list. `InvalidInput`: empty name, more than
  * `MAX_MODES`, instructions empty for `Custom` or longer than
- * `MAX_MODE_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
+ * `klythi_core::modes::Mode::MAX_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
  */
 async createMode(draft: ModeDraft) : Promise<Result<Mode, ApiError>> {
     try {
@@ -1497,8 +1100,7 @@ async exportDictations(query: DictationQuery, format: DictationExportFormat, pat
 }
 },
 /**
- * Starts a recording. Replaces `start_meeting_recording(title)`, to retire
- * once the screens use this. `Busy` while one is recording or a stopped one
+ * Starts a recording. `Busy` while one is recording or a stopped one
  * waits to be transcribed (`MeetingStep::Pending`); `PermissionDenied` for
  * the microphone; `Io` when no track can open; `NoTranscriptionModel` when
  * no transcription model is chosen or on disk, before anything is recorded.
@@ -2538,7 +2140,6 @@ export const events = __makeEvents__<{
 dictationHistoryChanged: DictationHistoryChanged,
 engineState: EngineState,
 fileJobsChanged: FileJobsChanged,
-historyUpdatePayload: HistoryUpdatePayload,
 hudLevel: HudLevel,
 hudState: HudState,
 klythiSettingsChanged: KlythiSettingsChanged,
@@ -2556,13 +2157,11 @@ streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent,
 textServerState: TextServerState,
 transcriptionCompleteEvent: TranscriptionCompleteEvent,
-transcriptionJob: TranscriptionJob,
 updateState: UpdateState
 }>({
 dictationHistoryChanged: "dictation-history-changed",
 engineState: "engine-state",
 fileJobsChanged: "file-jobs-changed",
-historyUpdatePayload: "history-update-payload",
 hudLevel: "hud-level",
 hudState: "hud-state",
 klythiSettingsChanged: "klythi-settings-changed",
@@ -2580,7 +2179,6 @@ streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event",
 textServerState: "text-server-state",
 transcriptionCompleteEvent: "transcription-complete-event",
-transcriptionJob: "transcription-job",
 updateState: "update-state"
 })
 
@@ -2621,7 +2219,7 @@ message: string }
  */
 export type ApiErrorCode = 
 /**
- * The stub has not been filled yet.
+ * No such command in this build (kept for the interface's fallbacks).
  */
 "not_implemented" | 
 /**
@@ -2764,7 +2362,7 @@ meeting_auto_summary?: boolean;
  * klythi's own settings, read and written whole through
  * `api::settings` (`get_klythi_settings`, `set_klythi_settings`).
  */
-klythi?: KlythiSettings; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+klythi?: KlythiSettings; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -2821,19 +2419,6 @@ overlay_style?: OverlayStyle }
 export type AppWindow = "main" | "recording_overlay" | "pastille" | "carnet" | "panneau"
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
-export type AutoUnavailableReason = 
-/**
- * Only one of their languages (or only one at all) fits the model.
- */
-{ kind: "one_language" } | 
-/**
- * The detector can't identify these spoken languages.
- */
-{ kind: "undetectable"; languages: string[] } | 
-/**
- * None of their languages fit the model.
- */
-{ kind: "no_match" }
 export type AuxModel = { 
 /**
  * The file name.
@@ -3230,21 +2815,6 @@ auto_export_dir: string | null;
  */
 export_options: ExportOptions }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
-export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean; 
-/**
- * The name of the file this entry was transcribed from; `None` for a
- * dictation.
- */
-source_name: string | null; 
-/**
- * The language it was transcribed in, when known.
- */
-language: string | null; 
-/**
- * How that language was chosen; `None` before it was recorded.
- */
-language_source: LanguageSource | null }
-export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
 /**
  * Microphone level while listening, at most 30 times a second, sent to the
  * `recording_overlay` window only. The gauge shifts one bar per event.
@@ -3378,14 +2948,13 @@ export type KnownPeopleChanged = { people: KnownPerson[] }
  */
 export type KnownPerson = { name: string; 
 /**
- * Voiceprints kept, 1 to `VOICEPRINTS_PER_PERSON`.
+ * Voiceprints kept, 1 to `klythi_core::voiceprints::PER_PERSON`.
  */
 samples: number; 
 /**
  * RFC 3339, UTC: when the voice was last learned.
  */
 last_heard: string }
-export type LLMPrompt = { id: string; name: string; prompt: string }
 /**
  * When klythi's spoken-language detector picks the language for Auto.
  */
@@ -3399,51 +2968,6 @@ export type LanguageDetectionMode =
  * the person speaks.
  */
 "always"
-/**
- * How a transcription's language was chosen.
- */
-export type LanguageSource = 
-/**
- * The person picked it, or it is the only language of theirs the model
- * supports.
- */
-"selected" | 
-/**
- * The model decides: its own detection, or its only language.
- */
-"model" | 
-/**
- * klythi's detector picked it.
- */
-"detected" | 
-/**
- * klythi had to pick without detecting (too little speech, detection
- * failed or unavailable, or Auto can't work for these languages).
- */
-"fallback"
-/**
- * What the language picker shows: the language a transcription will run in,
- * or Auto when it's decided per transcription. Derived from [`plan`], so it
- * can't disagree with what transcription does.
- */
-export type LanguageStatus = 
-/**
- * The language they picked.
- */
-{ kind: "selected"; language: string } | 
-/**
- * Decided per transcription: the model's own detection, or klythi's.
- */
-{ kind: "auto" } | 
-/**
- * Auto needs klythi's detector, which isn't downloaded; `fallback` (the
- * first preferred language) is used until it is.
- */
-{ kind: "detector_missing"; fallback: string } | 
-/**
- * Auto can't work here; `language` is used instead.
- */
-{ kind: "auto_unavailable"; language: string; reason: AutoUnavailableReason }
 /**
  * A project as a row of the list.
  */
@@ -3719,7 +3243,7 @@ instructions?: string;
 apps?: string[]; 
 /**
  * Gives the model the foreground app's name, the selected text and the
- * clipboard, each cut to `CONTEXT_CHARS`. No effect on `Raw`.
+ * clipboard, each cut to `DictationContext::MAX`. No effect on `Raw`.
  */
 context?: boolean; 
 /**
@@ -3792,7 +3316,6 @@ export type ModelFamily =
  */
 "voice"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
-export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
 /**
  * Where a model comes from and how klythi obtains it: the routing discriminant
  * for downloading and on-disk resolution.
@@ -3867,7 +3390,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "LibraryUnreadable"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "LibraryUnreadable"
 export type NoticeLevel = 
 /**
  * Nothing came out, or klythi can't do its job.
@@ -3910,7 +3433,6 @@ export type PackInfo = { id: string; version: string; name: PackText; descriptio
 sample: string[]; source: PackSource; active: boolean }
 export type PackSource = "included" | "imported" | "downloaded"
 export type PackText = { fr: string; en: string }
-export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v"
 /**
  * Where the pastille sits: an edge, and a place along it.
@@ -4008,20 +3530,6 @@ others_level: number; notebook_open: boolean;
  */
 collapsed: boolean }
 export type PermissionAccess = "allowed" | "denied" | "unknown"
-/**
- * Request format a post-processing endpoint speaks. Built-in providers have a
- * fixed format; only the custom provider lets the user change it.
- */
-export type PostProcessApiFormat = 
-/**
- * OpenAI-compatible Chat Completions (`/chat/completions`)
- */
-"openai" | 
-/**
- * Anthropic Messages (`/messages`)
- */
-"anthropic"
-export type PostProcessProvider = { id: string; label: string; base_url: string; allow_base_url_edit?: boolean; models_endpoint?: string | null; supports_structured_output?: boolean; api_format?: PostProcessApiFormat }
 /**
  * An open project, whole. Returned by every command that changes it, so the
  * editor never patches by hand.
@@ -4127,11 +3635,6 @@ paused: boolean }
  * left out (not a rule, or already in the list under another case or accent).
  */
 export type ReplacementsImport = { added: number; ignored: number }
-/**
- * A retired ONNX model found on disk.
- */
-export type RetiredModel = { id: string; name: string; size_mb: number; replacement_repo: string }
-export type SecretMap = Partial<{ [key in string]: string }>
 export type SecureInputStatus = { 
 /**
  * Secure input is currently enabled (live check)
@@ -4366,23 +3869,6 @@ export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
  * Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
  */
 export type TranscriptionCompleteEvent = { outcome: TranscriptionOutcome; audio_seconds: number; wait_seconds: number }
-/**
- * A background transcription of one History entry.
- */
-export type TranscriptionJob = { entry_id: number; status: TranscriptionJobStatus }
-export type TranscriptionJobStatus = 
-/**
- * Waiting behind another job.
- */
-{ state: "queued" } | 
-/**
- * `percent` of the audio is transcribed.
- */
-{ state: "running"; percent: number } | 
-/**
- * The entry has its new text, or the job was cancelled.
- */
-{ state: "finished" } | { state: "failed"; error: string }
 /**
  * How a dictation ended.
  */

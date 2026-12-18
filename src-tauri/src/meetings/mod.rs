@@ -229,30 +229,12 @@ pub struct MeetingManager {
 }
 
 impl MeetingManager {
-    /// Opens the library, starts the worker and picks up the meetings a
-    /// crash or a quit left untranscribed.
+    /// Starts the worker, which reads the library first, and picks up the
+    /// meetings a crash or a quit left untranscribed. Nothing here reads
+    /// the library: this runs on the setup thread, before the window shows.
     pub fn new(app: &AppHandle) -> Result<Arc<Self>> {
         let data = crate::portable::app_data_dir(app)?;
-        let library = Library::open_or_empty(data.join("bibliotheque"));
-        for file in library.unreadable() {
-            warn!("Unreadable library file {}: {}", file.name, file.error);
-        }
-        if !library.unreadable().is_empty() {
-            // A project that can't be read no longer just disappears.
-            let names: Vec<&str> = library
-                .unreadable()
-                .iter()
-                .map(|file| file.name.as_str())
-                .collect();
-            crate::notices::raise(
-                app,
-                crate::notices::Notice::new(
-                    crate::notices::NoticeCode::LibraryUnreadable,
-                    crate::notices::NoticeSource::File,
-                )
-                .with_detail(names.join(", ")),
-            );
-        }
+        let library = Library::unloaded(data.join("bibliotheque"));
         let manager = Arc::new(Self {
             app: app.clone(),
             inner: Mutex::new(Inner::default()),
@@ -408,16 +390,6 @@ impl MeetingManager {
                 .collect(),
             last_marker: active.notebook.last_marker(),
         })
-    }
-
-    /// Starts recording, from the old screen: both tracks, the whole system.
-    pub fn start(self: &Arc<Self>, title: String) -> Result<()> {
-        self.start_meeting(StartRequest {
-            title,
-            app: None,
-            microphone: true,
-        })
-        .map_err(|e| anyhow!(e.message))
     }
 
     /// Starts recording. The recovery note is written at once, so a crash
@@ -945,7 +917,37 @@ impl MeetingManager {
         self.emit();
     }
 
+    /// Reads the library, says which files it couldn't read, and has the
+    /// interface read its list again.
+    fn load_library(&self) {
+        let names: Vec<String> = {
+            let mut library = self.library();
+            library.load();
+            library
+                .unreadable()
+                .iter()
+                .map(|file| {
+                    warn!("Unreadable library file {}: {}", file.name, file.error);
+                    file.name.clone()
+                })
+                .collect()
+        };
+        if !names.is_empty() {
+            // A project that can't be read no longer just disappears.
+            crate::notices::raise(
+                &self.app,
+                crate::notices::Notice::new(
+                    crate::notices::NoticeCode::LibraryUnreadable,
+                    crate::notices::NoticeSource::File,
+                )
+                .with_detail(names.join(", ")),
+            );
+        }
+        self.touch_library();
+    }
+
     fn run(self: Arc<Self>) {
+        self.load_library();
         loop {
             let (id, work) = {
                 let mut inner = self.lock();

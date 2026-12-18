@@ -580,7 +580,7 @@ pub struct TranscriptionCoordinator {
 }
 
 pub fn is_transcribe_binding(id: &str) -> bool {
-    id == "transcribe" || id == "transcribe_with_post_process"
+    id == "transcribe"
 }
 
 impl TranscriptionCoordinator {
@@ -829,13 +829,7 @@ mod tests {
     #[test]
     fn press_for_different_binding_than_pending_release_passes_through() {
         assert_eq!(
-            classify_ptt_event(
-                Some("transcribe"),
-                true,
-                true,
-                "transcribe_with_post_process",
-                Some("transcribe")
-            ),
+            classify_ptt_event(Some("transcribe"), true, true, "mode_1", Some("transcribe")),
             PttAction::Passthrough
         );
     }
@@ -1184,7 +1178,7 @@ mod tests {
         assert_eq!(state.stage, Stage::Processing);
     }
 
-    const OTHER_BINDING: &str = "transcribe_with_post_process";
+    const OTHER_BINDING: &str = "mode_1";
 
     /// Only one press can be pending. Once a binding has claimed it, a toggle
     /// for a different binding is ignored (as it is while recording) instead of

@@ -32,9 +32,6 @@ use super::modes::{self, AppRef, Mode, ModeProcessing};
 use super::ApiResult;
 use crate::settings::{AppSettings, ShortcutActivation};
 
-/// Bars of the HUD's level meter. The HUD keeps the last `HUD_BARS` values of
-/// `HudLevel`, the latest on the right.
-pub const HUD_BARS: usize = 22;
 /// How long an error stays on the HUD before it hides.
 pub const HUD_ERROR_SECS: u64 = 3;
 /// How long the HUD lists the modes after `next_mode` during a dictation.

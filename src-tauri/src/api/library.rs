@@ -17,8 +17,8 @@
 //! - `list_meetings(query)` lists the meetings for the Meetings screen.
 //! - `set_meeting_action_done(id, index, done)` ticks an action.
 //!
-//! To retire once the screens use `open_project`: `get_meeting` and its
-//! `MeetingDetail`, which carry neither favorites nor the undo state.
+//! `set_meeting_action_done` and `rename_meeting_speaker` still answer the
+//! older `MeetingDetail`, which carries neither favorites nor the undo state.
 //!
 //! The editor's undo stack lives in the process's memory, one per open
 //! project (`open_project` creates it, `close_project` drops it), at most

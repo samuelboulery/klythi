@@ -66,25 +66,6 @@ const ENTRY_COLUMNS: &str = "id, file_name, timestamp, saved, title, transcripti
     language_source";
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
-pub struct PaginatedHistory {
-    pub entries: Vec<HistoryEntry>,
-    pub has_more: bool,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, Type, tauri_specta::Event)]
-#[serde(tag = "action")]
-pub enum HistoryUpdatePayload {
-    #[serde(rename = "added")]
-    Added { entry: HistoryEntry },
-    #[serde(rename = "updated")]
-    Updated { entry: HistoryEntry },
-    #[serde(rename = "deleted")]
-    Deleted { id: i64 },
-    #[serde(rename = "toggled")]
-    Toggled { id: i64 },
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct HistoryEntry {
     pub id: i64,
     pub file_name: String,
@@ -355,26 +336,6 @@ impl HistoryManager {
         Ok(entry)
     }
 
-    /// Save the entry for a file whose audio is already at `file_name`.
-    /// Retention never removes it (only deleting it does); never
-    /// post-processed.
-    pub fn save_file_entry(&self, file_name: String, source_name: String) -> Result<HistoryEntry> {
-        self.insert_entry(HistoryEntry {
-            id: 0,
-            file_name,
-            timestamp: Utc::now().timestamp(),
-            saved: false,
-            title: String::new(),
-            transcription_text: String::new(),
-            post_processed_text: None,
-            post_process_prompt: None,
-            post_process_requested: false,
-            source_name: Some(source_name),
-            language: None,
-            language_source: None,
-        })
-    }
-
     /// Insert `entry`, filling in its id and title, and announce it.
     fn insert_entry(&self, mut entry: HistoryEntry) -> Result<HistoryEntry> {
         entry.title = self.format_timestamp_title(entry.timestamp);
@@ -411,74 +372,6 @@ impl HistoryManager {
         entry.id = conn.last_insert_rowid();
 
         debug!("Saved history entry with id {}", entry.id);
-
-        // Emit typed event for real-time frontend updates
-        if let Err(e) = (HistoryUpdatePayload::Added {
-            entry: entry.clone(),
-        })
-        .emit(&self.app_handle)
-        {
-            error!("Failed to emit history-updated event: {}", e);
-        }
-
-        Ok(entry)
-    }
-
-    /// Update an existing history entry with new transcription results (used by retry).
-    pub fn update_transcription(
-        &self,
-        id: i64,
-        transcription_text: String,
-        post_processed_text: Option<String>,
-        post_process_prompt: Option<String>,
-        language: Option<LanguageDecision>,
-    ) -> Result<HistoryEntry> {
-        let (language, language_source) = split_language(language);
-        let conn = self.get_connection()?;
-        let updated = conn.execute(
-            "UPDATE transcription_history
-             SET transcription_text = ?1,
-                 post_processed_text = ?2,
-                 post_process_prompt = ?3,
-                 language = ?4,
-                 language_source = ?5,
-                 raw_text = NULL
-             WHERE id = ?6",
-            params![
-                transcription_text,
-                post_processed_text,
-                post_process_prompt,
-                language,
-                language_source.map(LanguageSource::as_str),
-                id
-            ],
-        )?;
-
-        if updated == 0 {
-            return Err(anyhow!("History entry {} not found", id));
-        }
-
-        let entry = conn.query_row(
-            &format!("SELECT {ENTRY_COLUMNS} FROM transcription_history WHERE id = ?1"),
-            params![id],
-            Self::map_history_entry,
-        )?;
-
-        debug!("Updated transcription for history entry {}", id);
-
-        if let Ok(Some(dictation)) = Self::dictation_by_id(&conn, id) {
-            self.announce(DictationHistoryChanged::Updated {
-                entry: self.with_audio(dictation),
-            });
-        }
-
-        if let Err(e) = (HistoryUpdatePayload::Updated {
-            entry: entry.clone(),
-        })
-        .emit(&self.app_handle)
-        {
-            error!("Failed to emit history-updated event: {}", e);
-        }
 
         Ok(entry)
     }
@@ -605,63 +498,6 @@ impl HistoryManager {
         Ok(())
     }
 
-    pub async fn get_history_entries(
-        &self,
-        cursor: Option<i64>,
-        limit: Option<usize>,
-    ) -> Result<PaginatedHistory> {
-        let conn = self.get_connection()?;
-        let limit = limit.map(|l| l.min(100));
-
-        let mut entries: Vec<HistoryEntry> = match (cursor, limit) {
-            (Some(cursor_id), Some(lim)) => {
-                let fetch_count = (lim + 1) as i64;
-                let mut stmt = conn.prepare(&format!(
-                    "SELECT {ENTRY_COLUMNS}
-                     FROM transcription_history
-                     WHERE id < ?1
-                     ORDER BY id DESC
-                     LIMIT ?2"
-                ))?;
-                let result = stmt
-                    .query_map(params![cursor_id, fetch_count], Self::map_history_entry)?
-                    .collect::<std::result::Result<Vec<_>, _>>()?;
-                result
-            }
-            (None, Some(lim)) => {
-                let fetch_count = (lim + 1) as i64;
-                let mut stmt = conn.prepare(&format!(
-                    "SELECT {ENTRY_COLUMNS}
-                     FROM transcription_history
-                     ORDER BY id DESC
-                     LIMIT ?1"
-                ))?;
-                let result = stmt
-                    .query_map(params![fetch_count], Self::map_history_entry)?
-                    .collect::<std::result::Result<Vec<_>, _>>()?;
-                result
-            }
-            (_, None) => {
-                let mut stmt = conn.prepare(&format!(
-                    "SELECT {ENTRY_COLUMNS}
-                     FROM transcription_history
-                     ORDER BY id DESC"
-                ))?;
-                let result = stmt
-                    .query_map([], Self::map_history_entry)?
-                    .collect::<std::result::Result<Vec<_>, _>>()?;
-                result
-            }
-        };
-
-        let has_more = limit.is_some_and(|lim| entries.len() > lim);
-        if has_more {
-            entries.pop();
-        }
-
-        Ok(PaginatedHistory { entries, has_more })
-    }
-
     #[cfg(test)]
     fn get_latest_entry_with_conn(conn: &Connection) -> Result<Option<HistoryEntry>> {
         let mut stmt = conn.prepare(&format!(
@@ -693,81 +529,6 @@ impl HistoryManager {
 
         let entry = stmt.query_row([], Self::map_history_entry).optional()?;
         Ok(entry)
-    }
-
-    pub async fn toggle_saved_status(&self, id: i64) -> Result<()> {
-        let conn = self.get_connection()?;
-
-        // Get current saved status
-        let current_saved: bool = conn.query_row(
-            "SELECT saved FROM transcription_history WHERE id = ?1",
-            params![id],
-            |row| row.get("saved"),
-        )?;
-
-        let new_saved = !current_saved;
-
-        conn.execute(
-            "UPDATE transcription_history SET saved = ?1 WHERE id = ?2",
-            params![new_saved, id],
-        )?;
-
-        debug!("Toggled saved status for entry {}: {}", id, new_saved);
-
-        // Emit history updated event
-        if let Err(e) = (HistoryUpdatePayload::Toggled { id }).emit(&self.app_handle) {
-            error!("Failed to emit history-updated event: {}", e);
-        }
-
-        Ok(())
-    }
-
-    pub fn get_audio_file_path(&self, file_name: &str) -> PathBuf {
-        self.recordings_dir.join(file_name)
-    }
-
-    pub async fn get_entry_by_id(&self, id: i64) -> Result<Option<HistoryEntry>> {
-        let conn = self.get_connection()?;
-        let mut stmt = conn.prepare(&format!(
-            "SELECT {ENTRY_COLUMNS}
-             FROM transcription_history
-             WHERE id = ?1"
-        ))?;
-
-        let entry = stmt.query_row([id], Self::map_history_entry).optional()?;
-
-        Ok(entry)
-    }
-
-    pub async fn delete_entry(&self, id: i64) -> Result<()> {
-        let conn = self.get_connection()?;
-
-        // Get the entry to find the file name
-        if let Some(entry) = self.get_entry_by_id(id).await? {
-            // Delete the audio file first
-            let file_path = self.get_audio_file_path(&entry.file_name);
-            if file_path.exists() {
-                if let Err(e) = fs::remove_file(&file_path) {
-                    error!("Failed to delete audio file {}: {}", entry.file_name, e);
-                    // Continue with database deletion even if file deletion fails
-                }
-            }
-        }
-
-        // Delete from database
-        conn.execute(
-            "DELETE FROM transcription_history WHERE id = ?1",
-            params![id],
-        )?;
-
-        debug!("Deleted history entry with id: {}", id);
-
-        // Emit history updated event
-        if let Err(e) = (HistoryUpdatePayload::Deleted { id }).emit(&self.app_handle) {
-            error!("Failed to emit history-updated event: {}", e);
-        }
-
-        Ok(())
     }
 
     /// klythi: saves a dictation that was pasted, as the Mac's history keeps
@@ -813,15 +574,6 @@ impl HistoryManager {
             .ok_or_else(|| anyhow!("Dictation {id} vanished right after it was saved"))?;
         debug!("Saved dictation {id}");
 
-        // The old screen follows Handy's event until it is retired.
-        let entry = conn.query_row(
-            &format!("SELECT {ENTRY_COLUMNS} FROM transcription_history WHERE id = ?1"),
-            [id],
-            Self::map_history_entry,
-        )?;
-        if let Err(e) = (HistoryUpdatePayload::Added { entry }).emit(&self.app_handle) {
-            error!("Failed to emit history-updated event: {}", e);
-        }
         let saved = self.with_audio(saved);
         self.announce(DictationHistoryChanged::Added {
             entry: saved.clone(),
