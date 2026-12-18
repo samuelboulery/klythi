@@ -160,6 +160,71 @@ pub fn to_json(pack: &Pack) -> String {
     serde_json::to_string_pretty(pack).unwrap_or_default()
 }
 
+/// One pack offered for download (`catalogue.json` on klythi.app).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CatalogueEntry {
+    pub id: String,
+    pub version: String,
+    pub nom: Label,
+    #[serde(default)]
+    pub description: Label,
+    /// Number of terms.
+    pub termes: u32,
+    /// File name next to the catalogue.
+    pub fichier: String,
+    /// SHA-256 of the file, lowercase hex.
+    pub sha256: String,
+    /// Size of the file, in bytes.
+    pub taille: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Catalogue {
+    pub format: u32,
+    pub packs: Vec<CatalogueEntry>,
+}
+
+/// Reads the catalogue, keeping the entries whose id and file name are safe
+/// to use as a path and whose file is not too large.
+pub fn parse_catalogue(bytes: &[u8]) -> Result<Catalogue, PackError> {
+    if bytes.len() > MAX_BYTES {
+        return Err(PackError::TooLarge);
+    }
+    let mut catalogue: Catalogue =
+        serde_json::from_slice(bytes).map_err(|e| PackError::Json(e.to_string()))?;
+    if catalogue.format != FORMAT {
+        return Err(PackError::Format(catalogue.format));
+    }
+    catalogue.packs.retain(|p| {
+        valid_id(&p.id)
+            && p.fichier == format!("{}.klythipack", p.id)
+            && p.taille as usize <= MAX_BYTES
+            && p.sha256.len() == 64
+    });
+    Ok(catalogue)
+}
+
+/// Whether version `a` comes after `b`, number by number ("1.10.0" after
+/// "1.9.2"). A part that isn't a number counts as 0.
+pub fn newer(a: &str, b: &str) -> bool {
+    let parts = |v: &str| -> Vec<u64> {
+        v.split('.')
+            .map(|p| p.trim().parse().unwrap_or(0))
+            .collect()
+    };
+    let (a, b) = (parts(a), parts(b));
+    for i in 0..a.len().max(b.len()) {
+        let (x, y) = (
+            a.get(i).copied().unwrap_or(0),
+            b.get(i).copied().unwrap_or(0),
+        );
+        if x != y {
+            return x > y;
+        }
+    }
+    false
+}
+
 const BUNDLED: [&str; 8] = [
     include_str!("../packs/developpement.klythipack"),
     include_str!("../packs/design-ux.klythipack"),
@@ -192,6 +257,42 @@ mod tests {
             let again = parse(to_json(pack).as_bytes()).unwrap();
             assert_eq!(&again, pack);
         }
+    }
+
+    #[test]
+    fn the_packs_offered_online_are_valid() {
+        let online = [
+            include_str!("../packs/en-ligne/immobilier.klythipack"),
+            include_str!("../packs/en-ligne/ressources-humaines.klythipack"),
+        ];
+        let ids: Vec<String> = bundled().into_iter().map(|p| p.id).collect();
+        for text in online {
+            let pack = parse(text.as_bytes()).unwrap();
+            assert!(pack.termes.len() >= 15, "{} is too thin", pack.id);
+            assert!(!ids.contains(&pack.id), "{} is already included", pack.id);
+        }
+    }
+
+    #[test]
+    fn the_catalogue_keeps_only_safe_entries() {
+        let sha = "a".repeat(64);
+        let text = format!(
+            r#"{{"format":1,"packs":[
+            {{"id":"sante","version":"1.1.0","nom":{{"fr":"Santé"}},"termes":20,"fichier":"sante.klythipack","sha256":"{sha}","taille":900}},
+            {{"id":"evil","version":"1","nom":{{"fr":"x"}},"termes":1,"fichier":"../../x.klythipack","sha256":"{sha}","taille":9}},
+            {{"id":"gros","version":"1","nom":{{"fr":"x"}},"termes":1,"fichier":"gros.klythipack","sha256":"{sha}","taille":99999999}}]}}"#
+        );
+        let catalogue = parse_catalogue(text.as_bytes()).unwrap();
+        assert_eq!(catalogue.packs.len(), 1);
+        assert_eq!(catalogue.packs[0].id, "sante");
+    }
+
+    #[test]
+    fn versions_compare_number_by_number() {
+        assert!(newer("1.10.0", "1.9.2"));
+        assert!(newer("2", "1.9"));
+        assert!(!newer("1.0", "1.0.0"));
+        assert!(!newer("1.0.0", "1.0.1"));
     }
 
     #[test]

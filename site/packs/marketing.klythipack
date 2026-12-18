@@ -1,0 +1,199 @@
+{
+  "format": 1,
+  "id": "marketing",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Marketing et communication",
+    "en": "Marketing and communication"
+  },
+  "description": {
+    "fr": "Canaux, métriques et outils : CTA, SEO, persona, taux d'ouverture.",
+    "en": "Channels, metrics and tools of marketing."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "CTA",
+      "type": "sigle",
+      "alias": [
+        "C T A"
+      ]
+    },
+    {
+      "forme": "SEO",
+      "type": "sigle",
+      "alias": [
+        "S E O"
+      ]
+    },
+    {
+      "forme": "SEA",
+      "type": "sigle",
+      "alias": [
+        "S E A"
+      ]
+    },
+    {
+      "forme": "SMO",
+      "type": "sigle",
+      "alias": [
+        "S M O"
+      ]
+    },
+    {
+      "forme": "CRM",
+      "type": "sigle",
+      "alias": [
+        "C R M"
+      ]
+    },
+    {
+      "forme": "CPC",
+      "type": "sigle",
+      "alias": [
+        "C P C"
+      ]
+    },
+    {
+      "forme": "CPM",
+      "type": "sigle",
+      "alias": [
+        "C P M"
+      ]
+    },
+    {
+      "forme": "CTR",
+      "type": "sigle",
+      "alias": [
+        "C T R"
+      ]
+    },
+    {
+      "forme": "lead",
+      "type": "jargon",
+      "alias": [
+        "lide",
+        "lid"
+      ]
+    },
+    {
+      "forme": "nurturing",
+      "type": "jargon",
+      "alias": [
+        "neur turing"
+      ]
+    },
+    {
+      "forme": "newsletter",
+      "type": "jargon",
+      "alias": [
+        "news letteur"
+      ]
+    },
+    {
+      "forme": "landing page",
+      "type": "jargon",
+      "alias": [
+        "landing paige"
+      ]
+    },
+    {
+      "forme": "A/B test",
+      "type": "jargon",
+      "alias": [
+        "A B test"
+      ]
+    },
+    {
+      "forme": "brief",
+      "type": "jargon",
+      "alias": [
+        "brife"
+      ]
+    },
+    {
+      "forme": "storytelling",
+      "type": "jargon",
+      "alias": [
+        "story telling"
+      ]
+    },
+    {
+      "forme": "HubSpot",
+      "type": "nom-propre",
+      "alias": [
+        "hub spot"
+      ]
+    },
+    {
+      "forme": "Mailchimp",
+      "type": "nom-propre",
+      "alias": [
+        "mail chimp"
+      ]
+    },
+    {
+      "forme": "Brevo",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "LinkedIn",
+      "type": "nom-propre",
+      "alias": [
+        "linkédine",
+        "linked in"
+      ]
+    },
+    {
+      "forme": "Instagram",
+      "type": "nom-propre",
+      "alias": [
+        "insta gram"
+      ]
+    },
+    {
+      "forme": "Google Analytics",
+      "type": "nom-propre",
+      "alias": [
+        "google analytique"
+      ]
+    },
+    {
+      "forme": "UTM",
+      "type": "sigle",
+      "alias": [
+        "U T M"
+      ]
+    },
+    {
+      "forme": "KPI",
+      "type": "sigle",
+      "alias": [
+        "K P I"
+      ]
+    },
+    {
+      "forme": "ROI",
+      "type": "sigle",
+      "alias": [
+        "R O I"
+      ]
+    },
+    {
+      "forme": "inbound",
+      "type": "jargon",
+      "alias": [
+        "in bound"
+      ]
+    },
+    {
+      "forme": "community manager",
+      "type": "jargon",
+      "alias": [
+        "community manageur"
+      ]
+    }
+  ]
+}

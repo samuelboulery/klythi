@@ -1,0 +1,392 @@
+{
+  "format": 1,
+  "id": "developpement",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Développement logiciel",
+    "en": "Software development"
+  },
+  "description": {
+    "fr": "Outils, langages et pratiques du développement : Git, Kubernetes, CI/CD, API.",
+    "en": "Tools, languages and practices of software development: Git, Kubernetes, CI/CD, APIs."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "GitHub",
+      "type": "nom-propre",
+      "alias": [
+        "guite hub",
+        "git hub",
+        "guitte hub"
+      ]
+    },
+    {
+      "forme": "GitLab",
+      "type": "nom-propre",
+      "alias": [
+        "guite lab",
+        "git lab"
+      ]
+    },
+    {
+      "forme": "Git",
+      "type": "nom-propre",
+      "alias": [
+        "guite"
+      ]
+    },
+    {
+      "forme": "Kubernetes",
+      "type": "nom-propre",
+      "alias": [
+        "cube ernetes",
+        "cubernetes",
+        "kuber nétisse"
+      ]
+    },
+    {
+      "forme": "Docker",
+      "type": "nom-propre",
+      "alias": [
+        "dockeur",
+        "doker"
+      ]
+    },
+    {
+      "forme": "Postgres",
+      "type": "nom-propre",
+      "alias": [
+        "post gress",
+        "postgresse"
+      ]
+    },
+    {
+      "forme": "PostgreSQL",
+      "type": "nom-propre",
+      "alias": [
+        "post gré SQL",
+        "postgres QL"
+      ]
+    },
+    {
+      "forme": "MongoDB",
+      "type": "nom-propre",
+      "alias": [
+        "mongo DB",
+        "mongo dé bé"
+      ]
+    },
+    {
+      "forme": "Redis",
+      "type": "nom-propre",
+      "alias": [
+        "rédisse",
+        "rédis"
+      ]
+    },
+    {
+      "forme": "TypeScript",
+      "type": "nom-propre",
+      "alias": [
+        "type script",
+        "taille script"
+      ]
+    },
+    {
+      "forme": "JavaScript",
+      "type": "nom-propre",
+      "alias": [
+        "java script"
+      ]
+    },
+    {
+      "forme": "Python",
+      "type": "nom-propre",
+      "alias": [
+        "païthon",
+        "pythonne"
+      ]
+    },
+    {
+      "forme": "Rust",
+      "type": "nom-propre",
+      "alias": [
+        "reust"
+      ]
+    },
+    {
+      "forme": "React",
+      "type": "nom-propre",
+      "alias": [
+        "réacte",
+        "ri act"
+      ]
+    },
+    {
+      "forme": "Node.js",
+      "type": "nom-propre",
+      "alias": [
+        "node JS",
+        "nodejs",
+        "node j s"
+      ]
+    },
+    {
+      "forme": "npm",
+      "type": "sigle",
+      "alias": [
+        "N P M",
+        "haine pé aime"
+      ]
+    },
+    {
+      "forme": "pnpm",
+      "type": "sigle",
+      "alias": [
+        "P N P M"
+      ]
+    },
+    {
+      "forme": "API",
+      "type": "sigle",
+      "alias": [
+        "A P I",
+        "a pé i"
+      ]
+    },
+    {
+      "forme": "REST",
+      "type": "sigle"
+    },
+    {
+      "forme": "GraphQL",
+      "type": "nom-propre",
+      "alias": [
+        "graph QL",
+        "graphe Q L"
+      ]
+    },
+    {
+      "forme": "JSON",
+      "type": "sigle",
+      "alias": [
+        "jeyssonne"
+      ]
+    },
+    {
+      "forme": "YAML",
+      "type": "sigle",
+      "alias": [
+        "yamel",
+        "ya mel"
+      ]
+    },
+    {
+      "forme": "CI/CD",
+      "type": "sigle",
+      "alias": [
+        "CI CD",
+        "ci cd",
+        "C I C D"
+      ]
+    },
+    {
+      "forme": "DevOps",
+      "type": "jargon",
+      "alias": [
+        "dev ops",
+        "déve ops"
+      ]
+    },
+    {
+      "forme": "backend",
+      "type": "jargon",
+      "alias": [
+        "back end",
+        "bac end"
+      ]
+    },
+    {
+      "forme": "frontend",
+      "type": "jargon",
+      "alias": [
+        "front end"
+      ]
+    },
+    {
+      "forme": "pull request",
+      "type": "jargon",
+      "alias": [
+        "poule request",
+        "pull requeste"
+      ]
+    },
+    {
+      "forme": "merge request",
+      "type": "jargon",
+      "alias": [
+        "merge requeste"
+      ]
+    },
+    {
+      "forme": "commit",
+      "type": "jargon"
+    },
+    {
+      "forme": "rebase",
+      "type": "jargon",
+      "alias": [
+        "ri base",
+        "rebaze"
+      ]
+    },
+    {
+      "forme": "staging",
+      "type": "jargon",
+      "alias": [
+        "stage ingue",
+        "stéïdjing"
+      ]
+    },
+    {
+      "forme": "refactoring",
+      "type": "jargon",
+      "alias": [
+        "ri factoring",
+        "refactorine"
+      ]
+    },
+    {
+      "forme": "linter",
+      "type": "jargon",
+      "alias": [
+        "lineteur",
+        "linteur"
+      ]
+    },
+    {
+      "forme": "Terraform",
+      "type": "nom-propre",
+      "alias": [
+        "terra forme"
+      ]
+    },
+    {
+      "forme": "AWS",
+      "type": "sigle",
+      "alias": [
+        "A W S",
+        "a double vé esse"
+      ]
+    },
+    {
+      "forme": "Azure",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "Vercel",
+      "type": "nom-propre",
+      "alias": [
+        "vers sel",
+        "verselle"
+      ]
+    },
+    {
+      "forme": "Netlify",
+      "type": "nom-propre",
+      "alias": [
+        "nète lifaille",
+        "net lify"
+      ]
+    },
+    {
+      "forme": "Supabase",
+      "type": "nom-propre",
+      "alias": [
+        "sous pas base",
+        "supa base"
+      ]
+    },
+    {
+      "forme": "Tauri",
+      "type": "nom-propre",
+      "alias": [
+        "tory"
+      ]
+    },
+    {
+      "forme": "SQL",
+      "type": "sigle",
+      "alias": [
+        "S Q L"
+      ]
+    },
+    {
+      "forme": "OAuth",
+      "type": "sigle",
+      "alias": [
+        "o auth",
+        "oh auth"
+      ]
+    },
+    {
+      "forme": "SDK",
+      "type": "sigle",
+      "alias": [
+        "S D K"
+      ]
+    },
+    {
+      "forme": "Jira",
+      "type": "nom-propre",
+      "alias": [
+        "djira",
+        "jirra"
+      ]
+    },
+    {
+      "forme": "Slack",
+      "type": "nom-propre",
+      "alias": [
+        "slaque"
+      ]
+    },
+    {
+      "forme": "VS Code",
+      "type": "nom-propre",
+      "alias": [
+        "vé esse code",
+        "VS code"
+      ]
+    },
+    {
+      "forme": "localhost",
+      "type": "jargon",
+      "alias": [
+        "local host",
+        "locale host"
+      ]
+    },
+    {
+      "forme": "webhook",
+      "type": "jargon",
+      "alias": [
+        "web hook",
+        "web houk"
+      ]
+    }
+  ],
+  "remplacements": [
+    {
+      "de": "pi ar",
+      "vers": "PR"
+    },
+    {
+      "de": "emme ar",
+      "vers": "MR"
+    }
+  ]
+}

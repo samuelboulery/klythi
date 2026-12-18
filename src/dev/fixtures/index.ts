@@ -178,6 +178,8 @@ export const commandFixtures: CommandFixtures = {
     vocabulaire.activerPack(args.id as string, args.active as boolean),
   importPack: () => vocabulaire.importerPack(),
   removePack: (args) => vocabulaire.retirerPack(args.id as string),
+  listPackCatalogue: () => vocabulaire.catalogueEnLigne(),
+  downloadPack: (args) => vocabulaire.telechargerPack(args.id as string),
   exportVocabularyPack: () => vocabulaire.lire().length,
 
   setKlythiSettings: (args) => {

@@ -1,6 +1,8 @@
 // Vocabulary of the simulated backend. Made-up terms; `?vocabulaire=vide`
-// starts empty, `?vocabulaire=whisper` names a model that hears the list.
+// starts empty, `?vocabulaire=whisper` names a model that hears the list,
+// `?vocabulaire=hors-ligne` leaves klythi.app unanswered.
 import type {
+  CataloguePack,
   PackInfo,
   VocabularyStatus,
   VocabularyTerm,
@@ -129,4 +131,73 @@ export const importerPack = (): PackInfo => {
 export const retirerPack = (id: string): PackInfo[] => {
   listePacks = listePacks.filter((p) => p.id !== id);
   return packs();
+};
+
+/** The catalogue on klythi.app: one pack here already, one newer than the
+ * included copy, one new. */
+const catalogue: CataloguePack[] = [
+  {
+    id: "design-ux",
+    version: "1.0.0",
+    name: { fr: "Design et UX", en: "Design and UX" },
+    description: { fr: "", en: "" },
+    term_count: 36,
+    size: 5059,
+    state: "installed",
+  },
+  {
+    id: "developpement",
+    version: "1.1.0",
+    name: { fr: "Développement logiciel", en: "Software development" },
+    description: {
+      fr: "Langages, outils et services du développement.",
+      en: "Languages, tools and services of software work.",
+    },
+    term_count: 52,
+    size: 7210,
+    state: "update",
+  },
+  {
+    id: "immobilier",
+    version: "1.0.0",
+    name: { fr: "Immobilier", en: "Real estate" },
+    description: {
+      fr: "Transaction, gestion et copropriété : compromis, DPE, syndic, loi Carrez.",
+      en: "Sales, management and co-ownership terms.",
+    },
+    term_count: 22,
+    size: 3120,
+    state: "available",
+  },
+];
+
+export const catalogueEnLigne = (): CataloguePack[] => {
+  if (scenario === "hors-ligne") {
+    throw {
+      code: "network",
+      message: "https://klythi.app/packs/catalogue.json: offline",
+    };
+  }
+  return structuredClone(catalogue);
+};
+
+export const telechargerPack = (id: string): PackInfo => {
+  const offre = catalogue.find((c) => c.id === id);
+  if (!offre) throw { code: "not_found", message: `No pack ${id}` };
+  offre.state = "installed";
+  const deja = listePacks.find((p) => p.id === id);
+  const pack: PackInfo = {
+    id,
+    version: offre.version,
+    name: offre.name,
+    description: offre.description,
+    term_count: offre.term_count,
+    sample: deja?.sample ?? ["DPE", "loi Carrez", "compromis de vente", "VEFA"],
+    source: "downloaded",
+    active: deja ? deja.active : true,
+  };
+  listePacks = deja
+    ? listePacks.map((p) => (p.id === id ? pack : p))
+    : [...listePacks, pack];
+  return structuredClone(pack);
 };

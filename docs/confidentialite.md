@@ -1,6 +1,6 @@
 # Politique de confidentialité de Klythi
 
-Dernière mise à jour : 15 décembre 2026.
+Dernière mise à jour : 18 décembre 2026.
 
 Klythi est une app de dictée et de notes de réunion. Elle fonctionne sur votre
 ordinateur : sans compte, sans télémétrie, sans rapport de plantage, sans
@@ -38,6 +38,10 @@ Désinstaller Klythi efface tout le dossier.
 - **Le téléchargement des modèles**, depuis `huggingface.co` et
   `blob.handy.computer`, quand vous le demandez. Ces serveurs voient votre
   adresse IP et le nom du fichier demandé, rien d'autre.
+- **La liste des packs de vocabulaire**, demandée à `klythi.app` quand vous
+  ouvrez l'onglet Packs, et le pack que vous choisissez de télécharger. Le
+  site voit votre adresse IP et le fichier demandé ; vos propres termes ne
+  sont jamais envoyés.
 - **Ollama, si vous le choisissez** comme modèle de texte et lui donnez
   l'adresse d'une autre machine : le texte à mettre en forme lui est alors
   envoyé. Klythi vous prévient quand l'adresse n'est pas celle de votre
@@ -70,7 +74,7 @@ Pour toute question ou pour signaler un contenu :
 
 # Klythi privacy policy
 
-Last updated: December 15, 2026.
+Last updated: December 18, 2026.
 
 Klythi is a dictation and meeting notes app. It runs on your computer: no
 account, no telemetry, no crash reports, no ads.
@@ -107,6 +111,9 @@ Klythi erases the whole folder.
 - **Model downloads**, from `huggingface.co` and `blob.handy.computer`, when
   you ask for them. These servers see your IP address and the name of the
   file, nothing else.
+- **The list of vocabulary packs**, asked from `klythi.app` when you open the
+  Packs tab, and the pack you choose to download. The site sees your IP
+  address and the file requested; your own terms are never sent.
 - **Ollama, if you choose it** as the text model and give it the address of
   another machine: the text to format is then sent to it. Klythi warns you
   when the address is not your own computer.
