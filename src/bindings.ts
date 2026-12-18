@@ -1280,7 +1280,7 @@ async listModes() : Promise<Result<ModesChanged, ApiError>> {
 /**
  * Adds a mode at the end of the list. `InvalidInput`: empty name, more than
  * `MAX_MODES`, instructions empty for `Custom` or longer than
- * `MAX_MODE_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
+ * `klythi_core::modes::Mode::MAX_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
  */
 async createMode(draft: ModeDraft) : Promise<Result<Mode, ApiError>> {
     try {
@@ -2621,7 +2621,7 @@ message: string }
  */
 export type ApiErrorCode = 
 /**
- * The stub has not been filled yet.
+ * No such command in this build (kept for the interface's fallbacks).
  */
 "not_implemented" | 
 /**
@@ -3378,7 +3378,7 @@ export type KnownPeopleChanged = { people: KnownPerson[] }
  */
 export type KnownPerson = { name: string; 
 /**
- * Voiceprints kept, 1 to `VOICEPRINTS_PER_PERSON`.
+ * Voiceprints kept, 1 to `klythi_core::voiceprints::PER_PERSON`.
  */
 samples: number; 
 /**
@@ -3719,7 +3719,7 @@ instructions?: string;
 apps?: string[]; 
 /**
  * Gives the model the foreground app's name, the selected text and the
- * clipboard, each cut to `CONTEXT_CHARS`. No effect on `Raw`.
+ * clipboard, each cut to `DictationContext::MAX`. No effect on `Raw`.
  */
 context?: boolean; 
 /**

@@ -54,8 +54,8 @@ pub const SILENT_TRACK_SECS: u64 = 20;
 pub const ANNOUNCE_SECS: u64 = 10;
 
 // The detector reads `klythi_core::detection`'s lists; these stay the
-// contract's names, checked against it below.
-#[allow(dead_code)]
+// contract's names, checked against it by the tests.
+#[cfg(test)]
 /// Call apps whose microphone use proposes a recording: `AppRef::id` values
 /// on Windows. Browsers are matched apart (a call in a tab).
 pub const CALL_APPS: &[&str] = &[
@@ -70,7 +70,7 @@ pub const CALL_APPS: &[&str] = &[
     "whatsapp.exe",
     "whatsapp.root.exe",
 ];
-#[allow(dead_code)]
+#[cfg(test)]
 pub const BROWSERS: &[&str] = &[
     "chrome.exe",
     "msedge.exe",

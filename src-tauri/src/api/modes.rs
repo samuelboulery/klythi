@@ -39,13 +39,6 @@ use crate::settings::{get_settings, write_settings, AppSettings};
 
 /// At most this many modes.
 pub const MAX_MODES: usize = 50;
-/// Longest `Mode::instructions`, in characters.
-pub const MAX_MODE_INSTRUCTIONS: usize = 2_000;
-/// How long the text model may take before the raw text is pasted instead.
-pub const MODE_BUDGET_SECS: u64 = 20;
-/// Each piece of context (app, selection, clipboard) is cut to this many
-/// characters. `ModeProcessing::Instruction` refuses a longer selection.
-pub const CONTEXT_CHARS: usize = 2_000;
 
 /// What the text model does with the recognized text, after the replacements
 /// and before the paste. The Mac's `Traitement` (`brut`, `nettoyage`,
@@ -98,7 +91,7 @@ pub struct Mode {
     #[serde(default)]
     pub apps: Vec<String>,
     /// Gives the model the foreground app's name, the selected text and the
-    /// clipboard, each cut to `CONTEXT_CHARS`. No effect on `Raw`.
+    /// clipboard, each cut to `DictationContext::MAX`. No effect on `Raw`.
     #[serde(default)]
     pub context: bool,
     /// Global shortcut that starts a dictation in this mode (first press) and
@@ -230,7 +223,7 @@ pub fn list_modes(app: AppHandle) -> ApiResult<ModesChanged> {
 
 /// Adds a mode at the end of the list. `InvalidInput`: empty name, more than
 /// `MAX_MODES`, instructions empty for `Custom` or longer than
-/// `MAX_MODE_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
+/// `klythi_core::modes::Mode::MAX_INSTRUCTIONS`, a shortcut already taken. Emits `ModesChanged`.
 #[tauri::command]
 #[specta::specta]
 pub fn create_mode(app: AppHandle, draft: ModeDraft) -> ApiResult<Mode> {
@@ -705,7 +698,7 @@ mod tests {
         assert_eq!(refused(|d| d.name = "  ".into()), invalid);
         assert_eq!(refused(|d| d.processing = ModeProcessing::Custom), invalid);
         assert_eq!(
-            refused(|d| d.instructions = "x".repeat(MAX_MODE_INSTRUCTIONS + 1)),
+            refused(|d| d.instructions = "x".repeat(core::Mode::MAX_INSTRUCTIONS + 1)),
             invalid
         );
         assert_eq!(refused(|d| d.apps.push("outlook.exe".into())), invalid);

@@ -1,32 +1,25 @@
 //! klythi: the contract between the interface and the core.
 //!
 //! Every command, type and event the screens need lives here, one file per
-//! domain. The bodies are stubs that return [`not_implemented`]; each file
-//! names, on its first line, the workstream that fills it. `docs/contrat.md`
-//! is the readable version of this module and says which screen calls what.
+//! domain. `docs/contrat.md` is the readable version of this module and says
+//! which screen calls what.
 //!
-//! Rules for whoever fills a stub:
+//! Rules:
 //! - Do not change a signature, a type or an event without changing
 //!   `docs/contrat.md` and regenerating `src/bindings.ts` in the same commit.
 //! - Add the state a command needs (`AppHandle`, `State<...>`) as parameters:
 //!   they do not show in the bindings.
 //! - Return [`ApiError`], never a bare `String`.
-//! - Remove the file's `#[allow(...)]` below once its last stub is filled.
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-// Stubs do not read their parameters or build their return types yet.
 pub mod aux_models;
-#[allow(dead_code, unused_variables)]
 pub mod dictation;
 pub mod export;
 pub mod files;
 pub mod history;
-// `replace_segments` waits for the files and voices commands.
-#[allow(dead_code)]
 pub mod library;
-#[allow(dead_code, unused_variables)]
 pub mod modes;
 pub mod packs;
 pub mod permissions;
@@ -40,30 +33,20 @@ pub mod vocabulary;
 pub mod voices;
 pub mod windows;
 
-// The folder names below are used once L, T and P fill their stubs.
-
 /// Folder names under the app's data folder (`portable::app_data_dir`).
 /// The library and the recordings keep the names the fork already uses, which
 /// are the Mac app's.
-#[allow(dead_code)]
 pub const LIBRARY_DIR: &str = "bibliotheque";
-#[allow(dead_code)]
-pub const RECORDINGS_DIR: &str = "enregistrements";
 /// Text models (GGUF) and the two voice models (ONNX). Apart from Handy's
 /// `models` folder, which the transcription model manager scans.
-#[allow(dead_code)]
 pub const MODELS_DIR: &str = "modeles";
-/// Voiceprints of the people already named, next to the library files as on
-/// the Mac.
-#[allow(dead_code)]
-pub const VOICEPRINTS_FILE: &str = "voix.empreintes";
 
 /// What a failed command is about. The interface branches on this, never on
 /// the message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ApiErrorCode {
-    /// The stub has not been filled yet.
+    /// No such command in this build (kept for the interface's fallbacks).
     NotImplemented,
     /// The id names nothing: a mode, a dictation, a project, a job, a model.
     NotFound,
@@ -125,25 +108,15 @@ impl std::error::Error for ApiError {}
 
 pub type ApiResult<T> = Result<T, ApiError>;
 
-/// What a stub returns until its workstream fills it. No stub is left on
-/// this branch; kept for the ones a workstream still adds.
-#[allow(dead_code)]
-pub fn not_implemented(command: &str) -> ApiError {
-    ApiError::new(
-        ApiErrorCode::NotImplemented,
-        format!("{command} is not implemented yet"),
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn an_error_reaches_the_interface_as_a_code_and_a_message() {
-        let error = not_implemented("list_modes");
+        let error = ApiError::new(ApiErrorCode::NotFound, "no mode m1");
         let json = serde_json::to_value(&error).unwrap();
-        assert_eq!(json["code"], "not_implemented");
-        assert_eq!(json["message"], "list_modes is not implemented yet");
+        assert_eq!(json["code"], "not_found");
+        assert_eq!(json["message"], "no mode m1");
     }
 }

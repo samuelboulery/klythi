@@ -30,8 +30,7 @@ use crate::meetings::MeetingManager;
 use crate::platform::{self, WindowStyle};
 
 pub const MAIN_LABEL: &str = "main";
-/// Handy's overlay, kept as the dictation HUD (workstream D).
-#[allow(dead_code)]
+/// Handy's overlay, kept as the dictation HUD.
 pub const HUD_LABEL: &str = "recording_overlay";
 pub const PASTILLE_LABEL: &str = "pastille";
 pub const CARNET_LABEL: &str = "carnet";
