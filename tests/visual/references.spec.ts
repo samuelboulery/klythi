@@ -3,7 +3,8 @@ import { allerA, figerRendu, ouvrirCoquille, RUBRIQUES } from "./outils";
 
 // Each section, on both systems, compared with its reference image in
 // tests/references/. A change that moves a screen fails here; when the change
-// is wanted, `pnpm test:ui:references` rewrites the images, to be looked at
+// is wanted, `sh scripts/references.sh --ecrire` rewrites the images (in
+// Playwright's pinned Docker image, the only place they render the same), to be looked at
 // in the diff before committing. The captures of ecrans.spec.ts stay for the
 // eye, next to the Mac app.
 

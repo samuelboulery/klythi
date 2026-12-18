@@ -56,3 +56,4 @@ __pycache__/
 /docs/recette-tauri.md
 /outils/
 /scripts/import-murmur-settings.py
+.pnpm-store/

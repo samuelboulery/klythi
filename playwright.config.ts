@@ -14,9 +14,12 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   // Reference images, one per screen (tests/visual/references.spec.ts). The
-  // small tolerance absorbs anti-aliasing between Chromium builds, not a
-  // moved element.
+  // small tolerance absorbs what a rendering may vary in, not a moved
+  // element.
   snapshotPathTemplate: "{testDir}/references/{arg}{ext}",
+  // Outside the pinned container their pixels move: they run only there
+  // (scripts/references.sh, KLYTHI_REFERENCES=1).
+  testIgnore: process.env.KLYTHI_REFERENCES ? [] : ["**/references.spec.ts"],
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   use: {
     // Animations end at once: captures do not catch a screen mid-fade.

@@ -31,7 +31,7 @@
     "check:packs": "node scripts/packs-catalogue.mjs --check",
     "check:notes": "node scripts/notes-version.mjs && git diff --exit-code -- src/app/notesVersion.gen.ts site/nouveautes && test -z \"$(git status --porcelain -- site/nouveautes)\"",
     "test:ui": "playwright test",
-    "test:ui:references": "playwright test references --update-snapshots"
+    "test:ui:references": "sh scripts/references.sh"
   },
   "dependencies": {
     "@handy-computer/models": "0.2.3",

@@ -111,16 +111,19 @@ commands go in `pluginFixtures` by full name (`"plugin:window|close"`).
 pnpm check:da            # no hard-coded color, no raw Tailwind color in new code
 pnpm check:translations  # same keys in fr and en, per namespace
 pnpm test:unit           # logic tests, Node only (src/**/*.test.ts)
-pnpm test:ui             # headless Playwright: DA rules, references, captures
-pnpm test:ui:references  # rewrites the reference images after a wanted change
+pnpm test:ui             # headless Playwright: DA rules and captures
+pnpm test:ui:references  # the reference images, in Playwright's pinned Docker image
+sh scripts/references.sh --ecrire  # rewrites them after a wanted change
 ```
 
 `pnpm test:ui` starts the mock server itself (`KLYTHI_PORT`, default 1478, apart from
 `pnpm dev:mock` on 1477).
 Each section, on Windows and macOS, is compared with its image in
-`tests/references/` (Inter shipped with the tests, date and zone fixed, so the
-CI renders the same). A wanted change: `pnpm test:ui:references`, look at the
-new images in the diff, commit them.
+`tests/references/`. They render only in Playwright's Docker image, pinned in
+`scripts/references.sh` (Docker needed), with Inter shipped with the tests and
+the date and zone fixed: a Mac or another Chromium moves 2% of the pixels. A
+wanted change: `sh scripts/references.sh --ecrire`, look at the new images in
+the diff, commit them.
 Captures land in `test-results/captures/` at 1040 by 700: `windows-<rubrique>.png`,
 `macos-<rubrique>.png`, `galerie*.png`. Look at them next to the Mac app.
 Never launch the Tauri app on the Mac.
