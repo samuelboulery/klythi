@@ -110,10 +110,12 @@ commands go in `pluginFixtures` by full name (`"plugin:window|close"`).
 ```sh
 pnpm check:da            # no hard-coded color, no raw Tailwind color in new code
 pnpm check:translations  # same keys in fr and en, per namespace
+pnpm test:unit           # logic tests, Node only (src/**/*.test.ts)
 pnpm test:ui             # headless Playwright: DA rules + captures
 ```
 
-`pnpm test:ui` starts the mock server itself (`KLYTHI_PORT`, default 1477).
+`pnpm test:ui` starts the mock server itself (`KLYTHI_PORT`, default 1478, apart from
+`pnpm dev:mock` on 1477).
 Captures land in `test-results/captures/` at 1040 by 700: `windows-<rubrique>.png`,
 `macos-<rubrique>.png`, `galerie*.png`. Look at them next to the Mac app.
 Never launch the Tauri app on the Mac.

@@ -16,7 +16,7 @@ const PROPOSES = 3;
  * (`?premiermodele`), so that every other test opens on the app.
  */
 export const premierModeleDemande = (): boolean =>
-  !import.meta.env.VITE_MOCK ||
+  !__MOCK__ ||
   new URLSearchParams(location.search).has("premiermodele");
 
 /** A model is chosen, or one is downloading: dictation will work. */

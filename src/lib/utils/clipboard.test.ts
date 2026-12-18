@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyToClipboard } from "./clipboard";
+import { copyToClipboard } from "./clipboard.ts";
 
 const successfulClipboard = {
   writeText: async () => {},

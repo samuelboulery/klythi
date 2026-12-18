@@ -16,6 +16,7 @@
     "format:frontend": "prettier --write .",
     "format:backend": "cd src-tauri && cargo fmt",
     "test:keyboard": "node src/lib/utils/keyboard.test.ts",
+    "test:unit": "node --test 'src/**/*.test.ts'",
     "check:translations": "node scripts/check-translations.mjs",
     "check:model-languages": "node scripts/check-model-language-coverage.ts",
     "sync:catalog": "node scripts/sync-catalog.ts",
