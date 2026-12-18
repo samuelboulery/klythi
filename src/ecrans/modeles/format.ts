@@ -15,21 +15,31 @@ export const formatOctets = (octets: number, langue: string): string => {
   return `${nombre} ${unites[i]}`;
 };
 
-/** True for an address that stays on this computer (Ollama.local). */
-export const adresseLocale = (adresse: string): boolean => {
+const lireAdresse = (adresse: string): URL | null => {
   try {
-    const url = new URL(
-      adresse.includes("://") ? adresse : `http://${adresse}`,
-    );
-    const hote = url.hostname.toLowerCase();
-    return (
-      hote === "localhost" ||
-      hote === "127.0.0.1" ||
-      hote === "::1" ||
-      hote === "[::1]" ||
-      hote.endsWith(".local")
-    );
+    return new URL(adresse.includes("://") ? adresse : `http://${adresse}`);
   } catch {
-    return false;
+    return null;
   }
 };
+
+/**
+ * True for an address that stays on this computer: `localhost`,
+ * `127.0.0.0/8` and `::1`. A `*.local` name is another machine of the
+ * network (mDNS), not this one.
+ */
+export const adresseLocale = (adresse: string): boolean => {
+  const url = lireAdresse(adresse);
+  if (!url) return false;
+  const hote = url.hostname.toLowerCase();
+  return (
+    hote === "localhost" ||
+    hote === "[::1]" ||
+    hote === "::1" ||
+    /^127(\.\d{1,3}){3}$/.test(hote)
+  );
+};
+
+/** True for an address of another machine reached in plain HTTP. */
+export const adresseEnClair = (adresse: string): boolean =>
+  !adresseLocale(adresse) && lireAdresse(adresse)?.protocol === "http:";

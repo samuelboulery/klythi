@@ -73,7 +73,8 @@
       "adresse": "Address",
       "modele": "Model",
       "rafraichir": "Refresh",
-      "distante": "This address is not on this computer: the transcribed text would be sent there."
+      "distante": "This address is not on this computer: the transcribed text would be sent there.",
+      "distanteClair": "This address is not on this computer: the transcribed text would be sent there unencrypted (http)."
     },
     "essai": {
       "titre": "Try the model",
