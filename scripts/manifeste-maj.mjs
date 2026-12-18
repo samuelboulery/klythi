@@ -19,7 +19,9 @@ export function manifeste({ version, signature, url, numero, date }) {
     throw new Error(`version « ${version} » : attendu x.y.z-beta.N`);
   }
   if (String(numero) !== v[1]) {
-    throw new Error(`numéro ${numero} différent de celui de la version ${version}`);
+    throw new Error(
+      `numéro ${numero} différent de celui de la version ${version}`,
+    );
   }
   const sig = (signature ?? "").trim();
   if (!sig) throw new Error("signature vide");
@@ -27,7 +29,9 @@ export function manifeste({ version, signature, url, numero, date }) {
   // par son commentaire.
   const decodee = Buffer.from(sig, "base64").toString("utf8");
   if (!decodee.startsWith("untrusted comment:")) {
-    throw new Error("signature illisible : pas une signature minisign en base64");
+    throw new Error(
+      "signature illisible : pas une signature minisign en base64",
+    );
   }
   let adresse;
   try {
@@ -39,7 +43,9 @@ export function manifeste({ version, signature, url, numero, date }) {
     throw new Error(`url « ${url} » : attendu https://github.com/…`);
   }
   if (!adresse.pathname.endsWith(`/v${version}/Klythi-macOS.app.tar.gz`)) {
-    throw new Error(`url « ${url} » : ne pointe pas sur l'archive de v${version}`);
+    throw new Error(
+      `url « ${url} » : ne pointe pas sur l'archive de v${version}`,
+    );
   }
   return {
     version,
@@ -52,9 +58,14 @@ export function manifeste({ version, signature, url, numero, date }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [version, fichierSig, url, numero] = process.argv.slice(2);
   try {
-    if (!fichierSig) throw new Error("usage : manifeste-maj.mjs <version> <fichier .sig> <url> <numéro>");
+    if (!fichierSig)
+      throw new Error(
+        "usage : manifeste-maj.mjs <version> <fichier .sig> <url> <numéro>",
+      );
     const signature = readFileSync(fichierSig, "utf8");
-    console.log(JSON.stringify(manifeste({ version, signature, url, numero }), null, 2));
+    console.log(
+      JSON.stringify(manifeste({ version, signature, url, numero }), null, 2),
+    );
   } catch (e) {
     console.error(`latest.json : ${e.message}`);
     process.exit(1);

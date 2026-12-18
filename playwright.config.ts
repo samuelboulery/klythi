@@ -13,6 +13,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: [["list"]],
+  // Reference images, one per screen (tests/visual/references.spec.ts). The
+  // small tolerance absorbs anti-aliasing between Chromium builds, not a
+  // moved element.
+  snapshotPathTemplate: "{testDir}/references/{arg}{ext}",
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   use: {
     // Animations end at once: captures do not catch a screen mid-fade.
     reducedMotion: "reduce",

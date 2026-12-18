@@ -31,9 +31,17 @@ for (const [cas, champs, raison] of [
   ["version sans bêta", { version: "1.0.0" }, /x\.y\.z-beta\.N/],
   ["numéro différent", { numero: "41" }, /numéro 41/],
   ["signature vide", { signature: " \n" }, /signature vide/],
-  ["signature qui n'est pas minisign", { signature: "abc" }, /signature illisible/],
+  [
+    "signature qui n'est pas minisign",
+    { signature: "abc" },
+    /signature illisible/,
+  ],
   ["url en http", { url: base.url.replace("https", "http") }, /attendu https/],
-  ["url d'une autre version", { url: base.url.replace("beta.42", "beta.41") }, /archive de v1\.0\.0-beta\.42/],
+  [
+    "url d'une autre version",
+    { url: base.url.replace("beta.42", "beta.41") },
+    /archive de v1\.0\.0-beta\.42/,
+  ],
   ["url absente", { url: undefined }, /invalide/],
 ]) {
   test(`refuse : ${cas}`, () => {
