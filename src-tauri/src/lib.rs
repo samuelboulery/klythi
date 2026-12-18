@@ -36,11 +36,11 @@ mod shortcut;
 mod signal_handle;
 mod system_languages;
 mod transcription_coordinator;
-mod transcription_hook;
 mod tray;
 mod tray_i18n;
 mod utils;
 pub mod webkit_renderer;
+mod window_access;
 
 pub use cli::CliArgs;
 #[cfg(debug_assertions)]
@@ -746,7 +746,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::change_paste_method_setting,
             shortcut::get_available_typing_tools,
             shortcut::change_typing_tool_setting,
-            shortcut::change_external_script_path_setting,
             shortcut::change_clipboard_handling_setting,
             shortcut::change_auto_submit_setting,
             shortcut::change_auto_submit_key_setting,
@@ -1063,7 +1062,7 @@ pub fn run(cli_args: CliArgs) {
         )
         .expect("Failed to export typescript bindings");
 
-    let invoke_handler = specta_builder.invoke_handler();
+    let invoke_handler = window_access::guard(specta_builder.invoke_handler());
 
     // The headless path must run as its own instance (see the single-instance
     // note below), not forward to an already-running app.

@@ -25,7 +25,7 @@ import {
   Selecteur,
   useConfirmation,
 } from "@/ui";
-import { adresseLocale, formatOctets } from "./format";
+import { adresseEnClair, adresseLocale, formatOctets } from "./format";
 import { Ligne } from "./Ligne";
 import { useTelechargements } from "./telechargements";
 
@@ -365,7 +365,11 @@ const Ollama = ({
           {!adresseLocale(adresse) && (
             <p className="flex items-center gap-demi text-second text-encre-titre">
               <Icone symbole="exclamationmark.triangle" cote={14} />
-              {t("texte.ollama.distante")}
+              {t(
+                adresseEnClair(adresse)
+                  ? "texte.ollama.distanteClair"
+                  : "texte.ollama.distante",
+              )}
             </p>
           )}
         </div>

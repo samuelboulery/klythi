@@ -308,7 +308,7 @@ stays `summarize_meeting(id, template)` and the template settings
 
 ## Text model (`text_model.rs`, T)
 
-Sources: `local` (bundled `llama-server`, `127.0.0.1:11436`, start timeout
+Sources: `local` (bundled `llama-server`, `127.0.0.1` on a free port drawn at each start, start timeout
 180 s, stop after 300 s idle, request timeout 300 s; it asks every request
 for the key of the run, `LLAMA_API_KEY`), `ollama`, and `apple`: Apple
 Intelligence (FoundationModels, macOS 26, Apple Silicon) through the Swift

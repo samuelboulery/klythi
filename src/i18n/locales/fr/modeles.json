@@ -73,7 +73,8 @@
       "adresse": "Adresse",
       "modele": "Modèle",
       "rafraichir": "Rafraîchir",
-      "distante": "Cette adresse n'est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé."
+      "distante": "Cette adresse n'est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé.",
+      "distanteClair": "Cette adresse n'est pas sur cet ordinateur\u00a0: le texte transcrit y serait envoyé, sans chiffrement (http)."
     },
     "essai": {
       "titre": "Essayer le modèle",

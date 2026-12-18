@@ -1,7 +1,9 @@
 Version bêta de Klythi, pour les testeurs.
 
 L'installeur Windows n'est pas encore signé : Windows demande une
-confirmation la première fois.
+confirmation la première fois. Les sommes SHA-256 des fichiers sont dans
+`SHA256SUMS.txt` (`Get-FileHash Klythi-Windows-x64.exe` dans PowerShell pour
+comparer).
 
 - **Windows** : télécharger `Klythi-Windows-x64.exe` (ou `Klythi-Windows-ARM64.exe`
   sur un PC ARM, par exemple Surface Pro X ou Copilot+ Snapdragon). Au message

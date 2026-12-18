@@ -8,7 +8,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -239,10 +239,18 @@ struct Inner {
     last_used: Instant,
 }
 
+/// A local port no program holds now, drawn by the system. The server
+/// binds it a moment later; should another program take it in between, the
+/// server exits and the start fails, rather than talking to that program.
+pub fn free_port() -> io::Result<u16> {
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
+    Ok(listener.local_addr()?.port())
+}
+
 /// The key the bundled server asks of every request, drawn once per run of
 /// klythi and handed to the server in its environment (`LLAMA_API_KEY`).
-/// The port is fixed and local: without the key, any other program of the
-/// machine could have the model read what it likes while it runs.
+/// The port is local: without the key, any other program of the machine
+/// could have the model read what it likes while it runs.
 pub fn api_key() -> &'static str {
     static KEY: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     KEY.get_or_init(|| uuid::Uuid::new_v4().simple().to_string())
@@ -251,7 +259,10 @@ pub fn api_key() -> &'static str {
 /// The one server of the app.
 pub struct Supervisor<H: Host> {
     host: H,
+    /// The port asked for, `0` to draw a free one at each start.
     port: u16,
+    /// The port of the server started last.
+    current_port: AtomicU16,
     variants: &'static [&'static str],
     on_change: Box<dyn Fn(&TextServerState) + Send + Sync>,
     inner: Mutex<Inner>,
@@ -289,6 +300,7 @@ impl<H: Host> Supervisor<H> {
         Self {
             host,
             port,
+            current_port: AtomicU16::new(port),
             variants,
             on_change,
             inner: Mutex::new(Inner {
@@ -306,7 +318,20 @@ impl<H: Host> Supervisor<H> {
     }
 
     pub fn base_url(&self) -> String {
-        format!("http://127.0.0.1:{}", self.port)
+        format!(
+            "http://127.0.0.1:{}",
+            self.current_port.load(Ordering::SeqCst)
+        )
+    }
+
+    /// The port of the next start: the one asked for, or a free one drawn
+    /// now. A fixed port let another program of the machine listen first,
+    /// answer `/health` and receive the dictations and the key.
+    fn next_port(&self) -> io::Result<u16> {
+        if self.port != 0 {
+            return Ok(self.port);
+        }
+        free_port()
     }
 
     pub fn state(&self) -> TextServerState {
@@ -447,9 +472,16 @@ impl<H: Host> Supervisor<H> {
             fs::create_dir_all(&layout.data).map_err(|e| {
                 ApiError::new(ApiErrorCode::Io, format!("{}: {e}", layout.data.display()))
             })?;
+            let port = self.next_port().map_err(|e| {
+                ApiError::new(
+                    ApiErrorCode::TextEngineFailed,
+                    format!("no free local port for the text engine: {e}"),
+                )
+            })?;
+            self.current_port.store(port, Ordering::SeqCst);
             let child = self
                 .host
-                .spawn(&exe, &server_args(self.port, model), &layout.log_file())
+                .spawn(&exe, &server_args(port, model), &layout.log_file())
                 .map_err(|e| {
                     ApiError::new(
                         ApiErrorCode::TextEngineFailed,
@@ -460,8 +492,7 @@ impl<H: Host> Supervisor<H> {
                 warn!("The server's pid could not be noted: {e}");
             }
             info!(
-                "llama-server ({variant}) started on port {}, model {}",
-                self.port,
+                "llama-server ({variant}) started on port {port}, model {}",
                 file_name(model)
             );
             inner.child = Some(child);
@@ -524,6 +555,13 @@ impl<H: Host> Supervisor<H> {
                 return Err(NotReady::Exited(code));
             }
             if client::status(&health, HEALTH_TIMEOUT) == Some(200) {
+                // Another program that took the port first answers at once,
+                // while ours exits for want of it: the answer counts only
+                // from a server still running a moment later.
+                std::thread::sleep(HEALTH_POLL);
+                if let Some(code) = inner.child.as_mut().and_then(|c| c.exited()) {
+                    return Err(NotReady::Exited(code));
+                }
                 return Ok(());
             }
             std::thread::sleep(HEALTH_POLL);

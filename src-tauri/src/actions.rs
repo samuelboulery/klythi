@@ -961,19 +961,7 @@ impl ShortcutAction for TranscribeAction {
                             // Kept by its entry, or gone before the paste.
                             drop(audio);
 
-                            // The user's hook only changes what gets pasted;
-                            // history above keeps the text as produced.
-                            let Some(final_text) = complete_unless_cancelled(
-                                crate::transcription_hook::apply(&ah, shaped.applied.text),
-                                || rm.was_cancelled_since(cancel_generation),
-                            )
-                            .await
-                            else {
-                                debug!("Transcription operation cancelled during hook");
-                                utils::hide_recording_overlay(&ah);
-                                set_tray_state(&ah, TrayIconState::Idle);
-                                return;
-                            };
+                            let final_text = shaped.applied.text;
 
                             if let (true, Some(alert)) = (final_text.is_empty(), alert.as_ref()) {
                                 // The instruction mode left the selection as

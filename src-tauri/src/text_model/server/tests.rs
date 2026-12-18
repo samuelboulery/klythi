@@ -490,3 +490,11 @@ fn the_log_tail_quotes_the_last_three_lines() {
         "Log: two / three / bind: address already in use"
     );
 }
+
+#[test]
+fn a_free_port_is_drawn_for_each_start() {
+    let port = free_port().unwrap();
+    assert_ne!(port, 0);
+    // Nobody holds it once drawn: the server can bind it.
+    std::net::TcpListener::bind(("127.0.0.1", port)).unwrap();
+}

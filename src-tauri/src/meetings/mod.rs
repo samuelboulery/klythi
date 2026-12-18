@@ -714,6 +714,9 @@ impl MeetingManager {
             self.finish_job(id);
             return self.queue_voices(project).map_err(|e| anyhow!(e.message));
         }
+        if !is_folder_name(id) {
+            return Err(anyhow!("This recording has nothing left to transcribe"));
+        }
         let dir = self.recordings.join(id);
         if !dir.join(recovery::FILE_NAME).is_file() {
             // Transcribed and saved already: only its summary failed.
@@ -769,7 +772,7 @@ impl MeetingManager {
         let failed = self.lock().jobs.iter().any(|job| {
             job.id == id && matches!(job.step, MeetingStep::Failed { .. } | MeetingStep::Pending)
         });
-        if !failed {
+        if !failed || !is_folder_name(id) {
             return;
         }
         let dir = self.recordings.join(id);
@@ -1313,10 +1316,27 @@ impl ChunkControl for TrackControl<'_> {
     }
 }
 
+/// True when `id` names one folder of the recordings: no separator, no
+/// `..`, nothing that would join a path outside them.
+fn is_folder_name(id: &str) -> bool {
+    let mut parts = Path::new(id).components();
+    matches!(parts.next(), Some(std::path::Component::Normal(_))) && parts.next().is_none()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use klythi_core::{Project, Segment};
+
+    #[test]
+    fn a_job_id_names_one_folder_of_the_recordings() {
+        assert!(is_folder_name("2026-12-18-10-00-00"));
+        assert!(!is_folder_name(""));
+        assert!(!is_folder_name(".."));
+        assert!(!is_folder_name("../elsewhere"));
+        assert!(!is_folder_name("a/b"));
+        assert!(!is_folder_name("/tmp"));
+    }
 
     #[test]
     fn a_failed_summary_leaves_the_project_open() {

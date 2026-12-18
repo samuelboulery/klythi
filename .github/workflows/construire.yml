@@ -317,7 +317,7 @@ jobs:
       # certificat Developer ID va dans un trousseau jetable, chaque Mach-O de
       # resources/ (llama-server, ses dylib, klythi-voix) est signé avec le
       # runtime renforcé, condition de la notarisation, et Tauri reçoit
-      # l'identité et les accès Apple pour signer l'app et la notariser.
+      # l'identité pour signer l'app (les accès Apple : étape suivante).
       - name: Signature Apple (macOS)
         if: runner.os == 'macOS'
         shell: bash
@@ -368,12 +368,9 @@ jobs:
             fi
           done < <(find src-tauri/resources -type f -print0)
           echo "$n binaires signés dans resources/"
-          {
-            echo "APPLE_SIGNING_IDENTITY=$identite"
-            echo "APPLE_ID=$APPLE_ID"
-            echo "APPLE_PASSWORD=$APPLE_PASSWORD"
-            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
-          } >> "$GITHUB_ENV"
+          # Seule l'identité, qui n'est pas un secret, passe aux étapes
+          # suivantes : les accès Apple vont à la seule étape qui notarise.
+          echo "APPLE_SIGNING_IDENTITY=$identite" >> "$GITHUB_ENV"
 
       # L'app Swift murmur.app (fr.murmur) n'est pas touchée : nom, exécutable et
       # identifiant (app.klythi.desktop) sont tous différents.
@@ -385,6 +382,9 @@ jobs:
       # précédente : c'est elle que l'updater compare. Tauri fait alors aussi
       # l'archive de mise à jour (Klythi.app.tar.gz) et la signe avec la clé
       # TAURI_SIGNING_PRIVATE_KEY.
+      # Les accès Apple n'arrivent qu'ici, sous un autre nom, et ne passent à
+      # Tauri que si l'étape de signature a trouvé l'identité : sans elle,
+      # Tauri signe ad hoc et ne tente pas de notariser.
       - name: Image disque (macOS)
         if: runner.os == 'macOS'
         shell: bash
@@ -394,8 +394,16 @@ jobs:
           NUMERO: ${{ github.run_number }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          ACCES_APPLE_ID: ${{ secrets.APPLE_ID }}
+          ACCES_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          ACCES_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            export APPLE_ID="$ACCES_APPLE_ID"
+            export APPLE_PASSWORD="$ACCES_APPLE_PASSWORD"
+            export APPLE_TEAM_ID="$ACCES_APPLE_TEAM_ID"
+          fi
           if [ "$PUBLIER" != true ]; then
             pnpm tauri build --bundles dmg
             exit 0
@@ -514,6 +522,9 @@ jobs:
           ' "${version}-beta.${NUMERO}" "$signature" \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
             "$NUMERO" > publies/latest.json
+          # L'installeur Windows n'est pas signé : la somme publiée à côté
+          # permet au moins de vérifier qu'il est celui que la CI a construit.
+          (cd publies && sha256sum Klythi-* > SHA256SUMS.txt)
           gh release create "$tag" publies/* \
             --target "$GITHUB_SHA" \
             --title "Klythi ${version} bêta ${NUMERO}" \

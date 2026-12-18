@@ -4,7 +4,7 @@
 //! questions. Two sources (`TextModelSource`, kept in
 //! `KlythiSettings::text_model`):
 //! - `Local`: a GGUF model served by the bundled `llama-server` on
-//!   `127.0.0.1:LOCAL_PORT`, started at the first request and stopped after
+//!   `127.0.0.1` on a free port drawn at each start, started at the first request and stopped after
 //!   `IDLE_STOP_SECS` without one, as on the Mac (`MoteurLocal`).
 //! - `Ollama`: a model already installed in Ollama, at
 //!   `TextModelSettings::ollama_url`.
@@ -23,7 +23,8 @@
 //! for them). `TextModelSettings::local_model` is a
 //! catalog file name or, as on the Mac, the absolute path of a `.gguf` the
 //! user picked (`set_klythi_settings` checks its `GGUF` magic). An Ollama
-//! address that is not local (`localhost`, `127.0.0.1`, `::1`, `*.local`)
+//! address that is not local (`localhost`, `127.0.0.0/8`, `::1`; a `*.local`
+//! name is another machine)
 //! gets the Mac's warning on screen: the text would leave the machine.
 
 #[path = "../text_model/mod.rs"]
@@ -47,7 +48,8 @@ use super::{ApiError, ApiErrorCode, ApiResult, MODELS_DIR};
 use crate::settings::{get_settings, AppSettings};
 
 pub const LLAMA_SERVER: &str = "llama-server";
-pub const LOCAL_PORT: u16 = 11436;
+/// `0`: the bundled server takes a free port drawn at each start.
+pub const LOCAL_PORT: u16 = 0;
 pub const OLLAMA_DEFAULT_URL: &str = "http://127.0.0.1:11434";
 /// A cold 4 GB model needs time to load.
 pub const SERVER_START_TIMEOUT_SECS: u64 = 180;
