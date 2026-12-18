@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type MeetingsAnswer } from "@/bindings";
-import { Bandeau, Bouton, ChampTexte, Groupe, Roue } from "@/ui";
+import { Bandeau, Bouton, Groupe, Roue } from "@/ui";
+import { ChampQuestion } from "./ChampQuestion";
 import { appeler } from "./appel";
 import { libelleErreur } from "./erreurs";
 import { horloge } from "./liste";
@@ -17,16 +18,11 @@ export const QuestionATous = ({
   surOuvrir: (id: string) => void;
 }) => {
   const { t } = useTranslation("reunions");
-  const [question, setQuestion] = useState("");
   const [posee, setPosee] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [reponse, setReponse] = useState<MeetingsAnswer | null>(null);
-  const vide = question.trim() === "";
-
-  const demander = async () => {
-    if (vide || enCours) return;
-    const q = question.trim();
+  const demander = async (q: string) => {
     setEnCours(true);
     setErreur(null);
     const r = await appeler(commands.askMeetings(q));
@@ -42,28 +38,14 @@ export const QuestionATous = ({
 
   return (
     <div className="flex flex-col gap-petit">
-      <form
-        className="flex items-center gap-petit"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void demander();
-        }}
-      >
-        <ChampTexte
-          className="min-w-0 flex-1"
-          aria-label={t("question.libelle")}
-          placeholder={t("question.invite")}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <Bouton
-          type="submit"
-          disabled={vide || enCours}
-          title={t("question.aide")}
-        >
-          {t("question.demander")}
-        </Bouton>
-      </form>
+      <ChampQuestion
+        libelle={t("question.libelle")}
+        invite={t("question.invite")}
+        demander={t("question.demander")}
+        aide={t("question.aide")}
+        enCours={enCours}
+        surDemander={(q) => void demander(q)}
+      />
       {enCours && (
         <div className="text-corps text-encre-second">
           <Roue libelle={t("question.enCours")} />

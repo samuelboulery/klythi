@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
-import { Bandeau, Bouton, ChampTexte, Groupe, Roue } from "@/ui";
+import { Bandeau, Bouton, Groupe, Roue } from "@/ui";
+import { ChampQuestion } from "./ChampQuestion";
 import { appeler } from "./appel";
 import { libelleErreur } from "./erreurs";
 
@@ -10,7 +11,6 @@ import { libelleErreur } from "./erreurs";
 export const QuestionReunion = ({ id }: { id: string }) => {
   const { t } = useTranslation("reunions");
   const aller = useNavigation((s) => s.aller);
-  const [question, setQuestion] = useState("");
   const [posee, setPosee] = useState("");
   const [reponse, setReponse] = useState<string | null>(null);
   const [erreur, setErreur] = useState<{
@@ -18,11 +18,7 @@ export const QuestionReunion = ({ id }: { id: string }) => {
     sansModele: boolean;
   }>();
   const [enCours, setEnCours] = useState(false);
-  const vide = question.trim() === "";
-
-  const demander = async () => {
-    if (vide || enCours) return;
-    const q = question.trim();
+  const demander = async (q: string) => {
     setEnCours(true);
     setErreur(undefined);
     const r = await appeler(commands.askMeeting(id, q));
@@ -41,24 +37,13 @@ export const QuestionReunion = ({ id }: { id: string }) => {
 
   return (
     <div className="flex flex-col gap-petit">
-      <form
-        className="flex items-center gap-petit"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void demander();
-        }}
-      >
-        <ChampTexte
-          className="min-w-0 flex-1"
-          aria-label={t("fiche.question.libelle")}
-          placeholder={t("fiche.question.invite")}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <Bouton type="submit" disabled={vide || enCours}>
-          {t("fiche.question.demander")}
-        </Bouton>
-      </form>
+      <ChampQuestion
+        libelle={t("fiche.question.libelle")}
+        invite={t("fiche.question.invite")}
+        demander={t("fiche.question.demander")}
+        enCours={enCours}
+        surDemander={(q) => void demander(q)}
+      />
       {enCours && (
         <div className="text-corps text-encre-second">
           <Roue libelle={t("fiche.question.enCours")} />

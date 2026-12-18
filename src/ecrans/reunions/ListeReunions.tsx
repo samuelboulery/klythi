@@ -265,7 +265,7 @@ export const ListeReunions = () => {
                     {heure(r.started_at)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                    <span className="truncate text-corps text-encre-corps">
+                    <span className="truncate text-nom text-encre-titre">
                       {r.title || t("sansTitre")}
                     </span>
                     <span className="truncate text-corps text-encre-second">

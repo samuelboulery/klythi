@@ -85,9 +85,15 @@ test("recherche et question à toutes les réunions", async ({ page }) => {
   await expect(page.getByText("Aucun résultat pour « zzzz »")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-aucun-resultat.png` });
   await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("");
-  await page
-    .getByRole("textbox", { name: "Question à toutes vos réunions" })
-    .fill("budget ?");
+  const question = page.getByRole("textbox", {
+    name: "Poser une question à toutes vos réunions",
+  });
+  // Never greyed out: asked empty, it says why and goes to the field.
+  await page.getByRole("button", { name: "Demander", exact: true }).click();
+  await expect(page.getByText("Écrivez d’abord une question.")).toBeVisible();
+  await expect(question).toBeFocused();
+  await question.fill("budget ?");
+  await expect(page.getByText("Écrivez d’abord une question.")).toHaveCount(0);
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(
     page.getByText("Les ateliers commencent le mois prochain [1]", {
@@ -363,7 +369,7 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
 test("question posée sur la réunion", async ({ page }) => {
   await ouvrirFiche(page, "Point hebdomadaire");
   await page
-    .getByRole("textbox", { name: "Question sur cette réunion" })
+    .getByRole("textbox", { name: "Poser une question sur cette réunion" })
     .fill("Qui envoie le calendrier ?");
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(
