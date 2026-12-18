@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "droit",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Droit",
+    "en": "Law"
+  },
+  "description": {
+    "fr": "Procédure, juridictions et textes : assignation, Cour de cassation, RGPD.",
+    "en": "Procedure, courts and texts of French law."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "assignation",
+      "type": "jargon"
+    },
+    {
+      "forme": "Cour de cassation",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "Conseil d'État",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "prud'hommes",
+      "type": "jargon",
+      "alias": [
+        "prudhommes",
+        "prud hommes"
+      ]
+    },
+    {
+      "forme": "RGPD",
+      "type": "sigle",
+      "alias": [
+        "R G P D"
+      ]
+    },
+    {
+      "forme": "CNIL",
+      "type": "sigle",
+      "alias": [
+        "C N I L",
+        "cnile"
+      ]
+    },
+    {
+      "forme": "Légifrance",
+      "type": "nom-propre",
+      "alias": [
+        "légi france"
+      ]
+    },
+    {
+      "forme": "Code civil",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "Code du travail",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "Code pénal",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "SARL",
+      "type": "sigle",
+      "alias": [
+        "S A R L"
+      ]
+    },
+    {
+      "forme": "SAS",
+      "type": "sigle",
+      "alias": [
+        "S A S"
+      ]
+    },
+    {
+      "forme": "Kbis",
+      "type": "sigle",
+      "alias": [
+        "K bis",
+        "cabisse"
+      ]
+    },
+    {
+      "forme": "CGV",
+      "type": "sigle",
+      "alias": [
+        "C G V"
+      ]
+    },
+    {
+      "forme": "NDA",
+      "type": "sigle",
+      "alias": [
+        "N D A"
+      ]
+    },
+    {
+      "forme": "nue-propriété",
+      "type": "jargon",
+      "alias": [
+        "nue propriété"
+      ]
+    },
+    {
+      "forme": "exequatur",
+      "type": "jargon",
+      "alias": [
+        "exé quatur"
+      ]
+    }
+  ]
+}

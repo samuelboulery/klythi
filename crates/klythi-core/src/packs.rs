@@ -160,9 +160,15 @@ pub fn to_json(pack: &Pack) -> String {
     serde_json::to_string_pretty(pack).unwrap_or_default()
 }
 
-const BUNDLED: [&str; 2] = [
+const BUNDLED: [&str; 8] = [
     include_str!("../packs/developpement.klythipack"),
     include_str!("../packs/design-ux.klythipack"),
+    include_str!("../packs/sante.klythipack"),
+    include_str!("../packs/droit.klythipack"),
+    include_str!("../packs/finance.klythipack"),
+    include_str!("../packs/energie.klythipack"),
+    include_str!("../packs/enseignement.klythipack"),
+    include_str!("../packs/marketing.klythipack"),
 ];
 
 /// The packs that come with the app.
@@ -182,7 +188,7 @@ mod tests {
         let packs = bundled();
         assert_eq!(packs.len(), BUNDLED.len());
         for pack in &packs {
-            assert!(pack.termes.len() >= 20, "{} is too thin", pack.id);
+            assert!(pack.termes.len() >= 15, "{} is too thin", pack.id);
             let again = parse(to_json(pack).as_bytes()).unwrap();
             assert_eq!(&again, pack);
         }

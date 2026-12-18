@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "id": "enseignement",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Enseignement",
+    "en": "Teaching"
+  },
+  "description": {
+    "fr": "Outils, examens et vie scolaire : Pronote, ENT, Parcoursup, DNB.",
+    "en": "Tools, exams and school life in France."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "Pronote",
+      "type": "nom-propre",
+      "alias": [
+        "pro note"
+      ]
+    },
+    {
+      "forme": "ENT",
+      "type": "sigle",
+      "alias": [
+        "E N T"
+      ]
+    },
+    {
+      "forme": "Parcoursup",
+      "type": "nom-propre",
+      "alias": [
+        "parcours sup"
+      ]
+    },
+    {
+      "forme": "DNB",
+      "type": "sigle",
+      "alias": [
+        "D N B"
+      ]
+    },
+    {
+      "forme": "Éducation nationale",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "CPE",
+      "type": "sigle",
+      "alias": [
+        "C P E"
+      ]
+    },
+    {
+      "forme": "AESH",
+      "type": "sigle",
+      "alias": [
+        "A E S H"
+      ]
+    },
+    {
+      "forme": "PAP",
+      "type": "sigle",
+      "alias": [
+        "P A P"
+      ]
+    },
+    {
+      "forme": "PPRE",
+      "type": "sigle",
+      "alias": [
+        "P P R E"
+      ]
+    },
+    {
+      "forme": "PPS",
+      "type": "sigle",
+      "alias": [
+        "P P S"
+      ]
+    },
+    {
+      "forme": "ULIS",
+      "type": "sigle"
+    },
+    {
+      "forme": "SEGPA",
+      "type": "sigle"
+    },
+    {
+      "forme": "EPS",
+      "type": "sigle",
+      "alias": [
+        "E P S"
+      ]
+    },
+    {
+      "forme": "EMC",
+      "type": "sigle",
+      "alias": [
+        "E M C"
+      ]
+    },
+    {
+      "forme": "SVT",
+      "type": "sigle",
+      "alias": [
+        "S V T"
+      ]
+    },
+    {
+      "forme": "CAPES",
+      "type": "sigle",
+      "alias": [
+        "capès",
+        "capesse"
+      ]
+    },
+    {
+      "forme": "INSPE",
+      "type": "sigle",
+      "alias": [
+        "inspé"
+      ]
+    },
+    {
+      "forme": "Éduscol",
+      "type": "nom-propre",
+      "alias": [
+        "édu scol"
+      ]
+    }
+  ]
+}
