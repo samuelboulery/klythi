@@ -1,0 +1,14 @@
+# Les actions sont épinglées par SHA de commit (une étiquette peut être
+# déplacée par qui compromet l'action, et construire.yml signe l'app).
+# Dependabot propose la mise à jour de ces SHA, une PR groupée par semaine.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

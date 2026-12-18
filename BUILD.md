@@ -105,6 +105,12 @@ sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
 `https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
 notes de la version viennent de `scripts/notes-version-test.md`.
 
+« publier » ne part que de `main`, sur un commit dont les quatre checks de
+`verifier.yml` sont verts (noyau, interface, app macOS et Windows), et
+seulement avec le certificat Apple : le run s'arrête sinon, avant de
+construire. Les actions des deux workflows sont épinglées par SHA de commit ;
+Dependabot (`.github/dependabot.yml`) propose leurs mises à jour.
+
 ### Signature macOS
 
 Sans les secrets ci-dessous, le dmg est signé ad hoc : macOS demande « Ouvrir
