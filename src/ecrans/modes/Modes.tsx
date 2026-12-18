@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, events, type Mode } from "@/bindings";
 import { useOsType } from "@/hooks/useOsType";
-import { formatKeyCombination } from "@/lib/utils/keyboard";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
 import {
   Bandeau,
   Bouton,
@@ -20,6 +20,7 @@ import { EditeurMode } from "./EditeurMode";
 import { useBrouillons } from "./brouillons";
 import { IconeMode } from "./IconeMode";
 import { copieDe, deplacer, MAX_MODES, nouveauMode, resume } from "./logique";
+import { nomMode } from "@/lib/nomsLivres";
 
 interface Etat {
   modes: Mode[];
@@ -134,15 +135,17 @@ export const Modes = () => {
       setChoisi(m.id),
     );
   const dupliquer = (m: Mode) =>
-    agir(commands.createMode(copieDe(m, t("copie", { nom: m.name }))), (c) =>
-      setChoisi(c.id),
+    agir(
+      commands.createMode(copieDe(m, t("copie", { nom: nomMode(m.name) }))),
+      (c) => setChoisi(c.id),
     );
   const bouger = (m: Mode, pas: -1 | 1) =>
     agir(commands.reorderModes(deplacer(ids, m.id, pas)));
 
   const mots = {
     apps: (n: number) => t("liste.apps", { count: n }),
-    raccourci: (s: string) => formatKeyCombination(s, os),
+    raccourci: (s: string) =>
+      libelleRaccourci(s, os === "macos", i18n.language) ?? "",
   };
 
   return (
@@ -187,7 +190,7 @@ export const Modes = () => {
                         aria-label={t(
                           parDefaut ? "liste.ariaModeDefaut" : "liste.ariaMode",
                           {
-                            nom: m.name,
+                            nom: nomMode(m.name),
                           },
                         )}
                         onClick={() => setChoisi(m.id)}
@@ -212,7 +215,7 @@ export const Modes = () => {
                                   : "text-encre-corps",
                               )}
                             >
-                              {m.name}
+                              {nomMode(m.name)}
                             </span>
                             {parDefaut && (
                               <span className="shrink-0 text-mention text-encre-faible">
@@ -226,12 +229,15 @@ export const Modes = () => {
                             )}
                           </span>
                           <span className="truncate text-second text-encre-second">
-                            {resume(m, {
-                              ...mots,
-                              traitement: t(
-                                `traitements.${m.processing ?? "raw"}.libelle`,
-                              ),
-                            })}
+                            {resume(
+                              { ...m, name: nomMode(m.name) },
+                              {
+                                ...mots,
+                                traitement: t(
+                                  `traitements.${m.processing ?? "raw"}.libelle`,
+                                ),
+                              },
+                            )}
                           </span>
                         </span>
                       </button>
@@ -299,7 +305,7 @@ export const Modes = () => {
 
       <Dialogue
         ouvert={aSupprimer !== null}
-        titre={t("suppression.titre", { nom: aSupprimer?.name ?? "" })}
+        titre={t("suppression.titre", { nom: nomMode(aSupprimer?.name ?? "") })}
         texte={t("suppression.texte")}
         annuler={t("suppression.annuler")}
         onFermer={() => setASupprimer(null)}

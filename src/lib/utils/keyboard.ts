@@ -194,40 +194,6 @@ const capitalizeKey = (key: string): string => {
 };
 
 /**
- * Format a single key part for display.
- * Handles _left/_right suffixes and capitalizes names.
- * e.g. "shift_left" -> "Left Shift", "option" -> "Option", "space" -> "Space"
- */
-const formatKeyPart = (part: string): string => {
-  const trimmed = part.trim();
-  if (!trimmed) return "";
-
-  if (trimmed.endsWith("_left")) {
-    const name = trimmed.slice(0, -5);
-    return `Left ${capitalizeKey(name)}`;
-  }
-  if (trimmed.endsWith("_right")) {
-    const name = trimmed.slice(0, -6);
-    return `Right ${capitalizeKey(name)}`;
-  }
-
-  return capitalizeKey(trimmed);
-};
-
-/**
- * Get display-friendly key combination string for the current OS
- * Formats raw hotkey strings like "option_left+shift+space" into
- * human-readable form like "Left Option + Shift + Space"
- */
-export const formatKeyCombination = (
-  combination: string,
-  _osType: OSType,
-): string => {
-  if (!combination) return "";
-  return combination.split("+").map(formatKeyPart).join(" + ");
-};
-
-/**
  * Normalize modifier keys to handle left/right variants
  */
 export const normalizeKey = (key: string): string => {
@@ -299,41 +265,64 @@ export const bindingKeys = (binding: string | null | undefined): string[] =>
 export const isOnlyModifiers = (keys: string[]): boolean =>
   keys.length > 0 && keys.every((k) => MODIFIERS.includes(k.toLowerCase()));
 
-// Labels as printed on the keys; a key's side (option_left) isn't printed.
-const MAC_KEYCAPS: Record<string, string> = {
-  option: "⌥",
-  alt: "⌥",
-  command: "⌘",
-  cmd: "⌘",
-  meta: "⌘",
-  super: "⌘",
+// Modifiers as the Mac prints them, in the order of its menus (⌃⌥⇧⌘).
+const MAC_SYMBOLS: Record<string, string> = {
   ctrl: "⌃",
   control: "⌃",
+  alt: "⌥",
+  option: "⌥",
   shift: "⇧",
+  meta: "⌘",
+  command: "⌘",
+  cmd: "⌘",
+  super: "⌘",
 };
-const PC_KEYCAPS: Record<string, string> = {
-  alt: "Alt",
-  option: "Alt",
+const MAC_ORDER = "⌃⌥⇧⌘";
+
+// Key names that change with the language, Windows modifiers included.
+const KEY_NAMES: Record<"fr" | "en", Record<string, string>> = {
+  fr: { shift: "Maj", space: "Espace" },
+  en: { shift: "Shift", space: "Space" },
+};
+const PC_NAMES: Record<string, string> = {
   ctrl: "Ctrl",
   control: "Ctrl",
-  shift: "Shift",
-  meta: "⊞",
-  super: "⊞",
-  command: "⊞",
+  alt: "Alt",
+  option: "Alt",
+  meta: "Win",
+  super: "Win",
+  win: "Win",
+  command: "Win",
+  cmd: "Win",
 };
 
-/** "option+space" → ["⌥", "Space"] on macOS. */
-export const keycapLabels = (binding: string, osType: OSType): string[] =>
-  binding
+/**
+ * The one way a binding is written: "⇧⌘Espace" on macOS, "Ctrl+Maj+Espace"
+ * elsewhere, in the interface's language (`fr`, or English otherwise).
+ * `Touches` draws it key by key. A key's side (option_left) isn't printed.
+ */
+export const libelleRaccourci = (
+  binding: string | null | undefined,
+  macos: boolean,
+  langue: string,
+): string | null => {
+  if (!binding) return null;
+  const noms = KEY_NAMES[langue.startsWith("fr") ? "fr" : "en"];
+  const parties = binding
     .split("+")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const key = part.replace(/_(left|right)$/, "");
-      const glyphs = osType === "macos" ? MAC_KEYCAPS : PC_KEYCAPS;
-      return glyphs[key] ?? capitalizeKey(key);
-    });
-
-/** "⌥ Space" on macOS, "Alt + Space" elsewhere. */
-export const keycapLabel = (binding: string, osType: OSType): string =>
-  keycapLabels(binding, osType).join(osType === "macos" ? " " : " + ");
+    .map((p) =>
+      p
+        .trim()
+        .toLowerCase()
+        .replace(/_(left|right)$/, ""),
+    )
+    .filter(Boolean);
+  const nom = (p: string) => noms[p] ?? capitalizeKey(p);
+  if (!macos) return parties.map((p) => PC_NAMES[p] ?? nom(p)).join("+");
+  const mods = parties
+    .filter((p) => MAC_SYMBOLS[p])
+    .map((p) => MAC_SYMBOLS[p])
+    .sort((a, b) => MAC_ORDER.indexOf(a) - MAC_ORDER.indexOf(b));
+  const touches = parties.filter((p) => !MAC_SYMBOLS[p]).map(nom);
+  return [...new Set(mods)].join("") + touches.join("");
+};

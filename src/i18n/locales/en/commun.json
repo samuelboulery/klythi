@@ -12,7 +12,7 @@
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "A mode sets the language, the processing and the app a dictation is pasted into."
+      "sousTitre": "A mode sets how the text is processed, and the apps or shortcut that turn it on."
     },
     "transcriptions": {
       "titre": "Transcriptions",
@@ -50,8 +50,7 @@
     "erreur": "The window did not respond"
   },
   "raccourcis": {
-    "dicter": "Dictate",
-    "espace": "Space"
+    "dicter": "Dictate"
   },
   "alertes_one": "{{count}} alert",
   "alertes_other": "{{count}} alerts",
@@ -81,5 +80,21 @@
     "autres_one": "and {{count}} more",
     "autres_other": "and {{count}} more",
     "toutes": "All the news"
+  },
+  "modesLivres": {
+    "brut": "Raw voice",
+    "nettoyage": "Cleanup",
+    "message": "Message",
+    "courriel": "Email",
+    "note": "Note",
+    "consigne": "Instruction"
+  },
+  "gabarits": {
+    "general": "Short summary",
+    "decisions": "Minutes and actions",
+    "equipe": "Team update",
+    "entretien": "Interview",
+    "cours": "Lecture",
+    "perso": "My own instructions"
   }
 }

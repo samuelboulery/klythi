@@ -5,7 +5,7 @@
   "chargement": "Loading…",
   "recherche": {
     "ouvrir": "Search",
-    "aide": "Search and replace (Ctrl+Shift+F)",
+    "aide": "Search and replace ({{touches}})",
     "chercher": "Search",
     "remplacerPar": "Replace with",
     "aucun": "0 results",
@@ -147,7 +147,7 @@
     "nettoyer": "Clean up the text",
     "decaler": "Shift everything by {{decalage}}",
     "annuler": "Undo the edit",
-    "annulerAide": "Undo the last edit (Ctrl+Z)"
+    "annulerAide": "Undo the last edit ({{touches}})"
   },
   "segments": {
     "liste": "Transcript segments",
@@ -186,7 +186,7 @@
     },
     "apercu": "Preview the custom format…",
     "apercuTitre": "Custom format preview",
-    "apercuAide": "Template set in the Models section.",
+    "apercuAide": "Custom format set in Settings, Files.",
     "aCote": "Write next to the media",
     "mots": "Segments and timed words .json",
     "ecrit": "Written to {{chemin}}",

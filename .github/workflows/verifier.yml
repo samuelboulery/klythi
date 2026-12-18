@@ -118,6 +118,8 @@ jobs:
         if: needs.changements.outputs.code == 'true'
       - run: node scripts/fetch-sidecars.mjs --self-test
         if: needs.changements.outputs.code == 'true'
+      - run: pnpm test:unit
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm exec playwright install --with-deps chromium
         if: needs.changements.outputs.code == 'true'
       - run: pnpm test:ui
@@ -247,3 +249,15 @@ jobs:
         if: needs.changements.outputs.code == 'true' && runner.os == 'macOS'
         working-directory: src-tauri
         run: cargo test --locked --lib
+
+      # src/bindings.ts est écrit à la main par export_bindings : un oubli
+      # laisse l'interface appeler une commande qui n'a plus cette forme.
+      - name: Bindings à jour (macOS)
+        if: needs.changements.outputs.code == 'true' && runner.os == 'macOS'
+        working-directory: src-tauri
+        run: |
+          cargo test --locked --lib export_bindings -- --ignored
+          git diff --exit-code -- ../src/bindings.ts || {
+            echo "::error file=src/bindings.ts::src/bindings.ts ne suit pas le Rust : lancer cd src-tauri && cargo test --lib export_bindings -- --ignored"
+            exit 1
+          }

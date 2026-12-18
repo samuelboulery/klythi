@@ -16,6 +16,7 @@ import {
 import { Erreur } from "../BandeauErreur";
 import { libelleErreur } from "../erreur";
 import { useKlythi } from "../useKlythi";
+import { nomGabarit } from "@/lib/nomsLivres";
 
 const LIMITE_CONSIGNE = 1000;
 const BORDS = ["left", "top", "right"] as const;
@@ -115,7 +116,10 @@ export const Reunions = () => {
             }
             options={
               gabarits.length
-                ? gabarits.map((g) => ({ valeur: g.id, libelle: g.name }))
+                ? gabarits.map((g) => ({
+                    valeur: g.id,
+                    libelle: nomGabarit(g),
+                  }))
                 : [{ valeur: gabarit, libelle: gabarit }]
             }
           />

@@ -12,7 +12,7 @@
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "Un mode décide de la langue, du traitement et de l'app où la dictée se colle."
+      "sousTitre": "Un mode décide du traitement du texte, et des apps ou du raccourci qui l'activent."
     },
     "transcriptions": {
       "titre": "Transcriptions",
@@ -50,8 +50,7 @@
     "erreur": "La fenêtre n'a pas répondu"
   },
   "raccourcis": {
-    "dicter": "Dicter",
-    "espace": "Espace"
+    "dicter": "Dicter"
   },
   "alertes_one": "{{count}} alerte",
   "alertes_other": "{{count}} alertes",
@@ -81,5 +80,21 @@
     "autres_one": "et {{count}} autre",
     "autres_other": "et {{count}} autres",
     "toutes": "Toutes les nouveautés"
+  },
+  "modesLivres": {
+    "brut": "Voix brute",
+    "nettoyage": "Nettoyage",
+    "message": "Message",
+    "courriel": "Courriel",
+    "note": "Note",
+    "consigne": "Consigne"
+  },
+  "gabarits": {
+    "general": "Résumé court",
+    "decisions": "Compte rendu et actions",
+    "equipe": "Point d'équipe",
+    "entretien": "Entretien",
+    "cours": "Cours",
+    "perso": "Instructions à moi"
   }
 }

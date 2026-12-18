@@ -32,7 +32,7 @@
     },
     "texte": {
       "nom": "Text",
-      "detail": "Pasting, vocabulary"
+      "detail": "Pasting"
     },
     "fichiers": {
       "nom": "Files",
@@ -86,7 +86,7 @@
     "pendant": {
       "titre": "During dictation",
       "hesitations": "Remove hesitations (\"uh\", \"um\")",
-      "hesitationsAide": "Applied to the final text before the dictionary, without going through the text model.",
+      "hesitationsAide": "Applied to the recognized text before the replacements, without going through the text model.",
       "sons": "Sound at the start and end of dictation",
       "couperSon": "Mute other apps during dictation",
       "couperSonAide": "The audio output is muted while listening, then restored. An output that is already muted is left alone."

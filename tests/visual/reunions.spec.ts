@@ -301,7 +301,7 @@ test("fiche avec compte rendu : actions, notes, transcription", async ({
   await expect(
     page.getByRole("heading", { name: "Compte rendu" }),
   ).toBeVisible();
-  await expect(page.getByText("Gabarit : Décisions et actions")).toBeVisible();
+  await expect(page.getByText("Gabarit : Compte rendu et actions")).toBeVisible();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
   await expect(page.getByText("Prochaine réunion")).toBeVisible();
   const action = page.getByRole("checkbox", { name: /envoyer le calendrier/ });
@@ -356,7 +356,7 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
   await expect(page.getByText("Alex").first()).toBeVisible();
   // Write the report.
   await page.getByRole("button", { name: "Faire le compte rendu" }).click();
-  await page.getByRole("menuitem", { name: "Résumé général" }).click();
+  await page.getByRole("menuitem", { name: "Résumé court" }).click();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
 });
 
@@ -379,7 +379,7 @@ test("question posée sur la réunion", async ({ page }) => {
 test("sans modèle de texte : le lien vers Modèles", async ({ page }) => {
   await ouvrirFiche(page, "Atelier de cadrage", "sansmodele");
   await page.getByRole("button", { name: "Faire le compte rendu" }).click();
-  await page.getByRole("menuitem", { name: "Résumé général" }).click();
+  await page.getByRole("menuitem", { name: "Résumé court" }).click();
   await expect(
     page
       .getByRole("alert")

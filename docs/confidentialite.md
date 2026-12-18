@@ -30,8 +30,15 @@ Dans son dossier de données, sur votre ordinateur :
 - vos réglages et un journal technique, qui ne contient ni texte dicté ni
   titre de réunion.
 
-Vous supprimez une dictée, une réunion ou une personne depuis l'app.
-Désinstaller Klythi efface tout le dossier.
+Vous supprimez une dictée, une réunion ou une personne depuis l'app. À la
+désinstallation :
+
+- installée depuis le Microsoft Store, Klythi part avec son dossier de
+  données ;
+- installée avec l'installeur direct sur Windows, le désinstalleur propose
+  d'effacer aussi les données. La case n'est pas cochée par défaut ;
+- sur Mac, mettre Klythi à la corbeille laisse le dossier en place :
+  supprimez à la main `~/Library/Application Support/app.klythi.desktop`.
 
 ## Ce qui sort de votre ordinateur
 
@@ -52,6 +59,18 @@ Désinstaller Klythi efface tout le dossier.
   Réglages, À propos, permet de couper cette recherche automatique.
 
 Rien d'autre : ni l'audio, ni les transcriptions, ni les empreintes vocales.
+
+## Demande d'accès à la bêta Windows
+
+Le formulaire de la bêta du Microsoft Store, sur `klythi.app`, recueille
+votre adresse e-mail, votre prénom si vous le donnez, la date et l'état de la
+demande. Ils servent seulement à vous ajouter à la bêta privée : l'adresse
+est copiée dans Partner Center, l'espace développeur de Microsoft, qui en a
+besoin pour vous ouvrir la fiche du Store.
+
+Ces données sont stockées chez Neon, dans une base hébergée à Francfort
+(Union européenne). Le site est servi par Cloudflare. Elles sont effacées à
+la fin de la bêta privée, ou avant sur simple demande à l'adresse ci-dessous.
 
 ## Enregistrer d'autres personnes
 
@@ -103,8 +122,14 @@ In its data folder, on your computer:
 - your settings and a technical log, which holds no dictated text and no
   meeting title.
 
-You delete a dictation, a meeting or a person from the app. Uninstalling
-Klythi erases the whole folder.
+You delete a dictation, a meeting or a person from the app. When you
+uninstall:
+
+- installed from the Microsoft Store, Klythi goes with its data folder;
+- installed with the direct installer on Windows, the uninstaller offers to
+  erase the data too. The box is not checked by default;
+- on a Mac, moving Klythi to the Trash leaves the folder in place: delete
+  `~/Library/Application Support/app.klythi.desktop` by hand.
 
 ## What leaves your computer
 
@@ -123,6 +148,18 @@ Klythi erases the whole folder.
   this automatic check off.
 
 Nothing else: no audio, no transcript, no voiceprint.
+
+## Windows beta access requests
+
+The Microsoft Store beta form, on `klythi.app`, collects your email address,
+your first name if you give it, and the date and status of the request. They
+are used only to add you to the private beta: the address is copied into
+Partner Center, Microsoft's developer site, which needs it to open the Store
+listing to you.
+
+This data is stored by Neon, in a database hosted in Frankfurt (European
+Union). The site is served by Cloudflare. It is erased when the private beta
+ends, or sooner if you ask at the address below.
 
 ## Recording other people
 

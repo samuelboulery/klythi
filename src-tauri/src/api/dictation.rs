@@ -816,7 +816,10 @@ mod tests {
             },
         );
         assert_eq!(shaped.applied.text, "une Tomato");
-        assert!(shaped.applied.alert.is_some_and(|a| a.contains("none")));
+        assert_eq!(
+            shaped.applied.alert,
+            Some(core::Alert::Failed("none".into()))
+        );
     }
 
     #[test]
@@ -837,7 +840,7 @@ mod tests {
         );
         assert!(started.elapsed() < Duration::from_secs(1));
         assert_eq!(shaped.applied.text, "bonjour");
-        assert!(shaped.applied.alert.is_some_and(|a| a.contains("dépassé")));
+        assert_eq!(shaped.applied.alert, Some(core::Alert::TimedOut));
     }
 
     #[test]

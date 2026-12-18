@@ -259,7 +259,10 @@ fn reprocess(app: &AppHandle, id: i64, mode_id: &str) -> ApiResult<String> {
                 klythi_core::modes::accept(&core, &text, klythi_core::modes::Answer::Text(&answer));
             match applied.alert {
                 None => Ok(applied.text),
-                Some(alert) => Err(ApiError::new(ApiErrorCode::Internal, alert)),
+                Some(alert) => Err(ApiError::new(
+                    ApiErrorCode::Internal,
+                    format!("Mode « {} » : {alert}", mode.name),
+                )),
             }
         }
     }

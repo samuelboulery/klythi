@@ -98,6 +98,23 @@ fn finish_without_text(
     emit_transcription_complete(app, empty_outcome(input_silent), sample_count, stop_time);
 }
 
+/// The model's raw error, when there is one, as the notice's detail.
+fn with_alert_detail(notice: Notice, alert: &klythi_core::modes::Alert) -> Notice {
+    match alert.detail() {
+        Some(detail) => notice.with_detail(detail.to_string()),
+        None => notice,
+    }
+}
+
+/// An instruction left the selection as it was: nothing was pasted.
+fn instruction_notice(alert: &klythi_core::modes::Alert) -> Notice {
+    let code = match alert {
+        klythi_core::modes::Alert::SelectionTooLong { .. } => NoticeCode::SelectionTooLong,
+        _ => NoticeCode::InstructionNotApplied,
+    };
+    with_alert_detail(Notice::new(code, NoticeSource::Dictation), alert)
+}
+
 const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(25);
 
 /// Deadline for the whole post-processing step, retries included. The HTTP
@@ -921,7 +938,9 @@ impl ShortcutAction for TranscribeAction {
                                 crate::api::dictation::Shaped {
                                     applied: klythi_core::modes::Applied {
                                         text: replaced.clone(),
-                                        alert: Some(format!("{e}")),
+                                        alert: Some(klythi_core::modes::Alert::Failed(format!(
+                                            "{e}"
+                                        ))),
                                     },
                                     replaced,
                                 }
@@ -966,14 +985,8 @@ impl ShortcutAction for TranscribeAction {
                             if let (true, Some(alert)) = (final_text.is_empty(), alert.as_ref()) {
                                 // The instruction mode left the selection as
                                 // it was: nothing pasted, the alert shows.
-                                notices::raise(
-                                    &ah,
-                                    Notice::new(
-                                        NoticeCode::PostProcessFailed,
-                                        NoticeSource::Dictation,
-                                    )
-                                    .with_detail(alert.clone()),
-                                );
+                                warn!("The instruction was not applied: {alert}");
+                                notices::raise(&ah, instruction_notice(alert));
                                 set_tray_state(&ah, TrayIconState::Idle);
                                 emit_transcription_complete(
                                     &ah,
@@ -1023,11 +1036,14 @@ impl ShortcutAction for TranscribeAction {
                                                         );
                                                     }
                                                     let notice = alert.map(|alert| {
-                                                        Notice::new(
-                                                            NoticeCode::PostProcessFailed,
-                                                            NoticeSource::Dictation,
+                                                        warn!("The mode was not applied: {alert}");
+                                                        with_alert_detail(
+                                                            Notice::new(
+                                                                NoticeCode::PostProcessFailed,
+                                                                NoticeSource::Dictation,
+                                                            ),
+                                                            &alert,
                                                         )
-                                                        .with_detail(alert)
                                                     });
                                                     (TranscriptionOutcome::Typed, notice)
                                                 }

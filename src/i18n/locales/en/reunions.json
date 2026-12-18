@@ -168,7 +168,7 @@
     "distinguerAction": "Tell the voices apart",
     "distinguerAide": "Separates the people of the others' track, on this computer.",
     "outilAbsent": "The voice separation tool is missing from this installation.",
-    "desactive": "Voice recognition is off in the settings.",
+    "desactive": "Voice recognition is off in Models.",
     "modelesAbsents": "The voice models are not downloaded.",
     "ouvrirModeles": "Open Models"
   },

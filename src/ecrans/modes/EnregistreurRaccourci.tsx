@@ -4,7 +4,7 @@ import { commands } from "@/bindings";
 import { useOsType } from "@/hooks/useOsType";
 import {
   CAPTURE_ATTRIBUTE,
-  formatKeyCombination,
+  libelleRaccourci,
   getKeyName,
   isBareKey,
   MODIFIERS,
@@ -32,7 +32,7 @@ export const EnregistreurRaccourci = ({
   /** Accessible name of the recording button. */
   nom: string;
 }) => {
-  const { t } = useTranslation("modes");
+  const { t, i18n } = useTranslation("modes");
   const os = useOsType();
   const [ecoute, setEcoute] = useState(false);
   const rappels = useRef({ onChange, onErreur });
@@ -83,7 +83,7 @@ export const EnregistreurRaccourci = ({
   return (
     <>
       <Bouton
-        aria-label={`${nom}${valeur ? ` : ${formatKeyCombination(valeur, os)}` : ""}`}
+        aria-label={`${nom}${valeur ? ` : ${libelleRaccourci(valeur, os === "macos", i18n.language)}` : ""}`}
         aria-pressed={ecoute}
         onClick={() => setEcoute((e) => !e)}
         className="min-w-[96px]"
@@ -92,7 +92,11 @@ export const EnregistreurRaccourci = ({
         {ecoute ? (
           t("raccourci.ecoute")
         ) : valeur ? (
-          <Touches libelle={formatKeyCombination(valeur, os)} />
+          <Touches
+            libelle={
+              libelleRaccourci(valeur, os === "macos", i18n.language) ?? ""
+            }
+          />
         ) : (
           t("raccourci.definir")
         )}

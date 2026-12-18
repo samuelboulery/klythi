@@ -32,7 +32,7 @@
     },
     "texte": {
       "nom": "Texte",
-      "detail": "Collage, vocabulaire"
+      "detail": "Collage"
     },
     "fichiers": {
       "nom": "Fichiers",
@@ -86,7 +86,7 @@
     "pendant": {
       "titre": "Pendant la dictée",
       "hesitations": "Retirer les hésitations (« euh », « hum »)",
-      "hesitationsAide": "Appliqué au texte final avant le dictionnaire, sans passer par le modèle de texte.",
+      "hesitationsAide": "Appliqué au texte reconnu avant les remplacements, sans passer par le modèle de texte.",
       "sons": "Son au début et à la fin de la dictée",
       "couperSon": "Couper le son des autres apps pendant la dictée",
       "couperSonAide": "La sortie audio est coupée pendant l'écoute, puis rétablie. Une sortie déjà muette n'est pas touchée."

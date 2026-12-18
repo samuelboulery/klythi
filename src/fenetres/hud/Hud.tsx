@@ -29,6 +29,7 @@ import {
   pousser,
   scinder,
 } from "../regles";
+import { nomMode } from "@/lib/nomsLivres";
 
 /** Width of the bubble (Fenetre.swift, ApparenceFenetre.largeurClassique, largeurMini). */
 const LARGEUR_CLASSIQUE = 392;
@@ -94,7 +95,7 @@ interface Consigne {
 }
 
 export const Hud = () => {
-  const { t } = useTranslation("fenetres");
+  const { t, i18n } = useTranslation("fenetres");
   const [hud, setHud] = useState<HudState | null>(null);
   const [niveau, setNiveau] = useState(0);
   const [onde, setOnde] = useState<number[]>(() => CLOCHE.map(() => 0));
@@ -178,14 +179,21 @@ export const Hud = () => {
   if (phase?.state === "hidden" && !echec) return null;
 
   const touche =
-    libelleRaccourci(reglages?.bindings?.transcribe?.current_binding, mac) ??
-    t("hud.laTouche");
+    libelleRaccourci(
+      reglages?.bindings?.transcribe?.current_binding,
+      mac,
+      i18n.language,
+    ) ?? t("hud.laTouche");
   const consigne: Consigne = (() => {
     const fin =
       reglages?.shortcut_activation === "toggle"
         ? t("hud.finir", { touche })
         : t("hud.garder", { touche });
-    const suivant = libelleRaccourci(klythi?.dictation.next_mode_shortcut, mac);
+    const suivant = libelleRaccourci(
+      klythi?.dictation.next_mode_shortcut,
+      mac,
+      i18n.language,
+    );
     return suivant
       ? { raccourci: suivant, suite: t("hud.modeSuivant", { fin }) }
       : { raccourci: null, suite: fin.charAt(0).toUpperCase() + fin.slice(1) };
@@ -226,7 +234,7 @@ export const Hud = () => {
     ) {
       const libelle =
         phase.state === "formatting"
-          ? `${hud?.mode_name ?? t("hud.miseEnForme")}…`
+          ? `${hud?.mode_name ? nomMode(hud.mode_name) : t("hud.miseEnForme")}…`
           : t("hud.transcription");
       return (
         <div className="flex items-center gap-petit">
@@ -272,7 +280,7 @@ export const Hud = () => {
         <span className="flex-1" />
         {!mini && hud?.mode_name && (
           <span className="truncate rounded-[6px] bg-surface-repos px-[7px] py-fin text-mention font-semibold">
-            {hud.mode_name}
+            {nomMode(hud.mode_name)}
           </span>
         )}
         {hud?.listening_since_ms != null && (
@@ -293,7 +301,9 @@ export const Hud = () => {
       return (
         <div
           className="flex flex-col gap-fin"
-          aria-label={t("hud.mode", { nom: modes[choisi]?.name ?? "" })}
+          aria-label={t("hud.mode", {
+            nom: nomMode(modes[choisi]?.name ?? ""),
+          })}
           role="group"
         >
           <div className="pb-fin">
@@ -320,7 +330,7 @@ export const Hud = () => {
                   rang === choisi ? "text-encre-titre" : "text-encre-corps",
                 )}
               >
-                {m.name}
+                {nomMode(m.name)}
               </span>
             </div>
           ))}

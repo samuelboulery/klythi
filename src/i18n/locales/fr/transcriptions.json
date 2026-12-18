@@ -5,7 +5,7 @@
   "chargement": "Chargement…",
   "recherche": {
     "ouvrir": "Rechercher",
-    "aide": "Rechercher et remplacer (Ctrl+Maj+F)",
+    "aide": "Rechercher et remplacer ({{touches}})",
     "chercher": "Rechercher",
     "remplacerPar": "Remplacer par",
     "aucun": "0 résultat",
@@ -147,7 +147,7 @@
     "nettoyer": "Nettoyer le texte",
     "decaler": "Tout décaler de {{decalage}}",
     "annuler": "Annuler la modification",
-    "annulerAide": "Annuler la dernière modification (Ctrl+Z)"
+    "annulerAide": "Annuler la dernière modification ({{touches}})"
   },
   "segments": {
     "liste": "Segments de la transcription",
@@ -186,7 +186,7 @@
     },
     "apercu": "Aperçu du format personnalisé…",
     "apercuTitre": "Aperçu du format personnalisé",
-    "apercuAide": "Modèle réglé dans la rubrique Modèles.",
+    "apercuAide": "Format personnalisé réglé dans Réglages, Fichiers.",
     "aCote": "Écrire à côté du média",
     "mots": "Segments et mots horodatés .json",
     "ecrit": "Écrit dans {{chemin}}",

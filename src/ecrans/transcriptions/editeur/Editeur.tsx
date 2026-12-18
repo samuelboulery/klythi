@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EditOp, ExportFormat } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
 import {
   Bandeau,
   Bouton,
@@ -166,6 +167,7 @@ export const Editeur = ({ id }: { id: string }) => {
   }
 
   const reunion = detail.kind === "meeting";
+  const mac = platform() === "macos";
   const gestionnaire = platform() === "macos" ? "Finder" : t("explorateur");
   const rangDe = (i: number) => segments[i];
 
@@ -460,7 +462,13 @@ export const Editeur = ({ id }: { id: string }) => {
           <Bouton
             variante="icone"
             aria-label={t("edition.annuler")}
-            title={t("edition.annulerAide")}
+            title={t("edition.annulerAide", {
+              touches: libelleRaccourci(
+                mac ? "command+z" : "ctrl+z",
+                mac,
+                i18n.language,
+              ),
+            })}
             disabled={!detail.can_undo || lectureSeule}
             onClick={() => void projet.defaire()}
             icone={<Undo2 size={14} aria-hidden="true" />}
@@ -468,7 +476,13 @@ export const Editeur = ({ id }: { id: string }) => {
           <Bouton
             variante="icone"
             aria-label={t("recherche.ouvrir")}
-            title={t("recherche.aide")}
+            title={t("recherche.aide", {
+              touches: libelleRaccourci(
+                mac ? "shift+command+f" : "ctrl+shift+f",
+                mac,
+                i18n.language,
+              ),
+            })}
             aria-pressed={rechercheOuverte}
             onClick={() => setRechercheOuverte((v) => !v)}
             icone={<Search size={14} aria-hidden="true" />}

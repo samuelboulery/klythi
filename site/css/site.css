@@ -522,14 +522,52 @@ kbd {
 .js .demo-cadre.est-en-echec > .demo {
   display: none;
 }
-/* Place réservée pendant le chargement : pas de saut de mise en page. */
+/* Place réservée pendant le chargement, proche de la hauteur montée de
+   chaque démo (mesurée de 320 à 1920 px) : la page bouge peu quand une démo
+   se monte. Le reste du décalage, main.js le rattrape en montant les démos
+   avant de suivre un lien interne. */
 .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo {
   min-height: 420px;
 }
+.js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
+  min-height: 1330px;
+}
+.js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
+  min-height: 770px;
+}
+.js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
+  min-height: 580px;
+}
 @media (min-width: 768px) {
-  .js .section__demo:not(.est-montee, .est-en-echec) > .demo {
-    min-height: 0;
-    aspect-ratio: 16 / 10;
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
+    min-height: 1280px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
+    min-height: 690px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
+    min-height: 570px;
+  }
+}
+@media (min-width: 960px) {
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
+    min-height: 850px;
+  }
+}
+@media (min-width: 1000px) {
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
+    min-height: 750px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
+    min-height: 670px;
+  }
+}
+@media (min-width: 1200px) {
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
+    min-height: 850px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
+    min-height: 770px;
   }
 }
 
@@ -1195,6 +1233,10 @@ kbd {
 }
 .champ__erreur::before {
   content: "⚠ ";
+}
+/* Corrigé : le message s'efface mais garde sa place (voir main.js). */
+.champ__erreur.est-efface {
+  visibility: hidden;
 }
 .champ--piege {
   position: absolute;
