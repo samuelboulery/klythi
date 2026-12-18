@@ -40,8 +40,8 @@ export const LigneDictee = ({
         <span className="w-[68px] shrink-0 truncate text-right text-corps text-encre-second">
           {entree.app_name ?? ""}
         </span>
-        <span className="text-corps text-encre-titre tabular-nums">
-          {motsDe(entree.text)}
+        <span className="w-[64px] shrink-0 text-right text-corps text-encre-second tabular-nums">
+          {t("derniere.mots", { count: motsDe(entree.text) })}
         </span>
       </button>
       <div className="surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">

@@ -352,12 +352,13 @@ export const EditeurMode = ({
             langue && t("pied.langue", { langue })
           )}
         </p>
-        <Bouton
-          disabled={!modifie || enCours}
-          onClick={() => void enregistrer()}
-        >
-          {t("pied.enregistrer")}
-        </Bouton>
+        {/* Shown with "Modifications non enregistrées", never greyed out
+            with nothing to say why (UI audit N4). */}
+        {(modifie || enCours) && (
+          <Bouton disabled={enCours} onClick={() => void enregistrer()}>
+            {t("pied.enregistrer")}
+          </Bouton>
+        )}
         <Bouton disabled={actif} onClick={surActiver}>
           {actif ? t("pied.actif") : t("pied.activer")}
         </Bouton>

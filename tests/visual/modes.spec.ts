@@ -98,7 +98,7 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await page.getByRole("button", { name: "Mode Note" }).click();
   const nom = page.getByRole("textbox", { name: "Nom" });
   const enregistrer = page.getByRole("button", { name: "Enregistrer" });
-  await expect(enregistrer).toBeDisabled();
+  await expect(enregistrer).toHaveCount(0);
 
   await nom.fill("");
   await expect(page.getByText("Modifications non enregistrées.")).toBeVisible();
@@ -113,7 +113,7 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Mode Notes de réunion" }),
   ).toBeVisible();
-  await expect(enregistrer).toBeDisabled();
+  await expect(enregistrer).toHaveCount(0);
 
   // The shortcut of Courriel is taken.
   await page.getByRole("button", { name: "Raccourci", exact: true }).click();
