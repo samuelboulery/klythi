@@ -124,6 +124,27 @@
     "partage_one": "{{count}} term shared in the file.",
     "partage_other": "{{count}} terms shared in the file.",
     "partageEchec": "Could not share: {{detail}}",
-    "note": "A pack holds only words and stays on this computer. Nothing you dictate is sent."
+    "note": "A pack holds only words and stays on this computer. Klythi asks klythi.app for the list when you open this tab; nothing you dictate is sent.",
+    "telechargeSource_one": "Downloaded · {{count}} term",
+    "telechargeSource_other": "Downloaded · {{count}} terms",
+    "enLigne": "On klythi.app",
+    "recherche": "Looking for the packs on offer…",
+    "horsLigne": "klythi.app does not answer. The packs already here work offline.",
+    "reessayer": "Try again",
+    "toutEstLa": "Every pack on offer is already here and up to date.",
+    "offre_one": "{{count}} term · {{ko}} KB",
+    "offre_other": "{{count}} terms · {{ko}} KB",
+    "versionNeuve_one": "Version {{version}} · {{count}} term",
+    "versionNeuve_other": "Version {{version}} · {{count}} terms",
+    "telecharger": "Download",
+    "mettreAJour": "Update",
+    "telechargement": "Downloading…",
+    "telechargerNom": "Download the {{nom}} pack",
+    "mettreAJourNom": "Update the {{nom}} pack",
+    "telecharge_one": "{{nom}} downloaded and on: {{count}} term.",
+    "telecharge_other": "{{nom}} downloaded and on: {{count}} terms.",
+    "misAJour_one": "{{nom}} is now version {{version}}: {{count}} term.",
+    "misAJour_other": "{{nom}} is now version {{version}}: {{count}} terms.",
+    "telechargementEchec": "{{nom}} could not be downloaded. Try again later."
   }
 }

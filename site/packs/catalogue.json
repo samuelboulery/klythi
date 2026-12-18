@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "packs": [
+    {
+      "id": "design-ux",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Design et UX",
+        "en": "Design and UX"
+      },
+      "description": {
+        "fr": "Outils et vocabulaire du design d'interface : Figma, design tokens, RGAA, wireframe.",
+        "en": "Tools and words of interface design: Figma, design tokens, accessibility, wireframes."
+      },
+      "termes": 36,
+      "fichier": "design-ux.klythipack",
+      "sha256": "ab2c8c33d12184ac1f53a6032dd27e2eeaf59dc2ee52ceb94f686d448896cfed",
+      "taille": 5059
+    },
+    {
+      "id": "developpement",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Développement logiciel",
+        "en": "Software development"
+      },
+      "description": {
+        "fr": "Outils, langages et pratiques du développement : Git, Kubernetes, CI/CD, API.",
+        "en": "Tools, languages and practices of software development: Git, Kubernetes, CI/CD, APIs."
+      },
+      "termes": 48,
+      "fichier": "developpement.klythipack",
+      "sha256": "e862c995a12aa2a0093610011bf4f38c50459e1a9dc413563aecf973bd65e95e",
+      "taille": 6391
+    },
+    {
+      "id": "droit",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Droit",
+        "en": "Law"
+      },
+      "description": {
+        "fr": "Procédure, juridictions et textes : assignation, Cour de cassation, RGPD.",
+        "en": "Procedure, courts and texts of French law."
+      },
+      "termes": 17,
+      "fichier": "droit.klythipack",
+      "sha256": "489f3729782c721410465ee1a118d9ded5cb25bc52de67179cf8ef84d242dbc0",
+      "taille": 1979
+    },
+    {
+      "id": "energie",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Énergie et industrie",
+        "en": "Energy and industry"
+      },
+      "description": {
+        "fr": "Réseau, marché et unités : TURPE, RTE, poste source, MWh.",
+        "en": "Grid, market and units of the French energy sector."
+      },
+      "termes": 22,
+      "fichier": "energie.klythipack",
+      "sha256": "86af4e5869fa57bbcdb1bcec59dd219fcfd802b6c01adbd9ee1600e9c1efbe2a",
+      "taille": 2703
+    },
+    {
+      "id": "enseignement",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Enseignement",
+        "en": "Teaching"
+      },
+      "description": {
+        "fr": "Outils, examens et vie scolaire : Pronote, ENT, Parcoursup, DNB.",
+        "en": "Tools, exams and school life in France."
+      },
+      "termes": 18,
+      "fichier": "enseignement.klythipack",
+      "sha256": "13207c9ce0d2d087f80ffa6618fa5ff62e90f6cfcb978e5611c1bf84f7233180",
+      "taille": 2085
+    },
+    {
+      "id": "finance",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Finance et comptabilité",
+        "en": "Finance and accounting"
+      },
+      "description": {
+        "fr": "Indicateurs, normes et opérations : EBITDA, BFR, IFRS, rapprochement.",
+        "en": "Indicators, standards and operations of finance."
+      },
+      "termes": 20,
+      "fichier": "finance.klythipack",
+      "sha256": "24f1ea082454b105aa1a2773003fc460a8540411b2e2205d2512a5aa2852a7bc",
+      "taille": 2450
+    },
+    {
+      "id": "marketing",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Marketing et communication",
+        "en": "Marketing and communication"
+      },
+      "description": {
+        "fr": "Canaux, métriques et outils : CTA, SEO, persona, taux d'ouverture.",
+        "en": "Channels, metrics and tools of marketing."
+      },
+      "termes": 26,
+      "fichier": "marketing.klythipack",
+      "sha256": "463ffa72936c44ab8ebf9bde0b5ea1f95dde8a34a62f859ba7f8be1ea5037f8e",
+      "taille": 3140
+    },
+    {
+      "id": "sante",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Santé",
+        "en": "Healthcare"
+      },
+      "description": {
+        "fr": "Actes, examens et sigles du soin : HbA1c, IRM, kinésithérapeute.",
+        "en": "Care, tests and acronyms of French healthcare."
+      },
+      "termes": 20,
+      "fichier": "sante.klythipack",
+      "sha256": "d6421765e1ccabc106239643f3c0faf595f08a0e20c823f2fc52241bff10f3c0",
+      "taille": 2506
+    },
+    {
+      "id": "immobilier",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Immobilier",
+        "en": "Real estate"
+      },
+      "description": {
+        "fr": "Transaction, gestion et copropriété : compromis, DPE, syndic, loi Carrez.",
+        "en": "Sales, management and co-ownership terms."
+      },
+      "termes": 22,
+      "fichier": "immobilier.klythipack",
+      "sha256": "6151b4153fe66e889375555de7f138f6d6989eaa92b2cd30c2ca791bc524c1a3",
+      "taille": 2380
+    },
+    {
+      "id": "ressources-humaines",
+      "version": "1.0.0",
+      "nom": {
+        "fr": "Ressources humaines",
+        "en": "Human resources"
+      },
+      "description": {
+        "fr": "Paie, contrats et relations sociales : CSE, DPAE, rupture conventionnelle, GPEC.",
+        "en": "Payroll, contracts and labour relations terms."
+      },
+      "termes": 23,
+      "fichier": "ressources-humaines.klythipack",
+      "sha256": "c2ee438075315ebc3a5f60f9facf7e51ac571e23d83c77d958e8f437158ef706",
+      "taille": 2702
+    }
+  ]
+}

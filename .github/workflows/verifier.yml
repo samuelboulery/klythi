@@ -90,6 +90,8 @@ jobs:
           node-version: 24
       - run: pnpm check:notes
         if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
+      - run: pnpm check:packs
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
 
       - uses: actions/checkout@v7
         if: needs.changements.outputs.code == 'true'
@@ -111,6 +113,8 @@ jobs:
       - run: pnpm check:translations
         if: needs.changements.outputs.code == 'true'
       - run: pnpm check:notes
+        if: needs.changements.outputs.code == 'true'
+      - run: pnpm check:packs
         if: needs.changements.outputs.code == 'true'
       - run: node scripts/fetch-sidecars.mjs --self-test
         if: needs.changements.outputs.code == 'true'

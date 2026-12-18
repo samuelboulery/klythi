@@ -1,0 +1,167 @@
+{
+  "format": 1,
+  "id": "ressources-humaines",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Ressources humaines",
+    "en": "Human resources"
+  },
+  "description": {
+    "fr": "Paie, contrats et relations sociales : CSE, DPAE, rupture conventionnelle, GPEC.",
+    "en": "Payroll, contracts and labour relations terms."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "CSE",
+      "type": "sigle",
+      "alias": [
+        "C S E"
+      ]
+    },
+    {
+      "forme": "DPAE",
+      "type": "sigle",
+      "alias": [
+        "D P A E"
+      ]
+    },
+    {
+      "forme": "rupture conventionnelle",
+      "type": "jargon"
+    },
+    {
+      "forme": "GPEC",
+      "type": "sigle",
+      "alias": [
+        "G P E C",
+        "gépec"
+      ]
+    },
+    {
+      "forme": "CDD",
+      "type": "sigle",
+      "alias": [
+        "C D D"
+      ]
+    },
+    {
+      "forme": "CDI",
+      "type": "sigle",
+      "alias": [
+        "C D I"
+      ]
+    },
+    {
+      "forme": "DSN",
+      "type": "sigle",
+      "alias": [
+        "D S N"
+      ]
+    },
+    {
+      "forme": "URSSAF",
+      "type": "sigle",
+      "alias": [
+        "U R S S A F",
+        "ursaf"
+      ]
+    },
+    {
+      "forme": "France Travail",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "onboarding",
+      "type": "jargon",
+      "alias": [
+        "on boarding",
+        "onne bording"
+      ]
+    },
+    {
+      "forme": "offboarding",
+      "type": "jargon",
+      "alias": [
+        "off boarding"
+      ]
+    },
+    {
+      "forme": "entretien annuel",
+      "type": "jargon"
+    },
+    {
+      "forme": "mutuelle",
+      "type": "jargon"
+    },
+    {
+      "forme": "prud'hommes",
+      "type": "jargon",
+      "alias": [
+        "prud hommes",
+        "prudhommes"
+      ]
+    },
+    {
+      "forme": "convention collective",
+      "type": "jargon"
+    },
+    {
+      "forme": "Syntec",
+      "type": "nom-propre",
+      "alias": [
+        "cintec",
+        "syntèque"
+      ]
+    },
+    {
+      "forme": "QVCT",
+      "type": "sigle",
+      "alias": [
+        "Q V C T"
+      ]
+    },
+    {
+      "forme": "RQTH",
+      "type": "sigle",
+      "alias": [
+        "R Q T H"
+      ]
+    },
+    {
+      "forme": "CPF",
+      "type": "sigle",
+      "alias": [
+        "C P F"
+      ]
+    },
+    {
+      "forme": "SIRH",
+      "type": "sigle",
+      "alias": [
+        "S I R H"
+      ]
+    },
+    {
+      "forme": "Lucca",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "PayFit",
+      "type": "nom-propre",
+      "alias": [
+        "pay fit",
+        "paie fit"
+      ]
+    },
+    {
+      "forme": "Workday",
+      "type": "nom-propre",
+      "alias": [
+        "work day"
+      ]
+    }
+  ]
+}

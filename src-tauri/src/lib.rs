@@ -960,6 +960,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::packs::set_pack_active,
             api::packs::import_pack,
             api::packs::remove_pack,
+            api::packs::list_pack_catalogue,
+            api::packs::download_pack,
             api::packs::export_vocabulary_pack,
             api::windows::open_main_window,
             api::windows::open_window,

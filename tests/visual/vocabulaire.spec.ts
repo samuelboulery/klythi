@@ -3,7 +3,7 @@ import { verifierDA, DOSSIER } from "./da-f4";
 import { allerA, commandesSansFixture, ouvrirCoquille } from "./outils";
 
 // Vocabulary screen: terms, trial, replacements. Fixtures in
-// src/dev/fixtures/vocabulaire.ts (`?vocabulaire=vide|whisper`).
+// src/dev/fixtures/vocabulaire.ts (`?vocabulaire=vide|whisper|hors-ligne`).
 
 test("vocabulaire : liste, moteur et essai", async ({ page }) => {
   const erreurs: string[] = [];
@@ -121,4 +121,58 @@ test("vocabulaire : packs, activer, importer, retirer, partager", async ({
     page.getByText("6 termes partagés dans le fichier."),
   ).toBeVisible();
   expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("vocabulaire : packs de klythi.app, télécharger et mettre à jour", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Vocabulaire");
+  await page.getByRole("tab", { name: "Packs · 1 actifs" }).click();
+  await expect(page.getByText("Sur klythi.app")).toBeVisible();
+  // Design et UX is already here: only the new pack and the update show.
+  const immo = page.getByRole("button", {
+    name: "Télécharger le pack Immobilier",
+  });
+  await expect(immo).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Télécharger le pack Design/ }),
+  ).toHaveCount(0);
+  await page.screenshot({ path: `${DOSSIER}/vocabulaire-packs-en-ligne.png` });
+  await verifierDA(page, "main");
+  await immo.click();
+  await expect(
+    page.getByText("Immobilier téléchargé et activé : 22 termes."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Activer le pack Immobilier" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await page
+    .getByRole("button", {
+      name: "Mettre à jour le pack Développement logiciel",
+    })
+    .click();
+  await expect(
+    page.getByText(
+      "Développement logiciel passe en version 1.1.0 : 52 termes.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Tous les packs proposés sont déjà là, à jour."),
+  ).toBeVisible();
+  // An update keeps the pack off, as it was.
+  await expect(
+    page.getByRole("switch", {
+      name: "Activer le pack Développement logiciel",
+    }),
+  ).toHaveAttribute("aria-checked", "false");
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("vocabulaire : klythi.app ne répond pas", async ({ page }) => {
+  await page.goto("/?vocabulaire=hors-ligne");
+  await allerA(page, "Vocabulaire");
+  await page.getByRole("tab", { name: /^Packs/ }).click();
+  await expect(page.getByText(/klythi.app ne répond pas/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
 });

@@ -124,6 +124,27 @@
     "partage_one": "{{count}} terme partagé dans le fichier.",
     "partage_other": "{{count}} termes partagés dans le fichier.",
     "partageEchec": "Partage impossible : {{detail}}",
-    "note": "Un pack ne contient que des mots et reste sur cet ordinateur. Rien de ce que vous dictez n'est envoyé."
+    "note": "Un pack ne contient que des mots et reste sur cet ordinateur. Klythi demande la liste à klythi.app quand vous ouvrez cet onglet ; rien de ce que vous dictez n'est envoyé.",
+    "telechargeSource_one": "Téléchargé · {{count}} terme",
+    "telechargeSource_other": "Téléchargé · {{count}} termes",
+    "enLigne": "Sur klythi.app",
+    "recherche": "Recherche des packs proposés…",
+    "horsLigne": "klythi.app ne répond pas. Les packs déjà là marchent sans réseau.",
+    "reessayer": "Réessayer",
+    "toutEstLa": "Tous les packs proposés sont déjà là, à jour.",
+    "offre_one": "{{count}} terme · {{ko}} Ko",
+    "offre_other": "{{count}} termes · {{ko}} Ko",
+    "versionNeuve_one": "Version {{version}} · {{count}} terme",
+    "versionNeuve_other": "Version {{version}} · {{count}} termes",
+    "telecharger": "Télécharger",
+    "mettreAJour": "Mettre à jour",
+    "telechargement": "Téléchargement…",
+    "telechargerNom": "Télécharger le pack {{nom}}",
+    "mettreAJourNom": "Mettre à jour le pack {{nom}}",
+    "telecharge_one": "{{nom}} téléchargé et activé : {{count}} terme.",
+    "telecharge_other": "{{nom}} téléchargé et activé : {{count}} termes.",
+    "misAJour_one": "{{nom}} passe en version {{version}} : {{count}} terme.",
+    "misAJour_other": "{{nom}} passe en version {{version}} : {{count}} termes.",
+    "telechargementEchec": "{{nom}} n'a pas pu être téléchargé. Réessayez plus tard."
   }
 }

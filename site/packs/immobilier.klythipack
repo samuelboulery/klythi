@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "id": "immobilier",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Immobilier",
+    "en": "Real estate"
+  },
+  "description": {
+    "fr": "Transaction, gestion et copropriété : compromis, DPE, syndic, loi Carrez.",
+    "en": "Sales, management and co-ownership terms."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "DPE",
+      "type": "sigle",
+      "alias": [
+        "D P E"
+      ]
+    },
+    {
+      "forme": "loi Carrez",
+      "type": "jargon",
+      "alias": [
+        "loi carré",
+        "loi carez"
+      ]
+    },
+    {
+      "forme": "compromis de vente",
+      "type": "jargon"
+    },
+    {
+      "forme": "VEFA",
+      "type": "sigle",
+      "alias": [
+        "V E F A",
+        "véfa"
+      ]
+    },
+    {
+      "forme": "syndic",
+      "type": "jargon"
+    },
+    {
+      "forme": "copropriété",
+      "type": "jargon",
+      "alias": [
+        "co-propriété"
+      ]
+    },
+    {
+      "forme": "tantièmes",
+      "type": "jargon",
+      "alias": [
+        "tant tièmes"
+      ]
+    },
+    {
+      "forme": "PLU",
+      "type": "sigle",
+      "alias": [
+        "P L U"
+      ]
+    },
+    {
+      "forme": "Pinel",
+      "type": "nom-propre",
+      "alias": [
+        "pinelle"
+      ]
+    },
+    {
+      "forme": "PTZ",
+      "type": "sigle",
+      "alias": [
+        "P T Z"
+      ]
+    },
+    {
+      "forme": "SCI",
+      "type": "sigle",
+      "alias": [
+        "S C I"
+      ]
+    },
+    {
+      "forme": "LMNP",
+      "type": "sigle",
+      "alias": [
+        "L M N P"
+      ]
+    },
+    {
+      "forme": "état des lieux",
+      "type": "jargon"
+    },
+    {
+      "forme": "mandat exclusif",
+      "type": "jargon"
+    },
+    {
+      "forme": "honoraires d'agence",
+      "type": "jargon"
+    },
+    {
+      "forme": "droit de préemption",
+      "type": "jargon"
+    },
+    {
+      "forme": "Notaires de France",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "SeLoger",
+      "type": "nom-propre",
+      "alias": [
+        "seloger"
+      ]
+    },
+    {
+      "forme": "Leboncoin",
+      "type": "nom-propre"
+    },
+    {
+      "forme": "ERP",
+      "type": "sigle",
+      "alias": [
+        "E R P"
+      ]
+    },
+    {
+      "forme": "diagnostic amiante",
+      "type": "jargon"
+    },
+    {
+      "forme": "DIA",
+      "type": "sigle",
+      "alias": [
+        "D I A"
+      ]
+    }
+  ]
+}

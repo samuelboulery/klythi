@@ -23,6 +23,8 @@
     "dev:mock": "vite --mode mock --port 1477 --strictPort",
     "check:da": "sh scripts/check-da.sh",
     "notes": "node scripts/notes-version.mjs",
+    "packs": "node scripts/packs-catalogue.mjs",
+    "check:packs": "node scripts/packs-catalogue.mjs --check",
     "check:notes": "node scripts/notes-version.mjs && git diff --exit-code -- src/app/notesVersion.gen.ts site/nouveautes && test -z \"$(git status --porcelain -- site/nouveautes)\"",
     "test:ui": "playwright test"
   },

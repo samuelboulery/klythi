@@ -1,0 +1,300 @@
+{
+  "format": 1,
+  "id": "design-ux",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Design et UX",
+    "en": "Design and UX"
+  },
+  "description": {
+    "fr": "Outils et vocabulaire du design d'interface : Figma, design tokens, RGAA, wireframe.",
+    "en": "Tools and words of interface design: Figma, design tokens, accessibility, wireframes."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "Figma",
+      "type": "nom-propre",
+      "alias": [
+        "figue ma",
+        "fig ma",
+        "figuema"
+      ]
+    },
+    {
+      "forme": "FigJam",
+      "type": "nom-propre",
+      "alias": [
+        "fig jam",
+        "figue jam"
+      ]
+    },
+    {
+      "forme": "Sketch",
+      "type": "nom-propre",
+      "alias": [
+        "sketche"
+      ]
+    },
+    {
+      "forme": "Miro",
+      "type": "nom-propre",
+      "alias": [
+        "mirot"
+      ]
+    },
+    {
+      "forme": "Framer",
+      "type": "nom-propre",
+      "alias": [
+        "fraimeur",
+        "framère"
+      ]
+    },
+    {
+      "forme": "Storybook",
+      "type": "nom-propre",
+      "alias": [
+        "story book",
+        "stori bouk"
+      ]
+    },
+    {
+      "forme": "Zeroheight",
+      "type": "nom-propre",
+      "alias": [
+        "zéro height",
+        "zero haïte"
+      ]
+    },
+    {
+      "forme": "Tokens Studio",
+      "type": "nom-propre",
+      "alias": [
+        "tokène studio",
+        "tokens studio"
+      ]
+    },
+    {
+      "forme": "design system",
+      "type": "jargon",
+      "alias": [
+        "dizaïne system",
+        "design système"
+      ]
+    },
+    {
+      "forme": "design tokens",
+      "type": "jargon",
+      "alias": [
+        "design tokène",
+        "design tokènes"
+      ]
+    },
+    {
+      "forme": "token",
+      "type": "jargon",
+      "alias": [
+        "tokène",
+        "tok haine"
+      ]
+    },
+    {
+      "forme": "RGAA",
+      "type": "sigle",
+      "alias": [
+        "R G A A",
+        "erre gé a a"
+      ]
+    },
+    {
+      "forme": "WCAG",
+      "type": "sigle",
+      "alias": [
+        "W C A G",
+        "double vé cé a gé"
+      ]
+    },
+    {
+      "forme": "UX",
+      "type": "sigle",
+      "alias": [
+        "U X",
+        "you ex"
+      ]
+    },
+    {
+      "forme": "UI",
+      "type": "sigle",
+      "alias": [
+        "U I",
+        "you aïe"
+      ]
+    },
+    {
+      "forme": "wireframe",
+      "type": "jargon",
+      "alias": [
+        "waillerframe",
+        "wire frame",
+        "ouaïr frème"
+      ]
+    },
+    {
+      "forme": "mockup",
+      "type": "jargon",
+      "alias": [
+        "moque up",
+        "mock up"
+      ]
+    },
+    {
+      "forme": "prototype",
+      "type": "jargon"
+    },
+    {
+      "forme": "persona",
+      "type": "jargon",
+      "alias": [
+        "personna"
+      ]
+    },
+    {
+      "forme": "user flow",
+      "type": "jargon",
+      "alias": [
+        "youzeur flow",
+        "user flo"
+      ]
+    },
+    {
+      "forme": "user research",
+      "type": "jargon",
+      "alias": [
+        "youzeur research"
+      ]
+    },
+    {
+      "forme": "benchmark",
+      "type": "jargon",
+      "alias": [
+        "bench marque",
+        "banche mark"
+      ]
+    },
+    {
+      "forme": "onboarding",
+      "type": "jargon",
+      "alias": [
+        "on boarding",
+        "onne bording"
+      ]
+    },
+    {
+      "forme": "dark mode",
+      "type": "jargon",
+      "alias": [
+        "darque mode"
+      ]
+    },
+    {
+      "forme": "auto layout",
+      "type": "jargon",
+      "alias": [
+        "auto lay out",
+        "oto layout"
+      ]
+    },
+    {
+      "forme": "breakpoint",
+      "type": "jargon",
+      "alias": [
+        "brique point",
+        "break point"
+      ]
+    },
+    {
+      "forme": "responsive",
+      "type": "jargon",
+      "alias": [
+        "respon sive"
+      ]
+    },
+    {
+      "forme": "UI kit",
+      "type": "jargon",
+      "alias": [
+        "U I kit",
+        "you aïe kit"
+      ]
+    },
+    {
+      "forme": "handoff",
+      "type": "jargon",
+      "alias": [
+        "hand off",
+        "hande off"
+      ]
+    },
+    {
+      "forme": "A/B test",
+      "type": "jargon",
+      "alias": [
+        "A B test",
+        "a bé test"
+      ]
+    },
+    {
+      "forme": "CTA",
+      "type": "sigle",
+      "alias": [
+        "C T A",
+        "cé té a"
+      ]
+    },
+    {
+      "forme": "Material Design",
+      "type": "nom-propre",
+      "alias": [
+        "matériel design"
+      ]
+    },
+    {
+      "forme": "Dynamic Island",
+      "type": "nom-propre",
+      "alias": [
+        "dynamique island"
+      ]
+    },
+    {
+      "forme": "Friends of Figma",
+      "type": "nom-propre",
+      "alias": [
+        "friends of figue ma"
+      ]
+    },
+    {
+      "forme": "Code Connect",
+      "type": "nom-propre",
+      "alias": [
+        "code connecte"
+      ]
+    },
+    {
+      "forme": "Dev Mode",
+      "type": "nom-propre",
+      "alias": [
+        "dev mode",
+        "déve mode"
+      ]
+    }
+  ],
+  "remplacements": [
+    {
+      "de": "dé esse",
+      "vers": "DS"
+    }
+  ]
+}

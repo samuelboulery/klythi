@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
-import { commands, type PackInfo } from "@/bindings";
+import { commands, type CataloguePack, type PackInfo } from "@/bindings";
 import { appeler } from "@/ecrans/modes/appel";
 import { Bouton, Interrupteur } from "@/ui";
 import { Resultat, type Bilan } from "./Resultat";
@@ -16,9 +16,21 @@ const sigle = (nom: string) =>
     .slice(0, 3)
     .toUpperCase();
 
+const SOURCE = {
+  included: "packs.inclus",
+  imported: "packs.importeSource",
+  downloaded: "packs.telechargeSource",
+} as const;
+
+/** The catalogue on klythi.app, asked once the tab opens. */
+type EnLigne =
+  | { etat: "attente" }
+  | { etat: "panne" }
+  | { etat: "pret"; offres: CataloguePack[] };
+
 /**
- * The vocabulary packs: the trade words that come with the app, and the
- * ones imported from a `.klythipack`. A pack's terms are matched by their
+ * The vocabulary packs: the trade words that come with the app, the ones
+ * imported from a `.klythipack` and the ones downloaded from klythi.app. A pack's terms are matched by their
  * spellings only, after the person's own.
  */
 export const Packs = ({
@@ -30,6 +42,8 @@ export const Packs = ({
   const { t, i18n } = useTranslation("vocabulaire");
   const [packs, setPacks] = useState<PackInfo[] | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
+  const [enLigne, setEnLigne] = useState<EnLigne>({ etat: "attente" });
+  const [enCours, setEnCours] = useState<string | null>(null);
   const anglais = i18n.language.startsWith("en");
 
   const recevoir = useCallback(
@@ -46,6 +60,48 @@ export const Packs = ({
       else setBilan({ message: r.message, erreur: true });
     });
   }, [recevoir]);
+
+  const chercher = useCallback(() => {
+    setEnLigne({ etat: "attente" });
+    void appeler(commands.listPackCatalogue()).then((r) =>
+      setEnLigne(r.ok ? { etat: "pret", offres: r.data } : { etat: "panne" }),
+    );
+  }, []);
+
+  useEffect(chercher, [chercher]);
+
+  const telecharger = async (offre: CataloguePack) => {
+    setEnCours(offre.id);
+    const r = await appeler(commands.downloadPack(offre.id));
+    setEnCours(null);
+    const nom = anglais ? offre.name.en : offre.name.fr;
+    if (!r.ok) {
+      setBilan({
+        message: t("packs.telechargementEchec", { nom }),
+        erreur: true,
+      });
+      return;
+    }
+    setBilan({
+      message: t(
+        offre.state === "update" ? "packs.misAJour" : "packs.telecharge",
+        { nom, version: r.data.version, count: r.data.term_count },
+      ),
+      erreur: false,
+    });
+    setEnLigne((avant) =>
+      avant.etat === "pret"
+        ? {
+            etat: "pret",
+            offres: avant.offres.map((o) =>
+              o.id === offre.id ? { ...o, state: "installed" } : o,
+            ),
+          }
+        : avant,
+    );
+    const liste = await appeler(commands.listPacks());
+    if (liste.ok) recevoir(liste.data);
+  };
 
   const basculer = async (pack: PackInfo) => {
     const r = await appeler(commands.setPackActive(pack.id, !pack.active));
@@ -150,15 +206,10 @@ export const Packs = ({
                   {pack.sample.join(", ")}
                 </span>
                 <span className="text-mention text-encre-faible">
-                  {t(
-                    pack.source === "included"
-                      ? "packs.inclus"
-                      : "packs.importeSource",
-                    { count: pack.term_count },
-                  )}
+                  {t(SOURCE[pack.source], { count: pack.term_count })}
                 </span>
               </span>
-              {pack.source === "imported" && (
+              {pack.source !== "included" && (
                 <Bouton variante="fantome" onClick={() => void retirer(pack)}>
                   {t("packs.retirer")}
                 </Bouton>
@@ -172,6 +223,95 @@ export const Packs = ({
           );
         })}
       </ul>
+      <section
+        aria-labelledby="packs-en-ligne"
+        className="flex flex-col gap-petit"
+      >
+        <h3 id="packs-en-ligne" className="text-corps text-encre-titre">
+          {t("packs.enLigne")}
+        </h3>
+        {enLigne.etat === "attente" && (
+          <p className="text-second text-encre-faible">
+            {t("packs.recherche")}
+          </p>
+        )}
+        {enLigne.etat === "panne" && (
+          <div className="flex flex-wrap items-center gap-petit">
+            <p className="text-second text-encre-second">
+              {t("packs.horsLigne")}
+            </p>
+            <Bouton variante="fantome" onClick={chercher}>
+              {t("packs.reessayer")}
+            </Bouton>
+          </div>
+        )}
+        {enLigne.etat === "pret" &&
+          (() => {
+            const offres = enLigne.offres.filter(
+              (o) => o.state !== "installed",
+            );
+            if (offres.length === 0) {
+              return (
+                <p className="text-second text-encre-faible">
+                  {t("packs.toutEstLa")}
+                </p>
+              );
+            }
+            return (
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-moyen">
+                {offres.map((offre) => {
+                  const nom = anglais ? offre.name.en : offre.name.fr;
+                  const description = anglais
+                    ? offre.description.en
+                    : offre.description.fr;
+                  const maj = offre.state === "update";
+                  return (
+                    <li
+                      key={offre.id}
+                      className="surface-taillee flex items-center gap-moyen rounded-carte px-large py-moyen"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-second font-semibold text-encre-corps"
+                      >
+                        {sigle(nom)}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-fin">
+                        <span className="truncate text-corps text-encre-titre">
+                          {nom}
+                        </span>
+                        {description && (
+                          <span className="line-clamp-2 text-second text-encre-second">
+                            {description}
+                          </span>
+                        )}
+                        <span className="text-mention text-encre-faible">
+                          {t(maj ? "packs.versionNeuve" : "packs.offre", {
+                            count: offre.term_count,
+                            version: offre.version,
+                            ko: Math.max(1, Math.round(offre.size / 1024)),
+                          })}
+                        </span>
+                      </span>
+                      <Bouton
+                        disabled={enCours !== null}
+                        aria-label={t(
+                          maj ? "packs.mettreAJourNom" : "packs.telechargerNom",
+                          { nom },
+                        )}
+                        onClick={() => void telecharger(offre)}
+                      >
+                        {enCours === offre.id
+                          ? t("packs.telechargement")
+                          : t(maj ? "packs.mettreAJour" : "packs.telecharger")}
+                      </Bouton>
+                    </li>
+                  );
+                })}
+              </ul>
+            );
+          })()}
+      </section>
       <p className="text-second text-encre-faible">{t("packs.note")}</p>
     </div>
   );

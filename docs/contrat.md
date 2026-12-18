@@ -442,19 +442,28 @@ pronunciations (`aliases`) and the kind of the terms that have any are in
 ## Vocabulary packs (`packs.rs`)
 
 A `.klythipack` is JSON (`klythi_core::packs`, French keys, `format: 1`).
-Two packs come with the app (`developpement`, `design-ux`), off by default;
-imported ones are copied to `<data>/packs/`. The active ids are
+Eight packs come with the app (`crates/klythi-core/packs/`), off by default;
+imported ones are copied to `<data>/packs/`, downloaded ones to
+`<data>/packs/telecharges/`. The catalogue is static on klythi.app:
+`https://klythi.app/packs/catalogue.json` (`{ format, packs: [{ id, version,
+nom, description, termes, fichier, sha256, taille }] }`) with the files next
+to it, written by `pnpm packs` into `site/packs/` from the included packs and
+`crates/klythi-core/packs/en-ligne/` (`pnpm check:packs` in CI). A download
+newer than an included pack replaces it; removing the download gives the
+included version back. The active ids are
 `KlythiSettings.vocabulary_packs`, written by these commands only. Pack
 terms follow the person's own in the correction, the Whisper list and the
 modes, matched by their spellings only.
 
-| Command                                        | Does                                                                                                 | Errors                                                                      | Called from |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------- |
-| `list_packs() -> PackInfo[]`                   | every pack, included first: `{ id, version, name, description, term_count, sample, source, active }` | none                                                                        | Vocabulary  |
-| `set_pack_active(id, active) -> PackInfo[]`    | turns a pack on or off; `KlythiSettingsChanged`                                                      | `not_found`                                                                 | Vocabulary  |
-| `import_pack(path) -> PackInfo`                | checks the file, copies it (same id: replaced), turns it on                                          | `invalid_input` (not a pack, an included pack's id, past 20 imported), `io` | Vocabulary  |
-| `remove_pack(id) -> PackInfo[]`                | deletes an imported pack and its file                                                                | `invalid_input` (included), `not_found`, `io`                               | Vocabulary  |
-| `export_vocabulary_pack(path, name) -> number` | writes the person's own terms as a pack, returns their count                                         | `invalid_input` (no term, relative path), `io`                              | Vocabulary  |
+| Command                                            | Does                                                                                                                                                                 | Errors                                                                                         | Called from |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| `list_packs() -> PackInfo[]`                       | every pack, included first: `{ id, version, name, description, term_count, sample, source, active }`, `source` `included`, `imported` or `downloaded`                | none                                                                                           | Vocabulary  |
+| `set_pack_active(id, active) -> PackInfo[]`        | turns a pack on or off; `KlythiSettingsChanged`                                                                                                                      | `not_found`                                                                                    | Vocabulary  |
+| `import_pack(path) -> PackInfo`                    | checks the file, copies it (same id: replaced), turns it on                                                                                                          | `invalid_input` (not a pack, an included pack's id, past 40 added), `io`                       | Vocabulary  |
+| `remove_pack(id) -> PackInfo[]`                    | deletes an imported or downloaded pack and its file                                                                                                                  | `invalid_input` (included), `not_found`, `io`                                                  | Vocabulary  |
+| `list_pack_catalogue() -> CataloguePack[]` (async) | the packs on klythi.app: `{ id, version, name, description, term_count, size, state }`, `state` `available`, `installed` or `update`; asked when the Packs tab opens | `network`                                                                                      | Vocabulary  |
+| `download_pack(id) -> PackInfo` (async)            | downloads a catalogue pack, checks size, SHA-256, id and version, stores it; a new pack is turned on, an update keeps its state                                      | `not_found`, `network` (also a file failing its checks), `invalid_input` (past 40 added), `io` | Vocabulary  |
+| `export_vocabulary_pack(path, name) -> number`     | writes the person's own terms as a pack, returns their count                                                                                                         | `invalid_input` (no term, relative path), `io`                                                 | Vocabulary  |
 
 ## macOS permissions (`permissions.rs`)
 

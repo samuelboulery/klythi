@@ -2286,8 +2286,8 @@ async setPackActive(id: string, active: boolean) : Promise<Result<PackInfo[], Ap
 /**
  * Checks a `.klythipack`, copies it to the packs folder (a newer copy of
  * the same id replaces the old one) and turns it on. `InvalidInput` for a
- * file that isn't a pack, one with an included pack's id, or past 20
- * imported packs; `Io`.
+ * file that isn't a pack, one with an included pack's id, or past 40
+ * added packs; `Io`.
  */
 async importPack(path: string) : Promise<Result<PackInfo, ApiError>> {
     try {
@@ -2298,12 +2298,40 @@ async importPack(path: string) : Promise<Result<PackInfo, ApiError>> {
 }
 },
 /**
- * Removes an imported pack and its file. `InvalidInput` for an included
- * pack, `NotFound` for an unknown id; `Io`.
+ * Removes an imported or downloaded pack and its file. A download that
+ * replaced an included pack gives the included version back.
+ * `InvalidInput` for an included pack, `NotFound` for an unknown id; `Io`.
  */
 async removePack(id: string) : Promise<Result<PackInfo[], ApiError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("remove_pack", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The packs offered on klythi.app, each with where it stands here. Asked
+ * only when the Packs tab opens. `Network` when the site doesn't answer or
+ * its catalogue can't be read.
+ */
+async listPackCatalogue() : Promise<Result<CataloguePack[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_pack_catalogue") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Downloads a pack of the catalogue, checks it, stores it and, when it is
+ * new here, turns it on (an update keeps the pack's state). `NotFound` for
+ * an id the catalogue doesn't offer; `Network`, also for a file that fails
+ * its checks; `InvalidInput` past 40 added packs; `Io`.
+ */
+async downloadPack(id: string) : Promise<Result<PackInfo, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("download_pack", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2795,6 +2823,30 @@ export type AuxModel = {
 id: string; label: string; size_bytes: number; installed: boolean; downloading: boolean }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+/**
+ * A pack offered on klythi.app.
+ */
+export type CataloguePack = { id: string; version: string; name: PackText; description: PackText; term_count: number; 
+/**
+ * Size of the file, in bytes.
+ */
+size: number; state: CatalogueState }
+/**
+ * Where a pack of the catalogue stands on this computer.
+ */
+export type CatalogueState = 
+/**
+ * Not on this computer.
+ */
+"available" | 
+/**
+ * The same version, or a newer one, is here.
+ */
+"installed" | 
+/**
+ * An older version is here.
+ */
+"update"
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -3838,7 +3890,7 @@ export type PackInfo = { id: string; version: string; name: PackText; descriptio
  * The first few forms, as an example.
  */
 sample: string[]; source: PackSource; active: boolean }
-export type PackSource = "included" | "imported"
+export type PackSource = "included" | "imported" | "downloaded"
 export type PackText = { fr: string; en: string }
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"

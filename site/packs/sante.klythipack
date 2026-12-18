@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "id": "sante",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Santé",
+    "en": "Healthcare"
+  },
+  "description": {
+    "fr": "Actes, examens et sigles du soin : HbA1c, IRM, kinésithérapeute.",
+    "en": "Care, tests and acronyms of French healthcare."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "HbA1c",
+      "type": "sigle",
+      "alias": [
+        "H B A 1 C",
+        "hémoglobine glyquée A1C"
+      ]
+    },
+    {
+      "forme": "IRM",
+      "type": "sigle",
+      "alias": [
+        "I R M"
+      ]
+    },
+    {
+      "forme": "ECG",
+      "type": "sigle",
+      "alias": [
+        "E C G"
+      ]
+    },
+    {
+      "forme": "AVC",
+      "type": "sigle",
+      "alias": [
+        "A V C"
+      ]
+    },
+    {
+      "forme": "BPCO",
+      "type": "sigle",
+      "alias": [
+        "B P C O"
+      ]
+    },
+    {
+      "forme": "anamnèse",
+      "type": "jargon",
+      "alias": [
+        "ana mnèse"
+      ]
+    },
+    {
+      "forme": "kinésithérapeute",
+      "type": "jargon",
+      "alias": [
+        "kiné si thérapeute"
+      ]
+    },
+    {
+      "forme": "orthophoniste",
+      "type": "jargon",
+      "alias": [
+        "ortho phoniste"
+      ]
+    },
+    {
+      "forme": "Doliprane",
+      "type": "nom-propre",
+      "alias": [
+        "doli prane"
+      ]
+    },
+    {
+      "forme": "paracétamol",
+      "type": "jargon",
+      "alias": [
+        "para cétamol"
+      ]
+    },
+    {
+      "forme": "ibuprofène",
+      "type": "jargon",
+      "alias": [
+        "ibu profène"
+      ]
+    },
+    {
+      "forme": "Ameli",
+      "type": "nom-propre",
+      "alias": [
+        "a mé li"
+      ]
+    },
+    {
+      "forme": "CPAM",
+      "type": "sigle",
+      "alias": [
+        "C P A M"
+      ]
+    },
+    {
+      "forme": "ALD",
+      "type": "sigle",
+      "alias": [
+        "A L D"
+      ]
+    },
+    {
+      "forme": "ARS",
+      "type": "sigle",
+      "alias": [
+        "A R S"
+      ]
+    },
+    {
+      "forme": "EHPAD",
+      "type": "sigle",
+      "alias": [
+        "E H P A D",
+        "é pade"
+      ]
+    },
+    {
+      "forme": "SAMU",
+      "type": "sigle"
+    },
+    {
+      "forme": "Doctolib",
+      "type": "nom-propre",
+      "alias": [
+        "docto lib"
+      ]
+    },
+    {
+      "forme": "DMP",
+      "type": "sigle",
+      "alias": [
+        "D M P"
+      ]
+    },
+    {
+      "forme": "téléconsultation",
+      "type": "jargon",
+      "alias": [
+        "télé consultation"
+      ]
+    }
+  ]
+}
