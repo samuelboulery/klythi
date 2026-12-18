@@ -190,8 +190,11 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     <span className="w-[140px] shrink-0 truncate text-corps font-medium text-encre-titre">
                       {terme.form}
                     </span>
-                    <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-corps text-encre-corps">
-                      {t(`types.${terme.kind ?? "other"}`)}
+                    {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}
+                    <span className="w-24 shrink-0">
+                      <span className="rounded-icone bg-surface-repos px-demi text-corps text-encre-corps">
+                        {t(`types.${terme.kind ?? "other"}`)}
+                      </span>
                     </span>
                     <span className="min-w-0 flex-1 truncate text-corps text-encre-second">
                       {alias && t("termes.seDit", { alias })}

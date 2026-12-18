@@ -37,7 +37,7 @@ export const Moteur = ({ nombre }: { nombre: number }) => {
   return (
     <Carte className="flex items-center gap-moyen">
       <Icone
-        symbole={cle === "pendant" ? "mic" : "text.append"}
+        symbole={cle === "pendant" ? "mic" : "cpu"}
         className="shrink-0 text-encre-second"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-fin">
