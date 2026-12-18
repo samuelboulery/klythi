@@ -825,7 +825,7 @@ kbd {
   position: absolute;
   z-index: -1;
   top: 50%;
-  left: 30%;
+  left: 50%;
   width: 600px;
   height: 600px;
   max-width: 100vw;
@@ -834,25 +834,11 @@ kbd {
   opacity: 0.5;
   pointer-events: none;
 }
-.telecharger__carte {
+/* Les deux cartes en vedette ; le reste replié dessous, en volets. */
+.telecharger {
+  margin-top: var(--espace-grand);
   display: grid;
-  gap: var(--espace-chapitre);
-}
-.telecharger__principal,
-.telecharger__config {
-  display: grid;
-  align-content: start;
-  gap: var(--espace-large);
-  min-width: 0;
-}
-.bloc {
-  display: grid;
-  justify-items: start;
-  gap: var(--espace-moyen);
-  margin-top: var(--espace-page);
-}
-.bloc p {
-  max-width: var(--largeur-lecture);
+  gap: var(--espace-page);
 }
 /* Le Store n'existe pas encore : bouton calme, texte toujours lisible. */
 .bouton--bientot {
@@ -866,9 +852,9 @@ kbd {
 /* Une carte par système, côte à côte dès 560px. */
 .plateformes {
   display: grid;
-  gap: var(--espace-moyen);
-  align-items: start;
-  margin: var(--espace-petit) 0 0;
+  gap: var(--espace-large);
+  align-items: stretch;
+  margin: 0;
   padding: 0;
 }
 @media (min-width: 560px) {
@@ -881,22 +867,25 @@ kbd {
   align-content: start;
   justify-items: start;
   gap: var(--espace-large);
-  padding: var(--espace-page) var(--espace-large);
-  border-radius: var(--rayon-ligne);
-  border: 1px solid var(--arete-bandeau);
-  background: var(--fond-obsidienne);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--rayon-panneau);
+}
+.plateforme h3 {
+  font-size: var(--texte-titre-2);
+  line-height: var(--texte-titre-2--interligne);
 }
 .plateforme p {
   color: var(--encre-corps);
-  font-size: var(--texte-second);
-  line-height: var(--texte-second--interligne);
 }
 .plateforme .plateforme__variante {
   color: var(--encre-second);
+  font-size: var(--texte-second);
+  line-height: var(--texte-second--interligne);
 }
 .plateformes__notes {
   display: grid;
   gap: var(--espace-petit);
+  max-width: var(--largeur-lecture);
 }
 .plateforme .bouton svg {
   width: 16px;
@@ -987,11 +976,23 @@ kbd {
   color: var(--encre-second);
 }
 
-@media (min-width: 1024px) {
-  .telecharger__carte {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--espace-grand);
-  }
+.telecharger__details {
+  margin-top: var(--espace-grand);
+}
+.telecharger__details .etapes,
+.telecharger__details .config,
+.telecharger__details .code {
+  margin-bottom: var(--espace-page);
+}
+.telecharger__details .faq__item p {
+  padding-bottom: var(--espace-large);
+}
+.telecharger__details .config__ligne:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.telecharger__details .config__ligne:last-child {
+  border-bottom: 0;
 }
 
 /* ------------------------------------------------------------- Questions */

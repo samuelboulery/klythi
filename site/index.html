@@ -211,7 +211,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
                   <span class="noeud__hote">blob.handy.computer</span>
                   <span class="noeud__hote">klythi.app</span>
                   <span class="noeud__flux">Téléchargement d’un modèle ou d’un pack de vocabulaire, à votre demande</span>
-                </div>
+              </div>
               </div>
               <div class="schema__sortie">
                 <svg class="lien-externe" viewBox="0 0 56 12" preserveAspectRatio="none" focusable="false">
@@ -221,7 +221,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
                 <div class="noeud noeud--externe">
                   <span class="noeud__hote">github.com</span>
                   <span class="noeud__flux">Recherche de mises à jour, sur Mac. Se coupe dans Réglages, À propos</span>
-                </div>
+              </div>
               </div>
               <div class="schema__sortie">
                 <svg class="lien-externe" viewBox="0 0 56 12" preserveAspectRatio="none" focusable="false">
@@ -231,7 +231,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
                 <div class="noeud noeud--externe">
                   <span class="noeud__hote">Ollama (si désigné)</span>
                   <span class="noeud__flux">Texte à mettre en forme, seulement si vous désignez un serveur Ollama distant</span>
-                </div>
+              </div>
               </div>
             </div>
           </div>
@@ -248,73 +248,70 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
     <!-- 6. Télécharger -->
     <section id="telecharger" class="section" aria-labelledby="titre-telecharger">
       <div class="conteneur">
+        <div class="section__tete">
+          <p class="legende legende--accent apparait">Télécharger</p>
+          <h2 id="titre-telecharger" class="apparait" style="--rang: 1">Installer Klythi</h2>
+          <p class="chapeau apparait" style="--rang: 2"><span data-version="long">La dernière version est sur GitHub</span>. Gratuit, sous licence MIT. <a href="nouveautes/">Les nouveautés</a>.</p>
+        </div>
+
         <div class="telecharger apparait">
-          <div class="telecharger__carte carte-taillee carte-taillee--page">
-            <div class="telecharger__principal">
-              <p class="legende legende--accent">Télécharger</p>
-              <h2 id="titre-telecharger">Installer Klythi</h2>
-              <p class="chapeau"><span data-version="long">La dernière version est sur GitHub</span>. Gratuit, sous licence MIT. <a href="nouveautes/">Les nouveautés</a>.</p>
+          <ul class="plateformes" role="list">
+            <li class="plateforme carte-taillee">
+              <h3>Mac</h3>
+              <p>Apple Silicon. Signée et notarisée par Apple, mises à jour automatiques.</p>
+              <a class="bouton bouton--plein" data-telecharger="mac" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-macOS.dmg"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour Mac</a>
+            </li>
+            <li class="plateforme carte-taillee">
+              <h3>Windows</h3>
+              <p>Windows 10 ou 11. Pas encore signé, sans mise à jour automatique.</p>
+              <a class="bouton bouton--plein" data-telecharger="windows" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-x64.exe"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour PC</a>
+              <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-ARM64.exe">version ARM64</a>.</p>
+            </li>
+          </ul>
+          <div class="plateformes__notes">
+            <p class="note">Sur Windows, au message « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Pour une nouvelle version, retéléchargez l’installeur.</p>
+            <p class="note">Signée par Microsoft et mise à jour seule, la version du Microsoft Store est en bêta privée : <a href="#beta-windows">demander l’accès</a>.</p>
+          </div>
+        </div>
 
-              <ul class="plateformes" role="list">
-                <li class="plateforme">
-                  <h3>Mac</h3>
-                  <p>Apple Silicon. Signée et notarisée par Apple, mises à jour automatiques.</p>
-                  <a class="bouton bouton--plein" data-telecharger="mac" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-macOS.dmg"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour Mac</a>
-                </li>
-                <li class="plateforme">
-                  <h3>Windows</h3>
-                  <p>Windows 10 ou 11. Pas encore signé, sans mise à jour automatique.</p>
-                  <a class="bouton bouton--plein" data-telecharger="windows" href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-x64.exe"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour PC</a>
-                  <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-Windows-ARM64.exe">version ARM64</a>.</p>
-                </li>
-              </ul>
-              <div class="plateformes__notes">
-                <p class="note">Sur Windows, au message « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Pour une nouvelle version, retéléchargez l’installeur.</p>
-                <p class="note">Signée par Microsoft et mise à jour seule, la version du Microsoft Store est en bêta privée : <a href="#beta-windows">demander l’accès</a>.</p>
+        <div class="faq telecharger__details apparait">
+          <details class="faq__item">
+            <summary>Installer sur Mac, étape par étape</summary>
+            <ol class="etapes" role="list">
+              <li>Ouvrez <strong>Klythi-macOS.dmg</strong> et glissez Klythi dans le dossier Applications.</li>
+              <li>Lancez Klythi depuis Applications.</li>
+              <li>Au premier lancement, choisissez la langue de l’interface, puis autorisez le micro et l’Accessibilité : Klythi en a besoin pour coller le texte. Pour les réunions, autorisez aussi l’Enregistrement audio du système (macOS 14.6 ou plus récent).</li>
+              <li>Suivez la prise en main : Klythi télécharge un modèle de transcription, puis vous fait essayer le raccourci et une première dictée.</li>
+              <li>Ensuite, maintenez <kbd>Option</kbd>+<kbd>Espace</kbd> pour dicter, où que vous soyez.</li>
+            </ol>
+          </details>
+          <details class="faq__item">
+            <summary>Configuration requise</summary>
+            <dl class="config">
+              <div class="config__ligne">
+                <dt class="legende">Windows</dt>
+                <dd>Windows 10 ou 11, x64 ou ARM64.</dd>
               </div>
-
-              <div class="bloc">
-                <h3>Installer sur Mac</h3>
-                <ol class="etapes" role="list">
-                  <li>Ouvrez <strong>Klythi-macOS.dmg</strong> et glissez Klythi dans le dossier Applications.</li>
-                  <li>Lancez Klythi depuis Applications.</li>
-                  <li>Au premier lancement, choisissez la langue de l’interface, puis autorisez le micro et l’Accessibilité : Klythi en a besoin pour coller le texte. Pour les réunions, autorisez aussi l’Enregistrement audio du système (macOS 14.6 ou plus récent).</li>
-                  <li>Suivez la prise en main : Klythi télécharge un modèle de transcription, puis vous fait essayer le raccourci et une première dictée.</li>
-                  <li>Ensuite, maintenez <kbd>Option</kbd>+<kbd>Espace</kbd> pour dicter, où que vous soyez.</li>
-                </ol>
+              <div class="config__ligne">
+                <dt class="legende">macOS</dt>
+                <dd>macOS 10.15 ou plus récent, sur Apple Silicon (14.6 pour enregistrer le son des visios).</dd>
               </div>
-
-            </div>
-
-            <div class="telecharger__config">
-              <h3>Configuration requise</h3>
-              <dl class="config">
-                <div class="config__ligne">
-                  <dt class="legende">Windows</dt>
-                  <dd>Windows 10 ou 11, x64 ou ARM64.</dd>
-                </div>
-                <div class="config__ligne">
-                  <dt class="legende">macOS</dt>
-                  <dd>macOS 10.15 ou plus récent, sur Apple Silicon (14.6 pour enregistrer le son des visios).</dd>
-                </div>
-                <div class="config__ligne">
-                  <dt class="legende">Espace</dt>
-                  <dd>De 30 Mo à 1,7 Go pour le modèle de dictée. Les modes et les comptes rendus demandent un modèle de texte de 1,3 à 4,6 Go (2,8 Go par défaut). Téléchargés une fois, depuis l’app.</dd>
-                </div>
-              </dl>
-              <div class="bloc">
-                <h3>Construire depuis les sources</h3>
-                <p>Rust stable, Node 24 et pnpm.</p>
-                <div class="code">
+              <div class="config__ligne">
+                <dt class="legende">Espace</dt>
+                <dd>De 30 Mo à 1,7 Go pour le modèle de dictée. Les modes et les comptes rendus demandent un modèle de texte de 1,3 à 4,6 Go (2,8 Go par défaut). Téléchargés une fois, depuis l’app.</dd>
+              </div>
+            </dl>
+          </details>
+          <details class="faq__item">
+            <summary>Construire depuis les sources</summary>
+            <p>Rust stable, Node 24 et pnpm. <a href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a>.</p>
+            <div class="code">
 <pre tabindex="0" aria-label="Commandes"><code id="commandes">pnpm install --frozen-lockfile
 pnpm tauri dev</code></pre>
-                  <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
-                </div>
-                <p class="lecteur-seul" aria-live="polite" id="annonce-copie"></p>
-                <p><a class="lien-fort" href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a></p>
-              </div>
+              <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
             </div>
-          </div>
+            <p class="lecteur-seul" aria-live="polite" id="annonce-copie"></p>
+          </details>
         </div>
       </div>
     </section>
