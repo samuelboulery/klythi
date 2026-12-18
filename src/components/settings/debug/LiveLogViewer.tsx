@@ -114,7 +114,7 @@ export const LiveLogViewer: React.FC<LiveLogViewerProps> = ({
     });
 
     return () => {
-      unlisten.then((fn) => fn());
+      void unlisten.then((fn) => fn());
     };
   }, []);
 

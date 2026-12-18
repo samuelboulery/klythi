@@ -272,7 +272,7 @@ export const useModelStore = create<ModelsStore>()(
       await Promise.all([loadModels(), loadCurrentModel()]);
 
       // Set up event listeners
-      listen<DownloadProgress>("model-download-progress", (event) => {
+      void listen<DownloadProgress>("model-download-progress", (event) => {
         const progress = event.payload;
         set(
           produce((state) => {
@@ -281,7 +281,7 @@ export const useModelStore = create<ModelsStore>()(
         );
       });
 
-      listen<string>("model-download-complete", (event) => {
+      void listen<string>("model-download-complete", (event) => {
         const modelId = event.payload;
         set(
           produce((state) => {
@@ -290,12 +290,12 @@ export const useModelStore = create<ModelsStore>()(
             delete state.downloadProgress[modelId];
           }),
         );
-        get().loadModels();
+        void get().loadModels();
         // A first download is chosen at once (`announce_downloaded`).
-        get().loadCurrentModel();
+        void get().loadCurrentModel();
       });
 
-      listen<{ model_id: string; error: string }>(
+      void listen<{ model_id: string; error: string }>(
         "model-download-failed",
         (event) => {
           const { model_id: modelId, error } = event.payload;
@@ -315,7 +315,7 @@ export const useModelStore = create<ModelsStore>()(
         },
       );
 
-      listen<string>("model-verification-started", (event) => {
+      void listen<string>("model-verification-started", (event) => {
         const modelId = event.payload;
         set(
           produce((state) => {
@@ -324,7 +324,7 @@ export const useModelStore = create<ModelsStore>()(
         );
       });
 
-      listen<string>("model-verification-completed", (event) => {
+      void listen<string>("model-verification-completed", (event) => {
         const modelId = event.payload;
         set(
           produce((state) => {
@@ -333,7 +333,7 @@ export const useModelStore = create<ModelsStore>()(
         );
       });
 
-      listen<string>("model-download-cancelled", (event) => {
+      void listen<string>("model-download-cancelled", (event) => {
         const modelId = event.payload;
         set(
           produce((state) => {
@@ -344,19 +344,19 @@ export const useModelStore = create<ModelsStore>()(
         );
       });
 
-      listen<string>("model-deleted", () => {
-        get().loadModels();
-        get().loadCurrentModel();
+      void listen<string>("model-deleted", () => {
+        void get().loadModels();
+        void get().loadCurrentModel();
       });
 
-      listen("model-state-changed", () => {
-        get().loadModels();
-        get().loadCurrentModel();
+      void listen("model-state-changed", () => {
+        void get().loadModels();
+        void get().loadCurrentModel();
       });
 
-      listen("models-updated", () => {
-        get().loadModels();
-        get().loadCurrentModel();
+      void listen("models-updated", () => {
+        void get().loadModels();
+        void get().loadCurrentModel();
       });
 
       set({ initialized: true });

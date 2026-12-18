@@ -27,13 +27,13 @@ const SecureInputWarning: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    refresh();
+    void refresh();
     const unlisten = listen<SecureInputStatus>(
       "secure-input-changed",
       (event) => setStatus(event.payload),
     );
     return () => {
-      unlisten.then((fn) => fn());
+      void unlisten.then((fn) => fn());
     };
   }, [refresh]);
 

@@ -33,19 +33,21 @@ export const Carnet = () => {
   const surEchec = (e: ApiError | string) => setEchec(phraseEchec(t, e));
 
   useEffect(() => {
-    executer(
+    void executer(
       "get_meeting_notebook",
       commands.getMeetingNotebook(),
       surEchec,
     ).then((l) => l && setLignes(trierCarnet(l)));
-    executer(
+    void executer(
       "get_klythi_settings",
       commands.getKlythiSettings(),
       surEchec,
     ).then((m) => m && setKlythi(m));
-    executer("get_pastille_state", commands.getPastilleState(), surEchec).then(
-      (e) => e && setEtat(e),
-    );
+    void executer(
+      "get_pastille_state",
+      commands.getPastilleState(),
+      surEchec,
+    ).then((e) => e && setEtat(e));
     // The carnet takes the keyboard when it opens (Carnet.swift, onAppear).
     champ.current?.focus();
     const reprendre = () => champ.current?.focus();

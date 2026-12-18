@@ -721,13 +721,13 @@ export const useSettingsStore = create<SettingsStore>()(
 
       // Re-fetch settings when the backend changes them (e.g. language
       // reset during model switch). The backend is the source of truth.
-      listen("model-state-changed", () => {
-        get().refreshSettings();
+      void listen("model-state-changed", () => {
+        void get().refreshSettings();
       });
-      listen<{ setting?: string }>("settings-changed", (event) => {
-        get().refreshSettings();
+      void listen<{ setting?: string }>("settings-changed", (event) => {
+        void get().refreshSettings();
         if (event.payload.setting === "selected_microphone") {
-          get().refreshAudioDevices();
+          void get().refreshAudioDevices();
         }
       });
     },

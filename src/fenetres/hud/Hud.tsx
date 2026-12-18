@@ -134,16 +134,16 @@ export const Hud = () => {
   useEffect(() => {
     const surEchec = (e: Parameters<typeof phraseEchec>[1]) =>
       setEchec(phraseEchec(t, e));
-    executer("get_hud_state", commands.getHudState(), surEchec).then(
+    void executer("get_hud_state", commands.getHudState(), surEchec).then(
       (etat) => etat && recevoir(etat),
     );
-    executer("list_modes", commands.listModes(), surEchec).then(
+    void executer("list_modes", commands.listModes(), surEchec).then(
       (m) => m && setModes(m.modes),
     );
-    executer("get_app_settings", commands.getAppSettings(), surEchec).then(
+    void executer("get_app_settings", commands.getAppSettings(), surEchec).then(
       (r) => r && setReglages(r),
     );
-    executer(
+    void executer(
       "get_klythi_settings",
       commands.getKlythiSettings(),
       surEchec,

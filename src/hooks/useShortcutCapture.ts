@@ -53,7 +53,7 @@ export const useShortcutCapture = (
   }, []);
   useEffect(
     () => () => {
-      release();
+      void release();
     },
     [release],
   );
@@ -114,7 +114,7 @@ export const useShortcutCapture = (
   }, [bindingId, handyKeys, inert, t]);
 
   const cancel = useCallback(() => {
-    if (capturing) finish();
+    if (capturing) void finish();
   }, [capturing, finish]);
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export const useShortcutCapture = (
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      finish();
+      void finish();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -147,18 +147,18 @@ export const useShortcutCapture = (
         const binding = keyed || hotkey_string;
         if (binding) {
           stopped = true;
-          commit(binding);
+          void commit(binding);
         }
       } else if (!is_key_down && !key && !modifiers.length && !keyed) {
         if (modifierOnly) {
           stopped = true;
-          commit(modifierOnly);
+          void commit(modifierOnly);
         }
       }
     });
     return () => {
       stopped = true;
-      pending.then((unlisten) => unlisten());
+      void pending.then((unlisten) => unlisten());
     };
   }, [capturing, handyKeys, commit]);
 
@@ -182,7 +182,7 @@ export const useShortcutCapture = (
       const sorted = [...recorded].sort(
         (a, b) => +!MODIFIERS.includes(a) - +!MODIFIERS.includes(b),
       );
-      commit(sorted.join("+"));
+      void commit(sorted.join("+"));
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);

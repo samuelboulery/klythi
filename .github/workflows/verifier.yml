@@ -19,7 +19,7 @@ jobs:
   # changent (un job sauté entier ne donnerait pas son nom au check de la
   # matrice app, et la PR resterait en attente).
   changements:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       code: ${{ steps.tri.outputs.code }}
       notes: ${{ steps.tri.outputs.notes }}
@@ -56,7 +56,7 @@ jobs:
 
   noyau:
     needs: changements
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: crates/klythi-core
@@ -74,9 +74,31 @@ jobs:
       - run: cargo test
         if: needs.changements.outputs.code == 'true'
 
+  # klythi-voix, le seul binaire qui lie sherpa-onnx (audit Q8). Son build
+  # télécharge les bibliothèques natives épinglées par Cargo.toml.
+  voix:
+    needs: changements
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: crates/klythi-voix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changements.outputs.code == 'true'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: needs.changements.outputs.code == 'true'
+        with:
+          workspaces: crates/klythi-voix
+      - run: cargo fmt -- --check
+        if: needs.changements.outputs.code == 'true'
+      - run: cargo clippy --all-targets -- -D warnings
+        if: needs.changements.outputs.code == 'true'
+      - run: cargo test
+        if: needs.changements.outputs.code == 'true'
+
   interface:
     needs: changements
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       # Site ou notes de version seuls : on vérifie juste que les pages
       # générées suivent les notes (sans dépendances à installer).
@@ -118,6 +140,8 @@ jobs:
         if: needs.changements.outputs.code == 'true'
       - run: node scripts/fetch-sidecars.mjs --self-test
         if: needs.changements.outputs.code == 'true'
+      - run: pnpm check:fixtures
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm test:unit
         if: needs.changements.outputs.code == 'true'
       - run: pnpm exec playwright install --with-deps chromium
@@ -143,9 +167,9 @@ jobs:
       matrix:
         include:
           - os: windows
-            runner: windows-latest
+            runner: windows-2025
           - os: macos
-            runner: macos-latest
+            runner: macos-26
     env:
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
@@ -161,7 +185,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # branche stable, 2026-12-18
         if: needs.changements.outputs.code == 'true'
         with:
-          toolchain: stable
+          toolchain: 1.100.1 # comme rust-toolchain.toml
           components: clippy, rustfmt
 
       # Chemins courts sous Windows (MSB3491, FTK1011), voir BUILD.md
