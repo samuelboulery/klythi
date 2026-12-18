@@ -3,9 +3,7 @@
 //! The history of dictations: Handy's SQLite table, with the app and the mode
 //! of each dictation and a trash (`deleted_at`).
 //!
-//! Already there and kept (Handy): `commands::history::get_audio_file_path`,
-//! `retry_history_entry_transcription`, `cancel_history_entry_transcription`
-//! (with the `TranscriptionJob` event), `update_history_limit`,
+//! Already there and kept (Handy): `update_history_limit`,
 //! `update_recording_retention_period`.
 //!
 //! Retention, as on the Mac: `update_history_limit` keeps the latest N
@@ -13,12 +11,6 @@
 //! trash (0: never), `DictationSettings::trash_days` purges the trash
 //! (default 30). `DictationSettings::keep_history` off: nothing is written.
 //! Search looks in the text and the app name.
-//!
-//! To retire once the Dictations screen uses this file:
-//! `get_history_entries` and `delete_history_entry` (no search, no trash, no
-//! app or mode), `toggle_history_entry_saved` (klythi has no saved flag), the
-//! `HistoryUpdatePayload` event, and `transcribe_file`, which adds a file to
-//! the history: files go to the library through `api::files`.
 
 use std::sync::Arc;
 

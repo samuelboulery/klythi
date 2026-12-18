@@ -7,9 +7,6 @@
 //! styled by `platform::style_window`: no taskbar button, never takes focus
 //! (but the carnet, which takes typing), hidden from screen capture as on the
 //! Mac (`sharingType = .none`).
-//!
-//! Already there and kept: `show_main_window_command`, to retire once the
-//! screens use `open_main_window`.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};

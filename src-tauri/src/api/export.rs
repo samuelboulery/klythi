@@ -8,10 +8,6 @@
 //! starts with "Name : " (`export::with_speakers`), and the layout options are
 //! one saved preference (`FileSettings::export_options`) that the screen
 //! passes back.
-//!
-//! To retire once the screens use this file: `meetings::commands`'
-//! `meeting_text`, `export_meeting` and `meeting_file_name`, which take the
-//! format as a bare string, no options, and know neither json nor docx.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

@@ -4,7 +4,7 @@
 //! bar (window `pastille`) and the detection of a call.
 //!
 //! Already there and kept (`meetings::commands`): `get_meetings_state`,
-//! `start_meeting_recording`, `stop_meeting_recording`, `retry_meeting_job`,
+//! `stop_meeting_recording`, `retry_meeting_job`,
 //! `dismiss_meeting_job`, `open_meeting_recordings_folder`, and the
 //! `MeetingsState` event, which stays the one progress event of a meeting
 //! (recording clock and levels, then each job's `MeetingStep`). This contract
@@ -1008,8 +1008,7 @@ pub(crate) fn toggle_notebook(app: &AppHandle) -> ApiResult<()> {
 
 /* ---------- commands ---------- */
 
-/// Starts a recording. Replaces `start_meeting_recording(title)`, to retire
-/// once the screens use this. `Busy` while one is recording or a stopped one
+/// Starts a recording. `Busy` while one is recording or a stopped one
 /// waits to be transcribed (`MeetingStep::Pending`); `PermissionDenied` for
 /// the microphone; `Io` when no track can open; `NoTranscriptionModel` when
 /// no transcription model is chosen or on disk, before anything is recorded.

@@ -16,13 +16,6 @@
 //! The Mac stores SF Symbols and French tint names (`bleu`); klythi stores
 //! the interface's own icon keys and English tint names (`blue`).
 
-//! To retire once the Modes screen uses this file: Handy's post-processing
-//! prompts, which modes replace (`shortcut::change_post_process_enabled_setting`,
-//! `add_post_process_prompt`, `update_post_process_prompt`,
-//! `delete_post_process_prompt`, `set_post_process_selected_prompt`). The
-//! provider commands are to retire too: no screen reaches them since the
-//! online text source was taken out.
-
 use klythi_core::modes as core;
 use klythi_core::text_models::Engine;
 use log::{error, warn};
