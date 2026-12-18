@@ -1162,9 +1162,10 @@
 .d-reunion-source > .d-reunion-temps {
   color: var(--encre-second);
 }
-.d-reunion-source-citation {
-  flex-basis: 100%;
+.d-reunion-source-numero {
+  min-width: 2.4em;
   color: var(--encre-second);
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------- Commandes */

@@ -60,7 +60,8 @@ depuis la rubrique Modèles, puis reste sur l'ordinateur.
 | Texte (modes, comptes rendus, questions) | Gemma 4 E2B et E4B, Qwen3 1,7B, via un `llama-server` embarqué ; ou Ollama |
 | Voix des réunions                        | pyannote 3.0 (segmentation), CAM++ (empreintes), 36 Mo                     |
 
-Prévoir plusieurs centaines de Mo selon les choix.
+Prévoir de 30 Mo à 1,7 Go pour le modèle de dictée, et 1,3 à 4,6 Go de plus
+pour le modèle de texte des modes et des comptes rendus (2,8 Go par défaut).
 
 ## Confidentialité
 
@@ -84,9 +85,6 @@ réunion. Le détail est dans [docs/confidentialite.md](docs/confidentialite.md)
 - **macOS 10.15 ou plus récent**, Apple Silicon. Enregistrer le son des autres
   apps demande macOS 14.6. Il faut autoriser le micro, l'accessibilité (pour
   coller le texte) et l'enregistrement audio du système.
-
-La version macOS n'a pas encore été essayée sur un vrai Mac : les retours sont
-bienvenus.
 
 ## Construire depuis les sources
 

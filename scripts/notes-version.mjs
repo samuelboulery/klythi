@@ -144,7 +144,7 @@ const PAGE = {
   fr: {
     titre: "Nouveautés de Klythi",
     description: "Ce qui change dans Klythi, version après version.",
-    chapeau: "Ce qui change dans Klythi, version après version. Les mises à jour arrivent toutes seules sur Mac et par le Microsoft Store sur Windows.",
+    chapeau: "Ce qui change dans Klythi, version après version. Les mises à jour arrivent toutes seules sur Mac et par le Microsoft Store sur Windows. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
     accueil: "Retour à l'accueil",
     autre: "English",
     autreLien: "/nouveautes/en/",
@@ -154,7 +154,7 @@ const PAGE = {
   en: {
     titre: "What's new in Klythi",
     description: "What changes in Klythi, release after release.",
-    chapeau: "What changes in Klythi, release after release. Updates arrive on their own on a Mac and through the Microsoft Store on Windows.",
+    chapeau: "What changes in Klythi, release after release. Updates arrive on their own on a Mac and through the Microsoft Store on Windows. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
     accueil: "Back to the home page",
     autre: "Français",
     autreLien: "/nouveautes/",
