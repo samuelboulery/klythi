@@ -37,7 +37,7 @@ const parametre = (nom: string) =>
  * (`?priseenmain`), so that every other test opens on the app.
  */
 export const priseEnMainAuLancement = (manque: boolean): boolean =>
-  import.meta.env.VITE_MOCK ? parametre("priseenmain") : !lire("vue") && manque;
+  __MOCK__ ? parametre("priseenmain") : !lire("vue") && manque;
 
 /**
  * True when the app offers the getting-started to someone who already uses
@@ -45,7 +45,7 @@ export const priseEnMainAuLancement = (manque: boolean): boolean =>
  * with `?invitation`.
  */
 export const invitationAMontrer = (): boolean =>
-  (import.meta.env.VITE_MOCK ? parametre("invitation") : !lire("vue")) &&
+  (__MOCK__ ? parametre("invitation") : !lire("vue")) &&
   !lire("invitation");
 
 export const noterPriseEnMainVue = () => noter("vue");

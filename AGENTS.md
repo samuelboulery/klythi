@@ -68,7 +68,7 @@ Read before writing:
 ```bash
 # Interface (no Tauri, simulated backend, headless)
 pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations
-pnpm test:ui
+pnpm test:unit && pnpm test:ui
 
 # Core
 cd crates/klythi-core && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test
