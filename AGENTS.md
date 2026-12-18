@@ -89,7 +89,9 @@ cd src-tauri && cargo clippy -- -D warnings && cargo fmt -- --check
 - Rust is pinned by `rust-toolchain.toml`, the workflows' runners by name
   (`ubuntu-26.04`, `macos-26`, `windows-2025`): move them on purpose.
 - CI: `.github/workflows/verifier.yml` (core and interface, each push) and
-  `construire.yml` (the three installers, started by hand). See `BUILD.md`.
+  `construire.yml` (the three installers, started by hand), `moteur.yml` (the
+  transcription engine and a whole meeting on a small pinned model, weekly,
+  `scripts/ci/moteur.sh`). See `BUILD.md`.
 
 ## Rules
 
