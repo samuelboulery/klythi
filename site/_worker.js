@@ -10,8 +10,13 @@
 // (POST /api/acces-beta) et les écrit dans Neon par son API HTTP.
 // Variables de l'environnement Cloudflare Pages (jamais dans le dépôt) :
 //   DATABASE_URL  chaîne de connexion Neon (projet klythi-tests)
-//   ADMIN_KEY     clé de GET /api/acces-beta?cle=..., la liste des adresses
+//   ADMIN_KEY     mot de passe de GET /api/acces-beta, la liste des adresses
+//                 (authentification HTTP Basic : le navigateur le demande,
+//                 nom d'utilisateur indifférent ; jamais dans l'URL)
 //   STORE_URL     lien de la fiche Store ; vide, les boutons Store restent cachés
+// Les limites par adresse IP ci-dessous valent par instance du worker : une
+// règle « Rate limiting » de Cloudflare sur /api/acces-beta (tableau de bord,
+// Security > WAF) les rend globales.
 
 const DEPOT = "samuelboulery/klythi";
 const CACHE_SECONDES = 600;
@@ -65,7 +70,51 @@ async function derniereVersion(ctx) {
 
 
 /* ------------------------------------------------ Demandes d'accès bêta */
-const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,40}$/;
+// Une adresse ordinaire : pas de ; , < > ni de caractère de contrôle, qui
+// casseraient la liste à coller dans Partner Center.
+const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,40}$/;
+// Un formulaire de deux champs tient en bien moins.
+const CORPS_MAX = 4096;
+// Par adresse IP et par instance du worker : une limite grossière, que la
+// règle de limitation de débit de Cloudflare complète (BUILD.md).
+const FENETRE_MS = 10 * 60 * 1000;
+const DEMANDES_MAX = 5;
+const ESSAIS_ADMIN_MAX = 5;
+const compteurs = new Map();
+
+/* Le compteur de `ip` dans `espace`, remis à zéro après la fenêtre. */
+function compteur(espace, ip) {
+  const cle = `${espace}:${ip}`;
+  const maintenant = Date.now();
+  let c = compteurs.get(cle);
+  if (!c || maintenant - c.debut > FENETRE_MS) {
+    if (compteurs.size > 10000) compteurs.clear();
+    c = { debut: maintenant, n: 0 };
+    compteurs.set(cle, c);
+  }
+  return c;
+}
+
+/* Compte un passage ; vrai tant que `ip` n'a pas dépassé `max`. */
+function sousLaLimite(espace, ip, max) {
+  const c = compteur(espace, ip);
+  c.n += 1;
+  return c.n <= max;
+}
+
+function ipDe(request) {
+  return request.headers.get("CF-Connecting-IP") || "inconnue";
+}
+
+/* Comparaison en temps constant : les deux empreintes ont la même taille. */
+async function egalSecret(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  return crypto.subtle.timingSafeEqual(ha, hb);
+}
 
 /* Une requête SQL par l'API HTTP de Neon, celle du pilote serverless :
    https://api.<région>/sql, la chaîne de connexion en en-tête. */
@@ -81,11 +130,11 @@ async function sql(env, query, params = []) {
   return (await rep.json()).rows || [];
 }
 
-function reponseDemande(request, ok) {
+function reponseDemande(request, ok, statut = 400) {
   const veutJson = (request.headers.get("Accept") || "").includes("application/json");
   if (veutJson) {
     return new Response(JSON.stringify({ ok }), {
-      status: ok ? 200 : 400,
+      status: ok ? 200 : statut,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
@@ -94,18 +143,35 @@ function reponseDemande(request, ok) {
   return Response.redirect(cible.toString(), 303);
 }
 
+/* Le corps, refusé au-delà de CORPS_MAX octets, lu en champs de formulaire
+   (ce que la page envoie, avec ou sans JS). */
+async function champsDe(request) {
+  const annonce = Number(request.headers.get("Content-Length") || "0");
+  if (annonce > CORPS_MAX) return null;
+  const texte = await request.text();
+  if (new TextEncoder().encode(texte).length > CORPS_MAX) return null;
+  return Object.fromEntries(new URLSearchParams(texte));
+}
+
 async function demandeBeta(request, env) {
-  let champs = {};
-  const type = request.headers.get("Content-Type") || "";
-  try {
-    if (type.includes("application/json")) champs = await request.json();
-    else champs = Object.fromEntries(await request.formData());
-  } catch {
-    return reponseDemande(request, false);
+  if (!sousLaLimite("demande", ipDe(request), DEMANDES_MAX)) {
+    return reponseDemande(request, false, 429);
   }
+  let champs = null;
+  try {
+    champs = await champsDe(request);
+  } catch {
+    champs = null;
+  }
+  if (!champs) return reponseDemande(request, false);
   if (champs.site) return reponseDemande(request, true); // champ piège
   const email = String(champs.email || "").trim().toLowerCase().slice(0, 200);
-  const prenom = String(champs.prenom || "").trim().slice(0, 60) || null;
+  const prenom =
+    String(champs.prenom || "")
+      .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60) || null;
   if (!EMAIL.test(email) || !env.DATABASE_URL) return reponseDemande(request, false);
   try {
     await sql(
@@ -120,12 +186,47 @@ async function demandeBeta(request, env) {
   return reponseDemande(request, true);
 }
 
+/* Le mot de passe d'une en-tête Authorization: Basic, ou "". */
+function motDePasseBasic(request) {
+  const entete = request.headers.get("Authorization") || "";
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/.exec(entete);
+  if (!m) return "";
+  try {
+    const decode = atob(m[1]);
+    const i = decode.indexOf(":");
+    return i < 0 ? "" : decode.slice(i + 1);
+  } catch {
+    return "";
+  }
+}
+
+function demanderIdentification() {
+  return new Response("Identification requise", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="klythi-beta", charset="UTF-8"',
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
 /* Pour Sam : les adresses en attente, une par ligne, à coller dans le
    groupe de la bêta privée dans Partner Center. */
 async function listeBeta(request, env) {
-  const cle = new URL(request.url).searchParams.get("cle") || "";
-  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16 || cle !== env.ADMIN_KEY) {
+  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16) {
     return new Response("Interdit", { status: 403 });
+  }
+  // Seuls les essais ratés comptent ; au-delà, même le bon est refusé.
+  const echecs = compteur("admin", ipDe(request));
+  if (echecs.n >= ESSAIS_ADMIN_MAX) {
+    return new Response("Trop d'essais, réessayez dans dix minutes", { status: 429 });
+  }
+  const essai = motDePasseBasic(request);
+  if (!essai) return demanderIdentification();
+  if (!(await egalSecret(essai, env.ADMIN_KEY))) {
+    echecs.n += 1;
+    return demanderIdentification();
   }
   const rows = await sql(
     env,
