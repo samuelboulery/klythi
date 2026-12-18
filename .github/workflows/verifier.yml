@@ -147,6 +147,8 @@ jobs:
         if: needs.changements.outputs.code == 'true'
       - run: pnpm check:fixtures
         if: needs.changements.outputs.code == 'true'
+      - run: pnpm check:contrat
+        if: needs.changements.outputs.code == 'true'
       - run: pnpm test:unit
         if: needs.changements.outputs.code == 'true'
       - run: pnpm exec playwright install --with-deps chromium

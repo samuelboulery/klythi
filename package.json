@@ -26,6 +26,7 @@
     "dev:mock": "vite --mode mock --port 1477 --strictPort",
     "check:da": "sh scripts/check-da.sh",
     "check:fixtures": "node scripts/check-fixtures.mjs",
+    "check:contrat": "node scripts/check-contrat.mjs",
     "notes": "node scripts/notes-version.mjs",
     "packs": "node scripts/packs-catalogue.mjs",
     "check:packs": "node scripts/packs-catalogue.mjs --check",
