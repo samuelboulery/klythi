@@ -880,8 +880,8 @@ kbd {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: var(--espace-moyen);
-  padding: var(--espace-large);
+  gap: var(--espace-large);
+  padding: var(--espace-page) var(--espace-large);
   border-radius: var(--rayon-ligne);
   border: 1px solid var(--arete-bandeau);
   background: var(--fond-obsidienne);
@@ -892,8 +892,11 @@ kbd {
   line-height: var(--texte-second--interligne);
 }
 .plateforme .plateforme__variante {
-  margin-top: calc(-1 * var(--espace-petit));
   color: var(--encre-second);
+}
+.plateformes__notes {
+  display: grid;
+  gap: var(--espace-petit);
 }
 .plateforme .bouton svg {
   width: 16px;
