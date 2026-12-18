@@ -66,10 +66,6 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.libraryUnreadableTitle",
     explanation: (t) => t("errors.libraryUnreadable"),
   },
-  FilePostProcessFailed: {
-    title: "errors.filePostProcessFailedTitle",
-    explanation: (t) => t("errors.filePostProcessFailed"),
-  },
 };
 
 export const noticeDisplay = (code: NoticeCode) => NOTICE_DISPLAY[code];

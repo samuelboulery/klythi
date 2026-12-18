@@ -133,8 +133,6 @@
     "instructionNotApplied": "The text model didn't answer: nothing was pasted and the selection was left as it was.",
     "selectionTooLongTitle": "Selection Too Long",
     "selectionTooLong": "An instruction works on 2,000 characters at most: nothing was pasted and the selection was left as it was.",
-    "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
-    "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "libraryUnreadableTitle": "Unreadable Transcriptions",
     "libraryUnreadable": "Klythi couldn't read these library files. They stay in place, untouched, and don't appear in the list.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",

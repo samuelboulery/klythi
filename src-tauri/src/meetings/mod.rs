@@ -392,16 +392,6 @@ impl MeetingManager {
         })
     }
 
-    /// Starts recording, from the old screen: both tracks, the whole system.
-    pub fn start(self: &Arc<Self>, title: String) -> Result<()> {
-        self.start_meeting(StartRequest {
-            title,
-            app: None,
-            microphone: true,
-        })
-        .map_err(|e| anyhow!(e.message))
-    }
-
     /// Starts recording. The recovery note is written at once, so a crash
     /// leaves a meeting the next launch transcribes. Refused while one
     /// records or a stopped one waits to be transcribed (the Mac's

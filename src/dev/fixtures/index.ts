@@ -59,7 +59,6 @@ export const commandFixtures: CommandFixtures = {
   // Boot
   getAppSettings: () => reglagesSimules(),
   getDefaultSettings: () => settings,
-  getRetiredModels: () => [],
   getWindowsMicrophonePermissionStatus: () => {
     // `?micro=refuse`: the microphone is denied in the Windows privacy settings.
     const acces = location.search.includes("micro=refuse")
@@ -82,6 +81,7 @@ export const commandFixtures: CommandFixtures = {
   installUpdate: ok,
   initializeEnigo: ok,
   initializeShortcuts: ok,
+  startHandyKeysRecording: ok,
   isUpdateChecksLocked: () => true,
   checkCustomSounds: () => ({ start: false, stop: false }),
   getActiveNotices: () => [],
@@ -103,7 +103,6 @@ export const commandFixtures: CommandFixtures = {
   getAvailableOutputDevices: () => [
     { index: "0", name: "Haut-parleurs", is_default: true },
   ],
-  getMicrophoneChannels: () => 1,
   getAvailableAccelerators: () => ({
     transcribe: ["auto", "cpu"],
     gpu_devices: [],
@@ -123,9 +122,6 @@ export const commandFixtures: CommandFixtures = {
     return null;
   },
   setActiveModel: ok,
-  completeOnboarding: ok,
-  getLanguageStatus: () => ({ kind: "selected", language: "fr" }),
-  isLanguageDetectorDownloaded: () => true,
 
   // Réglages et Modèles
   importReplacements: () => importerRemplacementsSimule(),

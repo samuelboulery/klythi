@@ -52,7 +52,6 @@ pub enum NoticeCode {
     InstructionNotApplied,
     SelectionTooLong,
     FileTranscriptionFailed,
-    FilePostProcessFailed,
     LibraryUnreadable,
 }
 
@@ -71,9 +70,7 @@ impl NoticeCode {
             | Self::InstructionNotApplied
             | Self::SelectionTooLong
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed | Self::LibraryUnreadable => {
-                NoticeLevel::Warning
-            }
+            Self::PostProcessFailed | Self::LibraryUnreadable => NoticeLevel::Warning,
         }
     }
 
@@ -93,7 +90,6 @@ impl NoticeCode {
             Self::InstructionNotApplied => &strings.instruction_not_applied_title,
             Self::SelectionTooLong => &strings.selection_too_long_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
-            Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
             Self::LibraryUnreadable => &strings.library_unreadable_title,
         }
     }
@@ -234,13 +230,6 @@ pub fn get_active_notices(store: State<'_, NoticeStore>) -> Vec<Notice> {
 #[specta::specta]
 pub fn dismiss_notice(app: AppHandle, source: NoticeSource, code: NoticeCode) {
     clear_matching(&app, source, Some(code));
-}
-
-/// Hides the overlay notice; it stays active in the tray and footer.
-#[tauri::command]
-#[specta::specta]
-pub fn dismiss_overlay_notice(app: AppHandle) {
-    overlay::dismiss_overlay_notice(&app);
 }
 
 #[cfg(test)]

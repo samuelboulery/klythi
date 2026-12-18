@@ -731,14 +731,6 @@ fn hud_message(app_handle: &AppHandle, notice: &Notice) -> String {
     }
 }
 
-/// Hides the notice early, unless a new session has replaced it.
-pub fn dismiss_overlay_notice(app_handle: &AppHandle) {
-    let shown = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
-    if OVERLAY_NOTICE_GENERATION.load(Ordering::SeqCst) == shown {
-        hide_recording_overlay(app_handle);
-    }
-}
-
 pub fn is_session_showing() -> bool {
     OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst)
 }
