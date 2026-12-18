@@ -2,6 +2,8 @@ import i18next from "eslint-plugin-i18next";
 import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
+import js from "@eslint/js";
+import globals from "globals";
 
 export default [
   // Written by specta (cargo test --lib export_bindings).
@@ -50,6 +52,31 @@ export default [
           ], // Ignore common non-translatable attributes
         },
       ],
+    },
+  },
+  // klythi.app (audit Q11): the page's scripts run in the browser, the
+  // worker on Cloudflare (its tests: scripts/site-worker.test.mjs).
+  {
+    files: ["site/**/*.{js,mjs}"],
+    ...js.configs.recommended,
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: { ...globals.browser },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      // French text: non-breaking spaces before « : ; ? ! » are meant.
+      "no-irregular-whitespace": [
+        "error",
+        { skipStrings: true, skipTemplates: true, skipRegExps: true },
+      ],
+    },
+  },
+  {
+    files: ["site/_worker.js"],
+    languageOptions: {
+      globals: { ...globals.serviceworker, HTMLRewriter: "readonly" },
     },
   },
 ];

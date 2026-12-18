@@ -12,7 +12,6 @@ changeChineseScriptSetting
 changeClipboardHandlingSetting
 changeDebugModeSetting
 changeExperimentalEnabledSetting
-changeExternalScriptPathSetting
 changeExtraRecordingBufferSetting
 changeHoldThresholdMsSetting
 changeLanguageDetectionSetting

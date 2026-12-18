@@ -69,6 +69,9 @@ Read before writing:
 # Interface (no Tauri, simulated backend, headless)
 pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations && pnpm check:fixtures
 pnpm test:unit && pnpm test:ui
+pnpm test:ui:references  # screen images, in Docker (scripts/references.sh)
+# klythi.app alone (also in lint and test:unit)
+pnpm lint:site && pnpm test:site
 
 # Core, and the voices helper
 cd crates/klythi-core && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test
@@ -89,7 +92,9 @@ cd src-tauri && cargo clippy -- -D warnings && cargo fmt -- --check
 - Rust is pinned by `rust-toolchain.toml`, the workflows' runners by name
   (`ubuntu-26.04`, `macos-26`, `windows-2025`): move them on purpose.
 - CI: `.github/workflows/verifier.yml` (core and interface, each push) and
-  `construire.yml` (the three installers, started by hand). See `BUILD.md`.
+  `construire.yml` (the three installers, started by hand), `moteur.yml` (the
+  transcription engine and a whole meeting on a small pinned model, weekly,
+  `scripts/ci/moteur.sh`). See `BUILD.md`.
 
 ## Rules
 

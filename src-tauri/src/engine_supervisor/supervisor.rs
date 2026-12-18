@@ -1543,8 +1543,9 @@ mod unit_tests {
 
 /// End-to-end checks against a real worker and model. Crash and hang tests
 /// need a debug worker exe (fault injection is compiled out of release), and
-/// the stream tests a model that can stream.
-/// Run with:
+/// the stream tests a model that can stream. CI runs them every week, on a
+/// pinned model, through `scripts/ci/moteur.sh` (`moteur.yml`), skipping the
+/// ones that need a GPU. By hand:
 /// `KLYTHI_TRANSCRIBE_WORKER_EXE=target/debug/klythi KLYTHI_TEST_MODEL=<gguf>
 ///  KLYTHI_TEST_WAV=<16 kHz mono wav> cargo test --lib engine_supervisor --
 ///  --ignored --nocapture --test-threads=1`
