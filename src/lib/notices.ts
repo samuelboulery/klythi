@@ -62,6 +62,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   FileTranscriptionFailed: {
     title: "errors.fileTranscriptionFailedTitle",
   },
+  LibraryUnreadable: {
+    title: "errors.libraryUnreadableTitle",
+    explanation: (t) => t("errors.libraryUnreadable"),
+  },
   FilePostProcessFailed: {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),

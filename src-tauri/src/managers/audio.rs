@@ -651,6 +651,7 @@ impl AudioRecordingManager {
     /// fallback. Re-read first so recovery cannot clear a microphone the user
     /// selected concurrently while the stream was being rebuilt.
     fn persist_default_microphone_after_fallback(&self, unavailable_name: &str) {
+        let _write = crate::settings::write_lock();
         let mut settings = get_settings(&self.app_handle);
         if settings.selected_microphone.as_deref() != Some(unavailable_name) {
             return;

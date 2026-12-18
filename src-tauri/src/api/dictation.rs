@@ -599,15 +599,25 @@ pub(crate) fn end_listening() -> Option<DictationTarget> {
 /// changes this dictation's mode only, and lists the modes on the HUD for
 /// `MODE_LIST_SECS`. `None` outside a dictation.
 pub(crate) fn next_mode_in_dictation(app: &AppHandle) -> Option<Mode> {
-    let mut session = session();
-    let target = session.as_mut()?;
     let settings = crate::settings::get_settings(app);
     let list = modes::ModeList::of(&settings);
-    let next = modes::next(&list.modes, target.mode.as_ref().map(|m| m.id.as_str()))?.clone();
-    if wants_context(&next) && target.context.is_none() {
-        target.context = Some(read_context(app, target.app.as_ref()));
+    let (next, read_from) = {
+        let mut session = session();
+        let target = session.as_mut()?;
+        let next = modes::next(&list.modes, target.mode.as_ref().map(|m| m.id.as_str()))?.clone();
+        target.mode = Some(next.clone());
+        let read_from =
+            (wants_context(&next) && target.context.is_none()).then(|| target.app.clone());
+        (next, read_from)
+    };
+    // The app in front is asked outside the lock: one that does not answer
+    // its accessibility call must not keep the dictation from ending.
+    if let Some(from) = read_from {
+        let context = read_context(app, from.as_ref());
+        if let Some(target) = session().as_mut() {
+            target.context.get_or_insert(context);
+        }
     }
-    target.mode = Some(next.clone());
     let generation = MODE_LIST_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let chip = chip(Some(&next));
     change(app, |s| {
@@ -615,7 +625,6 @@ pub(crate) fn next_mode_in_dictation(app: &AppHandle) -> Option<Mode> {
         s.mode_id = Some(next.id.clone());
         s.mode_list = true;
     });
-    drop(session);
     let app = app.clone();
     spawn_named("hud-modes", move || {
         std::thread::sleep(Duration::from_secs(MODE_LIST_SECS));

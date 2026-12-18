@@ -50,6 +50,7 @@ pub fn init_shortcuts(app: &AppHandle) {
                 warn!("Falling back to Tauri global shortcut implementation and saving fallback to settings");
 
                 // Update settings to persist the fallback so we don't retry HandyKeys on next launch
+                let _write = settings::write_lock();
                 let mut settings = settings::get_settings(app);
                 settings.keyboard_implementation = KeyboardImplementation::Tauri;
                 settings::write_settings(app, settings);
@@ -181,6 +182,7 @@ pub fn change_binding(
         return Err("Binding cannot be empty".to_string());
     }
 
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
@@ -388,6 +390,7 @@ pub fn change_keyboard_implementation_setting(
     klythi::unregister_all(&app);
 
     // Update the setting
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.keyboard_implementation = new_impl;
     settings::write_settings(&app, settings);
@@ -508,6 +511,7 @@ fn register_all_shortcuts_for_implementation(
 ) -> Vec<String> {
     let mut reset_bindings = Vec::new();
     let default_bindings = settings::get_default_settings().bindings;
+    let _write = settings::write_lock();
     let mut current_settings = settings::get_settings(app);
 
     for (id, default_binding) in &default_bindings {
@@ -576,6 +580,7 @@ fn initialize_handy_keys_with_rollback(app: &AppHandle) -> Result<bool, String> 
     if let Err(e) = handy_keys::init_shortcuts(app) {
         error!("Failed to initialize HandyKeys: {}", e);
         // Rollback to Tauri
+        let _write = settings::write_lock();
         let mut settings = settings::get_settings(app);
         settings.keyboard_implementation = KeyboardImplementation::Tauri;
         settings::write_settings(app, settings);
@@ -601,6 +606,7 @@ pub fn change_shortcut_activation_setting(
     app: AppHandle,
     activation: ShortcutActivation,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.shortcut_activation = activation;
     settings::write_settings(&app, settings);
@@ -610,6 +616,7 @@ pub fn change_shortcut_activation_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_hold_threshold_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.hold_threshold_ms = ms;
     settings::write_settings(&app, settings);
@@ -619,6 +626,7 @@ pub fn change_hold_threshold_ms_setting(app: AppHandle, ms: u64) -> Result<(), S
 #[tauri::command]
 #[specta::specta]
 pub fn change_audio_feedback_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.audio_feedback = enabled;
     settings::write_settings(&app, settings);
@@ -628,6 +636,7 @@ pub fn change_audio_feedback_setting(app: AppHandle, enabled: bool) -> Result<()
 #[tauri::command]
 #[specta::specta]
 pub fn change_audio_feedback_volume_setting(app: AppHandle, volume: f32) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.audio_feedback_volume = volume;
     settings::write_settings(&app, settings);
@@ -637,6 +646,7 @@ pub fn change_audio_feedback_volume_setting(app: AppHandle, volume: f32) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub fn change_sound_theme_setting(app: AppHandle, theme: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match theme.as_str() {
         "marimba" => SoundTheme::Marimba,
@@ -655,6 +665,7 @@ pub fn change_sound_theme_setting(app: AppHandle, theme: String) -> Result<(), S
 #[tauri::command]
 #[specta::specta]
 pub fn change_theme_setting(app: AppHandle, theme: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match theme.as_str() {
         "system" => Theme::System,
@@ -701,6 +712,7 @@ pub fn apply_window_theme(app: &AppHandle, theme: Theme) {
 #[tauri::command]
 #[specta::specta]
 pub fn change_translate_to_english_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.translate_to_english = enabled;
     settings::write_settings(&app, settings);
@@ -710,6 +722,7 @@ pub fn change_translate_to_english_setting(app: AppHandle, enabled: bool) -> Res
 #[tauri::command]
 #[specta::specta]
 pub fn change_selected_language_setting(app: AppHandle, language: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.selected_language = language.clone();
     settings::write_settings(&app, settings);
@@ -732,6 +745,7 @@ pub fn change_spoken_languages_setting(
     app: AppHandle,
     languages: Vec<String>,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.spoken_languages = languages;
     settings::write_settings(&app, settings);
@@ -742,6 +756,7 @@ pub fn change_spoken_languages_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match position.as_str() {
         // "none" is retired (visibility is overlay_style now); fold legacy callers
@@ -767,6 +782,7 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match style.as_str() {
         "none" => OverlayStyle::None,
@@ -793,6 +809,7 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 #[tauri::command]
 #[specta::specta]
 pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.debug_mode = enabled;
     settings::write_settings(&app, settings);
@@ -816,6 +833,7 @@ pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), St
 #[tauri::command]
 #[specta::specta]
 pub fn change_start_hidden_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.start_hidden = enabled;
     settings::write_settings(&app, settings);
@@ -835,6 +853,7 @@ pub fn change_start_hidden_setting(app: AppHandle, enabled: bool) -> Result<(), 
 #[tauri::command]
 #[specta::specta]
 pub fn change_autostart_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.autostart_enabled = enabled;
     settings::write_settings(&app, settings);
@@ -863,6 +882,7 @@ pub fn change_update_checks_setting(app: AppHandle, enabled: bool) -> Result<(),
         );
     }
 
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.update_checks_enabled = enabled;
     settings::write_settings(&app, settings);
@@ -884,6 +904,7 @@ pub fn change_show_whats_new_on_update_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.show_whats_new_on_update = enabled;
     settings::write_settings(&app, settings);
@@ -906,6 +927,7 @@ pub fn change_whats_new_last_seen_version_setting(
     version: String,
 ) -> Result<(), String> {
     let version = version.trim().to_string();
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.whats_new_last_seen_version = version.clone();
     settings::write_settings(&app, settings);
@@ -924,6 +946,7 @@ pub fn change_whats_new_last_seen_version_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn update_custom_words(app: AppHandle, words: Vec<String>) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.custom_words = words;
     settings::write_settings(&app, settings);
@@ -950,6 +973,7 @@ pub fn update_text_replacements(
             crate::api::dictation::MAX_REPLACEMENTS
         ));
     }
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.text_replacements = replacements;
     settings::write_settings(&app, settings);
@@ -962,6 +986,7 @@ pub fn change_word_correction_threshold_setting(
     app: AppHandle,
     threshold: f64,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.word_correction_threshold = threshold;
     settings::write_settings(&app, settings);
@@ -974,6 +999,7 @@ pub fn change_language_detection_setting(
     app: AppHandle,
     mode: LanguageDetectionMode,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.language_detection = mode;
     settings::write_settings(&app, settings);
@@ -985,6 +1011,7 @@ pub fn change_language_detection_setting(
 #[specta::specta]
 pub fn change_language_detection_window_setting(app: AppHandle, secs: u32) -> Result<(), String> {
     let (min, max) = settings::LANGUAGE_DETECTION_WINDOW_SECS.into_inner();
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.language_detection_window_secs = secs.clamp(min, max);
     settings::write_settings(&app, settings);
@@ -994,6 +1021,7 @@ pub fn change_language_detection_window_setting(app: AppHandle, secs: u32) -> Re
 #[tauri::command]
 #[specta::specta]
 pub fn change_extra_recording_buffer_setting(app: AppHandle, ms: u64) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.extra_recording_buffer_ms = ms;
     settings::write_settings(&app, settings);
@@ -1003,6 +1031,7 @@ pub fn change_extra_recording_buffer_setting(app: AppHandle, ms: u64) -> Result<
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_delay_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.paste_delay_ms = ms;
     settings::write_settings(&app, settings);
@@ -1012,6 +1041,7 @@ pub fn change_paste_delay_ms_setting(app: AppHandle, ms: u64) -> Result<(), Stri
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_delay_after_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.paste_delay_after_ms = ms;
     settings::write_settings(&app, settings);
@@ -1021,6 +1051,7 @@ pub fn change_paste_delay_after_ms_setting(app: AppHandle, ms: u64) -> Result<()
 #[tauri::command]
 #[specta::specta]
 pub fn change_reliable_paste_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.reliable_paste = enabled;
     settings::write_settings(&app, settings);
@@ -1030,6 +1061,7 @@ pub fn change_reliable_paste_setting(app: AppHandle, enabled: bool) -> Result<()
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_method_setting(app: AppHandle, method: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match method.as_str() {
         "ctrl_v" => PasteMethod::CtrlV,
@@ -1064,6 +1096,7 @@ pub fn get_available_typing_tools() -> Vec<String> {
 #[tauri::command]
 #[specta::specta]
 pub fn change_typing_tool_setting(app: AppHandle, tool: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match tool.as_str() {
         "auto" => TypingTool::Auto,
@@ -1088,6 +1121,7 @@ pub fn change_external_script_path_setting(
     app: AppHandle,
     path: Option<String>,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.external_script_path = path;
     settings::write_settings(&app, settings);
@@ -1097,6 +1131,7 @@ pub fn change_external_script_path_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_clipboard_handling_setting(app: AppHandle, handling: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match handling.as_str() {
         "dont_modify" => ClipboardHandling::DontModify,
@@ -1117,6 +1152,7 @@ pub fn change_clipboard_handling_setting(app: AppHandle, handling: String) -> Re
 #[tauri::command]
 #[specta::specta]
 pub fn change_auto_submit_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.auto_submit = enabled;
     settings::write_settings(&app, settings);
@@ -1126,6 +1162,7 @@ pub fn change_auto_submit_setting(app: AppHandle, enabled: bool) -> Result<(), S
 #[tauri::command]
 #[specta::specta]
 pub fn change_auto_submit_key_setting(app: AppHandle, key: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let parsed = match key.as_str() {
         "enter" => AutoSubmitKey::Enter,
@@ -1148,6 +1185,7 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
     // sends the text to an online service, and klythi's modes replaced it.
     let _ = enabled;
     let enabled = false;
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.post_process_enabled = enabled;
     settings::write_settings(&app, settings.clone());
@@ -1172,6 +1210,7 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
 #[tauri::command]
 #[specta::specta]
 pub fn change_experimental_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.experimental_enabled = enabled;
     settings::write_settings(&app, settings);
@@ -1185,6 +1224,7 @@ pub fn change_post_process_base_url_setting(
     provider_id: String,
     base_url: String,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let label = settings
         .post_process_provider(&provider_id)
@@ -1214,6 +1254,7 @@ pub fn change_post_process_api_format_setting(
     provider_id: String,
     api_format: settings::PostProcessApiFormat,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     let provider = settings
         .post_process_provider_mut(&provider_id)
@@ -1253,6 +1294,7 @@ pub fn change_post_process_api_key_setting(
     provider_id: String,
     api_key: String,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     validate_provider_exists(&settings, &provider_id)?;
     // The interface only ever sees the mask: sent back, it must not replace the key.
@@ -1271,6 +1313,7 @@ pub fn change_post_process_model_setting(
     provider_id: String,
     model: String,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     validate_provider_exists(&settings, &provider_id)?;
     settings.post_process_models.insert(provider_id, model);
@@ -1281,6 +1324,7 @@ pub fn change_post_process_model_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn set_post_process_provider(app: AppHandle, provider_id: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     validate_provider_exists(&settings, &provider_id)?;
     settings.post_process_provider_id = provider_id;
@@ -1295,6 +1339,7 @@ pub fn add_post_process_prompt(
     name: String,
     prompt: String,
 ) -> Result<LLMPrompt, String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
 
     // Generate unique ID using timestamp and random component
@@ -1320,6 +1365,7 @@ pub fn update_post_process_prompt(
     name: String,
     prompt: String,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
 
     if let Some(existing_prompt) = settings
@@ -1339,6 +1385,7 @@ pub fn update_post_process_prompt(
 #[tauri::command]
 #[specta::specta]
 pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
 
     // Don't allow deleting the last prompt
@@ -1412,6 +1459,7 @@ pub async fn fetch_post_process_models(
 #[tauri::command]
 #[specta::specta]
 pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
 
     // Verify the prompt exists
@@ -1427,6 +1475,7 @@ pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<()
 #[tauri::command]
 #[specta::specta]
 pub fn change_mute_while_recording_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.mute_while_recording = enabled;
     settings::write_settings(&app, settings);
@@ -1436,6 +1485,7 @@ pub fn change_mute_while_recording_setting(app: AppHandle, enabled: bool) -> Res
 #[tauri::command]
 #[specta::specta]
 pub fn change_append_trailing_space_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.append_trailing_space = enabled;
     settings::write_settings(&app, settings);
@@ -1451,6 +1501,7 @@ pub fn change_lazy_stream_close_setting(app: AppHandle, enabled: bool) -> Result
     if enabled {
         log::info!("Delayed microphone close requested and refused");
     }
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.lazy_stream_close = false;
     settings::write_settings(&app, settings);
@@ -1460,6 +1511,7 @@ pub fn change_lazy_stream_close_setting(app: AppHandle, enabled: bool) -> Result
 #[tauri::command]
 #[specta::specta]
 pub fn change_vad_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.vad_enabled = enabled;
     settings::write_settings(&app, settings);
@@ -1469,6 +1521,7 @@ pub fn change_vad_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), S
 #[tauri::command]
 #[specta::specta]
 pub fn change_long_form_chunking_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.long_form_chunking = enabled;
     settings::write_settings(&app, settings);
@@ -1494,6 +1547,7 @@ pub async fn change_vad_backend_setting(app: AppHandle, backend: VadBackend) -> 
         .map_err(|e| format!("audio task join failed: {e}"))?
         .map_err(|e| format!("Failed to update VAD backend: {e}"))?;
 
+    let _write = settings::write_lock();
     let mut current_settings = settings::get_settings(&app);
     current_settings.vad_backend = backend;
     settings::write_settings(&app, current_settings);
@@ -1506,6 +1560,7 @@ pub fn change_filler_word_removal_enabled_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.filler_word_removal_enabled = enabled;
     settings::write_settings(&app, settings);
@@ -1515,6 +1570,7 @@ pub fn change_filler_word_removal_enabled_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_chinese_script_setting(app: AppHandle, script: ChineseScript) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.chinese_script = script;
     settings::write_settings(&app, settings);
@@ -1524,6 +1580,7 @@ pub fn change_chinese_script_setting(app: AppHandle, script: ChineseScript) -> R
 #[tauri::command]
 #[specta::specta]
 pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.app_language = language.clone();
     settings::write_settings(&app, settings);
@@ -1543,6 +1600,7 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
 #[tauri::command]
 #[specta::specta]
 pub fn change_show_tray_icon_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.show_tray_icon = enabled;
     settings::write_settings(&app, settings);
@@ -1568,6 +1626,7 @@ pub fn change_transcribe_accelerator_setting(
     app: AppHandle,
     accelerator: settings::TranscribeAcceleratorSetting,
 ) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut s = settings::get_settings(&app);
     s.transcribe_accelerator = accelerator;
     save_accelerator_and_reload_next_use(&app, s);
@@ -1579,6 +1638,7 @@ pub fn change_transcribe_accelerator_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_transcribe_gpu_device(app: AppHandle, device: Option<String>) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut s = settings::get_settings(&app);
     s.transcribe_gpu_device = device;
     save_accelerator_and_reload_next_use(&app, s);

@@ -53,6 +53,7 @@ pub enum NoticeCode {
     SelectionTooLong,
     FileTranscriptionFailed,
     FilePostProcessFailed,
+    LibraryUnreadable,
 }
 
 impl NoticeCode {
@@ -70,7 +71,9 @@ impl NoticeCode {
             | Self::InstructionNotApplied
             | Self::SelectionTooLong
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::PostProcessFailed | Self::FilePostProcessFailed | Self::LibraryUnreadable => {
+                NoticeLevel::Warning
+            }
         }
     }
 
@@ -91,6 +94,7 @@ impl NoticeCode {
             Self::SelectionTooLong => &strings.selection_too_long_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
+            Self::LibraryUnreadable => &strings.library_unreadable_title,
         }
     }
 }

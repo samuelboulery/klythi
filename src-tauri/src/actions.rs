@@ -910,10 +910,11 @@ impl ShortcutAction for TranscribeAction {
                                             }
                                         },
                                         move |instructions, text| {
-                                            crate::api::text_model::ask(
+                                            crate::api::text_model::ask_until(
                                                 &ask_app,
                                                 &instructions,
                                                 &text,
+                                                Instant::now() + klythi_core::modes::BUDGET,
                                             )
                                         },
                                     )

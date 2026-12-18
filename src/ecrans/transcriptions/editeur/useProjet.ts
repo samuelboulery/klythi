@@ -74,9 +74,29 @@ export const useProjet = (id: string) => {
       vivant = false;
       clearTimeout(minuteur.current);
       void ecoute.then((f) => f());
-      void commands.closeProject(id);
+      // The text typed in the last pause goes before the close, in the
+      // same queue: leaving the editor does not lose it.
+      const b = brouillonRef.current;
+      const segment = b && detailRef.current?.segments[b.index];
+      const aEnvoyer =
+        b && segment && segment.text !== b.texte && b.texte.trim() !== ""
+          ? b
+          : null;
+      brouillonRef.current = null;
+      if (!aEnvoyer || occupeRef.current) {
+        void commands.closeProject(id);
+        return;
+      }
+      void enfiler(async () => {
+        await commands.editProject(id, {
+          op: "set_text",
+          index: aEnvoyer.index,
+          text: aEnvoyer.texte,
+        });
+        await commands.closeProject(id);
+      });
     };
-  }, [id, ouvrir]);
+  }, [id, ouvrir, enfiler]);
 
   const dire = (r: Reponse<unknown> & { ok: false }) => {
     setErreur(r.message);

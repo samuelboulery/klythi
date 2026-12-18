@@ -23,8 +23,6 @@
 //! provider commands are to retire too: no screen reaches them since the
 //! online text source was taken out.
 
-use std::sync::{Mutex, PoisonError};
-
 use klythi_core::modes as core;
 use klythi_core::text_models::Engine;
 use log::{error, warn};
@@ -458,10 +456,7 @@ impl ModeList {
 /// Reads, changes, checks and saves the modes, then tells every window.
 /// Nothing is saved when `change` or the check fails.
 fn edit<T>(app: &AppHandle, change: impl FnOnce(&mut ModeList) -> ApiResult<T>) -> ApiResult<T> {
-    // ponytail: one lock for the read-modify-write of the modes; the other
-    // writers of the settings store are not under it.
-    static WRITE: Mutex<()> = Mutex::new(());
-    let _guard = WRITE.lock().unwrap_or_else(PoisonError::into_inner);
+    let _write = crate::settings::write_lock();
     let mut settings = get_settings(app);
     let before = ModeList::of(&settings);
     let mut list = before.clone();

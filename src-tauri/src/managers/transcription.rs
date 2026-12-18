@@ -279,6 +279,8 @@ pub struct TranscriptionManager {
     /// klythi: held by the file queue (`api::files`) while it transcribes,
     /// apart from `job_active` so the two queues never release each other's hold.
     file_job_active: Arc<AtomicBool>,
+    /// A meeting's tracks are being transcribed: the same hold as a file's.
+    meeting_job_active: Arc<AtomicBool>,
     /// klythi's spoken-language detector, loaded in this process on first
     /// use and unloaded with the model.
     language_detector: Arc<LanguageDetector>,
@@ -303,6 +305,7 @@ impl TranscriptionManager {
             active_stream_worker: Arc::new(AtomicU64::new(0)),
             job_active: Arc::new(AtomicBool::new(false)),
             file_job_active: Arc::new(AtomicBool::new(false)),
+            meeting_job_active: Arc::new(AtomicBool::new(false)),
             language_detector: Arc::new(LanguageDetector::default()),
         };
 
@@ -799,7 +802,15 @@ impl TranscriptionManager {
 
     /// Whether a file job is queued or running, which holds the model.
     pub fn job_active(&self) -> bool {
-        self.job_active.load(Ordering::Acquire) || self.file_job_active.load(Ordering::Acquire)
+        self.job_active.load(Ordering::Acquire)
+            || self.file_job_active.load(Ordering::Acquire)
+            || self.meeting_job_active.load(Ordering::Acquire)
+    }
+
+    /// The meetings' queue hold on the model while it transcribes a
+    /// meeting: the model can't be switched, unloaded or deleted under it.
+    pub fn set_meeting_job_active(&self, active: bool) {
+        self.meeting_job_active.store(active, Ordering::Release);
     }
 
     /// The file queue's hold on the model, see `file_job_active`.
@@ -815,7 +826,9 @@ impl TranscriptionManager {
     /// model.
     pub fn ensure_model_unlocked(&self) -> std::result::Result<(), String> {
         if self.job_active() {
-            return Err("The model can't change while a file is transcribing".to_string());
+            return Err(
+                "The model can't change while a file or a meeting is transcribing".to_string(),
+            );
         }
         Ok(())
     }

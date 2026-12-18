@@ -305,6 +305,55 @@ fn closing_does_not_wait_for_the_request_under_way() {
 }
 
 #[test]
+fn a_request_past_its_deadline_is_never_sent() {
+    let (port, _) = fake_endpoint(0, "ok");
+    let b = bench(&["macos-arm64"], &["macos-arm64"], port);
+    let sent = AtomicUsize::new(0);
+    b.supervisor
+        .with(&b.layout, &b.model, &|_| {
+            // A summary holds the server: the dictation gives up in time.
+            let started = Instant::now();
+            let error = b
+                .supervisor
+                .with_until(
+                    &b.layout,
+                    &b.model,
+                    started + Duration::from_millis(120),
+                    &|_| {
+                        sent.fetch_add(1, Ordering::SeqCst);
+                        Ok(())
+                    },
+                )
+                .unwrap_err();
+            assert_eq!(error.code, ApiErrorCode::Busy);
+            assert!(started.elapsed() < Duration::from_secs(1));
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(sent.load(Ordering::SeqCst), 0);
+    // A free server takes it at once.
+    let far = Instant::now() + Duration::from_secs(5);
+    b.supervisor
+        .with_until(&b.layout, &b.model, far, &|_| Ok(()))
+        .unwrap();
+}
+
+#[test]
+fn a_refused_request_does_not_wait_for_the_process() {
+    let (port, _) = fake_endpoint(0, "ok");
+    let b = bench(&["macos-arm64"], &["macos-arm64"], port);
+    let started = Instant::now();
+    let error = b
+        .supervisor
+        .with(&b.layout, &b.model, &|_| {
+            Err::<(), _>(ApiError::new(ApiErrorCode::Internal, "refused (code 400)"))
+        })
+        .unwrap_err();
+    assert_eq!(error.code, ApiErrorCode::Internal);
+    assert!(started.elapsed() < Duration::from_secs(1));
+}
+
+#[test]
 fn another_model_stops_the_server_and_starts_it_again() {
     let (port, _) = fake_endpoint(0, "ok");
     let b = bench(&["macos-arm64"], &["macos-arm64"], port);

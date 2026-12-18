@@ -274,6 +274,7 @@ pub fn active_terms(settings: &AppSettings) -> Vec<Term> {
 }
 
 fn save_active(app: &AppHandle, change: impl FnOnce(&mut Vec<String>)) {
+    let _write = settings::write_lock();
     let mut current = settings::get_settings(app);
     change(&mut current.klythi.vocabulary_packs);
     let klythi = current.klythi.clone();
