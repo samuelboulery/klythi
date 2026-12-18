@@ -233,6 +233,34 @@ pub fn set_vocabulary(
     Ok(terms)
 }
 
+/// The list with `term` in it: its pronunciations and kind join a term of
+/// the same form (case aside), or it comes first, as the most recent.
+fn with_term(mut list: Vec<VocabularyTerm>, term: VocabularyTerm) -> Vec<VocabularyTerm> {
+    match list.iter_mut().find(|t| same(&t.form, &term.form)) {
+        Some(known) => {
+            known.aliases.extend(term.aliases);
+            if known.kind == TermKind::Other {
+                known.kind = term.kind;
+            }
+        }
+        None => list.insert(0, term),
+    }
+    list
+}
+
+/// Adds one term, or its pronunciations to the term of the same form (from a
+/// word picked in a dictation or a transcript). Returns the list as kept.
+/// Same errors and event as `set_vocabulary`.
+#[tauri::command]
+#[specta::specta]
+pub fn add_vocabulary_term(app: AppHandle, term: VocabularyTerm) -> ApiResult<Vec<VocabularyTerm>> {
+    if clean(&term.form).is_empty() {
+        return Err(invalid("A term needs a written form"));
+    }
+    let list = with_term(terms_of(&settings::get_settings(&app)), term);
+    set_vocabulary(app, list)
+}
+
 /// `text` as Klythi would write it after a model that never heard the list,
 /// for the "try a sentence" box. Nothing is saved or logged.
 #[tauri::command]
@@ -357,6 +385,23 @@ mod tests {
         );
         let correction = correction_terms(&settings);
         assert_eq!(correction[1], Term::new("Figma"));
+    }
+
+    #[test]
+    fn an_added_term_joins_its_namesake_or_comes_first() {
+        let list = vec![term("Lefèvre", &["lefebvre"], TermKind::Other)];
+        let list = with_term(list, term("lefèvre", &["le fèvre"], TermKind::ProperName));
+        assert_eq!(
+            list,
+            [term(
+                "Lefèvre",
+                &["lefebvre", "le fèvre"],
+                TermKind::ProperName
+            )]
+        );
+        let list = with_term(list, term("Supabase", &["sous pas base"], TermKind::Other));
+        assert_eq!(list[0].form, "Supabase");
+        assert_eq!(list.len(), 2);
     }
 
     #[test]

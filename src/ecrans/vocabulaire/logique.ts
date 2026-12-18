@@ -89,3 +89,25 @@ export const segments = (
     morceaux.push({ texte: texte.slice(debut), corrige: false });
   return morceaux;
 };
+
+/**
+ * `texte` with every whole-word occurrence of `entendu` (case and spacing
+ * aside) written `forme`.
+ */
+export const remplacerEntendu = (
+  texte: string,
+  entendu: string,
+  forme: string,
+): string => {
+  const mots = entendu
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!mots.length) return texte;
+  const motif = new RegExp(
+    `(?<![\\p{L}\\p{N}])${mots.join("\\s+")}(?![\\p{L}\\p{N}])`,
+    "giu",
+  );
+  return texte.replace(motif, () => forme);
+};

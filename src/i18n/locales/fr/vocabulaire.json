@@ -98,5 +98,12 @@
       "echec": "Export impossible : {{detail}}"
     },
     "intro": "Une expression dite devient un autre texte : abréviations, signatures, ponctuation dictée. Appliqué après le vocabulaire."
+  },
+  "capture": {
+    "selection": "Sélection : « {{entendu}} »",
+    "ajouter": "Ajouter au vocabulaire",
+    "ici": "Corriger aussi cette dictée",
+    "ajoute": "{{forme}} est dans le vocabulaire : Klythi l'écrira ainsi aux prochaines dictées.",
+    "astuce": "Sélectionnez un mot mal écrit pour l'ajouter au vocabulaire."
   }
 }

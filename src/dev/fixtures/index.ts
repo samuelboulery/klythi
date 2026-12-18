@@ -170,6 +170,7 @@ export const commandFixtures: CommandFixtures = {
   // Vocabulaire
   getVocabulary: () => vocabulaire.lire(),
   setVocabulary: (args) => vocabulaire.ecrire(args.terms as never),
+  addVocabularyTerm: (args) => vocabulaire.ajouter(args.term as never),
   tryVocabulary: (args) => vocabulaire.essayer(args.text as string),
   getVocabularyStatus: () => vocabulaire.etat(),
 

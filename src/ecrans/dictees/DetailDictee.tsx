@@ -1,8 +1,9 @@
 import { MessageSquareText } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Dictation, type Mode } from "@/bindings";
 import { Bouton, Menu, Roue } from "@/ui";
+import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
 import { Feuille } from "./Feuille";
 import { mesures } from "./liste";
@@ -27,6 +28,7 @@ export const DetailDictee = ({
   surErreur: (message: string) => void;
 }) => {
   const { t, i18n } = useTranslation("dictees");
+  const { t: tv } = useTranslation("vocabulaire");
   const idTitre = useId();
   const [modes, setModes] = useState<Mode[]>([]);
   const [enCours, setEnCours] = useState(false);
@@ -36,6 +38,12 @@ export const DetailDictee = ({
     texte: string;
   } | null>(null);
   const [remplace, setRemplace] = useState(false);
+  const zoneTexte = useRef<HTMLDivElement>(null);
+  const [entendu, setEntendu] = useState<string | null>(null);
+  const lireSelection = () => {
+    const choisi = selectionDans(zoneTexte.current);
+    if (choisi) setEntendu(choisi);
+  };
 
   useEffect(() => {
     let vivant = true;
@@ -126,9 +134,30 @@ export const DetailDictee = ({
           </div>
         </div>
 
-        <div className="max-h-[260px] min-h-[80px] overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps">
+        <div
+          ref={zoneTexte}
+          onMouseUp={lireSelection}
+          onKeyUp={lireSelection}
+          className="max-h-[260px] min-h-[80px] overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
+        >
           {entree.text}
         </div>
+
+        {entendu ? (
+          <Capture
+            key={entendu}
+            entendu={entendu}
+            texte={entree.text}
+            corriger={async (texte) => {
+              if (texte !== entree.text) await remplacer(texte);
+            }}
+            onFermer={() => setEntendu(null)}
+          />
+        ) : (
+          <p className="text-mention text-encre-faible">
+            {tv("capture.astuce")}
+          </p>
+        )}
 
         {entree.raw_text && (
           <div className="flex flex-col gap-serre">
