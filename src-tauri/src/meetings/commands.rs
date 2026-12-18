@@ -454,6 +454,7 @@ pub fn open_meeting_recordings_folder(
 #[specta::specta]
 pub fn change_meeting_template_setting(app: AppHandle, template: String) -> Result<(), String> {
     let template = Template::parse(&template).ok_or("Unknown summary template")?;
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.meeting_template = template.as_str().to_string();
     settings::write_settings(&app, settings);
@@ -471,6 +472,7 @@ pub fn change_meeting_notes_dir_setting(app: AppHandle, dir: Option<String>) -> 
             return Err(format!("Not a folder: {dir}"));
         }
     }
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.meeting_notes_dir = dir;
     settings::write_settings(&app, settings);
@@ -480,6 +482,7 @@ pub fn change_meeting_notes_dir_setting(app: AppHandle, dir: Option<String>) -> 
 #[tauri::command]
 #[specta::specta]
 pub fn change_meeting_auto_summary_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);
     settings.meeting_auto_summary = enabled;
     settings::write_settings(&app, settings);

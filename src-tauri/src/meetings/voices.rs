@@ -225,22 +225,129 @@ fn run_tool(
         }
         _ => None,
     };
-    let output = child
-        .wait_with_output()
-        .map_err(|e| io("klythi-voix could not be read", e))?;
+    let drain = |pipe: Option<Box<dyn std::io::Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            if let Some(mut pipe) = pipe {
+                let _ = pipe.read_to_end(&mut bytes);
+            }
+            bytes
+        })
+    };
+    let stdout = drain(child.stdout.take().map(|p| Box::new(p) as _));
+    let stderr = drain(child.stderr.take().map(|p| Box::new(p) as _));
+    let running = Running::hold(child);
+    let status = running.wait(TOOL_LIMIT);
+    let output_stdout = stdout.join().unwrap_or_default();
+    let output_stderr = stderr.join().unwrap_or_default();
+    let status = status?;
     let fed = feeder.map(|feeder| feeder.join());
-    if output.status.success() {
+    if status.success() {
         match fed {
             Some(Ok(Err(e))) => return Err(io("klythi-voix could not be fed", e)),
             Some(Err(_)) => return Err(VoiceError::Io("klythi-voix could not be fed".into())),
             _ => {}
         }
-        return Ok(output.stdout);
+        return Ok(output_stdout);
     }
     Err(VoiceError::Failed {
-        code: output.status.code(),
-        stderr: stderr_tail(&output.stderr, wav),
+        code: status.code(),
+        stderr: stderr_tail(&output_stderr, wav),
     })
+}
+
+/// The longest a run of the helper may take: past it, it is stopped. An hour
+/// of audio separates in minutes; this only catches a helper that hangs.
+const TOOL_LIMIT: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
+type Children = Vec<(u64, std::sync::Arc<Mutex<std::process::Child>>)>;
+
+/// Every helper running now, so that quitting Klythi stops them.
+fn children() -> MutexGuard<'static, Children> {
+    static CHILDREN: std::sync::OnceLock<Mutex<Children>> = std::sync::OnceLock::new();
+    CHILDREN
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// A running helper, listed until it ends.
+struct Running {
+    key: u64,
+    child: std::sync::Arc<Mutex<std::process::Child>>,
+}
+
+impl Running {
+    fn hold(child: std::process::Child) -> Self {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let key = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let child = std::sync::Arc::new(Mutex::new(child));
+        children().push((key, std::sync::Arc::clone(&child)));
+        Self { key, child }
+    }
+
+    /// Waits for the end, stopping the helper past `limit`.
+    fn wait(&self, limit: std::time::Duration) -> Result<std::process::ExitStatus, VoiceError> {
+        let deadline = std::time::Instant::now() + limit;
+        loop {
+            {
+                let mut child = self
+                    .child
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                match child.try_wait() {
+                    Ok(Some(status)) => return Ok(status),
+                    Ok(None) if std::time::Instant::now() >= deadline => {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        return Err(VoiceError::Io(format!(
+                            "klythi-voix took more than {} min and was stopped",
+                            limit.as_secs() / 60
+                        )));
+                    }
+                    Ok(None) => {}
+                    Err(e) => return Err(io("klythi-voix could not be read", e)),
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        children().retain(|(key, _)| *key != self.key);
+    }
+}
+
+/// Stops every helper still running: Klythi is quitting.
+pub fn stop_all() {
+    let running: Vec<_> = children().drain(..).map(|(_, child)| child).collect();
+    for child in running {
+        let mut child = child
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Err(e) = child.kill() {
+            warn!("klythi-voix could not be stopped: {e}");
+        }
+    }
+}
+
+/// Removes the converted copies a previous run left in the temporary folder
+/// (Klythi quit or crashed during a separation). Only one Klythi runs.
+pub fn remove_stale_wavs() {
+    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with("klythi-voix-") && name.ends_with(".wav") {
+            if let Err(e) = std::fs::remove_file(entry.path()) {
+                warn!("A stale temporary WAV of the voices was not removed: {e}");
+            }
+        }
+    }
 }
 
 /// The end of the helper's stderr, without the audio's path: a file's name

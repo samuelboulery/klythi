@@ -233,10 +233,25 @@ impl MeetingManager {
     /// crash or a quit left untranscribed.
     pub fn new(app: &AppHandle) -> Result<Arc<Self>> {
         let data = crate::portable::app_data_dir(app)?;
-        let library = Library::open(data.join("bibliotheque"))
-            .map_err(|e| anyhow!("Failed to open the meeting library: {e}"))?;
+        let library = Library::open_or_empty(data.join("bibliotheque"));
         for file in library.unreadable() {
             warn!("Unreadable library file {}: {}", file.name, file.error);
+        }
+        if !library.unreadable().is_empty() {
+            // A project that can't be read no longer just disappears.
+            let names: Vec<&str> = library
+                .unreadable()
+                .iter()
+                .map(|file| file.name.as_str())
+                .collect();
+            crate::notices::raise(
+                app,
+                crate::notices::Notice::new(
+                    crate::notices::NoticeCode::LibraryUnreadable,
+                    crate::notices::NoticeSource::File,
+                )
+                .with_detail(names.join(", ")),
+            );
         }
         let manager = Arc::new(Self {
             app: app.clone(),
@@ -329,9 +344,21 @@ impl MeetingManager {
         self.emit();
     }
 
-    fn enqueue(&self, id: String, title: String, work: Work) {
+    /// Puts a job in the queue, under the line of `id`. False, and nothing
+    /// queued, when that line is already waiting or at work: a second job
+    /// would run without a line of its own, or mark a success as failed.
+    #[must_use]
+    fn enqueue(&self, id: String, title: String, work: Work) -> bool {
         {
             let mut inner = self.lock();
+            let taken = inner.queue.iter().any(|(queued, _)| queued == &id)
+                || inner
+                    .jobs
+                    .iter()
+                    .any(|job| job.id == id && job.step.holds_project());
+            if taken {
+                return false;
+            }
             inner.jobs.retain(|job| job.id != id);
             inner.jobs.push(MeetingJob {
                 id: id.clone(),
@@ -342,6 +369,7 @@ impl MeetingManager {
         }
         self.wake.notify_all();
         self.emit();
+        true
     }
 
     /* ---------- recording ---------- */
@@ -575,7 +603,7 @@ impl MeetingManager {
         )?;
         let id = job_id(&dir);
         if get_settings(&self.app).klythi.meeting.process_after_stop {
-            self.enqueue(id.clone(), title, Work::Process { dir, full: true });
+            let _ = self.enqueue(id.clone(), title, Work::Process { dir, full: true });
             live::on_stopped(&self.app, &id, false);
         } else {
             self.park(id.clone(), title);
@@ -615,7 +643,9 @@ impl MeetingManager {
                 "This recording has nothing left to transcribe",
             ));
         }
-        self.enqueue(job.id, job.title, Work::Process { dir, full: false });
+        if !self.enqueue(job.id, job.title, Work::Process { dir, full: false }) {
+            return Err(busy("This recording is already being processed"));
+        }
         Ok(())
     }
 
@@ -686,7 +716,7 @@ impl MeetingManager {
             info!("Picking up the meeting in {}", found.dir.display());
             let id = job_id(&found.dir);
             if process {
-                self.enqueue(
+                let _ = self.enqueue(
                     id,
                     found.note.title,
                     Work::Process {
@@ -723,14 +753,16 @@ impl MeetingManager {
             let Some((project, title, template)) = self.summary_to_retry(id, &dir) else {
                 return Err(anyhow!("This recording has nothing left to transcribe"));
             };
-            self.enqueue(
+            if !self.enqueue(
                 id.to_string(),
                 title,
                 Work::Summarize {
                     id: project,
                     template,
                 },
-            );
+            ) {
+                return Err(anyhow!("This meeting is already being processed"));
+            }
             return Ok(());
         }
         let title = self
@@ -740,7 +772,9 @@ impl MeetingManager {
             .find(|job| job.id == id)
             .map(|job| job.title.clone())
             .unwrap_or_default();
-        self.enqueue(id.to_string(), title, Work::Process { dir, full: true });
+        if !self.enqueue(id.to_string(), title, Work::Process { dir, full: true }) {
+            return Err(anyhow!("This recording is already being processed"));
+        }
         Ok(())
     }
 
@@ -802,7 +836,9 @@ impl MeetingManager {
             .get(id)
             .map(|project| project.title.clone())
             .ok_or_else(|| anyhow!("This meeting is no longer in the library"))?;
-        self.enqueue(id.to_string(), title, Work::Summarize { id, template });
+        if !self.enqueue(id.to_string(), title, Work::Summarize { id, template }) {
+            return Err(anyhow!("This meeting is already being processed"));
+        }
         Ok(())
     }
 
@@ -829,7 +865,9 @@ impl MeetingManager {
         voices::Helper::find(&self.app)?;
         audio?;
         self.finish_job(&format!("{key}{VOICES_JOB}"));
-        self.enqueue(key, title, Work::Voices { id });
+        if !self.enqueue(key, title, Work::Voices { id }) {
+            return Err(busy("This project is already being processed"));
+        }
         Ok(())
     }
 
@@ -1015,6 +1053,9 @@ impl MeetingManager {
                 guest,
             }
         });
+        // The model stays the same for every track: Models refuses to
+        // switch, unload or delete it until the tracks are transcribed.
+        tm.set_meeting_job_active(true);
         let transcribed = pipeline::transcribe_tracks(
             &tm,
             &audio,
@@ -1027,8 +1068,9 @@ impl MeetingManager {
             },
             pass.as_ref(),
             &|percent| self.set_step(job, MeetingStep::SeparatingVoices { percent }),
-        )?
-        .ok_or_else(|| anyhow!("The transcription was stopped"))?;
+        );
+        tm.set_meeting_job_active(false);
+        let transcribed = transcribed?.ok_or_else(|| anyhow!("The transcription was stopped"))?;
         let voices_problem = transcribed.voices_problem.clone();
 
         let settings = get_settings(&self.app);

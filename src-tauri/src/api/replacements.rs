@@ -102,6 +102,7 @@ pub fn import_replacements(app: AppHandle, path: String) -> ApiResult<Replacemen
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
+    let _write = settings::write_lock();
     let mut current = settings::get_settings(&app);
     let (list, report) = merged(&current.text_replacements, &bytes, &name)?;
     current.text_replacements = list;

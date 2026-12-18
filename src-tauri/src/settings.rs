@@ -1559,6 +1559,52 @@ pub fn update_checks_effectively_enabled(settings: &AppSettings) -> bool {
     settings.update_checks_enabled && !update_checks_forced_disabled()
 }
 
+/// Holds the settings store for one read-modify-write: every writer reads,
+/// changes and writes the whole structure, so two at once lose a change.
+/// Taken again on the same thread, it is not waited for (a writer that calls
+/// another writer). Released on drop.
+pub struct SettingsWrite {
+    owner: bool,
+}
+
+struct WriteLock {
+    holder: Option<std::thread::ThreadId>,
+}
+
+static WRITE_LOCK: std::sync::Mutex<WriteLock> = std::sync::Mutex::new(WriteLock { holder: None });
+static WRITE_FREE: std::sync::Condvar = std::sync::Condvar::new();
+
+/// Takes the settings for a read-modify-write: call it before `get_settings`
+/// and keep it until `write_settings` is done.
+pub fn write_lock() -> SettingsWrite {
+    let me = std::thread::current().id();
+    let mut lock = WRITE_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if lock.holder == Some(me) {
+        return SettingsWrite { owner: false };
+    }
+    while lock.holder.is_some() {
+        lock = WRITE_FREE
+            .wait(lock)
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+    }
+    lock.holder = Some(me);
+    SettingsWrite { owner: true }
+}
+
+impl Drop for SettingsWrite {
+    fn drop(&mut self) {
+        if self.owner {
+            WRITE_LOCK
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .holder = None;
+            WRITE_FREE.notify_one();
+        }
+    }
+}
+
 pub fn write_settings(app: &AppHandle, settings: AppSettings) {
     let store = app
         .store(crate::portable::store_path(SETTINGS_STORE_PATH))
@@ -1594,6 +1640,28 @@ pub fn get_recording_retention_period(app: &AppHandle) -> RecordingRetentionPeri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_writer_at_a_time_and_a_writer_may_call_another() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+        let first = write_lock();
+        // The same thread takes it again without waiting.
+        drop(write_lock());
+        let entered = Arc::new(AtomicBool::new(false));
+        let other = {
+            let entered = Arc::clone(&entered);
+            std::thread::spawn(move || {
+                let _write = write_lock();
+                entered.store(true, Ordering::SeqCst);
+            })
+        };
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert!(!entered.load(Ordering::SeqCst), "the other writer waits");
+        drop(first);
+        other.join().unwrap();
+        assert!(entered.load(Ordering::SeqCst));
+    }
 
     #[test]
     fn stored_binding_returns_the_requested_binding() {

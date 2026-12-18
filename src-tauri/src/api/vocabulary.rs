@@ -240,6 +240,7 @@ pub fn set_vocabulary(
     terms: Vec<VocabularyTerm>,
 ) -> ApiResult<Vec<VocabularyTerm>> {
     let terms = normalized(terms)?;
+    let _write = settings::write_lock();
     let mut current = settings::get_settings(&app);
     store(&mut current, &terms);
     let klythi = current.klythi.clone();

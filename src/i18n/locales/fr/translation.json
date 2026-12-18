@@ -135,6 +135,8 @@
     "selectionTooLong": "Une consigne travaille sur 2 000 caractères au plus : rien n'a été collé, la sélection est restée telle quelle.",
     "filePostProcessFailedTitle": "Transcrit sans post-traitement",
     "filePostProcessFailed": "Le post-traitement n'a pas abouti, la transcription a donc été enregistrée telle quelle.",
+    "libraryUnreadableTitle": "Transcriptions illisibles",
+    "libraryUnreadable": "Klythi n'a pas pu lire ces fichiers de la bibliothèque. Ils restent en place, intacts, et n'apparaissent pas dans la liste.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
     "transcriptionFailedTitle": "Échec de la transcription"
   },

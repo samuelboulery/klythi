@@ -353,6 +353,25 @@ impl Library {
         Ok(library)
     }
 
+    /// `open`, but a folder that can't be listed gives an empty library
+    /// with the folder itself among `unreadable`, rather than an error:
+    /// the app still starts, and says what it couldn't read.
+    pub fn open_or_empty(dir: impl Into<PathBuf>) -> Self {
+        let dir = dir.into();
+        match Self::open(dir.clone()) {
+            Ok(library) => library,
+            Err(e) => Self {
+                dir,
+                projects: Vec::new(),
+                unreadable: vec![UnreadableFile {
+                    name: ".".to_string(),
+                    error: e.to_string(),
+                }],
+                folded: HashMap::new(),
+            },
+        }
+    }
+
     /// Reads the folder again. An unreadable file stays in place and is
     /// listed by `unreadable`; the others load, most recently modified first.
     pub fn reload(&mut self) -> Result<(), LibraryError> {
@@ -689,6 +708,18 @@ mod tests {
             .collect();
         keys.sort_unstable();
         keys
+    }
+
+    #[test]
+    fn a_folder_that_cant_be_listed_opens_empty_and_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let not_a_folder = dir.path().join("bibliotheque");
+        std::fs::write(&not_a_folder, b"").unwrap();
+        assert!(Library::open(&not_a_folder).is_err());
+        let library = Library::open_or_empty(&not_a_folder);
+        assert!(library.projects().is_empty());
+        assert_eq!(library.unreadable().len(), 1);
+        assert_eq!(library.unreadable()[0].name, ".");
     }
 
     #[test]

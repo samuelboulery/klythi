@@ -381,6 +381,33 @@ impl<H: Host> Supervisor<H> {
         self.run(layout, model, work)
     }
 
+    /// `with`, but given up before anything is sent once `deadline` passes:
+    /// a dictation does not queue behind a long summary to paste raw text
+    /// and then have its request run anyway. `Busy` at the deadline.
+    pub fn with_until<T>(
+        &self,
+        layout: &Layout,
+        model: &Path,
+        deadline: Instant,
+        work: &dyn Fn(&str) -> ApiResult<T>,
+    ) -> ApiResult<T> {
+        let _turn = loop {
+            match self.turn.try_lock() {
+                Ok(turn) => break turn,
+                Err(std::sync::TryLockError::Poisoned(poisoned)) => break poisoned.into_inner(),
+                Err(std::sync::TryLockError::WouldBlock) => {}
+            }
+            if Instant::now() >= deadline {
+                return Err(ApiError::new(
+                    ApiErrorCode::Busy,
+                    "the text model is answering another request",
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        self.run(layout, model, work)
+    }
+
     fn run<T>(
         &self,
         layout: &Layout,
@@ -390,8 +417,14 @@ impl<H: Host> Supervisor<H> {
         self.ensure(layout, model)?;
         let base = self.base_url();
         let mut answer = work(&base);
-        // The arm64 build may die at its first inference rather than at start.
-        if answer.is_err() && self.fell_back_after_crash(layout) {
+        // The arm64 build may die at its first inference rather than at
+        // start. Only a broken connection can mean that: a refused request
+        // or an unreadable answer leaves the process alone, and does not
+        // wait for it to end.
+        let cut = answer
+            .as_ref()
+            .is_err_and(|e| e.code == ApiErrorCode::Network);
+        if cut && self.fell_back_after_crash(layout) {
             self.ensure(layout, model)?;
             answer = work(&base);
         }

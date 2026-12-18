@@ -1183,6 +1183,9 @@ pub fn run(cli_args: CliArgs) {
         .manage(cli_args.clone())
         .manage(notices::NoticeStore::default())
         .setup(move |app| {
+            // Copies of audio a separation of voices left when Klythi
+            // quit or crashed under it.
+            std::thread::spawn(meetings::voices::remove_stale_wavs);
             media_scope::init(app.handle());
             #[cfg(target_os = "windows")]
             log::info!(
@@ -1475,6 +1478,8 @@ pub fn run(cli_args: CliArgs) {
             }
             // The local text server must not outlive the app.
             api::text_model::shutdown();
+            // Nor a separation of voices under way.
+            meetings::voices::stop_all();
         }
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end

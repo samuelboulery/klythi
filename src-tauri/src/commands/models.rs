@@ -130,6 +130,7 @@ pub async fn delete_model(
             .map_err(|e| format!("Failed to unload model: {}", e))?
             .map_err(|e| format!("Failed to unload model: {}", e))?;
 
+        let _write = crate::settings::write_lock();
         let mut settings = get_settings(&app_handle);
         settings.selected_model = String::new();
         write_settings(&app_handle, settings);
@@ -169,6 +170,7 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
         return Err(format!("Model not downloaded: {}", model_id));
     }
 
+    let _write = crate::settings::write_lock();
     let settings = get_settings(app);
     let unload_timeout = settings.model_unload_timeout;
     let old_model = settings.selected_model.clone();
@@ -179,6 +181,7 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
     settings.selected_model = model_id.to_string();
 
     write_settings(app, settings);
+    drop(_write);
 
     // Skip eager loading if unload is set to "Immediately" — the model
     // will be loaded on-demand during the next transcription.
@@ -207,6 +210,7 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
             app,
             transcription_manager.model_load_notice(model_id, &e, NoticeSource::Model),
         );
+        let _write = crate::settings::write_lock();
         let mut settings = get_settings(app);
         settings.selected_model = old_model;
         write_settings(app, settings);
