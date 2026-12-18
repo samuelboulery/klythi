@@ -345,7 +345,8 @@ pub fn set_pack_active(app: AppHandle, id: String, active: bool) -> ApiResult<Ve
 /// the same id replaces the old one) and turns it on. `InvalidInput` for a
 /// file that isn't a pack, one with an included pack's id, or past 40
 /// added packs; `Io`.
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn import_pack(app: AppHandle, path: String) -> ApiResult<PackInfo> {
     let source = Path::new(&path);
@@ -585,7 +586,8 @@ fn own_pack(settings: &AppSettings, name: &str) -> ApiResult<Pack> {
 /// Writes the person's own terms as a `.klythipack` named `name`, to `path`
 /// (picked in a save dialog). Returns the number of terms. `InvalidInput`
 /// for an empty list or a relative path; `Io`.
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_vocabulary_pack(app: AppHandle, path: String, name: String) -> ApiResult<u32> {
     let target = Path::new(&path);

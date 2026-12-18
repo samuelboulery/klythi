@@ -299,7 +299,8 @@ Windows: stubs; macOS and Linux: `unsupported`.
 | `ask_meetings(question) -> MeetingsAnswer`      | across all meetings, cited passages                                                       | `invalid_input`, `no_text_model`, `busy`                   |                                       | Meetings                                   |
 
 Event `KnownPeopleChanged { people }`. Naming a voice and merging two voices
-of a meeting stay `rename_meeting_speaker(id, from, to)` (kept); the report
+of a meeting stay `rename_meeting_speaker(id, from, to)` (kept; `busy` while
+the meeting's report is being written); the report
 stays `summarize_meeting(id, template)` and the template settings
 `change_meeting_template_setting`, `change_meeting_auto_summary_setting`,
 `change_meeting_notes_dir_setting` (kept). Seam:

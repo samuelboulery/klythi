@@ -131,6 +131,24 @@ pub trait ShortcutAction: Send + Sync {
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
 }
 
+/// A dictation's audio file, removed when dropped unless a history entry
+/// took it (`kept`). The returns of a cancelled or failed dictation are many:
+/// none of them may leave the recording on disk.
+struct UnkeptAudio {
+    history: Arc<HistoryManager>,
+    file_name: String,
+    kept: bool,
+}
+
+impl Drop for UnkeptAudio {
+    fn drop(&mut self) {
+        if !self.kept {
+            self.history
+                .remove_audio(std::slice::from_ref(&self.file_name));
+        }
+    }
+}
+
 // Transcribe Action. klythi: both of Handy's transcribe bindings run the
 // same chain; the dictation's mode replaces the post-processing prompts.
 struct TranscribeAction;
@@ -779,6 +797,13 @@ impl ShortcutAction for TranscribeAction {
                     crate::api::dictation::hud_audio_ms(&ah, audio_ms);
                     let file_name = format!("klythi-{}.wav", chrono::Utc::now().timestamp());
                     let wav_path = hm.recordings_dir().join(&file_name);
+                    // Every way out of this dictation that leaves no history
+                    // entry (cancel, failure, history off) removes the audio.
+                    let mut audio = UnkeptAudio {
+                        history: Arc::clone(&hm),
+                        file_name: file_name.clone(),
+                        kept: false,
+                    };
                     let wav_path_for_verify = wav_path.clone();
                     let samples_for_wav = samples.clone();
                     let wav_handle = tauri::async_runtime::spawn_blocking(move || {
@@ -912,26 +937,29 @@ impl ShortcutAction for TranscribeAction {
                             // History: what was pasted, as the Mac keeps it.
                             // Nothing pasted, or history off: the audio goes.
                             let alert = shaped.applied.alert.clone();
-                            if wav_saved {
-                                if settings.klythi.dictation.keep_history
-                                    && !shaped.applied.text.is_empty()
-                                {
-                                    if let Err(err) = hm.save_dictation(NewDictation {
-                                        file_name,
-                                        recognized: transcription,
-                                        replaced: shaped.replaced.clone(),
-                                        text: shaped.applied.text.clone(),
-                                        language,
-                                        app: target.app.clone(),
-                                        mode_name: target.mode.as_ref().map(|m| m.name.clone()),
-                                        audio_ms,
-                                    }) {
-                                        error!("Failed to save history entry: {}", err);
+                            if wav_saved
+                                && settings.klythi.dictation.keep_history
+                                && !shaped.applied.text.is_empty()
+                            {
+                                let saved = hm.save_dictation(NewDictation {
+                                    file_name,
+                                    recognized: transcription,
+                                    replaced: shaped.replaced.clone(),
+                                    text: shaped.applied.text.clone(),
+                                    language,
+                                    app: target.app.clone(),
+                                    mode_name: target.mode.as_ref().map(|m| m.name.clone()),
+                                    audio_ms,
+                                });
+                                match saved {
+                                    Ok(_) => audio.kept = true,
+                                    Err(err) => {
+                                        error!("Failed to save history entry: {}", err)
                                     }
-                                } else {
-                                    hm.remove_audio(&[file_name]);
                                 }
                             }
+                            // Kept by its entry, or gone before the paste.
+                            drop(audio);
 
                             // The user's hook only changes what gets pasted;
                             // history above keeps the text as produced.
@@ -1090,10 +1118,18 @@ impl ShortcutAction for TranscribeAction {
                             );
                             // Save entry with empty text so user can retry
                             if wav_saved && get_settings(&ah).klythi.dictation.keep_history {
-                                if let Err(save_err) =
-                                    hm.save_entry(file_name, String::new(), false, None, None, None)
-                                {
-                                    error!("Failed to save failed history entry: {}", save_err);
+                                match hm.save_entry(
+                                    file_name,
+                                    String::new(),
+                                    false,
+                                    None,
+                                    None,
+                                    None,
+                                ) {
+                                    Ok(_) => audio.kept = true,
+                                    Err(save_err) => {
+                                        error!("Failed to save failed history entry: {}", save_err)
+                                    }
                                 }
                             }
                             set_tray_state(&ah, TrayIconState::Idle);

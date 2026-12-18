@@ -149,29 +149,29 @@ fn detail(project: &Project) -> MeetingDetail {
     }
 }
 
-/// Changes one meeting and saves it.
+/// Changes one meeting and saves it, read and written under one lock: a
+/// change made between the two would otherwise be lost.
 fn update(
     meetings: &MeetingManager,
     id: &str,
     change: impl FnOnce(&mut Project) -> Result<(), String>,
 ) -> Result<MeetingDetail, String> {
     let id = parse_id(id)?;
-    let mut project = meetings
-        .library()
-        .get(id)
-        .cloned()
-        .ok_or("This meeting is no longer in the library")?;
-    change(&mut project)?;
-    project.modified = Utc::now().trunc_subsecs(0);
-    let view = detail(&project);
-    meetings
-        .library()
-        .save(project.clone())
-        .map_err(|e| e.to_string())?;
+    let project = {
+        let mut library = meetings.library();
+        let mut project = library
+            .get(id)
+            .cloned()
+            .ok_or("This meeting is no longer in the library")?;
+        change(&mut project)?;
+        project.modified = Utc::now().trunc_subsecs(0);
+        library.save(project.clone()).map_err(|e| e.to_string())?;
+        project
+    };
     meetings.touch_library();
     // A voice named here is learned (`rename_meeting_speaker`, contract).
     crate::api::voices::learn_from_project(&meetings.app, &project);
-    Ok(view)
+    Ok(detail(&project))
 }
 
 #[tauri::command]
@@ -302,6 +302,11 @@ pub fn rename_meeting_speaker(
     let to = to.trim().to_string();
     if to.is_empty() || to.contains(" : ") {
         return Err("A voice needs a plain name".into());
+    }
+    // The summary being written still says the old name: it would bring it
+    // back. The interface knows this code.
+    if meetings.works_on(parse_id(&id)?) {
+        return Err("busy".into());
     }
     update(&meetings, &id, |project| {
         let prefix = format!("{from} : ");

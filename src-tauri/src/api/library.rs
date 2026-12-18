@@ -285,17 +285,12 @@ fn kind_of(project: &Project) -> ProjectKind {
     }
 }
 
-/// `Busy` while a job of the meetings queue works on the project.
+/// `Busy` while a job of the meetings queue works on the project. A failed
+/// job (a summary that could not be written) leaves it open.
 // A project being transcribed is not in the library yet; only a new summary
 // shares its id with a job.
 fn ensure_idle(meetings: &MeetingManager, id: Uuid) -> ApiResult<()> {
-    let id = id.to_string();
-    let busy = meetings
-        .state()
-        .jobs
-        .iter()
-        .any(|job| job.id.eq_ignore_ascii_case(&id));
-    if busy {
+    if meetings.works_on(id) {
         return Err(ApiError::new(
             ApiErrorCode::Busy,
             format!("Project {id} is being processed"),
@@ -813,7 +808,8 @@ pub fn close_project(id: String) -> ApiResult<()> {
 /// on the undo stack. `NotFound` when the project is not open;
 /// `InvalidInput`; `Busy` while the project is being transcribed or
 /// summarized; `Io` when the save fails (the edit is then not applied).
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn edit_project(
     app: AppHandle,
@@ -831,7 +827,8 @@ pub fn edit_project(
 
 /// Takes back the last edit, saves and returns the project. `NotFound` when
 /// the project is not open; `InvalidInput` when there is nothing to undo.
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn undo_project(
     app: AppHandle,
