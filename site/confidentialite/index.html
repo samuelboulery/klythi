@@ -66,6 +66,8 @@
         <h2 id="beta">Demande d'accès à la bêta Windows</h2>
         <p>Le formulaire de la bêta du Microsoft Store, sur <code>klythi.app</code>, recueille votre adresse e-mail, votre prénom si vous le donnez, la date et l'état de la demande. Ils servent seulement à vous ajouter à la bêta privée : l'adresse est copiée dans Partner Center, l'espace développeur de Microsoft, qui en a besoin pour vous ouvrir la fiche du Store.</p>
         <p>Ces données sont stockées chez Neon, dans une base hébergée à Francfort (Union européenne). Le site est servi par Cloudflare. Elles sont effacées à la fin de la bêta privée, ou avant sur simple demande à l'adresse ci-dessous.</p>
+        <h2 id="mesure-daudience">Mesure d'audience de klythi.app</h2>
+        <p>Le serveur de <code>klythi.app</code> compte les pages vues et les clics sur les boutons de téléchargement, pour savoir combien de personnes découvrent Klythi. La page ne pose aucun cookie et ne charge aucun script de mesure ni service tiers. Pour chaque passage, il note la page ou le fichier, le site d'où vous venez, votre pays tel que Cloudflare le déduit de votre adresse IP, et une empreinte du jour calculée à partir de l'adresse IP et du navigateur. L'adresse IP elle-même n'est pas gardée, et l'empreinte change chaque jour : elle ne permet pas de vous reconnaître d'un jour à l'autre. Ces chiffres restent trois mois chez Cloudflare (Workers Analytics Engine) et seul l'éditeur de Klythi les consulte.</p>
         <h2 id="enregistrer-dautres-personnes">Enregistrer d'autres personnes</h2>
         <p>Vous êtes responsable des enregistrements que vous faites. Prévenez les participants avant d'enregistrer une réunion et recueillez leur accord quand la loi le demande ; Klythi vous le rappelle au début de chaque enregistrement.</p>
         <h2 id="contenu-écrit-par-une-ia">Contenu écrit par une IA</h2>
@@ -110,6 +112,8 @@
         <h2 id="beta-en">Windows beta access requests</h2>
         <p>The Microsoft Store beta form, on <code>klythi.app</code>, collects your email address, your first name if you give it, and the date and status of the request. They are used only to add you to the private beta: the address is copied into Partner Center, Microsoft's developer site, which needs it to open the Store listing to you.</p>
         <p>This data is stored by Neon, in a database hosted in Frankfurt (European Union). The site is served by Cloudflare. It is erased when the private beta ends, or sooner if you ask at the address below.</p>
+        <h2 id="visit-counts">Visit counts on klythi.app</h2>
+        <p>The <code>klythi.app</code> server counts page views and clicks on the download buttons, to know how many people discover Klythi. The page sets no cookie and loads no measurement script or third-party service. For each visit it records the page or file, the site you came from, your country as Cloudflare infers it from your IP address, and a daily fingerprint computed from the IP address and the browser. The IP address itself is not kept, and the fingerprint changes every day: it cannot recognize you from one day to the next. These figures stay three months at Cloudflare (Workers Analytics Engine) and only Klythi's publisher looks at them.</p>
         <h2 id="recording-other-people">Recording other people</h2>
         <p>You are responsible for the recordings you make. Tell the participants before you record a meeting and get their consent where the law requires it; Klythi reminds you at the start of each recording.</p>
         <h2 id="content-written-by-ai">Content written by AI</h2>
@@ -121,7 +125,7 @@
 
   <footer class="pied" aria-label="Pied de page">
     <div class="conteneur">
-      <p class="pied__mention"><a href="../">Retour à l'accueil</a> · Cette page ne charge aucune ressource extérieure et ne mesure pas les visites.</p>
+      <p class="pied__mention"><a href="../">Retour à l'accueil</a> · Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.</p>
     </div>
   </footer>
 </body>

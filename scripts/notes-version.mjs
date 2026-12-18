@@ -149,7 +149,7 @@ const PAGE = {
     autre: "English",
     autreLien: "/nouveautes/en/",
     lien: "/nouveautes/",
-    mention: "Cette page ne charge aucune ressource extérieure et ne mesure pas les visites.",
+    mention: "Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.",
   },
   en: {
     titre: "What's new in Klythi",
@@ -159,7 +159,7 @@ const PAGE = {
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
-    mention: "This page loads nothing from elsewhere and does not count visits.",
+    mention: "This page loads nothing from elsewhere and sets no cookie. The server counts visits without tracking you.",
   },
 };
 

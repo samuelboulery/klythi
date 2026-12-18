@@ -72,6 +72,19 @@ Ces données sont stockées chez Neon, dans une base hébergée à Francfort
 (Union européenne). Le site est servi par Cloudflare. Elles sont effacées à
 la fin de la bêta privée, ou avant sur simple demande à l'adresse ci-dessous.
 
+## Mesure d'audience de klythi.app
+
+Le serveur de `klythi.app` compte les pages vues et les clics sur les boutons
+de téléchargement, pour savoir combien de personnes découvrent Klythi. La page
+ne pose aucun cookie et ne charge aucun script de mesure ni service tiers.
+Pour chaque passage, il note la page ou le fichier, le site d'où vous venez,
+votre pays tel que Cloudflare le déduit de votre adresse IP, et une empreinte
+du jour calculée à partir de l'adresse IP et du navigateur. L'adresse IP
+elle-même n'est pas gardée, et l'empreinte change chaque jour : elle ne
+permet pas de vous reconnaître d'un jour à l'autre. Ces chiffres restent
+trois mois chez Cloudflare (Workers Analytics Engine) et seul l'éditeur de
+Klythi les consulte.
+
 ## Enregistrer d'autres personnes
 
 Vous êtes responsable des enregistrements que vous faites. Prévenez les
@@ -160,6 +173,18 @@ listing to you.
 This data is stored by Neon, in a database hosted in Frankfurt (European
 Union). The site is served by Cloudflare. It is erased when the private beta
 ends, or sooner if you ask at the address below.
+
+## Visit counts on klythi.app
+
+The `klythi.app` server counts page views and clicks on the download buttons,
+to know how many people discover Klythi. The page sets no cookie and loads no
+measurement script or third-party service. For each visit it records the page
+or file, the site you came from, your country as Cloudflare infers it from
+your IP address, and a daily fingerprint computed from the IP address and the
+browser. The IP address itself is not kept, and the fingerprint changes every
+day: it cannot recognize you from one day to the next. These figures stay
+three months at Cloudflare (Workers Analytics Engine) and only Klythi's
+publisher looks at them.
 
 ## Recording other people
 

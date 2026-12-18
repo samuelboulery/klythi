@@ -14,11 +14,17 @@
 //                 (authentification HTTP Basic : le navigateur le demande,
 //                 nom d'utilisateur indifférent ; jamais dans l'URL)
 //   STORE_URL     lien de la fiche Store ; vide, les boutons Store restent cachés
+//   VISITES       liaison Analytics Engine (jeu de données klythi_visites) :
+//                 les pages vues et les téléchargements, comptés ici côté
+//                 serveur, sans cookie ni script ; absente, rien n'est compté
+//   CF_ACCOUNT_ID et CF_API_TOKEN (droit Account Analytics Read) : GET
+//                 /api/stats les lit pour montrer les chiffres à Sam
 // Les limites par adresse IP ci-dessous valent par instance du worker : une
 // règle « Rate limiting » de Cloudflare sur /api/acces-beta (tableau de bord,
 // Security > WAF) les rend globales.
 
 const DEPOT = "samuelboulery/klythi";
+const JEU_VISITES = "klythi_visites";
 const CACHE_SECONDES = 600;
 
 const MOIS = [
@@ -204,20 +210,19 @@ function demanderIdentification() {
   return new Response("Identification requise", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="klythi-beta", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="klythi-admin", charset="UTF-8"',
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex",
     },
   });
 }
 
-/* Pour Sam : les adresses en attente, une par ligne, à coller dans le
-   groupe de la bêta privée dans Partner Center. */
-async function listeBeta(request, env) {
+/* Null si la clé admin est donnée, sinon la réponse à renvoyer.
+   Seuls les essais ratés comptent ; au-delà, même le bon est refusé. */
+async function refusAdmin(request, env) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16) {
     return new Response("Interdit", { status: 403 });
   }
-  // Seuls les essais ratés comptent ; au-delà, même le bon est refusé.
   const echecs = compteur("admin", ipDe(request));
   if (echecs.n >= ESSAIS_ADMIN_MAX) {
     return new Response("Trop d'essais, réessayez dans dix minutes", { status: 429 });
@@ -228,6 +233,14 @@ async function listeBeta(request, env) {
     echecs.n += 1;
     return demanderIdentification();
   }
+  return null;
+}
+
+/* Pour Sam : les adresses en attente, une par ligne, à coller dans le
+   groupe de la bêta privée dans Partner Center. */
+async function listeBeta(request, env) {
+  const refus = await refusAdmin(request, env);
+  if (refus) return refus;
   const rows = await sql(
     env,
     "select email, prenom, statut, to_char(cree at time zone 'Europe/Paris', 'YYYY-MM-DD HH24:MI') as cree from demandes_beta order by cree",
@@ -242,6 +255,247 @@ async function listeBeta(request, env) {
   ].join("\n");
   return new Response(corps, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
+}
+
+/* ------------------------------------------------ Mesure d'audience */
+// Compté ici, côté serveur : la page ne charge aucun script de mesure, ne
+// pose aucun cookie et ne parle à aucun autre domaine. Chaque page vue et
+// chaque téléchargement devient un point dans Analytics Engine :
+//   index1  "vue" ou "telechargement"
+//   blob1   le même type
+//   blob2   la page (/, /nouveautes/, ...) ou le fichier (mac, windows-x64, ...)
+//   blob3   le site d'où vient le visiteur ("" s'il arrive directement)
+//   blob4   une empreinte du jour : SHA-256 de l'adresse IP, du navigateur,
+//           de la date et d'un secret, tronquée. Elle change chaque jour et
+//           ne se recalcule pas sans le secret : elle compte les visiteurs
+//           d'un jour sans les suivre d'un jour à l'autre. L'adresse IP
+//           n'est jamais écrite.
+//   blob5   le pays, tel que Cloudflare le déduit
+// Analytics Engine garde trois mois de données.
+
+const TELECHARGEMENTS = {
+  mac: "Klythi-macOS.dmg",
+  "windows-x64": "Klythi-Windows-x64.exe",
+  "windows-arm64": "Klythi-Windows-ARM64.exe",
+};
+
+// Robots, aperçus de liens et outils : leurs passages ne sont pas des visites.
+const ROBOT =
+  /bot|crawl|spider|slurp|preview|fetch|monitor|uptime|scan|curl|wget|python|httpx|okhttp|axios|go-http|java\/|node|headless|lighthouse|pingdom|facebookexternalhit|embedly|quora|whatsapp|telegram|discord|slack/i;
+
+export function estRobot(ua) {
+  return !ua || ROBOT.test(ua);
+}
+
+/* Le chemin d'une page, sans index.html ni paramètres. */
+export function pageDe(pathname) {
+  const p = pathname.replace(/index\.html$/, "");
+  return p.length > 80 ? p.slice(0, 80) : p;
+}
+
+/* Le site d'où l'on vient, sans « www. » ; "" si l'on vient de klythi.app
+   lui-même, d'un lien direct ou d'un referer illisible. */
+export function sourceDe(referer, hoteSite) {
+  if (!referer) return "";
+  let hote;
+  try {
+    hote = new URL(referer).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+  const nu = (h) => h.replace(/^www\./, "");
+  if (nu(hote) === nu(hoteSite.toLowerCase()) || /(^|\.)klythi\.(app|pages\.dev)$/.test(hote)) {
+    return "";
+  }
+  return nu(hote).slice(0, 80);
+}
+
+/* AAAA-MM-JJ à Paris. */
+export function jourParis(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(date);
+}
+
+async function empreinteDuJour(request, env) {
+  if (!env.ADMIN_KEY) return "";
+  const brut = [
+    env.ADMIN_KEY,
+    jourParis(),
+    ipDe(request),
+    request.headers.get("User-Agent") || "",
+  ].join("|");
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(brut));
+  return [...new Uint8Array(h).slice(0, 8)].map((o) => o.toString(16).padStart(2, "0")).join("");
+}
+
+/* Un passage à compter : ni robot, ni préchargement du navigateur. */
+function aCompter(request) {
+  if (request.method !== "GET") return false;
+  if (estRobot(request.headers.get("User-Agent") || "")) return false;
+  const but = `${request.headers.get("Sec-Purpose") || ""} ${request.headers.get("Purpose") || ""}`;
+  return !/prefetch|prerender/i.test(but);
+}
+
+async function mesurer(request, env, type, objet) {
+  if (!env.VISITES || !aCompter(request)) return;
+  try {
+    const url = new URL(request.url);
+    env.VISITES.writeDataPoint({
+      indexes: [type],
+      blobs: [
+        type,
+        objet,
+        sourceDe(request.headers.get("Referer") || "", url.hostname),
+        await empreinteDuJour(request, env),
+        String((request.cf && request.cf.country) || ""),
+      ],
+      doubles: [1],
+    });
+  } catch (e) {
+    console.error("mesure", e && e.message);
+  }
+}
+
+/* /telecharger/mac → la dernière release sur GitHub, une fois compté. */
+async function telecharger(request, env, cle) {
+  const fichier = Object.hasOwn(TELECHARGEMENTS, cle) ? TELECHARGEMENTS[cle] : null;
+  if (!fichier) return new Response("Introuvable", { status: 404 });
+  await mesurer(request, env, "telechargement", cle);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `https://github.com/${DEPOT}/releases/latest/download/${fichier}`,
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
+/* ------------------------------------------------ Chiffres pour Sam */
+
+async function requeteVisites(env, query) {
+  const rep = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.CF_API_TOKEN}` },
+      body: `${query} FORMAT JSON`,
+    },
+  );
+  if (!rep.ok) throw new Error(`analytics ${rep.status}`);
+  return (await rep.json()).data || [];
+}
+
+/* Les téléchargements comptés par GitHub, toutes releases encore en ligne,
+   y compris ceux qui ne passent pas par le site. */
+async function telechargementsGithub() {
+  const rep = await fetch(`https://api.github.com/repos/${DEPOT}/releases?per_page=100`, {
+    headers: { "User-Agent": "klythi.app", Accept: "application/vnd.github+json" },
+  });
+  if (!rep.ok) throw new Error(`github ${rep.status}`);
+  const totaux = Object.fromEntries(Object.keys(TELECHARGEMENTS).map((c) => [c, 0]));
+  for (const release of await rep.json()) {
+    for (const a of release.assets || []) {
+      for (const [cle, nom] of Object.entries(TELECHARGEMENTS)) {
+        if (a.name === nom) totaux[cle] += a.download_count || 0;
+      }
+    }
+  }
+  return totaux;
+}
+
+const ech = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const nb = (v) => Number(v || 0).toLocaleString("fr-FR");
+const NOMS_FICHIERS = { mac: "Mac", "windows-x64": "Windows x64", "windows-arm64": "Windows ARM64" };
+
+function tableau(titre, entetes, lignes) {
+  const corps = lignes.length
+    ? lignes.map((l) => `<tr>${l.map((c, i) => `<td${i ? ' class="n"' : ""}>${ech(c)}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${entetes.length}" class="vide">Rien pour l'instant</td></tr>`;
+  return `<h2>${ech(titre)}</h2><table><thead><tr>${entetes.map((e, i) => `<th${i ? ' class="n"' : ""}>${ech(e)}</th>`).join("")}</tr></thead><tbody>${corps}</tbody></table>`;
+}
+
+export function pageStats({ jours, telechargements, pages, sources, pays, github, erreurs }) {
+  const parJour = new Map();
+  for (const j of jours) parJour.set(j.jour, { vues: j.vues, visiteurs: j.visiteurs, t: {} });
+  for (const t of telechargements) {
+    if (!parJour.has(t.jour)) parJour.set(t.jour, { vues: 0, visiteurs: 0, t: {} });
+    parJour.get(t.jour).t[t.fichier] = Number(t.n || 0);
+  }
+  const cles = Object.keys(TELECHARGEMENTS);
+  const lignesJours = [...parJour.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([jour, v]) => [jour, nb(v.visiteurs), nb(v.vues), ...cles.map((c) => nb(v.t[c]))]);
+  const somme = (f) => [...parJour.values()].reduce((s, v) => s + Number(f(v) || 0), 0);
+  const resume = [
+    ["Visiteurs (somme des jours)", nb(somme((v) => v.visiteurs))],
+    ["Pages vues", nb(somme((v) => v.vues))],
+    ...cles.map((c) => [`Téléchargements ${NOMS_FICHIERS[c]} depuis le site`, nb(somme((v) => v.t[c]))]),
+  ];
+  const blocs = [
+    tableau("30 derniers jours", ["", "Total"], resume),
+    tableau("Par jour (heure de Paris)", ["Jour", "Visiteurs", "Pages vues", ...cles.map((c) => NOMS_FICHIERS[c])], lignesJours),
+    tableau("Pages", ["Page", "Visiteurs", "Vues"], pages.map((p) => [p.page, nb(p.visiteurs), nb(p.vues)])),
+    tableau("D'où viennent les visiteurs", ["Site", "Visiteurs"], sources.map((s) => [s.source || "Accès direct ou inconnu", nb(s.visiteurs)])),
+    tableau("Pays", ["Pays", "Visiteurs"], pays.map((p) => [p.pays || "Inconnu", nb(p.visiteurs)])),
+  ];
+  if (github) {
+    blocs.push(
+      tableau(
+        "Téléchargements comptés par GitHub (depuis toujours, toutes provenances)",
+        ["Fichier", "Total"],
+        cles.map((c) => [NOMS_FICHIERS[c], nb(github[c])]),
+      ),
+    );
+  }
+  const alertes = erreurs.map((e) => `<p class="alerte">${ech(e)}</p>`).join("");
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Klythi, audience</title><style>
+body{font:15px/1.5 system-ui,sans-serif;background:#0a0c0f;color:#e8e6e1;max-width:860px;margin:0 auto;padding:32px 20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:32px 0 8px;color:#a9a59c}p{margin:0;color:#a9a59c}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #23262b}
+th{font-weight:600;color:#a9a59c}.n{text-align:right;font-variant-numeric:tabular-nums}.vide{color:#6f6b64}
+.alerte{margin-top:16px;padding:10px 12px;border:1px solid #5a4a20;border-radius:6px;color:#e8d9a8}
+</style></head><body><h1>Audience de klythi.app</h1><p>30 derniers jours. Robots exclus, sans cookie. Un visiteur revenu le lendemain compte deux fois.</p>${alertes}${blocs.join("")}</body></html>`;
+}
+
+async function stats(request, env) {
+  const refus = await refusAdmin(request, env);
+  if (refus) return refus;
+  const erreurs = [];
+  const donnees = { jours: [], telechargements: [], pages: [], sources: [], pays: [], github: null, erreurs };
+  if (env.CF_ACCOUNT_ID && env.CF_API_TOKEN) {
+    const depuis = `FROM ${JEU_VISITES} WHERE timestamp > NOW() - INTERVAL '30' DAY`;
+    const jour = "formatDateTime(timestamp, '%Y-%m-%d', 'Europe/Paris')";
+    try {
+      [donnees.jours, donnees.telechargements, donnees.pages, donnees.sources, donnees.pays] =
+        await Promise.all([
+          requeteVisites(env, `SELECT ${jour} AS jour, SUM(_sample_interval) AS vues, COUNT(DISTINCT blob4) AS visiteurs ${depuis} AND blob1 = 'vue' GROUP BY jour ORDER BY jour DESC`),
+          requeteVisites(env, `SELECT ${jour} AS jour, blob2 AS fichier, SUM(_sample_interval) AS n ${depuis} AND blob1 = 'telechargement' GROUP BY jour, fichier`),
+          requeteVisites(env, `SELECT blob2 AS page, SUM(_sample_interval) AS vues, COUNT(DISTINCT blob4) AS visiteurs ${depuis} AND blob1 = 'vue' GROUP BY page ORDER BY vues DESC LIMIT 20`),
+          requeteVisites(env, `SELECT blob3 AS source, COUNT(DISTINCT blob4) AS visiteurs ${depuis} AND blob1 = 'vue' GROUP BY source ORDER BY visiteurs DESC LIMIT 20`),
+          requeteVisites(env, `SELECT blob5 AS pays, COUNT(DISTINCT blob4) AS visiteurs ${depuis} AND blob1 = 'vue' GROUP BY pays ORDER BY visiteurs DESC LIMIT 15`),
+        ]);
+    } catch (e) {
+      erreurs.push(`Analytics Engine ne répond pas (${e && e.message}).`);
+    }
+  } else {
+    erreurs.push("CF_ACCOUNT_ID ou CF_API_TOKEN manque dans les variables du projet Pages : les visites ne peuvent pas être lues.");
+  }
+  try {
+    donnees.github = await telechargementsGithub();
+  } catch (e) {
+    erreurs.push(`GitHub ne répond pas (${e && e.message}).`);
+  }
+  return new Response(pageStats(donnees), {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    },
   });
 }
 
@@ -284,9 +538,18 @@ export default {
       if (request.method === "GET") return listeBeta(request, env);
       return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
     }
+    if (pathname === "/api/stats") {
+      if (request.method === "GET") return stats(request, env);
+      return new Response(null, { status: 405, headers: { Allow: "GET" } });
+    }
+    const telechargement = /^\/telecharger\/([a-z0-9-]+)\/?$/.exec(pathname);
+    if (telechargement && (request.method === "GET" || request.method === "HEAD")) {
+      return telecharger(request, env, telechargement[1]);
+    }
     const reponse = await env.ASSETS.fetch(request);
     const type = reponse.headers.get("Content-Type") || "";
     if (request.method !== "GET" || !type.includes("text/html")) return reponse;
+    if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
     let v = null;
     try {
       v = await derniereVersion(ctx);
