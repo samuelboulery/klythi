@@ -16,6 +16,11 @@ const {
   default: worker,
   libelleVersion,
   dateFr,
+  estRobot,
+  pageDe,
+  sourceDe,
+  jourParis,
+  pageStats,
 } = await import("../site/_worker.js");
 
 const CLE = "une-cle-admin-assez-longue";
@@ -226,4 +231,194 @@ test("un fichier qui n'est pas une page passe tel quel", async () => {
   );
   assert.equal(await rep.text(), "body{}");
   assert.equal(requetes.length, 0);
+});
+
+/* ------------------------------------------------ Mesure d'audience */
+
+const NAVIGATEUR =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+
+function envMesure(extra = {}) {
+  const points = [];
+  return {
+    points,
+    env: {
+      ...ENV,
+      VISITES: { writeDataPoint: (p) => points.push(p) },
+      ASSETS: {
+        fetch: async () =>
+          new Response("<p>page</p>", {
+            headers: { "Content-Type": "text/html" },
+          }),
+      },
+      ...extra,
+    },
+  };
+}
+
+const visite = (chemin, env, entetes = {}) =>
+  worker.fetch(
+    new Request(`https://klythi.app${chemin}`, {
+      headers: {
+        "User-Agent": NAVIGATEUR,
+        "CF-Connecting-IP": uneIp(),
+        ...entetes,
+      },
+    }),
+    env,
+    { waitUntil() {} },
+  );
+
+test("estRobot reconnaît robots et outils, pas les navigateurs", () => {
+  assert.equal(estRobot(NAVIGATEUR), false);
+  assert.equal(estRobot(""), true);
+  assert.equal(estRobot("Mozilla/5.0 (compatible; Googlebot/2.1)"), true);
+  assert.equal(estRobot("curl/8.4.0"), true);
+  assert.equal(estRobot("Slackbot-LinkExpanding 1.0"), true);
+});
+
+test("pageDe et sourceDe ramènent les chemins et les sites à l'essentiel", () => {
+  assert.equal(pageDe("/nouveautes/index.html"), "/nouveautes/");
+  assert.equal(pageDe("/"), "/");
+  assert.equal(
+    sourceDe("https://www.linkedin.com/feed/", "klythi.app"),
+    "linkedin.com",
+  );
+  assert.equal(sourceDe("https://klythi.app/nouveautes/", "klythi.app"), "");
+  assert.equal(sourceDe("https://www.klythi.app/", "klythi.app"), "");
+  assert.equal(sourceDe("pas une url", "klythi.app"), "");
+  assert.equal(sourceDe("", "klythi.app"), "");
+});
+
+test("jourParis donne la date de Paris", () => {
+  assert.equal(jourParis(new Date("2026-12-18T23:30:00Z")), "2026-12-19");
+});
+
+test("une page vue par un navigateur est comptée, sans adresse IP", async () => {
+  const { env, points } = envMesure();
+  const ip = "203.0.113.7";
+  await visite("/nouveautes/index.html", env, {
+    Referer: "https://www.linkedin.com/",
+    "CF-Connecting-IP": ip,
+  });
+  assert.equal(points.length, 1);
+  const [type, page, source, empreinte] = points[0].blobs;
+  assert.deepEqual(
+    [type, page, source],
+    ["vue", "/nouveautes/", "linkedin.com"],
+  );
+  assert.match(empreinte, /^[0-9a-f]{16}$/);
+  assert.ok(!JSON.stringify(points[0]).includes(ip));
+});
+
+test("même visiteur, même jour : même empreinte", async () => {
+  const { env, points } = envMesure();
+  const e = { "CF-Connecting-IP": "203.0.113.8" };
+  await visite("/", env, e);
+  await visite("/confidentialite/", env, e);
+  assert.equal(points[0].blobs[3], points[1].blobs[3]);
+});
+
+test("robots, préchargements et fichiers ne sont pas comptés", async () => {
+  const { env, points } = envMesure();
+  await visite("/", env, { "User-Agent": "Googlebot/2.1" });
+  await visite("/", env, { "Sec-Purpose": "prefetch" });
+  await worker.fetch(new Request("https://klythi.app/css/site.css"), {
+    ...env,
+    ASSETS: ENV.ASSETS,
+  });
+  assert.equal(points.length, 0);
+});
+
+test("sans liaison Analytics Engine, la page passe sans rien compter", async () => {
+  const { env } = envMesure({ VISITES: undefined });
+  const rep = await visite("/", env);
+  assert.equal(await rep.text(), "<p>page</p>");
+});
+
+test("/telecharger/mac compte puis renvoie vers la dernière release", async () => {
+  const { env, points } = envMesure();
+  const rep = await visite("/telecharger/mac", env);
+  assert.equal(rep.status, 302);
+  assert.equal(
+    rep.headers.get("Location"),
+    "https://github.com/samuelboulery/klythi/releases/latest/download/Klythi-macOS.dmg",
+  );
+  assert.deepEqual(points[0].blobs.slice(0, 2), ["telechargement", "mac"]);
+});
+
+test("un fichier inconnu ne redirige nulle part", async () => {
+  const { env, points } = envMesure();
+  const rep = await visite("/telecharger/constructor", env);
+  assert.equal(rep.status, 404);
+  assert.equal(points.length, 0);
+});
+
+test("les chiffres demandent la clé admin", async () => {
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/api/stats", {
+      headers: { "CF-Connecting-IP": uneIp() },
+    }),
+    ENV,
+  );
+  assert.equal(rep.status, 401);
+  assert.equal(requetes.length, 0);
+});
+
+test("avec la clé, les chiffres viennent d'Analytics Engine et de GitHub", async () => {
+  globalThis.fetch = async (url, init) => {
+    requetes.push({ url: String(url), init });
+    if (String(url).includes("api.github.com")) {
+      return Response.json([
+        { assets: [{ name: "Klythi-macOS.dmg", download_count: 9 }] },
+        { assets: [{ name: "Klythi-macOS.dmg", download_count: 3 }] },
+      ]);
+    }
+    const q = init.body;
+    if (q.includes("GROUP BY jour ORDER")) {
+      return Response.json({
+        data: [{ jour: "2026-12-18", vues: "12", visiteurs: "5" }],
+      });
+    }
+    if (q.includes("GROUP BY jour, fichier")) {
+      return Response.json({
+        data: [{ jour: "2026-12-18", fichier: "mac", n: "2" }],
+      });
+    }
+    return Response.json({ data: [] });
+  };
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/api/stats", {
+      headers: {
+        "CF-Connecting-IP": uneIp(),
+        Authorization: `Basic ${btoa(`sam:${CLE}`)}`,
+      },
+    }),
+    { ...ENV, CF_ACCOUNT_ID: "compte", CF_API_TOKEN: "jeton" },
+  );
+  assert.equal(rep.status, 200);
+  assert.equal(rep.headers.get("Cache-Control"), "no-store");
+  const html = await rep.text();
+  assert.match(
+    html,
+    /<td>2026-12-18<\/td><td class="n">5<\/td><td class="n">12<\/td><td class="n">2<\/td>/,
+  );
+  assert.match(html, /<td>Mac<\/td><td class="n">12<\/td>/);
+  const sql = requetes.filter((r) => r.url.includes("analytics_engine"));
+  assert.equal(sql.length, 5);
+  assert.equal(sql[0].init.headers.Authorization, "Bearer jeton");
+});
+
+test("la page des chiffres échappe ce qu'elle affiche", () => {
+  const html = pageStats({
+    jours: [],
+    telechargements: [],
+    pages: [{ page: "/<script>", vues: 1, visiteurs: 1 }],
+    sources: [],
+    pays: [],
+    github: null,
+    erreurs: [],
+  });
+  assert.ok(!html.includes("<script>"));
+  assert.match(html, /&lt;script&gt;/);
 });
