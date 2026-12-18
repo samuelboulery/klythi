@@ -216,6 +216,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         }
     }
 
+    // klythi: the imported vocabulary packs, kept in memory for dictations.
+    api::packs::load_imported(app_handle);
+
     // klythi: a text server left by a run that crashed holds gigabytes.
     {
         let app = app_handle.clone();
@@ -953,6 +956,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::vocabulary::add_vocabulary_term,
             api::vocabulary::try_vocabulary,
             api::vocabulary::get_vocabulary_status,
+            api::packs::list_packs,
+            api::packs::set_pack_active,
+            api::packs::import_pack,
+            api::packs::remove_pack,
+            api::packs::export_vocabulary_pack,
             api::windows::open_main_window,
             api::windows::open_window,
             api::windows::close_window,

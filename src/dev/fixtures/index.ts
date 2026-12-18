@@ -173,6 +173,12 @@ export const commandFixtures: CommandFixtures = {
   addVocabularyTerm: (args) => vocabulaire.ajouter(args.term as never),
   tryVocabulary: (args) => vocabulaire.essayer(args.text as string),
   getVocabularyStatus: () => vocabulaire.etat(),
+  listPacks: () => vocabulaire.packs(),
+  setPackActive: (args) =>
+    vocabulaire.activerPack(args.id as string, args.active as boolean),
+  importPack: () => vocabulaire.importerPack(),
+  removePack: (args) => vocabulaire.retirerPack(args.id as string),
+  exportVocabularyPack: () => vocabulaire.lire().length,
 
   setKlythiSettings: (args) => {
     Object.assign(klythiSettings, args.settings);

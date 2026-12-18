@@ -92,3 +92,33 @@ test("vocabulaire : remplacements, ponctuation, import et export", async ({
   await expect(page.getByText(/règles exportées\./)).toBeVisible();
   expect(await commandesSansFixture(page)).toEqual([]);
 });
+
+test("vocabulaire : packs, activer, importer, retirer, partager", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Vocabulaire");
+  await page.getByRole("tab", { name: "Packs · 1 actifs" }).click();
+  const dev = page.getByRole("switch", {
+    name: "Activer le pack Développement logiciel",
+  });
+  await expect(dev).toHaveAttribute("aria-checked", "false");
+  await dev.click();
+  await expect(dev).toHaveAttribute("aria-checked", "true");
+  await expect(
+    page.getByRole("tab", { name: "Packs · 2 actifs" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Importer un pack…" }).click();
+  await expect(
+    page.getByText("Atelier bois importé et activé : 24 termes."),
+  ).toBeVisible();
+  await page.screenshot({ path: `${DOSSIER}/vocabulaire-packs.png` });
+  await verifierDA(page, "main");
+  await page.getByRole("button", { name: "Retirer" }).click();
+  await expect(page.getByText("Atelier bois", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Partager mes termes…" }).click();
+  await expect(
+    page.getByText("6 termes partagés dans le fichier."),
+  ).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});

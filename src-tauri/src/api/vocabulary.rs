@@ -181,15 +181,32 @@ pub fn terms_of(settings: &AppSettings) -> Vec<VocabularyTerm> {
         .collect()
 }
 
-/// The terms for `klythi_core::vocabulary`, with their pronunciations.
+/// The terms for `klythi_core::vocabulary`, with their pronunciations: the
+/// person's own, then those of the active packs.
 pub fn correction_terms(settings: &AppSettings) -> Vec<Term> {
-    terms_of(settings)
+    let mut terms: Vec<Term> = terms_of(settings)
         .into_iter()
         .map(|t| Term {
             form: t.form,
             aliases: t.aliases,
+            exact: false,
         })
-        .collect()
+        .collect();
+    terms.extend(super::packs::active_terms(settings));
+    terms
+}
+
+/// The forms a model that takes a list hears, in priority order: the
+/// person's own first, then the active packs' (the model drops the end of
+/// a list past its budget).
+pub fn listening_forms(settings: &AppSettings) -> Vec<String> {
+    let mut forms = settings.custom_words.clone();
+    forms.extend(
+        super::packs::active_terms(settings)
+            .into_iter()
+            .map(|t| t.form),
+    );
+    forms
 }
 
 /// Writes `terms` into `settings`: the forms as the custom words, the

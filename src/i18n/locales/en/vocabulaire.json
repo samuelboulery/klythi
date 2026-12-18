@@ -105,5 +105,25 @@
     "ici": "Fix this dictation too",
     "ajoute": "{{forme}} is in the vocabulary: Klythi will write it this way from now on.",
     "astuce": "Select a misspelt word to add it to the vocabulary."
+  },
+  "packs": {
+    "onglet": "Packs · {{n}} on",
+    "intro": "A pack adds the vocabulary of a trade. Its terms are fixed as written, never matched by sound; your own terms always come first.",
+    "importer": "Import a pack…",
+    "partager": "Share my terms…",
+    "nomPartage": "My terms",
+    "inclus_one": "Included · {{count}} term",
+    "inclus_other": "Included · {{count}} terms",
+    "importeSource_one": "Imported · {{count}} term",
+    "importeSource_other": "Imported · {{count}} terms",
+    "activer": "Turn on the {{nom}} pack",
+    "retirer": "Remove",
+    "importe_one": "{{nom}} imported and on: {{count}} term.",
+    "importe_other": "{{nom}} imported and on: {{count}} terms.",
+    "importEchec": "Import failed: {{detail}}",
+    "partage_one": "{{count}} term shared in the file.",
+    "partage_other": "{{count}} terms shared in the file.",
+    "partageEchec": "Could not share: {{detail}}",
+    "note": "A pack holds only words and stays on this computer. Nothing you dictate is sent."
   }
 }

@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { commands } from "@/bindings";
+import { appeler } from "@/ecrans/modes/appel";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { Bandeau, Bouton, Onglets, Page, Roue } from "@/ui";
 import { Moteur } from "./Moteur";
+import { Packs } from "./Packs";
 import { Remplacements } from "./Remplacements";
 import { Termes } from "./Termes";
 import { useVocabulaire } from "./useVocabulaire";
 
-type Onglet = "termes" | "remplacements";
+type Onglet = "termes" | "packs" | "remplacements";
 
 /**
  * Vocabulary: the terms Klythi must write as the person does, and the
@@ -20,6 +23,12 @@ export const Vocabulaire = () => {
   const { termes, erreur, enregistrer } = useVocabulaire();
   const [onglet, setOnglet] = useState<Onglet>("termes");
   const [ajout, setAjout] = useState(false);
+  const [actifs, setActifs] = useState<number | null>(null);
+  useEffect(() => {
+    void appeler(commands.listPacks()).then((r) => {
+      if (r.ok) setActifs(r.data.filter((p) => p.active).length);
+    });
+  }, []);
   const regles = settings?.text_replacements?.length ?? 0;
 
   return (
@@ -51,6 +60,10 @@ export const Vocabulaire = () => {
             libelle: t("onglets.termes", { n: termes?.length ?? 0 }),
           },
           {
+            valeur: "packs",
+            libelle: t("packs.onglet", { n: actifs ?? 0 }),
+          },
+          {
             valeur: "remplacements",
             libelle: t("onglets.remplacements", { n: regles }),
           },
@@ -67,6 +80,8 @@ export const Vocabulaire = () => {
         ) : (
           !erreur && <Roue />
         )
+      ) : onglet === "packs" ? (
+        <Packs surChange={setActifs} />
       ) : (
         <div className="flex max-w-[calc(var(--spacing-colonne))] flex-col gap-moyen">
           <p className="text-corps text-encre-second">
