@@ -8,7 +8,7 @@ export const Legende = ({
   children: ReactNode;
   id?: string;
 }) => (
-  <h2 id={id} className="text-legende uppercase text-encre-faible">
+  <h2 id={id} className="text-legende uppercase text-encre-second">
     {children}
   </h2>
 );

@@ -6,22 +6,22 @@
   "sansTitre": "Réunion sans titre",
   "enregistrer": "Enregistrer une réunion",
   "recherche": "Titre ou texte",
-  "actions": "Actions",
+  "actions": "Plus d’actions",
   "ouvrirDossier": "Ouvrir le dossier des enregistrements",
   "jours": {
-    "aujourdhui": "Aujourd'hui",
+    "aujourdhui": "Aujourd’hui",
     "hier": "Hier"
   },
   "vide": {
     "titre": "Aucune réunion",
-    "texte": "Un enregistrement avec le micro se range ici, avec son compte rendu. Klythi peut le proposer dès qu'une app de visio prend le micro.",
-    "texteDetecte": "Un enregistrement avec le micro se range ici, avec son compte rendu. Klythi proposera d'enregistrer dès qu'une app de visio prendra le micro.",
+    "texte": "Un enregistrement avec le micro se range ici, avec son compte rendu. Klythi peut le proposer dès qu’une app de visio prend le micro.",
+    "texteDetecte": "Un enregistrement avec le micro se range ici, avec son compte rendu. Klythi proposera d’enregistrer dès qu’une app de visio prendra le micro.",
     "enregistrer": "Enregistrer une réunion…",
-    "proposer": "Proposer d'enregistrer quand une réunion commence"
+    "proposer": "Proposer d’enregistrer quand une réunion commence"
   },
   "aucunResultat": {
     "titre": "Aucun résultat pour « {{recherche}} »",
-    "texte": "Vérifiez l'orthographe ou essayez un autre mot."
+    "texte": "Vérifiez l’orthographe ou essayez un autre mot."
   },
   "ligne": {
     "ouvrir": "Ouvrir la réunion {{titre}} de {{heure}}",
@@ -34,10 +34,11 @@
     "sansCompteRendu": "sans compte rendu"
   },
   "question": {
-    "libelle": "Question à toutes vos réunions",
-    "invite": "Demander à toutes vos réunions\u00a0: qu'a-t-on décidé sur le budget\u00a0?",
+    "libelle": "Poser une question à toutes vos réunions",
+    "invite": "Qu’a-t-on décidé sur le budget\u00a0?",
+    "manque": "Écrivez d’abord une question.",
     "demander": "Demander",
-    "aide": "Par le modèle local, d'après les passages qui portent les mots de la question",
+    "aide": "Par le modèle local, d’après les passages qui portent les mots de la question",
     "enCours": "Réponse par le modèle local…",
     "ouvrir": "Ouvrir la réunion",
     "compteRendu": "Compte rendu",
@@ -47,14 +48,14 @@
     "titre": "Enregistrer une réunion",
     "source": "Source",
     "enregistrer": "Enregistrer",
-    "toutLeSon": "Tout le son de l'ordinateur",
+    "toutLeSon": "Tout le son de l’ordinateur",
     "micro": "Ajouter mon micro, sur une piste à part (« Moi »)",
     "reunion": "Réunion",
     "titreChamp": "Titre",
     "facultatif": "Facultatif",
-    "sansMicro": "Sans le micro, l'enregistrement est gardé comme une transcription, pas comme une réunion.",
+    "sansMicro": "Sans le micro, l’enregistrement est gardé comme une transcription, pas comme une réunion.",
     "confirmer": "Enregistrer",
-    "sansModele": "Aucun modèle de transcription n'est installé\u00a0: la réunion ne pourrait pas être transcrite.",
+    "sansModele": "Aucun modèle de transcription n’est installé\u00a0: la réunion ne pourrait pas être transcrite.",
     "ouvrirModeles": "Ouvrir Modèles"
   },
   "enCours": {
@@ -66,8 +67,8 @@
     "duree": "Durée",
     "niveau": "Niveau de la piste {{piste}}",
     "manquantes": "Piste non enregistrée\u00a0: {{pistes}}",
-    "noteAuto": "À l'arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur.",
-    "noteManuelle": "Le son n'est pas transcrit pendant l'enregistrement\u00a0: « Transcrire » le fait à la fin, sur cet ordinateur."
+    "noteAuto": "À l’arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur.",
+    "noteManuelle": "Le son n’est pas transcrit pendant l’enregistrement\u00a0: « Transcrire » le fait à la fin, sur cet ordinateur."
   },
   "traitement": {
     "titre": "En cours",
@@ -79,16 +80,16 @@
     "voix": "Distinction des voix",
     "compteRendu": "Rédaction du compte rendu ({{etape}} sur {{total}})",
     "echec": "{{titre}}\u00a0: {{message}}",
-    "sansModele": "{{titre}} attend un modèle de transcription. L'audio est conservé\u00a0: installez un modèle, puis réessayez.",
+    "sansModele": "{{titre}} attend un modèle de transcription. L’audio est conservé\u00a0: installez un modèle, puis réessayez.",
     "ouvrirModeles": "Ouvrir Modèles",
-    "moteurTexte": "{{titre}}\u00a0: le moteur de texte de Klythi n'a pas démarré, le compte rendu n'est pas rédigé. La transcription est conservée dans la bibliothèque.",
+    "moteurTexte": "{{titre}}\u00a0: le moteur de texte de Klythi n’a pas démarré, le compte rendu n’est pas rédigé. La transcription est conservée dans la bibliothèque.",
     "voirJournal": "Voir le journal",
     "journal": {
       "titre": "Journal du moteur de texte",
-      "texte": "Ses dernières lignes disent pourquoi il s'est arrêté. Copiez-les pour les envoyer avec votre retour.",
+      "texte": "Ses dernières lignes disent pourquoi il s’est arrêté. Copiez-les pour les envoyer avec votre retour.",
       "copier": "Copier",
-      "vide": "Le moteur n'a rien écrit avant de s'arrêter.",
-      "copieImpossible": "Le journal n'a pas pu être copié."
+      "vide": "Le moteur n’a rien écrit avant de s’arrêter.",
+      "copieImpossible": "Le journal n’a pas pu être copié."
     },
     "abandon": {
       "titre": "Abandonner « {{titre}} »\u00a0?",
@@ -103,7 +104,7 @@
   },
   "supprimer": {
     "titre": "Mettre « {{titre}} » à la corbeille\u00a0?",
-    "texte": "La réunion va dans le dossier corbeille de la bibliothèque. L'audio reste dans le dossier des enregistrements.",
+    "texte": "La réunion va dans le dossier corbeille de la bibliothèque. L’audio reste dans le dossier des enregistrements.",
     "confirmer": "Mettre à la corbeille"
   },
   "fiche": {
@@ -111,8 +112,8 @@
     "chargement": "Réunion",
     "modifierTranscription": "Modifier la transcription",
     "exporter": "Exporter",
-    "plus": "Plus d'actions",
-    "titreEnCours": "Recherche d'un titre…",
+    "plus": "Plus d’actions",
+    "titreEnCours": "Recherche d’un titre…",
     "renommer": "Renommer…",
     "titreAuto": "Titre automatique",
     "afficherSource": "Afficher les enregistrements",
@@ -137,12 +138,12 @@
     "faire": "Faire le compte rendu",
     "refaire": "Refaire",
     "copier": "Copier",
-    "actions": "Actions",
-    "sansModele": "Aucun modèle de texte n'est prêt\u00a0: le compte rendu et les questions en ont besoin.",
+    "actions": "Plus d’actions",
+    "sansModele": "Aucun modèle de texte n’est prêt\u00a0: le compte rendu et les questions en ont besoin.",
     "ouvrirModeles": "Ouvrir Modèles",
     "question": {
-      "libelle": "Question sur cette réunion",
-      "invite": "Poser une question sur cette réunion",
+      "libelle": "Poser une question sur cette réunion",
+      "invite": "Qui s’occupe de la suite\u00a0?",
       "demander": "Demander",
       "enCours": "Réponse par le modèle local…",
       "effacer": "Effacer la réponse"
@@ -159,15 +160,15 @@
     "valider": "Nommer",
     "dejaConnu": "Déjà connu",
     "plusTard": "Plus tard",
-    "sansPiste": "Le son de cette réunion n'est plus sur le disque.",
-    "lectureImpossible": "Cet extrait n'a pas pu être lu.",
+    "sansPiste": "Le son de cette réunion n’est plus sur le disque.",
+    "lectureImpossible": "Cet extrait n’a pas pu être lu.",
     "personnes": "Personnes",
     "personnesAide": "Un nom existant fusionne les deux personnes.",
     "renommer": "Renommer {{nom}}",
     "distinguer": "Distinguer les voix",
     "distinguerAction": "Distinguer les voix",
     "distinguerAide": "Sépare les personnes de la piste des autres, sur cet ordinateur.",
-    "outilAbsent": "L'outil de séparation des voix manque à cette installation.",
+    "outilAbsent": "L’outil de séparation des voix manque à cette installation.",
     "desactive": "La reconnaissance des voix est éteinte dans Modèles.",
     "modelesAbsents": "Les modèles de voix ne sont pas téléchargés.",
     "ouvrirModeles": "Ouvrir Modèles"
@@ -193,7 +194,7 @@
     "favori": "Favori"
   },
   "erreurs": {
-    "no_text_model": "Aucun modèle de texte n'est prêt.",
+    "no_text_model": "Aucun modèle de texte n’est prêt.",
     "missing_model": "Un modèle manque.",
     "missing_tool": "Un outil manque.",
     "busy": "Une autre opération est en cours.",
@@ -202,7 +203,7 @@
     "unsupported": "Pas disponible sur ce système.",
     "io": "Lecture ou écriture impossible.",
     "invalid_input": "Valeur refusée.",
-    "no_transcription_model": "Aucun modèle de transcription n'est installé.",
-    "text_engine_failed": "Le moteur de texte n'a pas démarré."
+    "no_transcription_model": "Aucun modèle de transcription n’est installé.",
+    "text_engine_failed": "Le moteur de texte n’a pas démarré."
   }
 }

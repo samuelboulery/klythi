@@ -6,7 +6,7 @@ import {
 import { cx } from "./cx";
 
 const SURFACE =
-  "focus-contour mouvement-doux rounded-controle border bg-surface-repos px-[10px] text-corps text-encre-corps transition-colors placeholder:text-encre-faible disabled:opacity-42";
+  "focus-contour mouvement-doux rounded-controle border bg-surface-repos px-[10px] text-corps text-encre-corps transition-colors placeholder:text-encre-second disabled:opacity-42";
 
 export interface ChampTexteProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Refused entry: the edge turns to full ink. Say why next to the field. */

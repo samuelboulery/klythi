@@ -31,17 +31,17 @@ export const LigneDictee = ({
         aria-label={t("ligne.ouvrir", { heure, texte: entree.text })}
         className="focus-contour mouvement-doux flex min-h-[40px] w-full cursor-pointer items-center gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
-        <span className="text-second text-encre-carte tabular-nums">
+        <span className="text-corps text-encre-titre tabular-nums">
           {heure}
         </span>
         <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
           {entree.text}
         </span>
-        <span className="w-[68px] shrink-0 truncate text-right text-second text-encre-faible">
+        <span className="w-[68px] shrink-0 truncate text-right text-corps text-encre-second">
           {entree.app_name ?? ""}
         </span>
-        <span className="text-second text-encre-carte tabular-nums">
-          {motsDe(entree.text)}
+        <span className="w-[64px] shrink-0 text-right text-corps text-encre-second tabular-nums">
+          {t("derniere.mots", { count: motsDe(entree.text) })}
         </span>
       </button>
       <div className="surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">

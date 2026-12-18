@@ -1,8 +1,8 @@
-// Démo « hero » : animation d'accroche du haut de page.
-// Une fausse fenêtre de message, les touches du raccourci, la pastille
-// d'écoute : repos, écoute (ambre, onde), la phrase qui s'écrit, collé.
+// Démo « hero » : animation d’accroche du haut de page.
+// Une fausse fenêtre de message et la pastille
+// d’écoute : repos, écoute (ambre, onde), la phrase qui s’écrit, collé.
 // Boucle de 9 s, en pause hors écran, onglet caché, survol, ou par le bouton
-// (WCAG 2.2.2). Mouvement réduit : l'état final, figé, sans boucle.
+// (WCAG 2.2.2). Mouvement réduit : l’état final, figé, sans boucle.
 
 const CYCLE = 9000;
 const T_ECOUTE = 800;
@@ -12,7 +12,7 @@ const T_RELACHE = 4600;
 const T_COLLE = 5100;
 const T_SORTIE = 8400;
 const PAS_ONDE = 60;
-/* Les cinq barres du logo : hauteurs au repos (px, avant l'échelle). */
+/* Les cinq barres du logo : hauteurs au repos (px, avant l’échelle). */
 const BARRES = [24, 40, 56, 40, 24];
 
 /* Première phrase : celle de COPY.md. Les deux autres tournent après. */
@@ -26,8 +26,8 @@ const PHRASES = [
     propre: "Bonjour Paul, je vous envoie le devis corrigé avant jeudi.",
   },
   {
-    brut: "on décale le point d'équipe à quinze heures merci",
-    propre: "On décale le point d'équipe à 15 h, merci.",
+    brut: "on décale le point d’équipe à quinze heures merci",
+    propre: "On décale le point d’équipe à 15 h, merci.",
   },
 ];
 
@@ -39,7 +39,7 @@ const estMac = () => {
   return /mac/i.test(p);
 };
 
-/* Hasard reproductible : la même phrase s'écrit toujours au même rythme. */
+/* Hasard reproductible : la même phrase s’écrit toujours au même rythme. */
 const hasard = (graine) => {
   let s = graine >>> 0 || 1;
   return () => {
@@ -74,7 +74,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const modif = mac ? "Option" : "Ctrl";
 
   /* Calendrier des mots de chaque phrase, un mot toutes les 90 à 140 ms
-     environ, étalé sur la fenêtre d'écoute. */
+     environ, étalé sur la fenêtre d’écoute. */
   const calendriers = PHRASES.map((ph, i) => {
     const mots = ph.brut.split(" ");
     const r = hasard(17 + i * 31);
@@ -89,17 +89,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   cadre.setAttribute("role", "region");
   cadre.setAttribute(
     "aria-label",
-    "Animation : une phrase dictée s'écrit dans un message",
+    "Animation : une phrase dictée s’écrit dans un message",
   );
   if (reducedMotion) cadre.classList.add("d-hero--fixe");
 
   const scene = el("div", "d-hero-scene");
   scene.setAttribute("aria-hidden", "true");
-
-  const touches = el("div", "d-hero-touches touches");
-  const toucheModif = el("span", "touche", modif);
-  const toucheEspace = el("span", "touche", "Espace");
-  touches.append(toucheModif, el("span", "touches__plus", "+"), toucheEspace);
 
   const fenetre = el("div", "d-hero-fenetre");
   const barre = el("div", "d-hero-barre");
@@ -140,12 +135,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   const duree = el("span", "d-hero-duree pastille-ecoute__duree", "0:00");
   pastille.append(point, roue, groupeBarres, libelle, duree);
 
-  scene.append(touches, fenetre, pastille);
+  scene.append(fenetre, pastille);
 
   const lu = el(
     "p",
     "lecteur-seul",
-    `Exemple : vous maintenez ${modif}+Espace, vous dites « ${PHRASES[0].propre.replace(/\.$/, "")} », et la phrase s'écrit dans le message.`,
+    `Exemple : vous maintenez ${modif}+Espace, vous dites « ${PHRASES[0].propre.replace(/\.$/, "")} », et la phrase s’écrit dans le message.`,
   );
 
   const pied = el("div", "d-hero-pied");
@@ -176,7 +171,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const ecrireMots = (indexPhrase, n) => {
     const liste = PHRASES[indexPhrase].brut.split(" ");
-    // On n'ajoute que les mots nouveaux : le dernier arrive en fondu.
+    // On n’ajoute que les mots nouveaux : le dernier arrive en fondu.
     if (n < mots.childElementCount) mots.textContent = "";
     for (let k = mots.childElementCount; k < n; k += 1) {
       const m = el("span", "d-hero-mot", (k ? " " : "") + liste[k]);
@@ -189,9 +184,6 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (changePhase) {
       pastille.dataset.etat = phase;
       texte.dataset.etat = phase;
-      const enfoncees = phase === "ecoute";
-      toucheModif.classList.toggle("est-enfoncee", enfoncees);
-      toucheEspace.classList.toggle("est-enfoncee", enfoncees);
       if (phase === "repos") {
         libelle.textContent = `${modif}+Espace`;
         mots.textContent = "";
@@ -235,7 +227,7 @@ export function mount(root, { reducedMotion = false } = {}) {
         duree.textContent = `0:${String(s).padStart(2, "0")}`;
         vue.seconde = s;
       }
-      // L'onde traverse : un niveau entre à droite toutes les 60 ms.
+      // L’onde traverse : un niveau entre à droite toutes les 60 ms.
       const k = Math.floor((t - T_ECOUTE) / PAS_ONDE);
       if (k !== tic) {
         const parle = t < T_DERNIER_MOT + 150 && alea() > 0.12;
@@ -265,7 +257,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     appliquer(phase, indexPhrase, t);
   };
 
-  /* Mouvement réduit : l'état « collé », posé, sans boucle. */
+  /* Mouvement réduit : l’état « collé », posé, sans boucle. */
   if (reducedMotion) {
     rendre(6000);
     return {

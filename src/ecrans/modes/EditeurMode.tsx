@@ -253,7 +253,7 @@ export const EditeurMode = ({
                 (brouillon.instructions ?? "").length > MAX_INSTRUCTIONS
               }
             />
-            <p className="text-second text-encre-second">
+            <p className="text-corps text-encre-second">
               {t("editeur.compteur", {
                 count: (brouillon.instructions ?? "").length,
                 max: MAX_INSTRUCTIONS,
@@ -297,11 +297,11 @@ export const EditeurMode = ({
           </div>
           {choix === "ouvert" &&
             (erreurApps ? (
-              <p role="alert" className="text-second text-encre-titre">
+              <p role="alert" className="text-corps text-encre-titre">
                 {erreurApps}
               </p>
             ) : proposees.length === 0 ? (
-              <p className="text-second text-encre-second">
+              <p className="text-corps text-encre-second">
                 {t("editeur.aucuneApp")}
               </p>
             ) : (
@@ -320,7 +320,7 @@ export const EditeurMode = ({
                       className="focus-contour flex h-controle w-full cursor-pointer items-center justify-between gap-petit rounded-controle px-petit text-left text-corps text-encre-corps hover:bg-surface-survol hover:text-encre-titre"
                     >
                       <span className="truncate">{a.name}</span>
-                      <span className="shrink-0 text-second text-encre-faible">
+                      <span className="shrink-0 text-corps text-encre-second">
                         {a.id}
                       </span>
                     </button>
@@ -335,7 +335,7 @@ export const EditeurMode = ({
         <p
           role={faute ? "alert" : undefined}
           className={cx(
-            "line-clamp-2 min-w-0 flex-1 text-second",
+            "line-clamp-2 min-w-0 flex-1 text-corps",
             faute
               ? "flex items-center gap-petit text-encre-titre"
               : "text-encre-second",
@@ -352,12 +352,13 @@ export const EditeurMode = ({
             langue && t("pied.langue", { langue })
           )}
         </p>
-        <Bouton
-          disabled={!modifie || enCours}
-          onClick={() => void enregistrer()}
-        >
-          {t("pied.enregistrer")}
-        </Bouton>
+        {/* Shown with "Modifications non enregistrées", never greyed out
+            with nothing to say why (UI audit N4). */}
+        {(modifie || enCours) && (
+          <Bouton disabled={enCours} onClick={() => void enregistrer()}>
+            {t("pied.enregistrer")}
+          </Bouton>
+        )}
         <Bouton disabled={actif} onClick={surActiver}>
           {actif ? t("pied.actif") : t("pied.activer")}
         </Bouton>

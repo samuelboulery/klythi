@@ -9,9 +9,12 @@
   --color-*: initial;
 
   /* Color.fondObsidienne, surfaceTaillee, haloFroid, accentObsidienne,
-     accentPlein, ambreRepli. Amber is for listening and recording only. */
-  --color-fond-obsidienne: #07080a;
-  --color-surface-taillee: #0e1114;
+     accentPlein, ambreRepli. Amber is for listening and recording only.
+     The ground is half a step lighter than the Mac app's #07080a (UI audit N7,
+     Sam's choice of 2026-12-18), and the cards a step above it; the
+     landing keeps #07080a. */
+  --color-fond-obsidienne: #0a0c0f;
+  --color-surface-taillee: #14181d;
   --color-halo-froid: #2e4682;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
@@ -31,12 +34,11 @@
   --color-blanc: #ffffff;
   --color-transparent: transparent;
 
-  /* Encre: named opacities of white, never multiplied together. */
+  /* Encre: named opacities of white, never multiplied together. Three inks
+     for text (titre, corps, second), and eteinte for what is disabled. */
   --color-encre-titre: rgb(255 255 255 / 0.94);
-  --color-encre-carte: rgb(255 255 255 / 0.92);
   --color-encre-corps: rgb(255 255 255 / 0.82);
   --color-encre-second: rgb(255 255 255 / 0.58);
-  --color-encre-faible: rgb(255 255 255 / 0.46);
   --color-encre-eteinte: rgb(255 255 255 / 0.26);
 
   /* Surface: fills of a control, by role. */
@@ -107,7 +109,12 @@
   --radius-ligne: 12px;
   --radius-carte: 16px;
 
-  /* Police: one role per text, never a bare size. Nothing under 11px. */
+  /* Police: one role per text, never a bare size. The main window uses two
+     sizes under a section title: 13 for body and metadata (told apart by
+     ink, encre-corps or encre-second) and 11 for capital captions only;
+     a row's name (meeting, transcription, mode, model) is 15. Nothing
+     useful under 12px. text-second and text-mention are for the small
+     windows (HUD, pastille, carnet, panneau), where every pixel counts. */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
     system-ui, sans-serif;
@@ -120,6 +127,8 @@
   --text-titre-section: 17px;
   --text-titre-section--line-height: 22px;
   --text-titre-section--font-weight: 600;
+  --text-nom: 15px;
+  --text-nom--line-height: 20px;
   --text-corps: 13px;
   --text-corps--line-height: 18px;
   --text-second: 12px;
@@ -186,6 +195,17 @@
       scale: 0.97;
     }
   }
+}
+
+/* Windows reads at 14px with 32px controls, the size of its own apps; the
+   Mac keeps 13 and 28, as the Swift app. Only the main window carries
+   data-platform (src/boot.tsx): the small windows keep their sizes. */
+:root[data-platform="windows"] {
+  --text-nom: 16px;
+  --text-nom--line-height: 22px;
+  --text-corps: 14px;
+  --text-corps--line-height: 20px;
+  --spacing-controle: 32px;
 }
 
 :root {
@@ -305,7 +325,7 @@
   --color-plum-faint: var(--color-arete-survol);
   --color-demo-window: var(--color-surface-taillee);
   --color-demo-lid: var(--color-fond-obsidienne);
-  --color-demo-alu-hi: var(--color-encre-faible);
+  --color-demo-alu-hi: var(--color-encre-second);
   --color-demo-alu-lo: var(--color-encre-eteinte);
   --color-mascot-line: var(--color-fond-obsidienne);
   --color-wordmark: var(--color-accent-obsidienne);
@@ -315,8 +335,8 @@
   --color-warning-wash: var(--color-surface-repos);
   --color-error-wash: var(--color-surface-repos);
   --color-ink-2: var(--color-encre-second);
-  --color-ink-3: var(--color-encre-faible);
-  --color-mid-gray: var(--color-encre-faible);
+  --color-ink-3: var(--color-encre-second);
+  --color-mid-gray: var(--color-encre-second);
   --color-line: var(--color-arete-controle);
   --color-line-strong: var(--color-arete-survol);
   --color-log-surface: var(--color-surface-taillee);
@@ -474,8 +494,8 @@
 /* Obsidienne: the defaults above, set again so a preview inside another theme can show it. */
 [data-theme="obsidienne"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #07080a;
-  --color-surface-taillee: #0e1114;
+  --color-fond-obsidienne: #0a0c0f;
+  --color-surface-taillee: #14181d;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
   --color-accent-plein: #3f6ce0;
@@ -496,10 +516,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
   --color-encre-titre: rgb(255 255 255 / 0.94);
-  --color-encre-carte: rgb(255 255 255 / 0.92);
   --color-encre-corps: rgb(255 255 255 / 0.82);
   --color-encre-second: rgb(255 255 255 / 0.58);
-  --color-encre-faible: rgb(255 255 255 / 0.46);
   --color-encre-eteinte: rgb(255 255 255 / 0.26);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -546,10 +564,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
   --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-carte: rgb(255 255 255 / 0.94);
   --color-encre-corps: rgb(255 255 255 / 0.86);
   --color-encre-second: rgb(255 255 255 / 0.66);
-  --color-encre-faible: rgb(255 255 255 / 0.55);
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -596,10 +612,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
   --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-carte: rgb(255 255 255 / 0.94);
   --color-encre-corps: rgb(255 255 255 / 0.86);
   --color-encre-second: rgb(255 255 255 / 0.66);
-  --color-encre-faible: rgb(255 255 255 / 0.55);
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -646,10 +660,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
   --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-carte: rgb(255 255 255 / 0.94);
   --color-encre-corps: rgb(255 255 255 / 0.86);
   --color-encre-second: rgb(255 255 255 / 0.66);
-  --color-encre-faible: rgb(255 255 255 / 0.55);
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -696,10 +708,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
   --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-carte: rgb(255 255 255 / 0.94);
   --color-encre-corps: rgb(255 255 255 / 0.86);
   --color-encre-second: rgb(255 255 255 / 0.66);
-  --color-encre-faible: rgb(255 255 255 / 0.55);
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -746,10 +756,8 @@
   );
   --scrollbar-thumb: rgb(14 20 32 / 0.18);
   --color-encre-titre: rgb(14 20 32 / 0.92);
-  --color-encre-carte: rgb(14 20 32 / 0.9);
   --color-encre-corps: rgb(14 20 32 / 0.84);
   --color-encre-second: rgb(14 20 32 / 0.68);
-  --color-encre-faible: rgb(14 20 32 / 0.62);
   --color-encre-eteinte: rgb(14 20 32 / 0.32);
   --color-surface-effleuree: rgb(14 20 32 / 0.03);
   --color-surface-onglet: rgb(14 20 32 / 0.04);
@@ -796,10 +804,8 @@
   );
   --scrollbar-thumb: rgb(18 30 24 / 0.18);
   --color-encre-titre: rgb(18 30 24 / 0.92);
-  --color-encre-carte: rgb(18 30 24 / 0.9);
   --color-encre-corps: rgb(18 30 24 / 0.84);
   --color-encre-second: rgb(18 30 24 / 0.68);
-  --color-encre-faible: rgb(18 30 24 / 0.62);
   --color-encre-eteinte: rgb(18 30 24 / 0.32);
   --color-surface-effleuree: rgb(18 30 24 / 0.03);
   --color-surface-onglet: rgb(18 30 24 / 0.04);
@@ -846,10 +852,8 @@
   );
   --scrollbar-thumb: rgb(26 20 40 / 0.18);
   --color-encre-titre: rgb(26 20 40 / 0.92);
-  --color-encre-carte: rgb(26 20 40 / 0.9);
   --color-encre-corps: rgb(26 20 40 / 0.84);
   --color-encre-second: rgb(26 20 40 / 0.68);
-  --color-encre-faible: rgb(26 20 40 / 0.62);
   --color-encre-eteinte: rgb(26 20 40 / 0.32);
   --color-surface-effleuree: rgb(26 20 40 / 0.03);
   --color-surface-onglet: rgb(26 20 40 / 0.04);
@@ -896,10 +900,8 @@
   );
   --scrollbar-thumb: rgb(30 27 22 / 0.18);
   --color-encre-titre: rgb(30 27 22 / 0.92);
-  --color-encre-carte: rgb(30 27 22 / 0.9);
   --color-encre-corps: rgb(30 27 22 / 0.84);
   --color-encre-second: rgb(30 27 22 / 0.68);
-  --color-encre-faible: rgb(30 27 22 / 0.62);
   --color-encre-eteinte: rgb(30 27 22 / 0.32);
   --color-surface-effleuree: rgb(30 27 22 / 0.03);
   --color-surface-onglet: rgb(30 27 22 / 0.04);
@@ -946,10 +948,8 @@
   );
   --scrollbar-thumb: rgb(16 24 40 / 0.18);
   --color-encre-titre: rgb(16 24 40 / 0.94);
-  --color-encre-carte: rgb(16 24 40 / 0.92);
   --color-encre-corps: rgb(16 24 40 / 0.84);
   --color-encre-second: rgb(16 24 40 / 0.7);
-  --color-encre-faible: rgb(16 24 40 / 0.64);
   --color-encre-eteinte: rgb(16 24 40 / 0.34);
   --color-surface-effleuree: rgb(16 24 40 / 0.03);
   --color-surface-onglet: rgb(16 24 40 / 0.04);
@@ -994,10 +994,8 @@
   );
   --scrollbar-thumb: rgb(255 255 255 / 0.44);
   --color-encre-titre: rgb(255 255 255 / 1);
-  --color-encre-carte: rgb(255 255 255 / 1);
   --color-encre-corps: rgb(255 255 255 / 1);
   --color-encre-second: rgb(255 255 255 / 0.88);
-  --color-encre-faible: rgb(255 255 255 / 0.8);
   --color-encre-eteinte: rgb(255 255 255 / 0.5);
   --color-surface-effleuree: rgb(255 255 255 / 0.08);
   --color-surface-onglet: rgb(255 255 255 / 0.1);
@@ -1042,10 +1040,8 @@
   );
   --scrollbar-thumb: rgb(0 0 0 / 0.28);
   --color-encre-titre: rgb(0 0 0 / 1);
-  --color-encre-carte: rgb(0 0 0 / 1);
   --color-encre-corps: rgb(0 0 0 / 1);
   --color-encre-second: rgb(0 0 0 / 0.86);
-  --color-encre-faible: rgb(0 0 0 / 0.76);
   --color-encre-eteinte: rgb(0 0 0 / 0.45);
   --color-surface-effleuree: rgb(0 0 0 / 0.05);
   --color-surface-onglet: rgb(0 0 0 / 0.06);

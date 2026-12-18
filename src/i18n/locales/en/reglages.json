@@ -68,7 +68,7 @@
     "jours": "days"
   },
   "raccourci": {
-    "definir": "Set",
+    "definir": "Set shortcut",
     "invite": "Type the shortcut…",
     "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier (Ctrl, Alt, Shift, ⌘) or use a function key.",
     "aucun": "no shortcut",

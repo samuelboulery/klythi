@@ -32,7 +32,7 @@ focus ring, works with the keyboard and respects reduced motion.
 | `Page`                     | `titre, sousTitre?, actions?, retour?, large?, fixe?, pied?, children`. Header + content scrolling at the 720px reading width (`large`: full width; `fixe`: content does not scroll, for a screen whose own list scrolls)                                                      |
 | `EntetePage`               | `titre, sousTitre?, actions?, retour?: { libelle, action }, large?`. `actions` holds at most one `Bouton variante="plein"`                                                                                                                                                     |
 | `Carte`                    | `marge? = true, className?, children`. Carved surface, radius 16                                                                                                                                                                                                               |
-| `Groupe`                   | `titre?, note?, children`. One carved surface for a list of `Rangee`, hairline between rows                                                                                                                                                                                    |
+| `Groupe`                   | `titre?, intro?, note?, actions?, children`. One carved surface for a list of `Rangee`, hairline between rows; `intro` under the title, `note` under the group, `actions` at the end of the title's line                                                                       |
 | `Rangee`                   | `libelle, aide?, desactive?, libre?, children` (the control, on the right). A `<label>`: its control takes the label as name. `libre` stacks content under the label. A label with help keeps `--spacing-libelle` (160 px); narrower, the control moves under it, on the right |
 | `Legende`                  | `children, id?`. Section caption, spaced capitals                                                                                                                                                                                                                              |
 | `Bouton`                   | `variante?: "doux" \| "plein" \| "fantome" \| "icone"`, `icone?`, plus `<button>` props. `icone` variant needs `aria-label`                                                                                                                                                    |
@@ -40,12 +40,12 @@ focus ring, works with the keyboard and respects reduced motion.
 | `ChampTexte` / `ZoneTexte` | `<input>` / `<textarea>` props + `invalide?`. Give `ChampTexte` a width                                                                                                                                                                                                        |
 | `Interrupteur`             | `actif, onChange, ...<button>` props. `role="switch"`, 34x18                                                                                                                                                                                                                   |
 | `Selecteur`                | `options: { valeur, libelle }[], valeur, onChange, largeur? = 200`. Native `<select>`                                                                                                                                                                                          |
-| `Onglets`                  | `options, valeur, onChange, aria-label`. Arrow keys move; the active tab is lighter, never blue                                                                                                                                                                                |
+| `Onglets`                  | `options, valeur, onChange, aria-label, encadre?`. Arrow keys move; the active tab is lighter, never blue; `encadre` draws one bordered control, for a filter among pickers                                                                                                    |
 | `Menu`                     | `titre, elements: { libelle, action, icone?, desactive? }[], icone?, alignement?: "gauche" \| "droite"`. Arrows, Home, End, Escape                                                                                                                                             |
 | `Dialogue`                 | `ouvert, titre, texte?, confirmer: { libelle, action, desactive? }, annuler, onFermer, children?`. Native `<dialog>`                                                                                                                                                           |
 | `EtatVide`                 | `titre, icone, texte?, actions?`. Centred empty state                                                                                                                                                                                                                          |
 | `Bandeau`                  | `message, icone?, actions?`. `role="alert"`: a failed command is shown here, never swallowed                                                                                                                                                                                   |
-| `Touche` / `Touches`       | `libelle`. One drawn key / a shortcut split into keys (`"Ctrl+Maj+Espace"`, `"⇧⌘Espace"`)                                                                                                                                                                                      |
+| `Touche` / `Touches`       | `libelle, compacte?`. One drawn key / a shortcut split into keys (`compacte`: 11px, small windows only) (`"Ctrl+Maj+Espace"`, `"⇧⌘Espace"`)                                                                                                                                    |
 | `Roue`                     | `cote? = 14, libelle?`. Waiting, unknown duration                                                                                                                                                                                                                              |
 | `BarreDouce`               | `libelle, valeur?` (0 to 1; without it, a `Roue`), `detail?`                                                                                                                                                                                                                   |
 | `Icone`                    | `symbole: Symbole, cote? = 16, comete?, className?`. The Mac's drawn icons (`SYMBOLES` lists them); takes the text color. Otherwise use `lucide-react`                                                                                                                         |
@@ -58,9 +58,9 @@ removed: only these exist.
 
 - Colors: `fond-obsidienne`, `surface-taillee`, `accent-obsidienne` (selection,
   progress), `accent-plein` (filled button), `ambre-repli` (listening and
-  recording only), `voix-1` to `voix-6` (speaker dots). Ink: `encre-titre`,
-  `encre-carte`, `encre-corps`, `encre-second` (13px and up), `encre-faible`,
-  `encre-eteinte` (disabled only). Fills: `surface-repos`, `surface-survol`,
+  recording only), `voix-1` to `voix-6` (speaker dots). Ink, three for text:
+  `encre-titre` (titles, names), `encre-corps` (body), `encre-second`
+  (metadata, help, placeholders); `encre-eteinte` is for disabled only. Fills: `surface-repos`, `surface-survol`,
   `surface-selection`, `surface-choisie`. Edges: `arete-filet`,
   `arete-controle`, `arete-survol`. Example: `text-encre-second bg-surface-repos`.
 - Spacing: `fin` 2, `serre` 4, `demi` 6, `petit` 8, `moyen` 12, `large` 16,
@@ -69,8 +69,14 @@ removed: only these exist.
 - Radii: `rounded-icone` 7, `rounded-controle` 8, `rounded-ligne` 12,
   `rounded-carte` 16.
 - Text roles, never a bare size: `text-titre-page` (26 light),
-  `text-titre-section` (17 semibold), `text-corps` (13), `text-second` (12),
-  `text-legende` (11 medium, spaced), `text-mention` (11). Nothing under 11px.
+  `text-titre-section` (17 semibold), `text-nom` (15, a row's name: meeting,
+  transcription, mode, model), `text-corps` (13, body and metadata, told
+  apart by ink), `text-legende` (11 medium, spaced, capitals only). Nothing
+  useful under 12px. `text-second` (12) and `text-mention` (11) belong to the
+  small windows (HUD, pastille, carnet, panneau); `pnpm check:da` refuses
+  them elsewhere. On Windows the main window reads larger, as Windows' own
+  apps: `text-corps` 14, `text-nom` 16, controls 32 high (tokens scoped by
+  `data-platform`); the Mac keeps 13, 15 and 28.
 - Surfaces and motion: `surface-taillee` (carved fill + 1px gradient edge),
   `shadow-flottant`, `mouvement-vif` (press, toggle), `mouvement-doux` (hover,
   appear), `mouvement-ample` (screen change), `focus-contour` (focus ring).

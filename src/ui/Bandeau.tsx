@@ -20,7 +20,7 @@ export const Bandeau = ({ message, icone, actions }: BandeauProps) => (
     className="flex items-center gap-petit rounded-controle border border-arete-bandeau bg-surface-repos px-moyen py-petit text-encre-titre"
   >
     {icone ?? <Icone symbole="exclamationmark.triangle" cote={14} />}
-    <p className="min-w-0 flex-1 select-text text-second">{message}</p>
+    <p className="min-w-0 flex-1 select-text text-corps">{message}</p>
     {actions && (
       <div className="flex shrink-0 items-center gap-petit">{actions}</div>
     )}

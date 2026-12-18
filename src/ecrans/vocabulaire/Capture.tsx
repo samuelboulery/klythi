@@ -42,7 +42,7 @@ export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
 
   if (fait)
     return (
-      <p role="status" className="text-second text-encre-second">
+      <p role="status" className="text-corps text-encre-second">
         {t("capture.ajoute", { forme: fait })}
       </p>
     );
@@ -50,7 +50,7 @@ export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
   if (!ouvert)
     return (
       <div className="flex flex-wrap items-center gap-petit">
-        <span className="min-w-0 truncate text-second text-encre-second">
+        <span className="min-w-0 truncate text-corps text-encre-second">
           {t("capture.selection", { entendu })}
         </span>
         <Bouton onClick={() => setOuvert(true)}>{t("capture.ajouter")}</Bouton>
@@ -74,7 +74,7 @@ export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
           setFait(terme.form);
         }}
         enPlus={
-          <label className="flex items-center gap-petit text-second text-encre-corps">
+          <label className="flex items-center gap-petit text-corps text-encre-corps">
             <input
               type="checkbox"
               checked={ici}

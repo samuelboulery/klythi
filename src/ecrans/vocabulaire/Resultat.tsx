@@ -7,7 +7,7 @@ export const Resultat = ({ bilan }: { bilan: Bilan | null }) =>
   bilan && (
     <p
       role={bilan.erreur ? "alert" : "status"}
-      className="flex items-center gap-demi text-second text-encre-second"
+      className="flex items-center gap-demi text-corps text-encre-second"
     >
       <Icone
         symbole={bilan.erreur ? "exclamationmark.triangle" : "list.bullet"}

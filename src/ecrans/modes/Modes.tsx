@@ -182,6 +182,15 @@ export const Modes = () => {
                 {modes.map((m) => {
                   const selectionne = m.id === choisi;
                   const parDefaut = m.id === idActif;
+                  const sousTitre = resume(
+                    { ...m, name: nomMode(m.name) },
+                    {
+                      ...mots,
+                      traitement: t(
+                        `traitements.${m.processing ?? "raw"}.libelle`,
+                      ),
+                    },
+                  );
                   return (
                     <div key={m.id} className="p-serre">
                       <button
@@ -195,21 +204,26 @@ export const Modes = () => {
                         )}
                         onClick={() => setChoisi(m.id)}
                         className={cx(
-                          "focus-contour mouvement-doux relative flex w-full cursor-pointer items-center gap-petit rounded-ligne px-moyen py-petit text-left transition-colors",
+                          "focus-contour mouvement-doux relative flex min-h-12 w-full cursor-pointer gap-petit rounded-ligne px-moyen py-petit text-left transition-colors",
+                          sousTitre ? "items-start" : "items-center",
                           selectionne
                             ? "bg-surface-choisie after:absolute after:inset-y-petit after:left-0 after:w-fil after:rounded-full after:bg-accent-obsidienne"
                             : "hover:bg-surface-effleuree",
                         )}
                       >
-                        <IconeMode
-                          icone={m.icon ?? "mic"}
-                          teinte={m.tint ?? "blue"}
-                        />
+                        {/* Centred on the name's line, not on name and
+                            subtitle together. */}
+                        <span className="flex h-(--text-nom--line-height) shrink-0 items-center">
+                          <IconeMode
+                            icone={m.icon ?? "mic"}
+                            teinte={m.tint ?? "blue"}
+                          />
+                        </span>
                         <span className="flex min-w-0 flex-col gap-fin">
                           <span className="flex items-center gap-petit">
                             <span
                               className={cx(
-                                "truncate text-corps",
+                                "truncate text-nom",
                                 selectionne
                                   ? "font-medium text-encre-titre"
                                   : "text-encre-corps",
@@ -218,27 +232,21 @@ export const Modes = () => {
                               {nomMode(m.name)}
                             </span>
                             {parDefaut && (
-                              <span className="shrink-0 text-mention text-encre-faible">
+                              <span className="shrink-0 text-corps text-encre-second">
                                 {t("liste.parDefaut")}
                               </span>
                             )}
                             {m.id in brouillons && (
-                              <span className="shrink-0 text-mention text-encre-faible">
+                              <span className="shrink-0 text-corps text-encre-second">
                                 {t("liste.nonEnregistre")}
                               </span>
                             )}
                           </span>
-                          <span className="truncate text-second text-encre-second">
-                            {resume(
-                              { ...m, name: nomMode(m.name) },
-                              {
-                                ...mots,
-                                traitement: t(
-                                  `traitements.${m.processing ?? "raw"}.libelle`,
-                                ),
-                              },
-                            )}
-                          </span>
+                          {sousTitre && (
+                            <span className="truncate text-corps text-encre-second">
+                              {sousTitre}
+                            </span>
+                          )}
                         </span>
                       </button>
                     </div>

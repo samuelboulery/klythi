@@ -31,7 +31,7 @@ export const Essai = ({ termes }: { termes: VocabularyTerm[] }) => {
   return (
     <Carte className="flex flex-col gap-petit">
       <Legende>{t("essai.titre")}</Legende>
-      <label className="flex flex-col gap-serre text-second text-encre-second">
+      <label className="flex flex-col gap-serre text-corps text-encre-second">
         {t("essai.entendu")}
         <ZoneTexte
           rows={4}
@@ -39,7 +39,7 @@ export const Essai = ({ termes }: { termes: VocabularyTerm[] }) => {
           onChange={(e) => setTexte(e.target.value)}
         />
       </label>
-      <span className="text-second text-encre-second">{t("essai.ecrit")}</span>
+      <span className="text-corps text-encre-second">{t("essai.ecrit")}</span>
       <p aria-live="polite" className="text-corps text-encre-corps">
         {essai &&
           segments(essai.text, essai.corrected).map((s, i) => (
@@ -54,7 +54,7 @@ export const Essai = ({ termes }: { termes: VocabularyTerm[] }) => {
             </span>
           ))}
       </p>
-      <span className="text-mention text-encre-faible">
+      <span className="text-corps text-encre-second">
         {n
           ? t("essai.corriges", {
               count: n,
@@ -62,7 +62,7 @@ export const Essai = ({ termes }: { termes: VocabularyTerm[] }) => {
             })
           : t("essai.aucun")}
       </span>
-      <span className="text-mention text-encre-faible">{t("essai.note")}</span>
+      <span className="text-corps text-encre-second">{t("essai.note")}</span>
     </Carte>
   );
 };

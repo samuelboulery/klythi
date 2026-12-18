@@ -125,7 +125,7 @@ export const DetailDictee = ({
                 ? t("detail.titreApp", { app: entree.app_name })
                 : t("detail.titre")}
             </h2>
-            <p className="text-second text-encre-second">
+            <p className="text-corps text-encre-second">
               {quand}
               {entree.mode_name &&
                 ` · ${t("detail.mode", { mode: nomMode(entree.mode_name) })}`}
@@ -153,23 +153,21 @@ export const DetailDictee = ({
             onFermer={() => setEntendu(null)}
           />
         ) : (
-          <p className="text-mention text-encre-faible">
-            {tv("capture.astuce")}
-          </p>
+          <p className="text-corps text-encre-second">{tv("capture.astuce")}</p>
         )}
 
         {entree.raw_text && (
           <div className="flex flex-col gap-serre">
-            <p className="text-second text-encre-second">{t("detail.brut")}</p>
+            <p className="text-corps text-encre-second">{t("detail.brut")}</p>
             <p className="line-clamp-4 select-text whitespace-pre-wrap text-corps text-encre-second">
               {entree.raw_text}
             </p>
           </div>
         )}
 
-        <p className="text-second text-encre-second">{parties.join(", ")}</p>
+        <p className="text-corps text-encre-second">{parties.join(", ")}</p>
         {entree.audio_file && (
-          <p className="truncate text-second text-encre-second">
+          <p className="truncate text-corps text-encre-second">
             {t("detail.audioGarde", { fichier: entree.audio_file })}
           </p>
         )}
@@ -189,7 +187,7 @@ export const DetailDictee = ({
           {alerte && (
             <p
               role="alert"
-              className="line-clamp-2 text-second text-encre-titre"
+              className="line-clamp-2 text-corps text-encre-titre"
             >
               {alerte}
             </p>
@@ -199,7 +197,7 @@ export const DetailDictee = ({
         {retraite && (
           <div className="flex flex-col gap-serre">
             <div className="flex items-center justify-between gap-petit">
-              <p className="text-second text-encre-second">
+              <p className="text-corps text-encre-second">
                 {t(
                   remplace ? "detail.modeRetraiteGarde" : "detail.modeRetraite",
                   {

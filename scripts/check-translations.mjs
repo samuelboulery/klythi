@@ -62,6 +62,33 @@ for (const namespace of [...namespaces].sort()) {
   }
 }
 
+/** Every leaf of a nested object, with its path. */
+const leaves = (value, prefix = "") =>
+  Object.entries(value).flatMap(([key, child]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return child !== null && typeof child === "object"
+      ? leaves(child, path)
+      : [[path, child]];
+  });
+
+// French texts take the typographic apostrophe (’), never the straight one.
+for (const namespace of [...namespaces].sort()) {
+  const file = join(LOCALES, "fr", `${namespace}.json`);
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    continue;
+  }
+  const straight = leaves(parsed).filter(
+    ([, text]) => typeof text === "string" && text.includes("'"),
+  );
+  if (straight.length)
+    errors.push(
+      `fr/${namespace}.json: straight apostrophe in ${straight.length} text(s), use ’:\n  ${straight.map(([path]) => path).join("\n  ")}`,
+    );
+}
+
 if (errors.length) {
   console.error(`check:translations failed\n${errors.join("\n")}`);
   process.exit(1);

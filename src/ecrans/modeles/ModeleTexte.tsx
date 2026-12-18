@@ -169,7 +169,7 @@ const Local = ({
               ? t("texte.local.telecharge", {
                   taille: formatOctets(modele.size_bytes, i18n.language),
                 })
-              : undefined
+              : formatOctets(modele.size_bytes, i18n.language)
           }
           bas={
             enCours && (
@@ -219,6 +219,9 @@ const Local = ({
             </Bouton>
           ) : (
             <Bouton
+              aria-label={t("texte.local.telechargerNom", {
+                nom: modele.label,
+              })}
               onClick={async () => {
                 demarre(modele.id);
                 const r = await appeler("download_text_model", () =>
@@ -227,9 +230,7 @@ const Local = ({
                 if (r === undefined) oublie(modele.id);
               }}
             >
-              {t("texte.local.telecharger", {
-                taille: formatOctets(modele.size_bytes, i18n.language),
-              })}
+              {t("texte.local.telecharger")}
             </Bouton>
           )}
         </Ligne>
@@ -363,7 +364,7 @@ const Ollama = ({
         <div className="flex flex-col gap-petit px-large py-moyen">
           {erreur && <Bandeau message={erreur} />}
           {!adresseLocale(adresse) && (
-            <p className="flex items-center gap-demi text-second text-encre-titre">
+            <p className="flex items-center gap-demi text-corps text-encre-titre">
               <Icone symbole="exclamationmark.triangle" cote={14} />
               {t(
                 adresseEnClair(adresse)
@@ -424,7 +425,7 @@ export const ModeleTexte = () => {
     <div className="flex flex-col gap-large">
       {erreur && <Bandeau message={erreur} />}
       {erreurReglages && <Bandeau message={libelleErreur(t, erreurReglages)} />}
-      <Groupe titre={t("texte.titre")} note={t("texte.note")}>
+      <Groupe titre={t("texte.titre")} intro={t("texte.note")}>
         <Rangee libelle={t("texte.source")}>
           <Selecteur
             largeur={280}

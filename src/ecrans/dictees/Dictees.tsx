@@ -483,23 +483,23 @@ const DerniereDictee = ({
               <span aria-hidden="true" className="text-encre-eteinte">
                 ·
               </span>
-              <span className="text-second text-encre-second">
+              <span className="text-corps text-encre-second">
                 {entree.app_name}
               </span>
             </>
           )}
           <span className="flex-1" />
-          <span className="text-second text-encre-second">
+          <span className="text-corps text-encre-second">
             {new Intl.RelativeTimeFormat(langue, { numeric: "always" }).format(
               valeur,
               unite,
             )}
           </span>
-          <span className="text-second text-encre-second tabular-nums">
+          <span className="text-corps text-encre-second tabular-nums">
             {t("derniere.mots", { count: motsDe(entree.text) })}
           </span>
         </div>
-        <p className="select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-carte">
+        <p className="select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-titre">
           {entree.text}
         </p>
         <div className="flex gap-moyen">

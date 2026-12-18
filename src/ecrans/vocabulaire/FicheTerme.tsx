@@ -46,7 +46,7 @@ export const FicheTerme = ({
       onKeyDown={(e) => e.key === "Escape" && onAnnuler()}
     >
       <div className="flex flex-wrap gap-petit">
-        <label className="flex min-w-[160px] flex-1 flex-col gap-serre text-second text-encre-second">
+        <label className="flex min-w-[160px] flex-1 flex-col gap-serre text-corps text-encre-second">
           {t("fiche.forme")}
           <ChampTexte
             autoFocus
@@ -56,7 +56,7 @@ export const FicheTerme = ({
             onChange={(e) => setForme(e.target.value)}
           />
         </label>
-        <label className="flex min-w-[200px] flex-[2] flex-col gap-serre text-second text-encre-second">
+        <label className="flex min-w-[200px] flex-[2] flex-col gap-serre text-corps text-encre-second">
           {t("fiche.alias")}
           <ChampTexte
             value={alias}
@@ -66,15 +66,15 @@ export const FicheTerme = ({
           />
         </label>
       </div>
-      <p className="text-mention text-encre-faible">{t("fiche.aliasAide")}</p>
+      <p className="text-corps text-encre-second">{t("fiche.aliasAide")}</p>
       {enPlus}
       {erreur && (
-        <p role="alert" className="text-second text-encre-corps">
+        <p role="alert" className="text-corps text-encre-corps">
           {erreur}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-petit">
-        <label className="flex items-center gap-petit text-second text-encre-second">
+        <label className="flex items-center gap-petit text-corps text-encre-second">
           {t("fiche.type")}
           <Selecteur
             largeur={150}

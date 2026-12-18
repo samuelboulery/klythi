@@ -14,7 +14,7 @@ export const EnteteEtape = ({
 }) => (
   <header className="flex flex-col gap-serre">
     <div className="flex min-h-controle items-center justify-between gap-moyen">
-      <p className="text-legende uppercase text-encre-faible">{legende}</p>
+      <p className="text-legende uppercase text-encre-second">{legende}</p>
       {droite}
     </div>
     <h1 className="text-titre-page text-encre-titre">{titre}</h1>
@@ -55,7 +55,7 @@ export const LigneInfo = ({
           {titre}
         </span>
         {aide && (
-          <span id={`${id}-aide`} className="text-second text-encre-second">
+          <span id={`${id}-aide`} className="text-corps text-encre-second">
             {aide}
           </span>
         )}

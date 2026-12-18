@@ -66,7 +66,7 @@ export const EtapeDictee = ({
         texte={t(`dictee.consigne.${activation}`, { touche: libelle })}
       />
       <section className="surface-taillee flex flex-col gap-petit rounded-carte p-large">
-        <p className="text-legende uppercase text-encre-faible">
+        <p className="text-legende uppercase text-encre-second">
           {t("dictee.exemple")}
         </p>
         <p className="text-titre-section font-normal text-encre-corps">
@@ -74,7 +74,7 @@ export const EtapeDictee = ({
         </p>
       </section>
       <label className="flex flex-col gap-petit">
-        <span className="text-legende uppercase text-encre-faible">
+        <span className="text-legende uppercase text-encre-second">
           {t("dictee.champ")}
         </span>
         <textarea
@@ -93,7 +93,7 @@ export const EtapeDictee = ({
       </label>
       <div className="flex min-h-controle items-center gap-moyen">
         {libelle && <Touches libelle={libelle} />}
-        <p aria-live="polite" className="text-second text-encre-second">
+        <p aria-live="polite" className="text-corps text-encre-second">
           {reussie
             ? t("dictee.reussie")
             : etat === "missing"

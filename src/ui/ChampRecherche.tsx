@@ -27,7 +27,7 @@ export const ChampRecherche = ({
       <Search
         size={12}
         aria-hidden="true"
-        className="shrink-0 text-encre-faible"
+        className="shrink-0 text-encre-second"
       />
       <input
         type="search"
@@ -41,14 +41,14 @@ export const ChampRecherche = ({
         }}
         placeholder={nom}
         aria-label={nom}
-        className="h-full min-w-0 flex-1 bg-transparent text-second text-encre-titre outline-none placeholder:text-encre-faible [&::-webkit-search-cancel-button]:hidden"
+        className="h-full min-w-0 flex-1 bg-transparent text-corps text-encre-titre outline-none placeholder:text-encre-second [&::-webkit-search-cancel-button]:hidden"
       />
       {valeur ? (
         <button
           type="button"
           onClick={() => onChange("")}
           aria-label={t("recherche.effacer")}
-          className="focus-contour grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle text-encre-faible hover:text-encre-titre"
+          className="focus-contour grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle text-encre-second hover:text-encre-titre"
         >
           <CircleX size={12} aria-hidden="true" />
         </button>

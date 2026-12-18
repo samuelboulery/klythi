@@ -33,7 +33,9 @@ test("modèles : téléchargement d'un modèle de transcription, de la progressi
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
-  await page.getByRole("button", { name: /^Télécharger \(300 Mo\)/ }).click();
+  await page
+    .getByRole("button", { name: "Télécharger Canary 180M Flash" })
+    .click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download-progress", {
       model_id: "canary-180m-flash",
@@ -61,14 +63,14 @@ test("modèles : modèle de texte, progression et serveur", async ({ page }) => 
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
   await page
-    .getByRole("button", { name: /^Télécharger \(1,1 Go\)/ })
+    .getByRole("button", { name: "Télécharger Qwen3 1,7B" })
     .first()
     .isVisible()
     .catch(() => undefined);
   await page
     .getByRole("combobox", { name: "Modèle", exact: true })
     .selectOption("Qwen3-1.7B-Q4_K_M.gguf");
-  await page.getByRole("button", { name: /^Télécharger \(1,1 Go\)/ }).click();
+  await page.getByRole("button", { name: "Télécharger Qwen3 1,7B" }).click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download", {
       family: "text",
@@ -115,7 +117,7 @@ test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
   const adresse = page.getByRole("textbox", { name: "Adresse" });
   await adresse.fill("http://serveur.exemple.net:11434");
   await adresse.blur();
-  await expect(page.getByText(/n'est pas sur cet ordinateur/)).toBeVisible();
+  await expect(page.getByText(/n’est pas sur cet ordinateur/)).toBeVisible();
   await page.screenshot({
     path: `${DOSSIER}/modeles-ollama.png`,
     fullPage: true,
@@ -126,7 +128,9 @@ test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
 test("modèles : voix des réunions, téléchargement", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
-  await page.getByRole("button", { name: /^Télécharger \(35,6 Mo\)/ }).click();
+  await page
+    .getByRole("button", { name: "Télécharger les modèles de voix" })
+    .click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download", {
       family: "voice",
@@ -196,7 +200,7 @@ test("modèles : sur le Mac, les modèles de macOS sont proposés", async ({
     .getByRole("combobox", { name: "Modèle de texte" })
     .selectOption("apple");
   await expect(
-    page.getByText(/Le modèle d'Apple, intégré à macOS 26/),
+    page.getByText(/Le modèle d’Apple, intégré à macOS 26/),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modeles-macos.png` });
   await page

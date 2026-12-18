@@ -99,7 +99,7 @@ export const EtapeRaccourci = () => {
         </Rangee>
       </Groupe>
       <fieldset className="flex flex-col gap-petit">
-        <legend className="mb-petit text-legende uppercase text-encre-faible">
+        <legend className="mb-petit text-legende uppercase text-encre-second">
           {t("raccourci.comment")}
         </legend>
         <div className="grid grid-cols-3 gap-petit">
@@ -124,7 +124,7 @@ export const EtapeRaccourci = () => {
                 <span className="text-corps text-encre-titre">
                   {t(`raccourci.gestes.${g}`)}
                 </span>
-                <span className="text-second text-encre-second">
+                <span className="text-corps text-encre-second">
                   {t(`raccourci.gestes.${g}Aide`)}
                 </span>
               </span>
@@ -158,7 +158,7 @@ const Illustration = () => {
         </span>
       </div>
       <div className="absolute top-[52px] right-[52px] flex w-[176px] animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
-        <span className="text-second text-encre-titre">
+        <span className="text-corps text-encre-titre">
           {t("reunions.detectee")}
         </span>
         <span className="flex gap-demi">
@@ -268,17 +268,17 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
               l.ok ? (
                 <Check size={14} className="text-accent-obsidienne" />
               ) : (
-                <span className="size-1.5 rounded-full bg-encre-faible" />
+                <span className="size-1.5 rounded-full bg-encre-second" />
               )
             }
             titre={l.nom}
             fin={
-              <span className="text-second text-encre-second">{l.valeur}</span>
+              <span className="text-corps text-encre-second">{l.valeur}</span>
             }
           />
         ))}
       </Groupe>
-      <p className="text-second text-encre-second">{t("pret.revoir")}</p>
+      <p className="text-corps text-encre-second">{t("pret.revoir")}</p>
     </>
   );
 };

@@ -20,7 +20,7 @@ export const Ligne = ({
   <div className="flex flex-col gap-petit px-large py-moyen">
     <div className="flex items-center justify-between gap-moyen">
       <span className="flex min-w-0 flex-col gap-fin">
-        <span className="text-corps text-encre-corps">{nom}</span>
+        <span className="text-nom text-encre-titre">{nom}</span>
         {detail && (
           <span className="text-corps text-encre-second">{detail}</span>
         )}

@@ -1,4 +1,4 @@
-/* Démo « hero » : fausse fenêtre de message, touches, pastille d'écoute.
+/* Démo « hero » : fausse fenêtre de message, pastille d'écoute.
    Classes d-hero-, variables de css/tokens.css seulement. */
 
 .d-hero {
@@ -24,17 +24,6 @@
     --d-hero-pastille-h: 56px;
     --d-hero-echelle: 0.6;
     gap: var(--espace-page);
-  }
-}
-
-/* ------------------------------------------------------------ Touches */
-.d-hero-touches {
-  align-self: flex-start;
-  font-size: 16px;
-}
-@container (min-width: 480px) {
-  .d-hero-touches {
-    font-size: 20px;
   }
 }
 
@@ -220,6 +209,11 @@
 .d-hero-pause {
   width: 36px;
   padding: 0;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .d-hero-pause {
+    width: var(--cible-tactile);
+  }
 }
 .d-hero-pause .d-hero-icone {
   width: 16px;

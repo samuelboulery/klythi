@@ -141,7 +141,7 @@ export const PriseEnMain = ({
                       courant && "bg-surface-choisie text-encre-titre",
                       fait &&
                         "cursor-pointer text-encre-corps hover:bg-surface-effleuree",
-                      !fait && !courant && "text-encre-faible",
+                      !fait && !courant && "text-encre-second",
                     )}
                   >
                     <span
@@ -152,7 +152,7 @@ export const PriseEnMain = ({
                         fait && "bg-surface-selection text-accent-obsidienne",
                         !fait &&
                           !courant &&
-                          "border border-arete-survol text-encre-faible",
+                          "border border-arete-survol text-encre-second",
                       )}
                     >
                       {fait ? <Check size={12} strokeWidth={2.5} /> : n + 1}
@@ -172,7 +172,7 @@ export const PriseEnMain = ({
             </div>
           )}
           {restantes > 0 && (
-            <p className="px-petit text-mention text-encre-faible">
+            <p className="px-petit text-corps text-encre-second">
               {t("rail.reste", {
                 count: restantes,
                 minutes: minutes(restantes),

@@ -197,7 +197,7 @@ const base = (): Projet[] =>
           "transcription",
           9 * JOUR,
           ENTRETIEN.slice(5),
-          {},
+          { language: "en" },
         ),
         projet(
           "longue",

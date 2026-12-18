@@ -297,7 +297,7 @@ export const Fiche = ({ id }: { id: string }) => {
         />
       )}
       {statut && (
-        <p role="status" className="text-second text-encre-second">
+        <p role="status" className="text-corps text-encre-second">
           {statut}
         </p>
       )}
