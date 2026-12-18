@@ -62,6 +62,10 @@ echo "== Superviseur du moteur, avec un vrai worker"
 fi
 
 echo "== Une réunion de bout en bout"
+# Le modèle de détection de voix est une ressource de l'app : `cargo build`
+# seul ne la copie pas à côté du binaire, où Tauri la cherche.
+mkdir -p "$cible/debug/resources/models"
+cp "$racine/src-tauri/resources/models/"*.gguf "$cible/debug/resources/models/"
 # Un dossier de données à part : ni réglages ni bibliothèque de la machine.
 maison="$travail/maison"
 case "$(uname)" in
