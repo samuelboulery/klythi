@@ -611,6 +611,24 @@ pub fn ask(app: &tauri::AppHandle, instructions: &str, text: &str) -> ApiResult<
     })
 }
 
+/// `ask`, given up before anything is sent to the local engine once
+/// `deadline` passes (`Busy`): a dictation's mode does not wait behind a
+/// meeting's summary past its budget.
+pub fn ask_until(
+    app: &tauri::AppHandle,
+    instructions: &str,
+    text: &str,
+    deadline: Instant,
+) -> ApiResult<String> {
+    let settings = get_settings(app);
+    ask_with(&settings, instructions, text, |instructions, text| {
+        let (layout, model) = local_target(app, &settings)?;
+        server(app).with_until(&layout, &model, deadline, &|base| {
+            client::local_chat(base, instructions, text)
+        })
+    })
+}
+
 /// `ask` on given settings, with the local source as a function: the text
 /// cut at `input_limit` on the end of a word (`Traitements.demander`), sent
 /// to the source the settings choose, the thinking removed.

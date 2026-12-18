@@ -113,6 +113,11 @@ pub async fn fetch(
         let _ = fs::remove_file(&partial);
         return Err(message);
     }
+    // A cancel during the check, already answered yes: nothing is installed.
+    if cancel.is_cancelled() {
+        let _ = fs::remove_file(&partial);
+        return Ok(Fetched::Cancelled);
+    }
     let target = dir.join(model.id);
     fs::rename(&partial, &target).map_err(|e| {
         let _ = fs::remove_file(&partial);
@@ -157,6 +162,15 @@ pub fn start(
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
+        // Leaves the list even if the task panics: the model is not Busy
+        // for ever.
+        struct Leave(&'static str);
+        impl Drop for Leave {
+            fn drop(&mut self) {
+                active().remove(self.0);
+            }
+        }
+        let leave = Leave(model.id);
         let report = |status| emit(&app, family, model.id, status);
         let status = match fetch(model, &model.url(), &dir, &cancel, &report).await {
             Ok(Fetched::Installed) => DownloadStatus::Done,
@@ -166,7 +180,7 @@ pub fn start(
                 DownloadStatus::Failed { message }
             }
         };
-        active().remove(model.id);
+        drop(leave);
         report(status);
     });
     Ok(())

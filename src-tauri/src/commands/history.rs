@@ -100,6 +100,7 @@ pub async fn update_history_limit(
     history_manager: State<'_, Arc<HistoryManager>>,
     limit: usize,
 ) -> Result<(), String> {
+    let _write = crate::settings::write_lock();
     let mut settings = crate::settings::get_settings(&app);
     settings.history_limit = limit;
     crate::settings::write_settings(&app, settings);
@@ -129,6 +130,7 @@ pub async fn update_recording_retention_period(
         _ => return Err(format!("Invalid retention period: {}", period)),
     };
 
+    let _write = crate::settings::write_lock();
     let mut settings = crate::settings::get_settings(&app);
     settings.recording_retention_period = retention_period;
     crate::settings::write_settings(&app, settings);

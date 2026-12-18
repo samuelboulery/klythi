@@ -8,8 +8,6 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri_specta::Event;
 
-use std::sync::{Mutex, PoisonError};
-
 use klythi_core::text_models::CATALOG;
 use log::warn;
 use tauri::AppHandle;
@@ -49,10 +47,7 @@ pub fn get_klythi_settings(app: AppHandle) -> ApiResult<KlythiSettings> {
 #[tauri::command]
 #[specta::specta]
 pub fn set_klythi_settings(app: AppHandle, settings: KlythiSettings) -> ApiResult<KlythiSettings> {
-    // ponytail: one lock for the read-modify-write; other writers of the
-    // store are not under it.
-    static WRITE: Mutex<()> = Mutex::new(());
-    let _guard = WRITE.lock().unwrap_or_else(PoisonError::into_inner);
+    let _write = crate::settings::write_lock();
     let mut stored = get_settings(&app);
     let bindings: Vec<String> = stored
         .bindings

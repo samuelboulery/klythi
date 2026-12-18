@@ -85,6 +85,7 @@ pub fn set_log_level(app: AppHandle, level: LogLevel) -> Result<(), String> {
         std::sync::atomic::Ordering::Relaxed,
     );
 
+    let _write = crate::settings::write_lock();
     let mut settings = get_settings(&app);
     settings.log_level = level;
     write_settings(&app, settings);
@@ -216,6 +217,7 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
 #[specta::specta]
 #[tauri::command]
 pub fn complete_onboarding(app: AppHandle) -> Result<(), String> {
+    let _write = crate::settings::write_lock();
     let mut settings = crate::settings::get_settings(&app);
     settings.onboarding_completed = true;
     crate::settings::write_settings(&app, settings);

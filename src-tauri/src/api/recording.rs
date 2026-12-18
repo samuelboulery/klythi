@@ -795,8 +795,7 @@ fn manager(app: &AppHandle) -> ApiResult<Arc<MeetingManager>> {
 /// Changes the meeting settings and tells every window. A change that
 /// changes nothing writes nothing.
 pub(crate) fn update_meeting_settings(app: &AppHandle, change: impl FnOnce(&mut MeetingSettings)) {
-    // ponytail: read-modify-write without `set_klythi_settings`'s lock; a
-    // write racing a settings save can be lost.
+    let _write = crate::settings::write_lock();
     let mut settings = crate::settings::get_settings(app);
     let before = settings.klythi.meeting.clone();
     change(&mut settings.klythi.meeting);
