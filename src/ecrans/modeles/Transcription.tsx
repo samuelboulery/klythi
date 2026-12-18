@@ -114,7 +114,10 @@ export const Modele = ({
     );
   } else {
     actions = (
-      <Bouton onClick={() => void store().downloadModel(info.id)}>
+      <Bouton
+        aria-label={t("transcription.telechargerNom", { nom: info.name })}
+        onClick={() => void store().downloadModel(info.id)}
+      >
         {t("transcription.telecharger")}
       </Bouton>
     );

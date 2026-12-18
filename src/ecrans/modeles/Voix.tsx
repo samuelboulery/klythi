@@ -167,6 +167,7 @@ export const Voix = () => {
               </Bouton>
             ) : (
               <Bouton
+                aria-label={t("voix.telechargerNom")}
                 onClick={() => {
                   modeles
                     .filter((m) => !m.installed)

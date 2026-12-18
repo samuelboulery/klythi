@@ -219,6 +219,9 @@ const Local = ({
             </Bouton>
           ) : (
             <Bouton
+              aria-label={t("texte.local.telechargerNom", {
+                nom: modele.label,
+              })}
               onClick={async () => {
                 demarre(modele.id);
                 const r = await appeler("download_text_model", () =>

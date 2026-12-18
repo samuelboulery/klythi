@@ -33,7 +33,9 @@ test("modèles : téléchargement d'un modèle de transcription, de la progressi
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
-  await page.getByRole("button", { name: /^Télécharger \(300 Mo\)/ }).click();
+  await page
+    .getByRole("button", { name: "Télécharger Canary 180M Flash" })
+    .click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download-progress", {
       model_id: "canary-180m-flash",
@@ -61,14 +63,14 @@ test("modèles : modèle de texte, progression et serveur", async ({ page }) => 
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
   await page
-    .getByRole("button", { name: /^Télécharger \(1,1 Go\)/ })
+    .getByRole("button", { name: "Télécharger Qwen3 1,7B" })
     .first()
     .isVisible()
     .catch(() => undefined);
   await page
     .getByRole("combobox", { name: "Modèle", exact: true })
     .selectOption("Qwen3-1.7B-Q4_K_M.gguf");
-  await page.getByRole("button", { name: /^Télécharger \(1,1 Go\)/ }).click();
+  await page.getByRole("button", { name: "Télécharger Qwen3 1,7B" }).click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download", {
       family: "text",
@@ -126,7 +128,9 @@ test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
 test("modèles : voix des réunions, téléchargement", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
-  await page.getByRole("button", { name: /^Télécharger \(35,6 Mo\)/ }).click();
+  await page
+    .getByRole("button", { name: "Télécharger les modèles de voix" })
+    .click();
   await page.evaluate(() =>
     window.klythiMock?.emit("model-download", {
       family: "voice",
