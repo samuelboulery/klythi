@@ -24,7 +24,7 @@
   "fichiers": {
     "choisir": "Transcrire un fichier",
     "choisirAide": "Un fichier audio ou vidéo à transcrire sur cet ordinateur",
-    "pistes": "Plusieurs pistes…",
+    "pistes": "Transcrire plusieurs pistes…",
     "pistesAide": "Un fichier par personne, transcrits puis fusionnés dans l’ordre du temps, chaque ligne étiquetée",
     "filtre": "Audio et vidéo"
   },
@@ -40,9 +40,9 @@
     "etiquettes": "Étiquettes"
   },
   "tri": {
-    "titre": "Ordre de la liste",
-    "modified": "Modifié",
-    "created": "Créé",
+    "titre": "Trier par",
+    "modified": "Modification",
+    "created": "Création",
     "title": "Titre"
   },
   "decompte_one": "{{count}} transcription",
@@ -70,9 +70,7 @@
   },
   "ligne": {
     "mots_one": "{{count}} mot",
-    "mots_other": "{{count}} mots",
-    "favoris_one": "{{count}} favori",
-    "favoris_other": "{{count}} favoris"
+    "mots_other": "{{count}} mots"
   },
   "menu": {
     "ouvrir": "Ouvrir",

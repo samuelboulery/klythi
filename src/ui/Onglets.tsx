@@ -12,6 +12,11 @@ export interface OngletsProps<T extends string> {
   onChange: (valeur: T) => void;
   /** Accessible name of the set. */
   "aria-label": string;
+  /**
+   * Drawn as one bordered control, the height of a picker: for a filter
+   * among pickers (UI audit RA8), where loose tabs read as another style.
+   */
+  encadre?: boolean;
 }
 
 /** Tabs: the active one is lighter, never of another color. Arrows move. */
@@ -19,6 +24,7 @@ export const Onglets = <T extends string>({
   options,
   valeur,
   onChange,
+  encadre = false,
   ...rest
 }: OngletsProps<T>) => {
   const liste = useRef<HTMLDivElement>(null);
@@ -41,7 +47,12 @@ export const Onglets = <T extends string>({
     <div
       ref={liste}
       role="tablist"
-      className="flex w-fit shrink-0 gap-serre"
+      className={cx(
+        "flex w-fit shrink-0",
+        encadre
+          ? "h-controle items-stretch rounded-controle border border-arete-champ bg-surface-repos"
+          : "gap-serre",
+      )}
       {...rest}
     >
       {options.map((option, index) => {
@@ -56,10 +67,13 @@ export const Onglets = <T extends string>({
             onClick={() => onChange(option.valeur)}
             onKeyDown={(e) => deplacer(e, index)}
             className={cx(
-              "focus-contour mouvement-vif h-controle cursor-pointer whitespace-nowrap rounded-controle px-moyen text-corps transition-colors hover:brightness-125",
+              "focus-contour mouvement-vif cursor-pointer whitespace-nowrap px-moyen text-corps transition-colors hover:brightness-125",
+              encadre ? "rounded-icone" : "h-controle rounded-controle",
               actif
                 ? "bg-surface-selection font-medium text-encre-titre"
-                : "bg-surface-onglet text-encre-second",
+                : encadre
+                  ? "text-encre-second"
+                  : "bg-surface-onglet text-encre-second",
             )}
           >
             {option.libelle}

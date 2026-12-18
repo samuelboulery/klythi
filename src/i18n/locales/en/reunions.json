@@ -6,7 +6,7 @@
   "sansTitre": "Untitled meeting",
   "enregistrer": "Record a meeting",
   "recherche": "Title or text",
-  "actions": "Actions",
+  "actions": "More actions",
   "ouvrirDossier": "Open the recordings folder",
   "jours": {
     "aujourdhui": "Today",
@@ -137,7 +137,7 @@
     "faire": "Write the report",
     "refaire": "Redo",
     "copier": "Copy",
-    "actions": "Actions",
+    "actions": "More actions",
     "sansModele": "No text model is ready: the report and the questions need one.",
     "ouvrirModeles": "Open Models",
     "question": {

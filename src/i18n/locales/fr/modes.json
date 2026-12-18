@@ -81,7 +81,7 @@
     "retirer": "Retirer {{app}}"
   },
   "raccourci": {
-    "definir": "Définir",
+    "definir": "Définir le raccourci",
     "ecoute": "Appuyez sur la combinaison…",
     "sansModificateur": "Raccourci refusé\u00a0: une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur (Ctrl, Alt, Maj, ⌘) ou prenez une touche de fonction.",
     "effacer": "Effacer"

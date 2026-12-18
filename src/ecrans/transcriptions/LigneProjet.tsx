@@ -4,23 +4,18 @@ import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, cx, type ElementMenu } from "@/ui";
 import { duree, motsDe, pastilles } from "./logique";
 
-/** Subtitle of a row: source name, date, duration, words, favorites (Mac: `sousTitre`). */
-export const sousTitre = (
-  p: LibraryItem,
-  langue: string,
-  t: (cle: string, o?: Record<string, unknown>) => string,
-) => {
+/**
+ * Subtitle of a row: date and duration. Source name, words and favorites
+ * are in the project itself (UI audit RA3: five facts a row was too many).
+ */
+export const sousTitre = (p: LibraryItem, langue: string) => {
   const date = new Intl.DateTimeFormat(langue, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(p.modified_at));
-  const parties = [date];
-  if (p.duration_secs != null) parties.push(duree(p.duration_secs));
-  parties.push(t("ligne.mots", { count: p.word_count }));
-  if (p.favorites > 0) parties.push(t("ligne.favoris", { count: p.favorites }));
-  if (p.source_name && p.source_name !== p.title)
-    parties.unshift(p.source_name);
-  return parties.join(" · ");
+  return p.duration_secs != null
+    ? `${date} · ${duree(p.duration_secs)}`
+    : date;
 };
 
 export { motsDe };
@@ -28,6 +23,7 @@ export { motsDe };
 /** One project of the library: a button (Space opens it) and its menu. */
 export const LigneProjet = ({
   projet,
+  langueParDefaut,
   tagsConnus,
   surOuvrir,
   surRenommer,
@@ -37,6 +33,8 @@ export const LigneProjet = ({
   surCorbeille,
 }: {
   projet: LibraryItem;
+  /** The language files are transcribed in: a row says its own only when it differs. */
+  langueParDefaut: string | null;
   tagsConnus: string[];
   surOuvrir: () => void;
   surRenommer: () => void;
@@ -54,6 +52,10 @@ export const LigneProjet = ({
       return projet.language;
     }
   })();
+  const autreLangue =
+    projet.language !== "" &&
+    langueParDefaut !== null &&
+    projet.language.split("-")[0] !== langueParDefaut.split("-")[0];
   const elements: ElementMenu[] = [
     { libelle: t("menu.ouvrir"), action: surOuvrir },
     { libelle: t("menu.renommer"), action: surRenommer },
@@ -92,14 +94,19 @@ export const LigneProjet = ({
           )}
         />
         <span className="flex min-w-0 flex-1 flex-col gap-fin">
-          <span className="truncate text-corps text-encre-corps">
+          <span className="truncate text-nom text-encre-titre">
             {projet.title}
           </span>
           <span className="truncate text-corps text-encre-second">
-            {sousTitre(projet, i18n.language, t)}
+            {sousTitre(projet, i18n.language)}
           </span>
         </span>
         <span className="flex gap-serre">
+          {autreLangue && (
+            <span className="whitespace-nowrap rounded-full border border-arete-controle px-demi py-fin text-corps text-encre-corps">
+              {nomLangue}
+            </span>
+          )}
           {pastilles(projet.tags).map((tag) => (
             <span
               key={tag}
@@ -108,9 +115,6 @@ export const LigneProjet = ({
               {tag}
             </span>
           ))}
-        </span>
-        <span className="w-[64px] shrink-0 text-right text-corps text-encre-second">
-          {nomLangue}
         </span>
         <span className="w-controle shrink-0" aria-hidden="true" />
       </button>

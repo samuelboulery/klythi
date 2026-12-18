@@ -127,14 +127,14 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ligne.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Voir la corbeille (3)" }).click();
   await expect(page.getByText("Effacée dans 27 jours")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille.png` });
   await reglesDA(page);
 
   await page.getByRole("button", { name: "Restaurer" }).first().click();
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Vider la corbeille…" }).click();
   await expect(
     page.getByRole("dialog", { name: "Effacer définitivement la corbeille ?" }),
@@ -147,7 +147,7 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
 
 test("tout mettre à la corbeille : confirmation", async ({ page }) => {
   await ouvrir(page);
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.screenshot({ path: `${DOSSIER}/dictees-menu-actions.png` });
   await page
     .getByRole("menuitem", { name: "Tout mettre à la corbeille…" })

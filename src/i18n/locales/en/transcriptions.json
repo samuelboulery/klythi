@@ -24,7 +24,7 @@
   "fichiers": {
     "choisir": "Transcribe a file",
     "choisirAide": "An audio or video file to transcribe on this computer",
-    "pistes": "Several tracks…",
+    "pistes": "Transcribe several tracks…",
     "pistesAide": "One file per person, transcribed then merged in time order, each line labelled",
     "filtre": "Audio and video"
   },
@@ -40,9 +40,9 @@
     "etiquettes": "Tags"
   },
   "tri": {
-    "titre": "List order",
-    "modified": "Modified",
-    "created": "Created",
+    "titre": "Sort by",
+    "modified": "Date modified",
+    "created": "Date created",
     "title": "Title"
   },
   "decompte_one": "{{count}} transcription",
@@ -70,9 +70,7 @@
   },
   "ligne": {
     "mots_one": "{{count}} word",
-    "mots_other": "{{count}} words",
-    "favoris_one": "{{count}} favorite",
-    "favoris_other": "{{count}} favorites"
+    "mots_other": "{{count}} words"
   },
   "menu": {
     "ouvrir": "Open",

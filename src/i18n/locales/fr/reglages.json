@@ -68,7 +68,7 @@
     "jours": "jours"
   },
   "raccourci": {
-    "definir": "Définir",
+    "definir": "Définir le raccourci",
     "invite": "Tapez le raccourci…",
     "sansModificateur": "Raccourci refusé : une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur (Ctrl, Alt, Maj, ⌘) ou prenez une touche de fonction.",
     "aucun": "aucun raccourci",

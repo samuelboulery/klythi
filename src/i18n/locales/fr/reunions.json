@@ -6,7 +6,7 @@
   "sansTitre": "Réunion sans titre",
   "enregistrer": "Enregistrer une réunion",
   "recherche": "Titre ou texte",
-  "actions": "Actions",
+  "actions": "Plus d’actions",
   "ouvrirDossier": "Ouvrir le dossier des enregistrements",
   "jours": {
     "aujourdhui": "Aujourd’hui",
@@ -137,7 +137,7 @@
     "faire": "Faire le compte rendu",
     "refaire": "Refaire",
     "copier": "Copier",
-    "actions": "Actions",
+    "actions": "Plus d’actions",
     "sansModele": "Aucun modèle de texte n’est prêt\u00a0: le compte rendu et les questions en ont besoin.",
     "ouvrirModeles": "Ouvrir Modèles",
     "question": {
