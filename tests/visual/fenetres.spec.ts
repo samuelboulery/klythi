@@ -177,10 +177,10 @@ test("règles : pastille, panneau, raccourcis", () => {
     "Modèle absent.",
   );
   expect(phraseErreur("a".repeat(200))).toHaveLength(160);
-  expect(libelleRaccourci("alt+m", true)).toBe("⌥M");
-  expect(libelleRaccourci("ctrl+alt+m", false)).toBe("Ctrl+Alt+M");
-  expect(libelleRaccourci("shift+space", false)).toBe("Maj+Espace");
-  expect(libelleRaccourci(null, false)).toBeNull();
+  expect(libelleRaccourci("alt+m", true, "fr")).toBe("⌥M");
+  expect(libelleRaccourci("ctrl+alt+m", false, "fr")).toBe("Ctrl+Alt+M");
+  expect(libelleRaccourci("shift+space", false, "fr")).toBe("Maj+Espace");
+  expect(libelleRaccourci(null, false, "fr")).toBeNull();
 });
 
 // ---------------------------------------------------------------- HUD

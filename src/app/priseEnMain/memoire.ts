@@ -45,8 +45,7 @@ export const priseEnMainAuLancement = (manque: boolean): boolean =>
  * with `?invitation`.
  */
 export const invitationAMontrer = (): boolean =>
-  (__MOCK__ ? parametre("invitation") : !lire("vue")) &&
-  !lire("invitation");
+  (__MOCK__ ? parametre("invitation") : !lire("vue")) && !lire("invitation");
 
 export const noterPriseEnMainVue = () => noter("vue");
 export const noterInvitation = () => noter("invitation");

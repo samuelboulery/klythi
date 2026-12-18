@@ -168,7 +168,7 @@
     "distinguerAction": "Distinguer les voix",
     "distinguerAide": "Sépare les personnes de la piste des autres, sur cet ordinateur.",
     "outilAbsent": "L'outil de séparation des voix manque à cette installation.",
-    "desactive": "La reconnaissance des voix est éteinte dans les réglages.",
+    "desactive": "La reconnaissance des voix est éteinte dans Modèles.",
     "modelesAbsents": "Les modèles de voix ne sont pas téléchargés.",
     "ouvrirModeles": "Ouvrir Modèles"
   },

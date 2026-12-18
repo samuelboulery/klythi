@@ -129,10 +129,10 @@ export const klythiSettings: KlythiSettings = {
 };
 
 export const summaryTemplates: SummaryTemplate[] = [
-  { id: "decisions", name: "Décisions et actions", parts: [] },
-  { id: "general", name: "Résumé général", parts: [] },
+  { id: "decisions", name: "Compte rendu et actions", parts: [] },
+  { id: "general", name: "Résumé court", parts: [] },
   { id: "equipe", name: "Point d'équipe", parts: [] },
-  { id: "perso", name: "Personnalisé", parts: [] },
+  { id: "perso", name: "Instructions à moi", parts: [] },
 ];
 
 /**

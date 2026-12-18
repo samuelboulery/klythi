@@ -70,7 +70,7 @@
     "titreApp": "Dictée dans {{app}}",
     "titre": "Dictée",
     "mode": "Mode {{mode}}",
-    "brut": "Texte reconnu, avant remplacements et traduction",
+    "brut": "Texte reconnu, avant remplacements",
     "mots_one": "{{count}} mot",
     "mots_other": "{{count}} mots",
     "caracteres_one": "{{count}} caractère",

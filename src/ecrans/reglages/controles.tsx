@@ -7,7 +7,7 @@ import {
   CAPTURE_ATTRIBUTE,
   getKeyName,
   isBareKey,
-  keycapLabel,
+  libelleRaccourci,
   MODIFIERS,
   normalizeKey,
   onCaptureLeft,
@@ -105,9 +105,10 @@ const BoutonRaccourci = ({
   partiel: string;
   onClick: () => void;
 }) => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const os = useOsType();
-  const touches = (b: string) => keycapLabel(b, os).replace(/ \+ /g, "+");
+  const touches = (b: string) =>
+    libelleRaccourci(b, os === "macos", i18n.language) ?? "";
   return (
     <Bouton
       onClick={onClick}

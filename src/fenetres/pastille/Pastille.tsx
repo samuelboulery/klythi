@@ -283,7 +283,7 @@ const Ligne = ({ children }: { children: ReactNode }) => (
 );
 
 export const Pastille = () => {
-  const { t } = useTranslation("fenetres");
+  const { t, i18n } = useTranslation("fenetres");
   const [etat, setEtat] = useState<PastilleState | null>(null);
   const [klythi, setKlythi] = useState<KlythiSettings | null>(null);
   const [place, setPlace] = useState<PastilleLayout | null>(null);
@@ -397,10 +397,10 @@ export const Pastille = () => {
     forme.shape === "preparing" ? pourcentPreparation(forme.step) : null;
   const niveau = Math.max(etat.mic_level ?? 0, etat.others_level);
   const repere =
-    libelleRaccourci(klythi?.meeting.marker_shortcut, mac) ??
+    libelleRaccourci(klythi?.meeting.marker_shortcut, mac, i18n.language) ??
     (mac ? "⌥M" : "Alt+M");
   const carnet =
-    libelleRaccourci(klythi?.meeting.notebook_shortcut, mac) ??
+    libelleRaccourci(klythi?.meeting.notebook_shortcut, mac, i18n.language) ??
     (mac ? "⌥N" : "Alt+N");
 
   const faire = (nom: string, appel: Promise<Resultat<unknown>>) => {
