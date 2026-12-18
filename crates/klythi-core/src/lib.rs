@@ -14,6 +14,7 @@ pub mod export;
 pub mod library;
 pub mod modes;
 pub mod notes;
+pub mod packs;
 pub mod questions;
 pub mod recovery;
 pub mod replacements;

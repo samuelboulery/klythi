@@ -125,6 +125,7 @@ export const klythiSettings: KlythiSettings = {
     "obsidienne",
   updates: { auto_check: true },
   vocabulary: [],
+  vocabulary_packs: [],
 };
 
 export const summaryTemplates: SummaryTemplate[] = [

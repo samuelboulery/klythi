@@ -35,6 +35,9 @@ pub struct KlythiSettings {
     /// terms that have any (`api::vocabulary`). Written by `set_vocabulary`
     /// only; `set_klythi_settings` keeps what is stored.
     pub vocabulary: Vec<VocabularyTerm>,
+    /// Ids of the vocabulary packs turned on (`api::packs`). Written by
+    /// `set_pack_active` and `import_pack` only.
+    pub vocabulary_packs: Vec<String>,
 }
 
 /// A color theme: only the color tokens change, never the interface.
@@ -70,6 +73,7 @@ impl Default for KlythiSettings {
             theme: ColorTheme::default(),
             updates: UpdateSettings::default(),
             vocabulary: Vec::new(),
+            vocabulary_packs: Vec::new(),
         }
     }
 }

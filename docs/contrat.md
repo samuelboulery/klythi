@@ -439,6 +439,23 @@ pronunciations (`aliases`) and the kind of the terms that have any are in
 | `try_vocabulary(text) -> { text, corrected }`                  | `text` as Klythi writes it after a model that never heard the list, and the forms it put in. Nothing saved or logged                          | none                                                                             | Vocabulary  |
 | `get_vocabulary_status() -> { hearing, model_id, model_name }` | `hearing`: `while-listening` (the selected model takes the list: Whisper, Qwen3-ASR, FunASR, MOSS, Granite Speech), `after-only`, `no-model`  | none                                                                             | Vocabulary  |
 
+## Vocabulary packs (`packs.rs`)
+
+A `.klythipack` is JSON (`klythi_core::packs`, French keys, `format: 1`).
+Two packs come with the app (`developpement`, `design-ux`), off by default;
+imported ones are copied to `<data>/packs/`. The active ids are
+`KlythiSettings.vocabulary_packs`, written by these commands only. Pack
+terms follow the person's own in the correction, the Whisper list and the
+modes, matched by their spellings only.
+
+| Command                                        | Does                                                                                                 | Errors                                                                      | Called from |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------- |
+| `list_packs() -> PackInfo[]`                   | every pack, included first: `{ id, version, name, description, term_count, sample, source, active }` | none                                                                        | Vocabulary  |
+| `set_pack_active(id, active) -> PackInfo[]`    | turns a pack on or off; `KlythiSettingsChanged`                                                      | `not_found`                                                                 | Vocabulary  |
+| `import_pack(path) -> PackInfo`                | checks the file, copies it (same id: replaced), turns it on                                          | `invalid_input` (not a pack, an included pack's id, past 20 imported), `io` | Vocabulary  |
+| `remove_pack(id) -> PackInfo[]`                | deletes an imported pack and its file                                                                | `invalid_input` (included), `not_found`, `io`                               | Vocabulary  |
+| `export_vocabulary_pack(path, name) -> number` | writes the person's own terms as a pack, returns their count                                         | `invalid_input` (no term, relative path), `io`                              | Vocabulary  |
+
 ## macOS permissions (`permissions.rs`)
 
 The first-launch screen (`src/app/Autorisations.tsx`) on macOS, shown at any

@@ -2262,6 +2262,67 @@ async getVocabularyStatus() : Promise<Result<VocabularyStatus, ApiError>> {
 }
 },
 /**
+ * Every pack, included ones first.
+ */
+async listPacks() : Promise<Result<PackInfo[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_packs") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Turns a pack on or off. `NotFound` for an unknown id.
+ */
+async setPackActive(id: string, active: boolean) : Promise<Result<PackInfo[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_pack_active", { id, active }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Checks a `.klythipack`, copies it to the packs folder (a newer copy of
+ * the same id replaces the old one) and turns it on. `InvalidInput` for a
+ * file that isn't a pack, one with an included pack's id, or past 20
+ * imported packs; `Io`.
+ */
+async importPack(path: string) : Promise<Result<PackInfo, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("import_pack", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Removes an imported pack and its file. `InvalidInput` for an included
+ * pack, `NotFound` for an unknown id; `Io`.
+ */
+async removePack(id: string) : Promise<Result<PackInfo[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("remove_pack", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Writes the person's own terms as a `.klythipack` named `name`, to `path`
+ * (picked in a save dialog). Returns the number of terms. `InvalidInput`
+ * for an empty list or a relative path; `Io`.
+ */
+async exportVocabularyPack(path: string, name: string) : Promise<Result<number, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("export_vocabulary_pack", { path, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Shows the main window in front and, with a route, emits `NavigateTo`.
  * Closes the panneau when it is open.
  */
@@ -3225,7 +3286,12 @@ theme: ColorTheme; updates: UpdateSettings;
  * terms that have any (`api::vocabulary`). Written by `set_vocabulary`
  * only; `set_klythi_settings` keeps what is stored.
  */
-vocabulary: VocabularyTerm[] }
+vocabulary: VocabularyTerm[]; 
+/**
+ * Ids of the vocabulary packs turned on (`api::packs`). Written by
+ * `set_pack_active` and `import_pack` only.
+ */
+vocabulary_packs: string[] }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -3764,6 +3830,16 @@ export type OverlayPosition = "top" | "bottom"
  * streaming mode (that is driven purely by model capability).
  */
 export type OverlayStyle = "none" | "minimal" | "live"
+/**
+ * A pack as the Packs tab lists it.
+ */
+export type PackInfo = { id: string; version: string; name: PackText; description: PackText; term_count: number; 
+/**
+ * The first few forms, as an example.
+ */
+sample: string[]; source: PackSource; active: boolean }
+export type PackSource = "included" | "imported"
+export type PackText = { fr: string; en: string }
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 /**

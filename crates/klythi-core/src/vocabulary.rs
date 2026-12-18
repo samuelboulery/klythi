@@ -26,6 +26,10 @@ pub struct Term {
     /// exactly after folding.
     #[serde(rename = "alias", default, skip_serializing_if = "Vec::is_empty")]
     pub aliases: Vec<String>,
+    /// Matched by its spellings only, never by sound: the terms of a pack,
+    /// which nobody chose one by one, must not touch ordinary words.
+    #[serde(skip)]
+    pub exact: bool,
 }
 
 impl Term {
@@ -33,7 +37,14 @@ impl Term {
         Self {
             form: form.into(),
             aliases: Vec::new(),
+            exact: false,
         }
+    }
+
+    /// The same term, matched by its spellings only.
+    pub fn exact(mut self) -> Self {
+        self.exact = true;
+        self
     }
 
     pub fn with_aliases(mut self, aliases: &[&str]) -> Self {
@@ -250,7 +261,7 @@ impl TermKeys {
                 term,
                 alias: false,
                 words: t.form.split_whitespace().count(),
-                exact_only: form.chars().count() < MIN_FUZZY_LEN,
+                exact_only: t.exact || form.chars().count() < MIN_FUZZY_LEN,
                 sound: phonetic(&form),
                 text: form,
             });
@@ -544,6 +555,22 @@ mod tests {
             correct("lu dans le monde hier", &terms).text,
             "lu dans Le Monde hier"
         );
+    }
+
+    #[test]
+    fn an_exact_term_is_not_matched_by_sound() {
+        let fuzzy = [Term::new("Redis")];
+        let exact = [Term::new("Redis").with_aliases(&["rédisse"]).exact()];
+        assert_eq!(
+            correct("le cache redit tout", &fuzzy).text,
+            "le cache Redis tout"
+        );
+        assert_eq!(
+            correct("le cache redit tout", &exact).text,
+            "le cache redit tout"
+        );
+        assert_eq!(correct("le cache rédisse", &exact).text, "le cache Redis");
+        assert_eq!(correct("le cache redis", &exact).text, "le cache Redis");
     }
 
     #[test]

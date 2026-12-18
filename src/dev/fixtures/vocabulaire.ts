@@ -1,6 +1,7 @@
 // Vocabulary of the simulated backend. Made-up terms; `?vocabulaire=vide`
 // starts empty, `?vocabulaire=whisper` names a model that hears the list.
 import type {
+  PackInfo,
   VocabularyStatus,
   VocabularyTerm,
   VocabularyTrial,
@@ -76,3 +77,56 @@ export const etat = (): VocabularyStatus =>
         model_id: "parakeet-tdt-0.6b-v3",
         model_name: "Parakeet TDT 0.6B V3",
       };
+
+let listePacks: PackInfo[] = [
+  {
+    id: "developpement",
+    version: "1.0.0",
+    name: { fr: "Développement logiciel", en: "Software development" },
+    description: { fr: "", en: "" },
+    term_count: 48,
+    sample: ["GitHub", "GitLab", "Git", "Kubernetes"],
+    source: "included",
+    active: false,
+  },
+  {
+    id: "design-ux",
+    version: "1.0.0",
+    name: { fr: "Design et UX", en: "Design and UX" },
+    description: { fr: "", en: "" },
+    term_count: 36,
+    sample: ["Figma", "FigJam", "Sketch", "Miro"],
+    source: "included",
+    active: true,
+  },
+];
+
+export const packs = (): PackInfo[] => structuredClone(listePacks);
+
+export const activerPack = (id: string, actif: boolean): PackInfo[] => {
+  listePacks = listePacks.map((p) =>
+    p.id === id ? { ...p, active: actif } : p,
+  );
+  return packs();
+};
+
+/** The picker returns a file: an imaginary pack of a trade. */
+export const importerPack = (): PackInfo => {
+  const pack: PackInfo = {
+    id: "atelier-bois",
+    version: "1.0.0",
+    name: { fr: "Atelier bois", en: "Woodshop" },
+    description: { fr: "", en: "" },
+    term_count: 24,
+    sample: ["tenon", "mortaise", "chanfrein", "varlope"],
+    source: "imported",
+    active: true,
+  };
+  listePacks = [...listePacks.filter((p) => p.id !== pack.id), pack];
+  return pack;
+};
+
+export const retirerPack = (id: string): PackInfo[] => {
+  listePacks = listePacks.filter((p) => p.id !== id);
+  return packs();
+};

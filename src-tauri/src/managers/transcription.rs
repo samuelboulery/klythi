@@ -1413,7 +1413,10 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
         task: run_plan.task,
         language: run_plan.language,
         target_language: run_plan.target_language,
-        vocabulary: vocabulary_for_model(info.supports_vocabulary, &settings.custom_words),
+        vocabulary: vocabulary_for_model(
+            info.supports_vocabulary,
+            &crate::api::vocabulary::listening_forms(settings),
+        ),
         ..Default::default()
     };
 
@@ -1799,8 +1802,9 @@ fn recognized_text(
             None => raw,
         };
 
-        let corrected = if !settings.custom_words.is_empty() {
-            correct_vocabulary(&raw, &crate::api::vocabulary::correction_terms(settings))
+        let terms = crate::api::vocabulary::correction_terms(settings);
+        let corrected = if !terms.is_empty() {
+            correct_vocabulary(&raw, &terms)
         } else {
             raw
         };

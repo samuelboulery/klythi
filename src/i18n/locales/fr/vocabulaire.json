@@ -105,5 +105,25 @@
     "ici": "Corriger aussi cette dictée",
     "ajoute": "{{forme}} est dans le vocabulaire : Klythi l'écrira ainsi aux prochaines dictées.",
     "astuce": "Sélectionnez un mot mal écrit pour l'ajouter au vocabulaire."
+  },
+  "packs": {
+    "onglet": "Packs · {{n}} actifs",
+    "intro": "Un pack ajoute le vocabulaire d'un métier. Ses termes sont corrigés tels qu'écrits, sans rapprochement par le son ; vos propres termes passent toujours devant.",
+    "importer": "Importer un pack…",
+    "partager": "Partager mes termes…",
+    "nomPartage": "Mes termes",
+    "inclus_one": "Inclus · {{count}} terme",
+    "inclus_other": "Inclus · {{count}} termes",
+    "importeSource_one": "Importé · {{count}} terme",
+    "importeSource_other": "Importé · {{count}} termes",
+    "activer": "Activer le pack {{nom}}",
+    "retirer": "Retirer",
+    "importe_one": "{{nom}} importé et activé : {{count}} terme.",
+    "importe_other": "{{nom}} importé et activé : {{count}} termes.",
+    "importEchec": "Import impossible : {{detail}}",
+    "partage_one": "{{count}} terme partagé dans le fichier.",
+    "partage_other": "{{count}} termes partagés dans le fichier.",
+    "partageEchec": "Partage impossible : {{detail}}",
+    "note": "Un pack ne contient que des mots et reste sur cet ordinateur. Rien de ce que vous dictez n'est envoyé."
   }
 }
