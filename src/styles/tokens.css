@@ -10,10 +10,10 @@
 
   /* Color.fondObsidienne, surfaceTaillee, haloFroid, accentObsidienne,
      accentPlein, ambreRepli. Amber is for listening and recording only.
-     The ground is a step lighter than the Mac app's #07080a (UI audit N7,
+     The ground is half a step lighter than the Mac app's #07080a (UI audit N7,
      Sam's choice of 2026-12-18), and the cards a step above it; the
      landing keeps #07080a. */
-  --color-fond-obsidienne: #0e1114;
+  --color-fond-obsidienne: #0a0c0f;
   --color-surface-taillee: #14181d;
   --color-halo-froid: #2e4682;
   --color-halo-voile: rgb(46 70 130 / 0.2);
@@ -494,7 +494,7 @@
 /* Obsidienne: the defaults above, set again so a preview inside another theme can show it. */
 [data-theme="obsidienne"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #0e1114;
+  --color-fond-obsidienne: #0a0c0f;
   --color-surface-taillee: #14181d;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
