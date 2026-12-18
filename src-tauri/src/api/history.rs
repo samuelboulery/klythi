@@ -105,7 +105,8 @@ pub enum DictationHistoryChanged {
 }
 
 /// A page of the history or of its trash.
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_dictations(app: AppHandle, query: DictationQuery) -> ApiResult<DictationPage> {
     let hm = manager(&app);

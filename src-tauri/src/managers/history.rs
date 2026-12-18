@@ -156,6 +156,7 @@ impl HistoryManager {
 
         // Initialize database and run migrations synchronously
         manager.init_database()?;
+        manager.sweep_orphan_audio();
 
         Ok(manager)
     }
@@ -1021,6 +1022,42 @@ impl HistoryManager {
         dictation
     }
 
+    /// Removes the dictation recordings no entry of the history names: a
+    /// crash or a kill between the recording and its entry leaves one.
+    fn sweep_orphan_audio(&self) {
+        let named = || -> Result<std::collections::HashSet<String>> {
+            let conn = self.get_connection()?;
+            let mut statement = conn.prepare("SELECT file_name FROM transcription_history")?;
+            let names = statement
+                .query_map([], |row| row.get::<_, String>(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            Ok(names)
+        };
+        let named = match named() {
+            Ok(named) => named,
+            Err(e) => {
+                error!("Orphan recordings not swept, the history can't be read: {e}");
+                return;
+            }
+        };
+        let Ok(entries) = fs::read_dir(&self.recordings_dir) else {
+            return;
+        };
+        let on_disk: Vec<String> = entries
+            .flatten()
+            .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .collect();
+        let orphans = orphan_recordings(&on_disk, &named);
+        if !orphans.is_empty() {
+            info!(
+                "Removing {} dictation recordings without an entry",
+                orphans.len()
+            );
+            self.remove_audio(&orphans);
+        }
+    }
+
     /// Removes audio files of purged dictations. A file that cannot be
     /// removed is logged and left: the entry is gone either way.
     pub(crate) fn remove_audio(&self, files: &[String]) {
@@ -1051,9 +1088,43 @@ impl HistoryManager {
     }
 }
 
+/// The files of the recordings folder that are a dictation's audio
+/// (`klythi-<seconds>.wav`, as `actions.rs` names them) and that no entry
+/// of the history names. Anything else in the folder is left alone.
+fn orphan_recordings(on_disk: &[String], named: &std::collections::HashSet<String>) -> Vec<String> {
+    on_disk
+        .iter()
+        .filter(|name| {
+            name.strip_prefix("klythi-")
+                .and_then(|rest| rest.strip_suffix(".wav"))
+                .is_some_and(|stamp| !stamp.is_empty() && stamp.bytes().all(|b| b.is_ascii_digit()))
+        })
+        .filter(|name| !named.contains(*name))
+        .cloned()
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_unnamed_dictation_recordings_are_orphans() {
+        let on_disk: Vec<String> = [
+            "klythi-1765000000.wav",
+            "klythi-1765000001.wav",
+            "klythi-notes.wav",
+            "import.wav",
+        ]
+        .map(String::from)
+        .to_vec();
+        let named = std::collections::HashSet::from(["klythi-1765000000.wav".to_string()]);
+        assert_eq!(
+            orphan_recordings(&on_disk, &named),
+            vec!["klythi-1765000001.wav".to_string()]
+        );
+    }
+
     use rusqlite::{params, Connection};
 
     fn setup_conn() -> Connection {

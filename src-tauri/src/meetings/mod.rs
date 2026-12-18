@@ -91,6 +91,14 @@ pub enum MeetingStep {
     },
 }
 
+impl MeetingStep {
+    /// Whether a job at this step is working on its project. A failed job
+    /// only waits to be dismissed and a pending one has not started.
+    fn holds_project(&self) -> bool {
+        !matches!(self, Self::Failed { .. } | Self::Pending)
+    }
+}
+
 /// A meeting on its way to the library, or one being summarized again.
 #[derive(Clone, Debug, Serialize, Type)]
 pub struct MeetingJob {
@@ -773,6 +781,17 @@ impl MeetingManager {
         self.finish_job(id);
     }
 
+    /// A job of the queue is working on this project right now. A failed
+    /// job only waits to be dismissed and a pending one has not started:
+    /// neither holds the project.
+    pub fn works_on(&self, id: Uuid) -> bool {
+        let id = id.to_string();
+        self.lock()
+            .jobs
+            .iter()
+            .any(|job| job.id.eq_ignore_ascii_case(&id) && job.step.holds_project())
+    }
+
     /// Queues a new summary of a meeting already in the library.
     pub fn summarize_again(&self, id: Uuid, template: Template) -> Result<()> {
         let title = self
@@ -1105,13 +1124,14 @@ impl MeetingManager {
         {
             // The model wrote for minutes on a copy, and the project stayed
             // open to edits meanwhile: only what the report brings goes onto
-            // the project as it stands now. A project deleted meanwhile
-            // stays deleted.
+            // the project as it stands now.
             let mut library = self.library();
-            let mut current = library
-                .get(id)
-                .cloned()
-                .ok_or_else(|| anyhow!("This meeting is no longer in the library"))?;
+            let Some(mut current) = library.get(id).cloned() else {
+                // Deleted while the model wrote: the report is dropped, and
+                // that is no failure to show.
+                info!("Meeting {id} was deleted during its summary");
+                return Ok(());
+            };
             let renamed_meanwhile = current.title != title_before;
             carry_report(&mut current, &project);
             library
@@ -1153,7 +1173,8 @@ impl MeetingManager {
             Path::new(&dir),
             &chrono::Local,
         ) {
-            Ok(path) => info!("Meeting report written to {}", path.display()),
+            // The file is named after the meeting: only the id is logged.
+            Ok(_) => info!("Meeting report written for {id}"),
             Err(e) => warn!("The meeting report could not be written: {e}"),
         }
     }
@@ -1296,6 +1317,18 @@ impl ChunkControl for TrackControl<'_> {
 mod tests {
     use super::*;
     use klythi_core::{Project, Segment};
+
+    #[test]
+    fn a_failed_summary_leaves_the_project_open() {
+        let failed = MeetingStep::Failed {
+            message: "no model".into(),
+            code: None,
+        };
+        assert!(!failed.holds_project());
+        assert!(!MeetingStep::Pending.holds_project());
+        assert!(MeetingStep::Waiting.holds_project());
+        assert!(MeetingStep::Summarizing { step: 0, total: 1 }.holds_project());
+    }
 
     #[test]
     fn a_report_leaves_edits_made_meanwhile() {

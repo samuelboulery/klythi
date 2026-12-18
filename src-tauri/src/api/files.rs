@@ -290,10 +290,10 @@ impl Queue {
             Ok(Outcome::Saved(project_id)) => FileJobState::Done { project_id },
             Ok(Outcome::Cancelled) => FileJobState::Cancelled,
             Err(e) => {
-                log::error!("File job {id} failed: {e:#}");
-                FileJobState::Failed {
-                    message: format!("{e:#}"),
-                }
+                let message = format!("{e:#}");
+                // The message names the files, for the user; the log doesn't.
+                log::error!("File job {id} failed: {}", without_names(&message, &paths));
+                FileJobState::Failed { message }
             }
         };
         // Kept for the next waiting job, freed when the queue runs dry.
@@ -503,6 +503,18 @@ fn not_found(id: &str) -> ApiError {
     ApiError::new(ApiErrorCode::NotFound, format!("No file job {id}"))
 }
 
+/// `message` with every file of the job, path or name, written `<file>`.
+fn without_names(message: &str, paths: &[PathBuf]) -> String {
+    let mut out = message.to_string();
+    for path in paths {
+        out = out.replace(&path.display().to_string(), "<file>");
+    }
+    for path in paths {
+        out = out.replace(&file_name(path), "<file>");
+    }
+    out
+}
+
 fn file_name(path: &Path) -> String {
     path.file_name().map_or_else(
         || path.display().to_string(),
@@ -684,6 +696,16 @@ pub fn dismiss_file_job(app: AppHandle, id: String) -> ApiResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_logged_failure_names_no_file() {
+        let paths = [PathBuf::from("/tmp/essai/entretien.wav")];
+        let message = "Fichier illisible : entretien.wav (/tmp/essai/entretien.wav: format)";
+        assert_eq!(
+            without_names(message, &paths),
+            "Fichier illisible : <file> (<file>: format)"
+        );
+    }
 
     #[derive(Default)]
     struct Fake {

@@ -343,7 +343,8 @@ pub fn export_project_text(
 /// returns the path written. Also what `FileSettings::auto_export` runs. An existing file is replaced: the dialog asked.
 /// `NotFound`; `InvalidInput` as above (and for a relative path or a folder);
 /// `Io`.
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_project(
     meetings: State<'_, Arc<MeetingManager>>,
@@ -362,7 +363,8 @@ pub fn export_project(
 /// replaced, the text goes to "name-2.ext" and so on. Returns the path really
 /// written. Same errors as `export_project`; `Io` when no free name is left
 /// up to "-999".
-#[tauri::command]
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_project_beside(
     meetings: State<'_, Arc<MeetingManager>>,
