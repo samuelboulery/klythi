@@ -153,9 +153,7 @@ export const DetailDictee = ({
             onFermer={() => setEntendu(null)}
           />
         ) : (
-          <p className="text-corps text-encre-second">
-            {tv("capture.astuce")}
-          </p>
+          <p className="text-corps text-encre-second">{tv("capture.astuce")}</p>
         )}
 
         {entree.raw_text && (

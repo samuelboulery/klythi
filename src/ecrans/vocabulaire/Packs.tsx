@@ -231,9 +231,7 @@ export const Packs = ({
           {t("packs.enLigne")}
         </h3>
         {enLigne.etat === "attente" && (
-          <p className="text-corps text-encre-second">
-            {t("packs.recherche")}
-          </p>
+          <p className="text-corps text-encre-second">{t("packs.recherche")}</p>
         )}
         {enLigne.etat === "panne" && (
           <div className="flex flex-wrap items-center gap-petit">

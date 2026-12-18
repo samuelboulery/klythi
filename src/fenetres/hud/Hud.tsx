@@ -335,7 +335,9 @@ export const Hud = () => {
             </div>
           ))}
           <div className="flex items-center gap-demi pt-serre">
-            {consigne.raccourci && <Touche libelle={consigne.raccourci} compacte />}
+            {consigne.raccourci && (
+              <Touche libelle={consigne.raccourci} compacte />
+            )}
             <span className="truncate text-mention text-encre-second">
               {consigne.suite}
             </span>
