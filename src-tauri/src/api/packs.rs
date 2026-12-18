@@ -383,7 +383,7 @@ mod tests {
         let mut settings = get_default_settings();
         settings.klythi.vocabulary_packs = vec!["developpement".into()];
         let list = list_of(&settings, &[]);
-        assert_eq!(list.len(), 2);
+        assert_eq!(list.len(), 8);
         assert!(list.iter().all(|p| p.source == PackSource::Included));
         let dev = list.iter().find(|p| p.id == "developpement").unwrap();
         assert!(dev.active);

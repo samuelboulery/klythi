@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "id": "finance",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Finance et comptabilité",
+    "en": "Finance and accounting"
+  },
+  "description": {
+    "fr": "Indicateurs, normes et opérations : EBITDA, BFR, IFRS, rapprochement.",
+    "en": "Indicators, standards and operations of finance."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "EBITDA",
+      "type": "sigle",
+      "alias": [
+        "E B I T D A",
+        "ébitda",
+        "ibi tida"
+      ]
+    },
+    {
+      "forme": "EBE",
+      "type": "sigle",
+      "alias": [
+        "E B E"
+      ]
+    },
+    {
+      "forme": "BFR",
+      "type": "sigle",
+      "alias": [
+        "B F R"
+      ]
+    },
+    {
+      "forme": "IFRS",
+      "type": "sigle",
+      "alias": [
+        "I F R S"
+      ]
+    },
+    {
+      "forme": "CAPEX",
+      "type": "sigle",
+      "alias": [
+        "cap ex"
+      ]
+    },
+    {
+      "forme": "OPEX",
+      "type": "sigle",
+      "alias": [
+        "op ex"
+      ]
+    },
+    {
+      "forme": "KPI",
+      "type": "sigle",
+      "alias": [
+        "K P I"
+      ]
+    },
+    {
+      "forme": "ROI",
+      "type": "sigle",
+      "alias": [
+        "R O I"
+      ]
+    },
+    {
+      "forme": "TVA",
+      "type": "sigle",
+      "alias": [
+        "T V A"
+      ]
+    },
+    {
+      "forme": "SIREN",
+      "type": "sigle"
+    },
+    {
+      "forme": "SIRET",
+      "type": "sigle"
+    },
+    {
+      "forme": "IBAN",
+      "type": "sigle",
+      "alias": [
+        "i ban"
+      ]
+    },
+    {
+      "forme": "Urssaf",
+      "type": "nom-propre",
+      "alias": [
+        "ursaf",
+        "urssafe"
+      ]
+    },
+    {
+      "forme": "cash-flow",
+      "type": "jargon",
+      "alias": [
+        "cash flow",
+        "cache flow"
+      ]
+    },
+    {
+      "forme": "forecast",
+      "type": "jargon",
+      "alias": [
+        "for cast"
+      ]
+    },
+    {
+      "forme": "reporting",
+      "type": "jargon",
+      "alias": [
+        "re porting"
+      ]
+    },
+    {
+      "forme": "P&L",
+      "type": "sigle",
+      "alias": [
+        "P and L",
+        "pé and el"
+      ]
+    },
+    {
+      "forme": "PCG",
+      "type": "sigle",
+      "alias": [
+        "P C G"
+      ]
+    },
+    {
+      "forme": "FEC",
+      "type": "sigle",
+      "alias": [
+        "F E C"
+      ]
+    },
+    {
+      "forme": "expert-comptable",
+      "type": "jargon",
+      "alias": [
+        "expert comptable"
+      ]
+    }
+  ]
+}

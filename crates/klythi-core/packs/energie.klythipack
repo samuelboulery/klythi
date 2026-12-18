@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "id": "energie",
+  "version": "1.0.0",
+  "nom": {
+    "fr": "Énergie et industrie",
+    "en": "Energy and industry"
+  },
+  "description": {
+    "fr": "Réseau, marché et unités : TURPE, RTE, poste source, MWh.",
+    "en": "Grid, market and units of the French energy sector."
+  },
+  "langues": [
+    "fr"
+  ],
+  "termes": [
+    {
+      "forme": "TURPE",
+      "type": "sigle",
+      "alias": [
+        "turp",
+        "T U R P E"
+      ]
+    },
+    {
+      "forme": "RTE",
+      "type": "sigle",
+      "alias": [
+        "R T E"
+      ]
+    },
+    {
+      "forme": "Enedis",
+      "type": "nom-propre",
+      "alias": [
+        "éné dis",
+        "ene dis"
+      ]
+    },
+    {
+      "forme": "GRDF",
+      "type": "sigle",
+      "alias": [
+        "G R D F"
+      ]
+    },
+    {
+      "forme": "GRTgaz",
+      "type": "nom-propre",
+      "alias": [
+        "G R T gaz"
+      ]
+    },
+    {
+      "forme": "EDF",
+      "type": "sigle",
+      "alias": [
+        "E D F"
+      ]
+    },
+    {
+      "forme": "CRE",
+      "type": "sigle",
+      "alias": [
+        "C R E"
+      ]
+    },
+    {
+      "forme": "ARENH",
+      "type": "sigle",
+      "alias": [
+        "A R E N H"
+      ]
+    },
+    {
+      "forme": "HTA",
+      "type": "sigle",
+      "alias": [
+        "H T A"
+      ]
+    },
+    {
+      "forme": "HTB",
+      "type": "sigle",
+      "alias": [
+        "H T B"
+      ]
+    },
+    {
+      "forme": "BT",
+      "type": "sigle",
+      "alias": [
+        "B T"
+      ]
+    },
+    {
+      "forme": "MWh",
+      "type": "sigle",
+      "alias": [
+        "mégawatt heure",
+        "mégawattheure"
+      ]
+    },
+    {
+      "forme": "kWh",
+      "type": "sigle",
+      "alias": [
+        "kilowatt heure",
+        "kilowattheure"
+      ]
+    },
+    {
+      "forme": "GWh",
+      "type": "sigle",
+      "alias": [
+        "gigawatt heure"
+      ]
+    },
+    {
+      "forme": "MW",
+      "type": "sigle",
+      "alias": [
+        "mégawatt"
+      ]
+    },
+    {
+      "forme": "Linky",
+      "type": "nom-propre",
+      "alias": [
+        "linkie"
+      ]
+    },
+    {
+      "forme": "autoconsommation",
+      "type": "jargon",
+      "alias": [
+        "auto consommation"
+      ]
+    },
+    {
+      "forme": "photovoltaïque",
+      "type": "jargon",
+      "alias": [
+        "photo voltaïque"
+      ]
+    },
+    {
+      "forme": "EPR",
+      "type": "sigle",
+      "alias": [
+        "E P R"
+      ]
+    },
+    {
+      "forme": "CNPE",
+      "type": "sigle",
+      "alias": [
+        "C N P E"
+      ]
+    },
+    {
+      "forme": "PPE",
+      "type": "sigle",
+      "alias": [
+        "P P E"
+      ]
+    },
+    {
+      "forme": "SCADA",
+      "type": "sigle"
+    }
+  ]
+}
