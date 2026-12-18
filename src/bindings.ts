@@ -2051,6 +2051,31 @@ async listLibraryTags() : Promise<Result<string[], ApiError>> {
 }
 },
 /**
+ * The projects of the trash (the library's `corbeille` folder), most
+ * recently modified first. `Io`.
+ */
+async listTrashedProjects() : Promise<Result<TrashedItem[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_trashed_projects") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Puts a project of the trash back in the library and returns its id.
+ * `NotFound` when `file` is not in the trash; `InvalidInput` when a project
+ * of the same id is in the library; `Io`.
+ */
+async restoreProject(file: string) : Promise<Result<string, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restore_project", { file }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Shows the project's media (a meeting's first track) in the file manager.
  * `NotFound`; `Io` when the file is gone.
  */
@@ -4385,6 +4410,14 @@ export type TranscriptionOutcome =
  * Transcribing or pasting failed.
  */
 "failed"
+/**
+ * A project of the trash, as a row of its list.
+ */
+export type TrashedItem = { 
+/**
+ * Name of its file in the trash: what `restore_project` takes.
+ */
+file: string; item: LibraryItem }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * A voice of a meeting that is still numbered.

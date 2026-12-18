@@ -940,6 +940,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::library::undo_project,
             api::library::set_project_tags,
             api::library::list_library_tags,
+            api::library::list_trashed_projects,
+            api::library::restore_project,
             api::library::reveal_project_source,
             api::files::queue_files,
             api::files::list_file_jobs,

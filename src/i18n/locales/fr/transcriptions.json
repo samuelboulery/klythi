@@ -96,7 +96,14 @@
   "corbeille": {
     "titre": "Mettre «\u00a0{{titre}}\u00a0» à la corbeille\u00a0?",
     "texte": "La transcription va dans la corbeille de la bibliothèque. Le média transcrit n'est pas touché.",
-    "action": "Mettre à la corbeille"
+    "action": "Mettre à la corbeille",
+    "afficher_one": "Afficher la corbeille ({{count}} élément)",
+    "afficher_other": "Afficher la corbeille ({{count}} éléments)",
+    "masquer": "Masquer la corbeille",
+    "groupe": "Corbeille",
+    "note": "Rien n'est effacé d'ici\u00a0: les fichiers restent dans le dossier «\u00a0corbeille\u00a0» de la bibliothèque.",
+    "restaurer": "Restaurer",
+    "restaurerNom": "Restaurer «\u00a0{{titre}}\u00a0»"
   },
   "erreurs": {
     "not_found": "Introuvable.",

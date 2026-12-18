@@ -8,6 +8,7 @@ import type {
   LibraryQuery,
   ProjectDetail,
   SegmentView,
+  TrashedItem,
 } from "@/bindings";
 
 // Simulated library, editor and file queue. `?transcriptions=` picks a
@@ -466,10 +467,21 @@ export const renameMeeting = (id: string, title: string) => {
   return null;
 };
 
+let corbeille: typeof projets = [];
 export const deleteMeeting = (id: string) => {
-  trouve(id);
+  corbeille = [trouve(id), ...corbeille];
   projets = projets.filter((p) => p.item.id !== id);
   return null;
+};
+export const listTrashedProjects = (): TrashedItem[] =>
+  corbeille.map((p) => ({ file: `${p.item.id}.json`, item: p.item }));
+/** The id of the project put back, or undefined when it isn't ours. */
+export const restoreProject = (file: string) => {
+  const p = corbeille.find((x) => `${x.item.id}.json` === file);
+  if (!p) return undefined;
+  corbeille = corbeille.filter((x) => x !== p);
+  projets = [p, ...projets];
+  return p.item.id;
 };
 
 export const revealProjectSource = (id: string) => {

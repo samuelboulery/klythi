@@ -28,6 +28,7 @@ import {
 } from "./Enregistrement";
 import { libelleErreur } from "./erreurs";
 import { duree, parJour, titreJour } from "./liste";
+import { Corbeille } from "@/ecrans/transcriptions/Corbeille";
 import { QuestionATous } from "./QuestionATous";
 import { useEtatReunions } from "./useEtat";
 
@@ -293,6 +294,12 @@ export const ListeReunions = () => {
           </Groupe>
         ))
       )}
+
+      <Corbeille
+        genre="meeting"
+        signal={reunions}
+        surRestaure={() => void recharger()}
+      />
 
       <DialogueEnregistrer
         ouvert={enregistrer}

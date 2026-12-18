@@ -109,6 +109,14 @@ pub struct LibraryItem {
     pub source_name: Option<String>,
 }
 
+/// A project of the trash, as a row of its list.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
+pub struct TrashedItem {
+    /// Name of its file in the trash: what `restore_project` takes.
+    pub file: String,
+    pub item: LibraryItem,
+}
+
 /// A segment as the editor shows it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct SegmentView {
@@ -864,6 +872,40 @@ pub fn set_project_tags(
 #[specta::specta]
 pub fn list_library_tags(meetings: Meetings<'_>) -> ApiResult<Vec<String>> {
     Ok(meetings.library().tags())
+}
+
+/// The projects of the trash (the library's `corbeille` folder), most
+/// recently modified first. `Io`.
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_trashed_projects(meetings: Meetings<'_>) -> ApiResult<Vec<TrashedItem>> {
+    let trashed = meetings.library().trashed().map_err(io_error)?;
+    Ok(trashed
+        .iter()
+        .map(|trashed| TrashedItem {
+            file: trashed.file.clone(),
+            item: item(&trashed.project),
+        })
+        .collect())
+}
+
+/// Puts a project of the trash back in the library and returns its id.
+/// `NotFound` when `file` is not in the trash; `InvalidInput` when a project
+/// of the same id is in the library; `Io`.
+#[tauri::command(async)]
+#[specta::specta]
+pub fn restore_project(meetings: Meetings<'_>, file: String) -> ApiResult<String> {
+    let restored = meetings.library().restore(&file);
+    let id = restored.map_err(|error| match error {
+        LibraryError::NotInTrash => ApiError::new(ApiErrorCode::NotFound, error.to_string()),
+        LibraryError::Restore(ref cause) if cause.kind() == std::io::ErrorKind::AlreadyExists => {
+            invalid("A project of the same id is already in the library".to_string())
+        }
+        other => io_error(other),
+    })?;
+    meetings.touch_library();
+    Ok(id.to_string().to_uppercase())
 }
 
 /// Shows the project's media (a meeting's first track) in the file manager.

@@ -227,6 +227,18 @@ export const commandFixtures: CommandFixtures = {
   // Dictées
   listLibrary: (a) => transcriptions.listLibrary(a.query as never),
   listLibraryTags: () => transcriptions.listLibraryTags(),
+  listTrashedProjects: () => [
+    ...reunions.listerCorbeille(),
+    ...transcriptions.listTrashedProjects(),
+  ],
+  restoreProject: (a) => {
+    const id =
+      reunions.restaurer(a.file as string) ??
+      transcriptions.restoreProject(a.file as string);
+    if (id === undefined)
+      throw { code: "not_found", message: "Not in the trash" };
+    return id;
+  },
   // A project of the Meetings fixtures answers from them, any other from the
   // Transcriptions fixtures: one entry per command, two sets of data.
   openProject: (a) =>

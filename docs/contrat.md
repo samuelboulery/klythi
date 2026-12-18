@@ -373,6 +373,8 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `undo_project(id) -> ProjectDetail`                  |                                                                                                                                            | `not_found`, `invalid_input`               | editor (Ctrl+Z)          |
 | `set_project_tags(id, tags) -> string[]`             | trimmed, deduped, known spelling kept                                                                                                      | `not_found`                                | Transcriptions, Meetings |
 | `list_library_tags() -> string[]`                    |                                                                                                                                            |                                            | Transcriptions, Meetings |
+| `list_trashed_projects() -> TrashedItem[]`           | the `corbeille` folder; `TrashedItem { file, item: LibraryItem }`                                                                          | `io`                                       | Transcriptions, Meetings |
+| `restore_project(file) -> string`                    | back in the library, returns the id; `file` is a `TrashedItem`'s                                                                           | `not_found`, `invalid_input`, `io`         | Transcriptions, Meetings |
 | `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
 
 `EditOp` (tag `op`): `set_text { index, text }`, `merge_with_next { index }`,

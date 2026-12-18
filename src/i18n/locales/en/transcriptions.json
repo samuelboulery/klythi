@@ -96,7 +96,14 @@
   "corbeille": {
     "titre": "Move “{{titre}}” to the trash?",
     "texte": "The transcription goes to the library's trash. The transcribed media is not touched.",
-    "action": "Move to trash"
+    "action": "Move to trash",
+    "afficher_one": "Show the trash ({{count}} item)",
+    "afficher_other": "Show the trash ({{count}} items)",
+    "masquer": "Hide the trash",
+    "groupe": "Trash",
+    "note": "Nothing is erased from here: the files stay in the library's “corbeille” folder.",
+    "restaurer": "Restore",
+    "restaurerNom": "Restore “{{titre}}”"
   },
   "erreurs": {
     "not_found": "Not found.",
