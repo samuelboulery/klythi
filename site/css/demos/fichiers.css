@@ -138,7 +138,7 @@
 .d-fichiers-titre-page {
   font-family: var(--police-texte);
   font-size: var(--app-titre-page);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.4px;
   line-height: 1.25;
   color: var(--encre-titre);
@@ -151,7 +151,7 @@
 }
 .d-fichiers-legende {
   font-size: var(--app-legende);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--encre-faible);
@@ -182,7 +182,7 @@
   background: var(--surface-bouton);
   color: var(--encre-titre);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color var(--duree-doux) var(--ease-doux);
 }
 .d-fichiers-bouton-app:hover {
@@ -450,7 +450,7 @@
   background: var(--surface-repos);
   color: var(--encre-second);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   transition:
     background-color var(--duree-doux) var(--ease-doux),
     color var(--duree-doux) var(--ease-doux);
@@ -569,5 +569,13 @@
   }
   .d-fichiers-zone.est-survolee {
     border-color: Highlight;
+  }
+}
+
+/* ---------------------------------------- Écran tactile ou étroit : 44px */
+@media (max-width: 767px), (pointer: coarse) {
+  .d-fichiers-exemple,
+  .d-fichiers-bouton-app {
+    min-height: var(--cible-tactile);
   }
 }

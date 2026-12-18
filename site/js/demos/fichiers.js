@@ -1,6 +1,6 @@
-// Démo « fichiers » : un fichier déposé, transcrit sur l'ordinateur, puis
-// exporté. Aucun fichier n'est jamais lu : tout dépôt joue le scénario du
-// fichier d'exemple de atelier/COPY.md.
+// Démo « fichiers » : un fichier déposé, transcrit sur l’ordinateur, puis
+// exporté. Aucun fichier n’est jamais lu : tout dépôt joue le scénario du
+// fichier d’exemple de atelier/COPY.md.
 import { iconeRubrique } from "./icones-app.js";
 
 const NB = " ";
@@ -15,17 +15,17 @@ const DUREE = "42:18";
 const TITRE = "Conférence compost collectif";
 
 const LIGNES = [
-  ["00:02", "00:05", "Bonjour à toutes et à tous, merci d'être venus ce soir."],
+  ["00:02", "00:05", "Bonjour à toutes et à tous, merci d’être venus ce soir."],
   ["00:06", "00:11", "On va parler du compost collectif, qui tourne depuis deux ans dans le quartier."],
   ["00:12", "00:17", "Au départ, il y avait trois bacs et une dizaine de foyers."],
-  ["00:18", "00:23", "Aujourd'hui, on compte huit bacs et une quarantaine de foyers."],
+  ["00:18", "00:23", "Aujourd’hui, on compte huit bacs et une quarantaine de foyers."],
 ];
 
 // Extraits exacts (rendu de crates/klythi-core/src/export.rs, via COPY.md).
 const EXTRAITS = {
   srt: `1
 00:00:02,400 --> 00:00:05,900
-Bonjour à toutes et à tous, merci d'être venus ce soir.
+Bonjour à toutes et à tous, merci d’être venus ce soir.
 
 2
 00:00:06,300 --> 00:00:11,800
@@ -37,22 +37,22 @@ Au départ, il y avait trois bacs et une dizaine de foyers.
 
 4
 00:00:18,100 --> 00:00:23,600
-Aujourd'hui, on compte huit bacs et une quarantaine de foyers.`,
-  md: `[0:00:02] Bonjour à toutes et à tous, merci d'être venus ce soir.
+Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
+  md: `[0:00:02] Bonjour à toutes et à tous, merci d’être venus ce soir.
 
 [0:00:06] On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
 
 [0:00:12] Au départ, il y avait trois bacs et une dizaine de foyers.
 
-[0:00:18] Aujourd'hui, on compte huit bacs et une quarantaine de foyers.`,
+[0:00:18] Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
   csv: `debut,fin,texte
-00:00:02.400,00:00:05.900,"Bonjour à toutes et à tous, merci d'être venus ce soir."
+00:00:02.400,00:00:05.900,"Bonjour à toutes et à tous, merci d’être venus ce soir."
 00:00:06.300,00:00:11.800,"On va parler du compost collectif, qui tourne depuis deux ans dans le quartier."
 00:00:12.200,00:00:17.500,"Au départ, il y avait trois bacs et une dizaine de foyers."
-00:00:18.100,00:00:23.600,"Aujourd'hui, on compte huit bacs et une quarantaine de foyers."`,
+00:00:18.100,00:00:23.600,"Aujourd’hui, on compte huit bacs et une quarantaine de foyers."`,
 };
 
-// Entrées du menu d'export de l'app, dans l'ordre de COPY.md.
+// Entrées du menu d’export de l’app, dans l’ordre de COPY.md.
 const FORMATS = [
   ["txt", "Texte", ".txt"],
   ["md", "Markdown", ".md"],
@@ -66,10 +66,10 @@ const FORMATS = [
 ];
 
 const LIVE = {
-  depot: "Fichier ajouté à la file d'attente.",
-  nonLu: "Votre fichier n'est pas lu : la démo transcrit toujours le fichier d'exemple.",
+  depot: "Fichier ajouté à la file d’attente.",
+  nonLu: "Votre fichier n’est pas lu : la démo transcrit toujours le fichier d’exemple.",
   enCours: `Transcription de ${FICHIER} sur cet ordinateur.`,
-  prete: "Transcription terminée. Le bouton Ouvrir l'affiche.",
+  prete: "Transcription terminée. Le bouton Ouvrir l’affiche.",
   fin: "Transcription terminée, 4 lignes affichées.",
   format: (f) => `Aperçu au format ${f}.`,
   copie: "Transcription copiée.",
@@ -188,7 +188,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     { class: "d-fichiers-zone" },
     el("span", { class: "d-fichiers-zone-icone" }, svg(ICONES.depot, 32, 32)),
     texteZone,
-    el("p", { class: "d-fichiers-second", text: "Le fichier rejoint la file d'attente des transcriptions." }),
+    el("p", { class: "d-fichiers-second", text: "Le fichier rejoint la file d’attente des transcriptions." }),
     boutonTranscrire,
   );
   const titreDepot = el("h3", { class: "d-fichiers-titre-page", tabindex: "-1", text: "Transcriptions" });
@@ -196,11 +196,11 @@ export function mount(root, { reducedMotion = false } = {}) {
     "div",
     { class: "d-fichiers-scene d-fichiers-scene--depot" },
     titreDepot,
-    el("div", { class: "d-fichiers-exemple-rangee" }, el("span", { class: "d-fichiers-second", "aria-hidden": "true", text: "Fichier d'exemple" }), carteExemple),
+    el("div", { class: "d-fichiers-exemple-rangee" }, el("span", { class: "d-fichiers-second", "aria-hidden": "true", text: "Fichier d’exemple" }), carteExemple),
     zone,
   );
 
-  /* File d'attente */
+  /* File d’attente */
   const titreFile = el("h3", { class: "d-fichiers-titre-page", tabindex: "-1", text: "Transcriptions" });
   const etatFile = el("p", { class: "d-fichiers-file-etat" });
   const remplissage = el("span", { class: "d-fichiers-remplissage" });
@@ -281,7 +281,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const nomApercu = el("span", { class: "d-fichiers-apercu-format" });
   const code = el("code", { class: "d-fichiers-code" });
-  const pre = el("pre", { class: "d-fichiers-pre", tabindex: "0", "aria-label": "Extrait de l'export" }, code);
+  const pre = el("pre", { class: "d-fichiers-pre", tabindex: "0", "aria-label": "Extrait de l’export" }, code);
   const sansExtrait = el("p", { class: "d-fichiers-sans-extrait", hidden: true, text: "Aperçu montré dans la démo pour srt, Markdown et csv." });
   const statutCopie = el("span", { class: "d-fichiers-statut", "aria-hidden": "true" });
   const boutonCopier = el("button", { type: "button", class: "d-fichiers-bouton-app", onclick: () => copier() }, svg(ICONES.copier, 14), el("span", { text: "Copier" }));
@@ -292,7 +292,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     el(
       "div",
       { class: "d-fichiers-apercu-entete" },
-      el("p", { class: "d-fichiers-legende", id: `d-fichiers-apercu-${uid}`, text: "Aperçu de l'export" }),
+      el("p", { class: "d-fichiers-legende", id: `d-fichiers-apercu-${uid}`, text: "Aperçu de l’export" }),
       nomApercu,
     ),
     corpsApercu,
@@ -323,8 +323,8 @@ export function mount(root, { reducedMotion = false } = {}) {
   const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => recommencer({ focus: true }) });
   const region = el(
     "div",
-    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "region", "aria-label": "Démonstration de la transcription d'un fichier" },
-    el("p", { class: "d-fichiers-consigne", text: nb("Déposez le fichier d'exemple dans la zone, ou choisissez « Transcrire un fichier ».") }),
+    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "region", "aria-label": "Démonstration de la transcription d’un fichier" },
+    el("p", { class: "d-fichiers-consigne", text: nb("Déposez le fichier d’exemple dans la zone, ou choisissez « Transcrire un fichier ».") }),
     fenetre,
     el("div", { class: "d-fichiers-commandes" }, boutonRecommencer),
     live,
@@ -332,8 +332,8 @@ export function mount(root, { reducedMotion = false } = {}) {
   root.replaceChildren(region);
 
   /* ------------------------------------------------- Glisser-déposer */
-  // Le fichier n'est jamais lu : seuls les types annoncés sont consultés,
-  // pour savoir si c'est la carte d'exemple.
+  // Le fichier n’est jamais lu : seuls les types annoncés sont consultés,
+  // pour savoir si c’est la carte d’exemple.
   ecouter(carteExemple, "dragstart", (e) => {
     e.dataTransfer.setData(TYPE_GLISSE, FICHIER);
     e.dataTransfer.setData("text/plain", FICHIER);
@@ -356,7 +356,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     profondeur = Math.max(0, profondeur - 1);
     if (profondeur === 0) survol(false);
   });
-  // Toute la démo accepte le dépôt : le navigateur n'ouvre pas le fichier.
+  // Toute la démo accepte le dépôt : le navigateur n’ouvre pas le fichier.
   ecouter(region, "dragover", (e) => {
     e.preventDefault();
     if (e.dataTransfer) e.dataTransfer.dropEffect = zone.contains(e.target) && etape === "depot" ? "copy" : "none";
@@ -467,7 +467,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       clearTimeout(tStatut);
       tStatut = setTimeout(() => (statutCopie.textContent = ""), 3000);
     } catch {
-      // Repli silencieux : l'extrait est sélectionné, prêt pour Ctrl+C.
+      // Repli silencieux : l’extrait est sélectionné, prêt pour Ctrl+C.
       const sel = window.getSelection();
       if (sel) {
         const r = document.createRange();

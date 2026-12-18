@@ -3,9 +3,9 @@
 // simulée, les textes viennent de atelier/COPY.md.
 //
 // Maintien : souris, tactile, Espace ou Entrée sur le bouton, ou le raccourci
-// de l'app (Ctrl+Espace, Option+Espace sur Mac) tant que le focus est dans la
-// démo. Mouvement réduit : le bouton avance par étapes, le texte arrive d'un
-// coup, l'onde devient une jauge fixe.
+// de l’app (Ctrl+Espace, Option+Espace sur Mac) tant que le focus est dans la
+// démo. Mouvement réduit : le bouton avance par étapes, le texte arrive d’un
+// coup, l’onde devient une jauge fixe.
 
 const APP = "Courrier";
 const DUREE_MIN = 500; // en dessous, on demande de maintenir plus longtemps
@@ -17,7 +17,7 @@ const CLOCHE = [
 ];
 const NB = " ";
 
-/* Les six modes livrés avec l'app, dans son ordre, avec ses noms, ses
+/* Les six modes livrés avec l’app, dans son ordre, avec ses noms, ses
    teintes et ses icônes (src/ui/icones/traces.ts, carré de 24). */
 const MODES = [
   {
@@ -63,7 +63,7 @@ const MODES = [
     id: "courriel",
     nom: "Courriel",
     teinte: "var(--teinte-indigo)",
-    aide: "Courriel : formule d'appel, corps, formule de politesse.".replace(" :", NB + ":"),
+    aide: "Courriel : formule d’appel, corps, formule de politesse.".replace(" :", NB + ":"),
     icone: {
       traits: [
         "M5.4 5.6H18.6A2.2 2.2 0 0 1 20.8 7.8V16.2A2.2 2.2 0 0 1 18.6 18.4H5.4A2.2 2.2 0 0 1 3.2 16.2V7.8A2.2 2.2 0 0 1 5.4 5.6Z",
@@ -89,7 +89,7 @@ const MODES = [
     id: "consigne",
     nom: "Consigne",
     teinte: "var(--teinte-purple)",
-    aide: `Sélectionnez un texte, dictez ce qu'il faut en faire («${NB}plus court${NB}», «${NB}en anglais${NB}»)${NB}: il est remplacé. Sans sélection, la dictée est collée telle quelle.`,
+    aide: `Sélectionnez un texte, dictez ce qu’il faut en faire («${NB}plus court${NB}», «${NB}en anglais${NB}»)${NB}: il est remplacé. Sans sélection, la dictée est collée telle quelle.`,
     icone: {
       traits: ["M4.6 6.4H19.4", "M4.6 11H19.4", "M4.6 15.6H14", "M17.4 13.8v3.6M15.6 15.6h3.6"],
     },
@@ -98,20 +98,20 @@ const MODES = [
 
 const PHRASES = [
   {
-    brut: "euh salut Karim je voulais te dire que la maquette de la page d'accueil est prête enfin presque prête il me manque juste les photos de l'atelier tu peux euh tu peux me les envoyer avant jeudi midi",
-    nettoyage: `Salut Karim, je voulais te dire que la maquette de la page d'accueil est presque prête. Il me manque juste les photos de l'atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
-    message: `Salut Karim, la maquette de la page d'accueil est presque prête. Il me manque juste les photos de l'atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    brut: "euh salut Karim je voulais te dire que la maquette de la page d’accueil est prête enfin presque prête il me manque juste les photos de l’atelier tu peux euh tu peux me les envoyer avant jeudi midi",
+    nettoyage: `Salut Karim, je voulais te dire que la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    message: `Salut Karim, la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
     courriel: [
       "Bonjour Karim,",
-      `La maquette de la page d'accueil est presque prête. Il me manque seulement les photos de l'atelier${NB}: pourrais-tu me les envoyer avant jeudi midi${NB}?`,
-      "Merci d'avance,",
+      `La maquette de la page d’accueil est presque prête. Il me manque seulement les photos de l’atelier${NB}: pourrais-tu me les envoyer avant jeudi midi${NB}?`,
+      "Merci d’avance,",
     ],
     note: [
-      { titre: "Maquette de la page d'accueil" },
+      { titre: "Maquette de la page d’accueil" },
       { puce: "Presque prête" },
-      { puce: `Manque${NB}: les photos de l'atelier` },
+      { puce: `Manque${NB}: les photos de l’atelier` },
       { titre: "Action" },
-      { puce: `Karim${NB}: envoyer les photos de l'atelier, avant jeudi midi` },
+      { puce: `Karim${NB}: envoyer les photos de l’atelier, avant jeudi midi` },
     ],
   },
   {
@@ -127,12 +127,12 @@ const SELECTION = PHRASES[0].nettoyage;
 const CONSIGNES = {
   court: {
     dit: "plus court",
-    resultat: `Karim, la maquette de l'accueil est presque prête. Peux-tu m'envoyer les photos de l'atelier avant jeudi midi${NB}?`,
+    resultat: `Karim, la maquette de l’accueil est presque prête. Peux-tu m’envoyer les photos de l’atelier avant jeudi midi${NB}?`,
   },
   anglais: {
     dit: "en anglais",
     resultat:
-      "Hi Karim, the homepage mockup is almost ready. I'm only missing the workshop photos: could you send them to me before Thursday noon?",
+      "Hi Karim, the homepage mockup is almost ready. I’m only missing the workshop photos: could you send them to me before Thursday noon?",
     lang: "en",
   },
 };
@@ -173,7 +173,7 @@ const icone = (d, classe, cote = 16) => {
   return svg;
 };
 
-/* Une icône de l'app : traits de 1,6 et formes pleines, carré de 24. */
+/* Une icône de l’app : traits de 1,6 et formes pleines, carré de 24. */
 const iconeApp = ({ traits = [], pleins = [] }, cote = 16) => {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -203,7 +203,7 @@ const iconeApp = ({ traits = [], pleins = [] }, cote = 16) => {
 const MICRO =
   "M8 1.5a2.25 2.25 0 0 1 2.25 2.25v3.5a2.25 2.25 0 0 1-4.5 0v-3.5A2.25 2.25 0 0 1 8 1.5zM4 7a.75.75 0 0 1 .75.75 3.25 3.25 0 0 0 6.5 0 .75.75 0 0 1 1.5 0 4.75 4.75 0 0 1-4 4.69V14h-1.5v-1.56A4.75 4.75 0 0 1 3.25 7.75.75.75 0 0 1 4 7z";
 
-/* Clé de comparaison d'un mot : minuscules, sans ponctuation. */
+/* Clé de comparaison d’un mot : minuscules, sans ponctuation. */
 const cle = (mot) =>
   mot
     .toLowerCase()
@@ -300,7 +300,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const commandes = el("div", "d-dictee-panneau d-dictee-panneau--commandes carte-taillee");
   if (!fixe) {
     commandes.append(
-      el("p", "d-dictee-usage", "Maintenez le bouton ou la barre d'espace pour dicter, puis relâchez."),
+      el("p", "d-dictee-usage", "Maintenez le bouton ou la barre d’espace pour dicter, puis relâchez."),
     );
   }
 
@@ -364,15 +364,17 @@ export function mount(root, { reducedMotion = false } = {}) {
   }
 
   const actions = el("div", "d-dictee-actions");
-  const voirReconnu = el("button", "bouton bouton--doux bouton--compact", "Voir le texte reconnu");
+  const voirReconnu = el("button", "bouton bouton--lien bouton--compact", "Voir le texte reconnu");
   voirReconnu.type = "button";
   voirReconnu.setAttribute("aria-expanded", "false");
   voirReconnu.setAttribute("aria-controls", `${uid}-reconnu`);
   const autre = el("button", "bouton bouton--doux bouton--compact", "Essayer une autre phrase");
   autre.type = "button";
-  const recommencer = el("button", "bouton bouton--doux bouton--compact", "Recommencer");
+  const recommencer = el("button", "bouton bouton--lien bouton--compact", "Recommencer");
   recommencer.type = "button";
-  actions.append(voirReconnu, autre, recommencer);
+  const liens = el("div", "d-dictee-liens");
+  liens.append(voirReconnu, recommencer);
+  actions.append(autre, liens);
   commandes.append(actions);
 
   /* Fausse fenêtre « Courrier » */
@@ -413,10 +415,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   const zoneSel = el("div", "d-dictee-zone-sel");
   const zoneDictee = el("div", "d-dictee-zone-dictee");
   corps.append(zoneSel, zoneDictee);
-  message.append(champ("À", "Karim"), champ("Objet", "Maquette de l'accueil"), corps);
+  message.append(champ("À", "Karim"), champ("Objet", "Maquette de l’accueil"), corps);
   interieur.append(laterale, message);
 
-  /* HUD de l'app : bulle en bas au centre de la fenêtre */
+  /* HUD de l’app : bulle en bas au centre de la fenêtre */
   const hud = el("div", "d-dictee-hud");
   hud.setAttribute("aria-hidden", "true");
   hud.dataset.etat = "repos";
@@ -539,7 +541,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     onde.fill(0);
     lisse = 0.4;
     if (fixe) {
-      // Jauge fixe : barres allumées jusqu'au niveau, les autres éteintes.
+      // Jauge fixe : barres allumées jusqu’au niveau, les autres éteintes.
       const allumees = Math.round(0.7 * CLOCHE.length);
       barres.forEach((b, i) => b.classList.toggle("d-dictee-eteinte", i >= allumees));
       return;
@@ -698,7 +700,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     zoneSel.append(p);
   };
 
-  /* Le corps tel qu'il doit être au repos, sans animation. */
+  /* Le corps tel qu’il doit être au repos, sans animation. */
   const rendrePose = () => {
     vider("transfo");
     zoneDictee.textContent = "";
@@ -780,7 +782,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     libelleBouton();
     annoncer(fixe ? "Écoute." : "Écoute. Relâchez pour écrire.");
     if (fixe) {
-      // Le texte reconnu arrive d'un coup.
+      // Le texte reconnu arrive d’un coup.
       while (motsMontres < motsAttendus.length) montrerMot();
       return;
     }
@@ -849,7 +851,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     finMaintien = performance.now();
     const duree = finMaintien - debut;
     if (!fixe && duree < DUREE_MIN && source !== "auto") {
-      // Trop court : rien n'est écrit, on dit de maintenir plus longtemps.
+      // Trop court : rien n’est écrit, on dit de maintenir plus longtemps.
       vider("dictee");
       etat = "repos";
       arreterOnde();
@@ -886,7 +888,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     else if (etat === "miseEnForme") coller();
   };
 
-  /* Activation sans maintien (lecteur d'écran, commande vocale) : la
+  /* Activation sans maintien (lecteur d’écran, commande vocale) : la
      dictée se fait toute seule, comme si le bouton était tenu. */
   const dicteeAuto = () => {
     const duree = demarrer("auto");
@@ -1010,7 +1012,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const toucheModifEnfoncee = (e) => (mac ? e.altKey : e.ctrlKey);
 
   const surToucheBouton = (e) => {
-    if (fixe) return; // le clic natif fait l'étape
+    if (fixe) return; // le clic natif fait l’étape
     if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     if (!estEspace(e) && e.key !== "Enter") return;
     e.preventDefault();
@@ -1028,8 +1030,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     }
   };
 
-  /* Raccourci de l'app, seulement quand le focus est dans la démo :
-     l'écouteur est posé sur la démo, jamais sur la page. */
+  /* Raccourci de l’app, seulement quand le focus est dans la démo :
+     l’écouteur est posé sur la démo, jamais sur la page. */
   const surToucheDemo = (e) => {
     if (!estEspace(e) || !toucheModifEnfoncee(e) || e.metaKey) return;
     e.preventDefault();

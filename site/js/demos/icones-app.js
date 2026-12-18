@@ -1,6 +1,6 @@
-// Icônes des rubriques, copiées de l'app (src/ui/icones/traces.ts, symboles de
+// Icônes des rubriques, copiées de l’app (src/ui/icones/traces.ts, symboles de
 // src/app/navigation.ts SYMBOLES_RUBRIQUES), carré de 24, traits de 1,6.
-// À regénérer si l'app change ses icônes.
+// À regénérer si l’app change ses icônes.
 
 const RUBRIQUES = {
   "dictees": {
@@ -80,8 +80,8 @@ const chemin = (d, attrs = {}) => {
   return p;
 };
 
-/** Icône d'une rubrique de la barre latérale (dictees, modes, transcriptions,
-    reunions, reglages, modeles), cachée des lecteurs d'écran. */
+/** Icône d’une rubrique de la barre latérale (dictees, modes, transcriptions,
+    reunions, reglages, modeles), cachée des lecteurs d’écran. */
 export function iconeRubrique(id, cote = 16) {
   const t = RUBRIQUES[id];
   const svg = document.createElementNS(NS, "svg");
