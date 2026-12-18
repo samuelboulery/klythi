@@ -120,6 +120,25 @@ pub fn correct(text: &str, terms: &[Term]) -> Corrected {
     Corrected { text: out, hits }
 }
 
+/// The forms of `terms` written in `text`, word for word after folding, in
+/// the order of `terms`: what the text model must keep spelled as is.
+pub fn present<'a>(text: &str, terms: &'a [Term]) -> Vec<&'a str> {
+    let words: Vec<String> = split_words(text).into_iter().map(|w| w.key).collect();
+    terms
+        .iter()
+        .filter(|term| {
+            let wanted: Vec<String> = term
+                .form
+                .split_whitespace()
+                .map(match_key)
+                .filter(|k| !k.is_empty())
+                .collect();
+            !wanted.is_empty() && words.windows(wanted.len()).any(|w| w == wanted.as_slice())
+        })
+        .map(|term| term.form.as_str())
+        .collect()
+}
+
 struct Match {
     term: usize,
     words: usize,
@@ -173,7 +192,7 @@ fn best_match(words: &[Word], keys: &TermKeys) -> Option<Match> {
                 }
                 levenshtein(&sound, &key.sound) as f64 / longest + GROUP_COST * (n - 1) as f64
             };
-            if score <= MAX_DISTANCE && best.as_ref().is_none_or(|b| score < b.score) {
+            if score < MAX_DISTANCE && best.as_ref().is_none_or(|b| score < b.score) {
                 best = Some(Match {
                     term: key.term,
                     words: n,
@@ -525,6 +544,16 @@ mod tests {
             correct("lu dans le monde hier", &terms).text,
             "lu dans Le Monde hier"
         );
+    }
+
+    #[test]
+    fn finds_the_terms_a_text_holds() {
+        let terms = vocabulary();
+        assert_eq!(
+            present("Lefèvre renomme les design tokens dans Figma.", &terms),
+            vec!["Lefèvre", "Figma", "design tokens"]
+        );
+        assert!(present("la poste est fermée", &terms).is_empty());
     }
 
     #[test]

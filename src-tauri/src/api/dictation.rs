@@ -21,6 +21,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use klythi_core::modes::{self as core, Answer, Applied, DictationContext, Prepared};
+use klythi_core::{summary, vocabulary};
 use log::{debug, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -669,6 +670,7 @@ pub(crate) fn shape(
                 &replaced,
                 language,
                 context,
+                &settings.custom_words,
                 limit,
                 budget,
                 ask,
@@ -687,19 +689,25 @@ pub(crate) fn shape(
 /// thread; its answer is dropped.
 // ponytail: the request is not cancelled at the deadline; the local server
 // stays busy until it answers. Cancel through `text_model` if that shows.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_mode(
     mode: &core::Mode,
     text: &str,
     language: &str,
     context: Option<&DictationContext>,
+    custom_words: &[String],
     limit: usize,
     budget: Duration,
     ask: impl FnOnce(String, String) -> ApiResult<String> + Send + 'static,
 ) -> Applied {
-    let request = match core::prepare(mode, text, language, context, limit) {
+    let mut request = match core::prepare(mode, text, language, context, limit) {
         Prepared::Done(applied) => return applied,
         Prepared::Ask(request) => request,
     };
+    // The terms the dictation holds, so a mode that rewrites keeps their
+    // spelling ("Nettoyage" must not turn "Lefèvre" into "Lefebvre").
+    let terms: Vec<vocabulary::Term> = custom_words.iter().map(vocabulary::Term::new).collect();
+    request.instructions += &summary::vocabulary_guide(&vocabulary::present(text, &terms));
     let (tx, rx) = mpsc::channel();
     let spawned = std::thread::Builder::new()
         .name("mode".into())
@@ -767,6 +775,27 @@ mod tests {
         assert_eq!(shaped.replaced, "une Tomato rouge");
         assert_eq!(shaped.applied.text, "Answer: une Tomato rouge");
         assert_eq!(shaped.applied.alert, None);
+    }
+
+    #[test]
+    fn the_mode_is_told_how_the_terms_it_reads_are_spelled() {
+        let mut settings = get_default_settings();
+        settings.custom_words = vec!["Lefèvre".into(), "Kubernetes".into()];
+        let shaped = shape(
+            "rappeler madame Lefèvre",
+            &settings,
+            Some(&mode(ModeProcessing::Message)),
+            "fr",
+            None,
+            BUDGET,
+            || {},
+            |instructions, text| {
+                assert!(instructions.contains("Lefèvre"), "{instructions}");
+                assert!(!instructions.contains("Kubernetes"), "{instructions}");
+                Ok(text)
+            },
+        );
+        assert_eq!(shaped.applied.text, "rappeler madame Lefèvre");
     }
 
     #[test]
