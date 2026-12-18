@@ -424,6 +424,20 @@ To retire: `meeting_text`, `export_meeting`, `meeting_file_name`.
 | `import_replacements(path) -> { added, ignored }` | adds the rules of a JSON or CSV file to `text_replacements` and saves; `ignored` counts duplicates and lines that are not a rule | `invalid_input` (relative path, folder, over 1 MiB, not UTF-8, bad JSON, past 200 rules: nothing changes), `io` | settings, Text |
 | `export_replacements(path) -> number`             | writes the list as the Mac's JSON, returns the count                                                                             | `invalid_input`, `io`                                                                                           | settings, Text |
 
+## Vocabulary (`vocabulary.rs`)
+
+The forms, in priority order, stay `AppSettings.custom_words`; the
+pronunciations (`aliases`) and the kind of the terms that have any are in
+`KlythiSettings.vocabulary`. Only `set_vocabulary` writes them, and
+`set_klythi_settings` keeps the stored `vocabulary` whatever it is sent.
+
+| Command                                                        | Does                                                                                                                                          | Errors                                                                           | Called from |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| `get_vocabulary() -> VocabularyTerm[]`                         | the terms, `{ form, aliases, kind }`, kind one of `other`, `proper-name`, `acronym`, `place`, `jargon`                                        | none                                                                             | Vocabulary  |
+| `set_vocabulary(terms) -> VocabularyTerm[]`                    | replaces the list, trimmed, duplicates (case) dropped, a pronunciation equal to its form dropped; returns it as kept; `KlythiSettingsChanged` | `invalid_input` (past 200 terms, 8 pronunciations, 80 characters: nothing saved) | Vocabulary  |
+| `try_vocabulary(text) -> { text, corrected }`                  | `text` as Klythi writes it after a model that never heard the list, and the forms it put in. Nothing saved or logged                          | none                                                                             | Vocabulary  |
+| `get_vocabulary_status() -> { hearing, model_id, model_name }` | `hearing`: `while-listening` (the selected model takes the list: Whisper, Qwen3-ASR, FunASR, MOSS, Granite Speech), `after-only`, `no-model`  | none                                                                             | Vocabulary  |
+
 ## macOS permissions (`permissions.rs`)
 
 The first-launch screen (`src/app/Autorisations.tsx`) on macOS, shown at any

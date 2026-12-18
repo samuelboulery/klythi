@@ -1659,10 +1659,10 @@ fn vocabulary_for_model(supports_vocabulary: bool, custom_words: &[String]) -> V
 }
 
 /// klythi: the custom words written back into a transcript the model never
-/// heard them for, by their French sound (`klythi_core::vocabulary`).
-fn correct_vocabulary(text: &str, custom_words: &[String]) -> String {
-    let terms: Vec<Term> = custom_words.iter().map(Term::new).collect();
-    let corrected = vocabulary::correct(text, &terms);
+/// heard them for, by their French sound and their declared pronunciations
+/// (`klythi_core::vocabulary`).
+fn correct_vocabulary(text: &str, terms: &[Term]) -> String {
+    let corrected = vocabulary::correct(text, terms);
     if !corrected.hits.is_empty() {
         debug!("Vocabulary corrected {} term(s)", corrected.hits.len());
     }
@@ -1800,7 +1800,7 @@ fn recognized_text(
         };
 
         let corrected = if !settings.custom_words.is_empty() {
-            correct_vocabulary(&raw, &settings.custom_words)
+            correct_vocabulary(&raw, &crate::api::vocabulary::correction_terms(settings))
         } else {
             raw
         };

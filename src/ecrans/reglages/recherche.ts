@@ -42,9 +42,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
   texte: [
     "texte.collage.apres",
     "texte.vocabulaire.titre",
-    "texte.vocabulaire.importer",
-    "texte.remplacements.titre",
-    "texte.remplacements.ponctuation",
+    "texte.vocabulaire.deplace",
   ],
   fichiers: [
     "fichiers.transcription.langue",

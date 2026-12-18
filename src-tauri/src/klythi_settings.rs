@@ -14,6 +14,7 @@ use crate::api::export::{ExportFormat, ExportOptions};
 use crate::api::modes::{default_modes, Mode};
 use crate::api::recording::PastilleDock;
 use crate::api::text_model::{TextModelSource, DEFAULT_LOCAL_MODEL, OLLAMA_DEFAULT_URL};
+use crate::api::vocabulary::VocabularyTerm;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 #[serde(default)]
@@ -30,6 +31,10 @@ pub struct KlythiSettings {
     /// The color theme of every window (`src/styles/tokens.css`).
     pub theme: ColorTheme,
     pub updates: UpdateSettings,
+    /// How the terms of the vocabulary may be heard, and their kind, for the
+    /// terms that have any (`api::vocabulary`). Written by `set_vocabulary`
+    /// only; `set_klythi_settings` keeps what is stored.
+    pub vocabulary: Vec<VocabularyTerm>,
 }
 
 /// A color theme: only the color tokens change, never the interface.
@@ -64,6 +69,7 @@ impl Default for KlythiSettings {
             files: FileSettings::default(),
             theme: ColorTheme::default(),
             updates: UpdateSettings::default(),
+            vocabulary: Vec::new(),
         }
     }
 }

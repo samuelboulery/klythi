@@ -482,6 +482,20 @@ pub fn rank_of(model_id: &str) -> u32 {
     RANK_BY_ID.get(model_id).copied().unwrap_or(u32::MAX)
 }
 
+/// klythi: the catalog family of a model id ("whisper", "parakeet"), its
+/// default file or another quant of the same repository. `None` for a model
+/// the catalog doesn't list.
+pub fn family_of(model_id: &str) -> Option<&'static str> {
+    CATALOG
+        .iter()
+        .find(|d| {
+            d.id == model_id
+                || matches!(&d.source, ModelSource::HuggingFace { repo_id, .. }
+                    if model_id.strip_prefix(repo_id.as_str()).is_some_and(|rest| rest.starts_with('/')))
+        })
+        .and_then(|d| d.caps.architecture.as_deref())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -490,6 +504,23 @@ mod tests {
     #[test]
     fn catalog_parses_and_offers_models() {
         assert!(!CATALOG.is_empty(), "bundled catalog should offer models");
+    }
+
+    #[test]
+    fn a_model_and_its_other_quants_share_a_family() {
+        let whisper = CATALOG
+            .iter()
+            .find(|d| d.caps.architecture.as_deref() == Some("whisper"))
+            .expect("the catalog offers a Whisper model");
+        assert_eq!(family_of(&whisper.id), Some("whisper"));
+        if let ModelSource::HuggingFace { repo_id, .. } = &whisper.source {
+            assert_eq!(
+                family_of(&format!("{repo_id}/other-quant.gguf")),
+                Some("whisper")
+            );
+            assert_eq!(family_of(&format!("{repo_id}-x/file.gguf")), None);
+        }
+        assert_eq!(family_of("apple-speech"), None);
     }
 
     #[test]

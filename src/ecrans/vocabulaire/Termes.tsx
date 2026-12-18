@@ -1,0 +1,227 @@
+import { useRef, useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Download } from "lucide-react";
+import type { VocabularyTerm } from "@/bindings";
+import {
+  MAX_VOCABULAIRE,
+  termesVocabulaire,
+} from "@/ecrans/reglages/dictionnaire";
+import { Bouton, Carte, ChampRecherche, EtatVide, Icone, cx } from "@/ui";
+import { Essai } from "./Essai";
+import { FicheTerme } from "./FicheTerme";
+import { avec, dejaLa, filtrer } from "./logique";
+import { Resultat, type Bilan } from "./Resultat";
+
+interface Props {
+  termes: VocabularyTerm[];
+  enregistrer: (liste: VocabularyTerm[]) => Promise<string | null>;
+  /** The new-term form is open (the header's button opens it). */
+  ajout: boolean;
+  setAjout: (ouvert: boolean) => void;
+}
+
+/** The terms, searchable, each one opening its form; the trial on the side. */
+export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
+  const { t } = useTranslation("vocabulaire");
+  const [recherche, setRecherche] = useState("");
+  const [ouvert, setOuvert] = useState<number | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [bilan, setBilan] = useState<Bilan | null>(null);
+  const fichier = useRef<HTMLInputElement>(null);
+  const visibles = filtrer(termes, recherche);
+
+  const fermer = () => {
+    setOuvert(null);
+    setAjout(false);
+    setErreur(null);
+  };
+
+  const ecrire = async (liste: VocabularyTerm[]) => {
+    if (liste.length > MAX_VOCABULAIRE) {
+      setErreur(t("termes.trop", { n: liste.length, max: MAX_VOCABULAIRE }));
+      return false;
+    }
+    const refus = await enregistrer(liste);
+    if (refus) {
+      setErreur(t("termes.echec", { detail: refus }));
+      return false;
+    }
+    return true;
+  };
+
+  const valider = async (terme: VocabularyTerm, index: number | null) => {
+    if (dejaLa(termes, terme.form, index ?? undefined)) {
+      setErreur(t("fiche.doublon", { forme: terme.form }));
+      return;
+    }
+    if (await ecrire(avec(termes, terme, index))) fermer();
+  };
+
+  const retirer = async (index: number) => {
+    if (await ecrire(termes.filter((_, i) => i !== index))) fermer();
+  };
+
+  const importer = async (e: ChangeEvent<HTMLInputElement>) => {
+    const choisi = e.target.files?.[0];
+    e.target.value = "";
+    if (!choisi) return;
+    try {
+      const lus = termesVocabulaire(await choisi.text());
+      if (!lus.length) {
+        setBilan({
+          message: t("termes.aucunTerme", { nom: choisi.name }),
+          erreur: true,
+        });
+        return;
+      }
+      const nouveaux = lus.filter((f) => !dejaLa(termes, f));
+      const liste = [
+        ...termes,
+        ...nouveaux.map((form) => ({
+          form,
+          aliases: [],
+          kind: "other" as const,
+        })),
+      ];
+      if (liste.length > MAX_VOCABULAIRE) {
+        setBilan({
+          message: t("termes.trop", { n: liste.length, max: MAX_VOCABULAIRE }),
+          erreur: true,
+        });
+        return;
+      }
+      const refus = await enregistrer(liste);
+      setBilan(
+        refus
+          ? { message: t("termes.echec", { detail: refus }), erreur: true }
+          : {
+              message: t("termes.importe", {
+                count: nouveaux.length,
+                ecartes: lus.length - nouveaux.length,
+              }),
+              erreur: false,
+            },
+      );
+    } catch (err) {
+      console.error("vocabulary import failed:", err);
+      setBilan({
+        message: t("termes.illisible", { nom: choisi.name }),
+        erreur: true,
+      });
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-start gap-page">
+      <div className="flex min-w-[360px] flex-[1_1_420px] flex-col gap-moyen">
+        {ajout && (
+          <Carte>
+            <FicheTerme
+              terme={null}
+              erreur={erreur}
+              onValider={(terme) => void valider(terme, null)}
+              onAnnuler={fermer}
+            />
+          </Carte>
+        )}
+        <div className="flex flex-wrap items-center gap-petit">
+          <ChampRecherche
+            valeur={recherche}
+            onChange={setRecherche}
+            invite={t("termes.chercher")}
+          />
+          <span className="flex-1" />
+          <Bouton
+            icone={<Download size={14} aria-hidden="true" />}
+            onClick={() => fichier.current?.click()}
+          >
+            {t("termes.importer")}
+          </Bouton>
+          <input
+            ref={fichier}
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            hidden
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(e) => void importer(e)}
+          />
+        </div>
+        <Resultat bilan={bilan} />
+        {termes.length === 0 && !ajout ? (
+          <Carte>
+            <EtatVide
+              titre={t("termes.vide.titre")}
+              texte={t("termes.vide.texte")}
+              icone={<Icone symbole="character.book.closed" cote={28} />}
+            />
+          </Carte>
+        ) : visibles.length === 0 && recherche ? (
+          <p className="text-second text-encre-second">
+            {t("termes.aucunResultat", { q: recherche })}
+          </p>
+        ) : (
+          <ul className="surface-taillee overflow-hidden rounded-carte">
+            {visibles.map((terme) => {
+              const index = termes.indexOf(terme);
+              const estOuvert = ouvert === index;
+              const alias = (terme.aliases ?? [])
+                .map((a) => `« ${a} »`)
+                .join(", ");
+              return (
+                <li
+                  key={terme.form}
+                  className={cx(
+                    "border-t border-arete-filet first:border-t-0",
+                    estOuvert && "bg-surface-repos",
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={estOuvert}
+                    aria-label={t("termes.ouvrir", { forme: terme.form })}
+                    onClick={() => {
+                      setErreur(null);
+                      setAjout(false);
+                      setOuvert(estOuvert ? null : index);
+                    }}
+                    className="focus-contour mouvement-doux flex w-full cursor-pointer items-center gap-moyen px-large py-moyen text-left transition-colors hover:bg-surface-survol"
+                  >
+                    <span className="w-[140px] shrink-0 truncate text-corps font-medium text-encre-titre">
+                      {terme.form}
+                    </span>
+                    <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-mention text-encre-corps">
+                      {t(`types.${terme.kind ?? "other"}`)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-second text-encre-second">
+                      {alias && t("termes.seDit", { alias })}
+                    </span>
+                    <Icone
+                      symbole={estOuvert ? "chevron.down" : "chevron.right"}
+                      cote={13}
+                      className="shrink-0 text-encre-faible"
+                    />
+                  </button>
+                  {estOuvert && (
+                    <div className="px-large pb-moyen">
+                      <FicheTerme
+                        terme={terme}
+                        erreur={erreur}
+                        onValider={(t2) => void valider(t2, index)}
+                        onAnnuler={fermer}
+                        onRetirer={() => void retirer(index)}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <aside className="flex w-[280px] shrink-0 flex-col gap-moyen">
+        <Essai termes={termes} />
+      </aside>
+    </div>
+  );
+};

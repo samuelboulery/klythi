@@ -18,6 +18,10 @@
       "titre": "Meetings",
       "sousTitre": "Every recording made with the microphone, its summary, its notes and its guests."
     },
+    "vocabulaire": {
+      "titre": "Vocabulary",
+      "sousTitre": "The words Klythi must write your way: names, acronyms, jargon."
+    },
     "reglages": {
       "titre": "Settings",
       "sousTitre": "Everything is saved as you type. Nothing leaves this computer."

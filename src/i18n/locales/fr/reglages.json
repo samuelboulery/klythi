@@ -171,44 +171,9 @@
       "note": "À allonger seulement si une app colle l'ancien contenu du presse-papiers."
     },
     "vocabulaire": {
-      "titre": "Vocabulaire",
-      "libelle": "Vocabulaire, un terme par ligne ou séparés par des virgules",
-      "exemple": "SNCF, Kubernetes, Mme Lefèvre",
-      "importer": "Importer un CSV…",
-      "note": "Un terme par ligne, ou séparés par des virgules : noms propres, sigles, jargon. {{n}} sur {{max}}.",
-      "trop": "{{n}} termes après ajout, {{max}} au plus : rien n'est ajouté.",
-      "aucunTerme": "Aucun terme dans {{nom}}.",
-      "illisible": "Fichier illisible ({{nom}}).",
-      "importe_one": "{{count}} terme ajouté, {{ecartes}} déjà présent(s) écarté(s).",
-      "importe_other": "{{count}} termes ajoutés, {{ecartes}} déjà présent(s) écarté(s)."
-    },
-    "remplacements": {
-      "titre": "Remplacements",
-      "aucun": "Aucun remplacement.",
-      "dicte": "Mot dicté",
-      "remplace": "Remplacé par",
-      "dicteRegle": "Mot dicté, règle {{n}}",
-      "remplaceRegle": "Remplacé par, règle {{n}}",
-      "supprimer": "Supprimer la règle {{n}}",
-      "ajouter": "Ajouter",
-      "ponctuation": "Ponctuation dictée",
-      "ponctuationAide": "Ajoute « virgule », « à la ligne », « point d'interrogation »… en français",
-      "importer": "Importer…",
-      "exporter": "Exporter…",
-      "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus.",
-      "trop": "{{n}} règles après ajout, {{max}} au plus : rien n'est ajouté.",
-      "ajoutees_one": "{{count}} règle ajoutée, {{ecartees}} déjà présente(s) écartée(s).",
-      "ajoutees_other": "{{count}} règles ajoutées, {{ecartees}} déjà présente(s) écartée(s).",
-      "importees_one": "{{count}} règle ajoutée, {{ignorees}} ignorée(s).",
-      "importees_other": "{{count}} règles ajoutées, {{ignorees}} ignorée(s).",
-      "exportees_one": "{{count}} règle exportée.",
-      "exportees_other": "{{count}} règles exportées.",
-      "import": {
-        "echec": "Import de {{nom}} impossible : {{detail}}"
-      },
-      "export": {
-        "echec": "Export impossible : {{detail}}"
-      }
+      "titre": "Vocabulaire et remplacements",
+      "deplace": "Les termes et les remplacements ont leur rubrique.",
+      "ouvrir": "Ouvrir Vocabulaire"
     }
   },
   "fichiers": {

@@ -124,6 +124,7 @@ export const klythiSettings: KlythiSettings = {
     (new URLSearchParams(location.search).get("theme") as ColorTheme | null) ??
     "obsidienne",
   updates: { auto_check: true },
+  vocabulary: [],
 };
 
 export const summaryTemplates: SummaryTemplate[] = [

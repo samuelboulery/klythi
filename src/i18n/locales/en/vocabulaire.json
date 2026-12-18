@@ -1,0 +1,102 @@
+{
+  "ajouter": "Add a term",
+  "onglets": {
+    "nom": "Vocabulary",
+    "termes": "Terms · {{n}}",
+    "remplacements": "Replacements · {{n}}"
+  },
+  "moteur": {
+    "macos": "macOS speech recognition",
+    "pendant": {
+      "titre": "{{modele}} hears your terms while it listens",
+      "detail": "The start of the list is given to it, in order. Klythi fixes what it still gets wrong right after the dictation."
+    },
+    "apres": {
+      "titre": "{{modele}}: corrected right after the dictation",
+      "detail": "This model never gets the list. Klythi matches its text to your terms by sound, in French, and by the pronunciations you give."
+    },
+    "aucun": {
+      "titre": "No transcription model chosen",
+      "detail": "The vocabulary applies as soon as a model is chosen in Models."
+    },
+    "compte_one": "{{count}} term of {{max}}",
+    "compte_other": "{{count}} terms of {{max}}"
+  },
+  "types": {
+    "other": "Other",
+    "proper-name": "Name",
+    "acronym": "Acronym",
+    "place": "Place",
+    "jargon": "Jargon"
+  },
+  "termes": {
+    "chercher": "Search terms",
+    "importer": "Import a list…",
+    "seDit": "heard as {{alias}}",
+    "vide": {
+      "titre": "No terms",
+      "texte": "Add the names, acronyms and trade words the engine gets wrong. Klythi fixes them after every dictation."
+    },
+    "aucunResultat": "No term matches “{{q}}”.",
+    "ouvrir": "Edit {{forme}}",
+    "trop": "{{n}} terms, {{max}} at most: nothing is saved.",
+    "importe_one": "{{count}} term added, {{ecartes}} already there skipped.",
+    "importe_other": "{{count}} terms added, {{ecartes}} already there skipped.",
+    "aucunTerme": "No terms in {{nom}}.",
+    "illisible": "Unreadable file ({{nom}}).",
+    "echec": "Could not save: {{detail}}"
+  },
+  "fiche": {
+    "nouveau": "New term",
+    "forme": "Written",
+    "formeExemple": "Villeurbanne",
+    "alias": "Also heard as (optional)",
+    "aliasExemple": "ville urbaine, ville hurbane",
+    "aliasAide": "What the engine writes instead, separated by commas. Fixed as is.",
+    "type": "Kind",
+    "annuler": "Cancel",
+    "ajouter": "Add",
+    "enregistrer": "Save",
+    "retirer": "Remove",
+    "doublon": "{{forme}} is already in the list."
+  },
+  "essai": {
+    "titre": "Try a sentence",
+    "entendu": "As the engine heard it",
+    "exemple": "j'ai fait l'audit R G A A de clitie avec madame lefebvre",
+    "ecrit": "What Klythi writes",
+    "aucun": "No term found.",
+    "corriges_one": "{{count}} term fixed: {{termes}}.",
+    "corriges_other": "{{count}} terms fixed: {{termes}}.",
+    "note": "What Klythi does after a model that didn't get the list."
+  },
+  "remplacements": {
+    "titre": "Replacements",
+    "aucun": "No replacement.",
+    "dicte": "Dictated word",
+    "remplace": "Replaced by",
+    "dicteRegle": "Dictated word, rule {{n}}",
+    "remplaceRegle": "Replaced by, rule {{n}}",
+    "supprimer": "Delete rule {{n}}",
+    "ajouter": "Add",
+    "ponctuation": "Dictated punctuation",
+    "ponctuationAide": "Adds \"virgule\", \"à la ligne\", \"point d'interrogation\"… in French",
+    "importer": "Import…",
+    "exporter": "Export…",
+    "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most.",
+    "trop": "{{n}} rules after adding, {{max}} at most: nothing is added.",
+    "ajoutees_one": "{{count}} rule added, {{ecartees}} already present skipped.",
+    "ajoutees_other": "{{count}} rules added, {{ecartees}} already present skipped.",
+    "importees_one": "{{count}} rule added, {{ignorees}} skipped.",
+    "importees_other": "{{count}} rules added, {{ignorees}} skipped.",
+    "exportees_one": "{{count}} rule exported.",
+    "exportees_other": "{{count}} rules exported.",
+    "import": {
+      "echec": "Import of {{nom}} failed: {{detail}}"
+    },
+    "export": {
+      "echec": "Export failed: {{detail}}"
+    },
+    "intro": "A spoken phrase becomes other text: abbreviations, signatures, dictated punctuation. Applied after the vocabulary."
+  }
+}
