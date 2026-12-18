@@ -1100,8 +1100,7 @@ async exportDictations(query: DictationQuery, format: DictationExportFormat, pat
 }
 },
 /**
- * Starts a recording. Replaces `start_meeting_recording(title)`, to retire
- * once the screens use this. `Busy` while one is recording or a stopped one
+ * Starts a recording. `Busy` while one is recording or a stopped one
  * waits to be transcribed (`MeetingStep::Pending`); `PermissionDenied` for
  * the microphone; `Io` when no track can open; `NoTranscriptionModel` when
  * no transcription model is chosen or on disk, before anything is recorded.
