@@ -258,6 +258,39 @@ export const MODIFIERS = [
   "fn",
 ];
 
+/**
+ * A binding of one plain key ("tab", "a"): as a global shortcut it would
+ * swallow that key in every app. A function key alone is fine.
+ */
+export const isBareKey = (binding: string): boolean => {
+  const keys = binding.toLowerCase().split("+").filter(Boolean);
+  return (
+    keys.length > 0 &&
+    !keys.some((k) => MODIFIERS.includes(k)) &&
+    !keys.every((k) => /^f\d{1,2}$/.test(k))
+  );
+};
+
+/** Marks the button of a shortcut being recorded: a click on it is its own. */
+export const CAPTURE_ATTRIBUTE = "data-capture-raccourci";
+
+/**
+ * Ends a shortcut capture when the user leaves it: the window loses focus,
+ * or a click lands outside the recording button. Returns the cleanup.
+ */
+export const onCaptureLeft = (leave: () => void): (() => void) => {
+  const onPointer = (e: PointerEvent) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target?.closest(`[${CAPTURE_ATTRIBUTE}]`)) leave();
+  };
+  window.addEventListener("blur", leave);
+  window.addEventListener("pointerdown", onPointer, true);
+  return () => {
+    window.removeEventListener("blur", leave);
+    window.removeEventListener("pointerdown", onPointer, true);
+  };
+};
+
 /** The keys in a binding, or in one still being captured ("option+space"). */
 export const bindingKeys = (binding: string | null | undefined): string[] =>
   binding ? binding.split("+").filter(Boolean) : [];

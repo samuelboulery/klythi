@@ -10,6 +10,7 @@
     "vide": "No modes. Without a mode, dictation is pasted as recognized.",
     "choisir": "Choose a mode on the left to edit it.",
     "parDefaut": "default",
+    "nonEnregistre": "not saved",
     "ariaMode": "Mode {{nom}}",
     "ariaModeDefaut": "Mode {{nom}}, default",
     "apps_one": "{{count}} app",
@@ -82,6 +83,7 @@
   "raccourci": {
     "definir": "Set",
     "ecoute": "Press the combination…",
+    "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier (Ctrl, Alt, Shift, ⌘) or use a function key.",
     "effacer": "Clear"
   },
   "pied": {

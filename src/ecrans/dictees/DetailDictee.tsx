@@ -18,14 +18,12 @@ export const DetailDictee = ({
   surFermer,
   surSupprimer,
   surRemplace,
-  surErreur,
 }: {
   entree: Dictation;
   surFermer: () => void;
   surSupprimer: () => void;
   /** The text was replaced in the history: the new entry as Rust kept it. */
   surRemplace: (entree: Dictation) => void;
-  surErreur: (message: string) => void;
 }) => {
   const { t, i18n } = useTranslation("dictees");
   const { t: tv } = useTranslation("vocabulaire");
@@ -60,7 +58,7 @@ export const DetailDictee = ({
 
   const copier = async (brut: boolean) => {
     const r = await appeler(commands.copyDictation(entree.id, brut));
-    if (!r.ok) surErreur(r.message);
+    if (!r.ok) setAlerte(r.message);
   };
 
   const copierTexte = async (texte: string) => {
@@ -68,7 +66,7 @@ export const DetailDictee = ({
       await navigator.clipboard.writeText(texte);
     } catch (e) {
       console.error("clipboard write failed:", e);
-      surErreur(e instanceof Error ? e.message : String(e));
+      setAlerte(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -90,7 +88,7 @@ export const DetailDictee = ({
     if (r.ok) {
       setRemplace(true);
       surRemplace(r.data);
-    } else surErreur(r.message);
+    } else setAlerte(r.message);
   };
 
   const date = new Date(entree.timestamp * 1000);

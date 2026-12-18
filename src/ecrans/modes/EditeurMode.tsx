@@ -32,6 +32,7 @@ import {
   TEINTES,
   TRAITEMENTS,
 } from "./logique";
+import { useBrouillons } from "./brouillons";
 
 /**
  * A row with a control on the right that is not a single field: not a
@@ -86,7 +87,9 @@ export const EditeurMode = ({
   surActiver: () => void;
 }) => {
   const { t } = useTranslation("modes");
-  const [brouillon, setBrouillon] = useState(mode);
+  const [brouillon, setBrouillon] = useState(
+    () => useBrouillons.getState().brouillons[mode.id] ?? mode,
+  );
   const [faute, setFaute] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [ouvertes, setOuvertes] = useState<AppRef[]>([]);
@@ -102,6 +105,12 @@ export const EditeurMode = ({
   }, [mode]);
 
   const modifie = !egaux(brouillon, mode);
+  // Unsaved edits outlive this editor (another mode, another section).
+  useEffect(() => {
+    const { garder, oublier } = useBrouillons.getState();
+    if (egaux(brouillon, mode)) oublier(mode.id);
+    else garder(brouillon);
+  }, [brouillon, mode]);
   const modifier = (patch: Partial<Mode>) => {
     setFaute(null);
     setBrouillon((b) => ({ ...b, ...patch }));

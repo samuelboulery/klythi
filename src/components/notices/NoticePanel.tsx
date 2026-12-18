@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import type { NoticeLevel } from "@/bindings";
@@ -90,20 +91,62 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     };
   }, [panelOpen, hide]);
 
-  // Over dialogs. Onboarding has no footer, and its Continue button is where
-  // the card would be, so there it sits below the window's top bar.
+  // Onboarding has no footer, and its Continue button is where the card
+  // would be, so there it sits below the window's top bar.
   const position = footerShown ? "bottom-9" : "top-14";
 
-  return (
+  // A modal dialog makes everything outside it inert and draws over it: the
+  // card goes inside the one on top, and into the top layer above it.
+  const modal = useTopModal();
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = card.current;
+    if (!el || typeof el.showPopover !== "function") return;
+    el.showPopover();
+    return () => {
+      if (el.isConnected && el.matches(":popover-open")) el.hidePopover();
+    };
+  }, [modal]);
+
+  return createPortal(
     <div
+      ref={card}
+      // React 18's types don't know the attribute yet.
+      {...{ popover: "manual" }}
       data-notices
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`fixed ${position} end-4 z-[60] max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background text-xs text-ink-2 shadow-lg motion-safe:animate-rise`}
+      className={`fixed inset-auto ${position} end-4 z-[60] m-0 max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background p-0 text-xs text-ink-2 shadow-lg motion-safe:animate-rise`}
     >
       {children}
-    </div>
+    </div>,
+    modal ?? document.body,
+    modal ? "modal" : "page",
   );
+};
+
+/** The modal `<dialog>` on top, if one is open. It follows dialogs opening
+ * and closing while the card is shown. */
+const useTopModal = (): HTMLDialogElement | null => {
+  const [modal, setModal] = useState<HTMLDialogElement | null>(null);
+  useEffect(() => {
+    const read = () => {
+      const open = [
+        ...document.querySelectorAll<HTMLDialogElement>("dialog[open]"),
+      ].filter((dialog) => dialog.matches(":modal"));
+      setModal(open[open.length - 1] ?? null);
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return modal;
 };
 
 /**

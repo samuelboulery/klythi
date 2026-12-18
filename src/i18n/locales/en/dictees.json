@@ -47,7 +47,12 @@
     "efface_other": "Erased in {{count}} days",
     "restaurer": "Restore",
     "restaurerAide": "Put back in the history",
-    "supprimerDefinitivement": "Delete permanently"
+    "supprimerDefinitivement": "Delete permanently",
+    "confirmer": {
+      "titre": "Delete this dictation for good?",
+      "texte": "Its text and audio are erased from this computer. This cannot be undone.",
+      "annuler": "Cancel"
+    }
   },
   "confirmer": {
     "toutTitre": "Move the whole history to the trash?",

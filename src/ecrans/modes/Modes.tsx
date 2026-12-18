@@ -17,6 +17,7 @@ import {
 } from "@/ui";
 import { appeler, type Resultat } from "./appel";
 import { EditeurMode } from "./EditeurMode";
+import { useBrouillons } from "./brouillons";
 import { IconeMode } from "./IconeMode";
 import { copieDe, deplacer, MAX_MODES, nouveauMode, resume } from "./logique";
 
@@ -34,6 +35,7 @@ interface Etat {
 export const Modes = () => {
   const { t, i18n } = useTranslation("modes");
   const { t: tc } = useTranslation("commun");
+  const brouillons = useBrouillons((s) => s.brouillons);
   const os = useOsType();
   const [etat, setEtat] = useState<Etat | null>(null);
   const [choisi, setChoisi] = useState<string | null>(null);
@@ -217,6 +219,11 @@ export const Modes = () => {
                                 {t("liste.parDefaut")}
                               </span>
                             )}
+                            {m.id in brouillons && (
+                              <span className="shrink-0 text-mention text-encre-faible">
+                                {t("liste.nonEnregistre")}
+                              </span>
+                            )}
                           </span>
                           <span className="truncate text-second text-encre-second">
                             {resume(m, {
@@ -301,7 +308,10 @@ export const Modes = () => {
           action: () => {
             const cible = aSupprimer;
             setASupprimer(null);
-            if (cible) void agir(commands.deleteMode(cible.id));
+            if (cible) {
+              useBrouillons.getState().oublier(cible.id);
+              void agir(commands.deleteMode(cible.id));
+            }
           },
         }}
       />

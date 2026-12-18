@@ -47,7 +47,12 @@
     "efface_other": "Effacée dans {{count}} jours",
     "restaurer": "Restaurer",
     "restaurerAide": "Remettre dans l'historique",
-    "supprimerDefinitivement": "Supprimer définitivement"
+    "supprimerDefinitivement": "Supprimer définitivement",
+    "confirmer": {
+      "titre": "Supprimer cette dictée définitivement\u00a0?",
+      "texte": "Son texte et son audio sont effacés de cet ordinateur. Cette action ne s'annule pas.",
+      "annuler": "Annuler"
+    }
   },
   "confirmer": {
     "toutTitre": "Mettre tout l'historique à la corbeille\u00a0?",

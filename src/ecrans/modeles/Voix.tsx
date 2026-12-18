@@ -16,6 +16,7 @@ import {
   Groupe,
   Interrupteur,
   Rangee,
+  useConfirmation,
 } from "@/ui";
 import { formatOctets } from "./format";
 import { Ligne } from "./Ligne";
@@ -110,9 +111,11 @@ export const Voix = () => {
     );
   }, 0);
   const echoue = Object.values(etats).find((e) => e.state === "failed");
+  const { demander, dialogue } = useConfirmation();
 
   return (
     <div className="flex flex-col gap-large">
+      {dialogue}
       {erreur && <Bandeau message={erreur} />}
       <Groupe titre={t("voix.titre")} note={t("voix.note")}>
         {statut && !statut.tool_found && (
@@ -150,9 +153,16 @@ export const Voix = () => {
             {toutInstalle ? (
               <Bouton
                 onClick={() =>
-                  void appel("delete_aux_models", () =>
-                    commands.deleteAuxModels(),
-                  )
+                  demander({
+                    titre: t("confirmer.titre", { nom: t("voix.modeles") }),
+                    texte: t("confirmer.texte"),
+                    libelle: t("voix.supprimer"),
+                    annuler: t("confirmer.annuler"),
+                    action: () =>
+                      void appel("delete_aux_models", () =>
+                        commands.deleteAuxModels(),
+                      ),
+                  })
                 }
               >
                 {t("voix.supprimer")}
@@ -198,9 +208,16 @@ export const Voix = () => {
             <Bouton
               aria-label={t("voix.oublierNom", { nom: p.name })}
               onClick={() =>
-                void appel("forget_known_person", () =>
-                  commands.forgetKnownPerson(p.name),
-                )
+                demander({
+                  titre: t("voix.oublierTitre", { nom: p.name }),
+                  texte: t("voix.oublierTexte"),
+                  libelle: t("voix.oublier"),
+                  annuler: t("confirmer.annuler"),
+                  action: () =>
+                    void appel("forget_known_person", () =>
+                      commands.forgetKnownPerson(p.name),
+                    ),
+                })
               }
             >
               {t("voix.oublier")}

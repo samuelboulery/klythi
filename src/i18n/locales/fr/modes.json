@@ -10,6 +10,7 @@
     "vide": "Aucun mode. Sans mode, la dictée est collée telle qu'elle est reconnue.",
     "choisir": "Choisissez un mode à gauche pour le modifier.",
     "parDefaut": "par défaut",
+    "nonEnregistre": "non enregistré",
     "ariaMode": "Mode {{nom}}",
     "ariaModeDefaut": "Mode {{nom}}, par défaut",
     "apps_one": "{{count}} app",
@@ -82,6 +83,7 @@
   "raccourci": {
     "definir": "Définir",
     "ecoute": "Appuyez sur la combinaison…",
+    "sansModificateur": "Raccourci refusé\u00a0: une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur (Ctrl, Alt, Maj, ⌘) ou prenez une touche de fonction.",
     "effacer": "Effacer"
   },
   "pied": {

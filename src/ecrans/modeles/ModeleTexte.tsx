@@ -23,6 +23,7 @@ import {
   Rangee,
   Roue,
   Selecteur,
+  useConfirmation,
 } from "@/ui";
 import { adresseLocale, formatOctets } from "./format";
 import { Ligne } from "./Ligne";
@@ -99,6 +100,7 @@ const Local = ({
   onChoisir: (id: string) => void;
 }) => {
   const { t, i18n } = useTranslation("modeles");
+  const { demander, dialogue } = useConfirmation();
   const { erreur, appeler } = useAppel();
   const { etats, demarre, oublie } = useTelechargements("text", recharger);
   const [serveur, setServeur] = useState<TextServerState | null>(null);
@@ -136,6 +138,7 @@ const Local = ({
 
   return (
     <>
+      {dialogue}
       <Rangee libelle={t("texte.local.modele")}>
         <Selecteur
           largeur={280}
@@ -197,12 +200,20 @@ const Local = ({
             </Bouton>
           ) : modele.installed ? (
             <Bouton
-              onClick={async () => {
-                await appeler("delete_text_model", () =>
-                  commands.deleteTextModel(modele.id),
-                );
-                recharger();
-              }}
+              onClick={() =>
+                demander({
+                  titre: t("confirmer.titre", { nom: modele.label }),
+                  texte: t("confirmer.texte"),
+                  libelle: t("texte.local.supprimer"),
+                  annuler: t("confirmer.annuler"),
+                  action: async () => {
+                    await appeler("delete_text_model", () =>
+                      commands.deleteTextModel(modele.id),
+                    );
+                    recharger();
+                  },
+                })
+              }
             >
               {t("texte.local.supprimer")}
             </Bouton>
