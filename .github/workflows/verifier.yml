@@ -100,8 +100,8 @@ jobs:
     needs: changements
     runs-on: ubuntu-26.04
     steps:
-      # Site ou notes de version seuls : on vérifie juste que les pages
-      # générées suivent les notes (sans dépendances à installer).
+      # Site ou notes de version seuls : les pages générées suivent les
+      # notes, et le site passe son lint et les tests de son worker.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -110,9 +110,14 @@ jobs:
         if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
         with:
           node-version: 24
+          cache: pnpm
       - run: pnpm check:notes
         if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
       - run: pnpm check:packs
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
+      - run: pnpm install --frozen-lockfile
+        if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
+      - run: pnpm lint:site && pnpm test:site
         if: needs.changements.outputs.code != 'true' && needs.changements.outputs.notes == 'true'
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

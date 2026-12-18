@@ -69,6 +69,8 @@ Read before writing:
 # Interface (no Tauri, simulated backend, headless)
 pnpm exec tsc --noEmit && pnpm lint && pnpm check:da && pnpm check:translations && pnpm check:fixtures
 pnpm test:unit && pnpm test:ui
+# klythi.app alone (also in lint and test:unit)
+pnpm lint:site && pnpm test:site
 
 # Core, and the voices helper
 cd crates/klythi-core && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test
