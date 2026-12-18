@@ -60,7 +60,8 @@ section, and stays on the computer.
 | Text (modes, summaries, questions) | Gemma 4 E2B and E4B, Qwen3 1.7B, through a bundled `llama-server`; or Ollama |
 | Meeting voices                     | pyannote 3.0 (segmentation), CAM++ (voiceprints), 36 MB                      |
 
-Expect several hundred MB depending on your choices.
+Expect 30 MB to 1.7 GB for the dictation model, plus 1.3 to 4.6 GB for the
+text model used by modes and summaries (2.8 GB by default).
 
 ## Privacy
 
@@ -83,8 +84,6 @@ participants before you record a meeting. Details in
 - **macOS 10.15 or later**, Apple Silicon. Recording other apps' audio needs
   macOS 14.6. Grant microphone, accessibility (to paste the text) and system
   audio recording.
-
-The macOS version has not been tried on a real Mac yet: feedback is welcome.
 
 ## Building from source
 

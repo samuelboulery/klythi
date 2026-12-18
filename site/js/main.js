@@ -112,7 +112,9 @@ function initialiserApparitions() {
         }
       }
     },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.15 },
+    // Seuil à 0 : un bloc plus haut que l'écran (zoom à 400 %) doit apparaître
+    // dès qu'il entre, sinon il reste invisible.
+    { rootMargin: "0px 0px -12% 0px", threshold: 0 },
   );
   elements.forEach((element) => observateur.observe(element));
 }
@@ -203,7 +205,7 @@ function initialiserCopie() {
    et renvoie { destroy() }. Monté quand le conteneur approche ; démonté
    puis remonté quand prefers-reduced-motion change. */
 const demosMontees = new Map(); // root -> { module, instance }
-const demosEnCours = new WeakSet();
+const demosEnCours = new WeakMap(); // root -> promesse du montage
 
 function signalerEchec(root, nom, erreur) {
   console.warn(`Démo « ${nom} » indisponible : le contenu de repli reste affiché.`, erreur);
@@ -226,19 +228,17 @@ function lancer(root, module) {
   }
 }
 
-async function monter(root) {
-  if (demosMontees.has(root) || demosEnCours.has(root)) return;
+function monter(root) {
+  if (demosMontees.has(root)) return Promise.resolve();
+  if (demosEnCours.has(root)) return demosEnCours.get(root);
   const nom = root.dataset.demo;
-  if (!/^[a-z0-9-]+$/.test(nom || "")) return;
-  demosEnCours.add(root);
-  try {
-    const module = await import(`./demos/${nom}.js`);
-    lancer(root, module);
-  } catch (erreur) {
-    signalerEchec(root, nom, erreur);
-  } finally {
-    demosEnCours.delete(root);
-  }
+  if (!/^[a-z0-9-]+$/.test(nom || "")) return Promise.resolve();
+  const promesse = import(`./demos/${nom}.js`)
+    .then((module) => lancer(root, module))
+    .catch((erreur) => signalerEchec(root, nom, erreur))
+    .finally(() => demosEnCours.delete(root));
+  demosEnCours.set(root, promesse);
+  return promesse;
 }
 
 function remonterTout() {
@@ -284,6 +284,74 @@ function initialiserDemos() {
   mqReduit.addEventListener("change", remonterTout);
 }
 
+/* ------------------------------------------------------ Liens internes
+   Une démo se monte quand on l'approche, et elle est plus haute que sa
+   place réservée. Pendant le défilement vers une ancre, celles qu'on
+   traverse grandissent et la cible s'éloigne. On monte donc d'abord les
+   démos placées avant la cible, puis on y va. */
+const attenteMax = 1500;
+
+function demosAvant(cible) {
+  return [...document.querySelectorAll(".demo[data-demo]")].filter(
+    (root) =>
+      !demosMontees.has(root) &&
+      root.compareDocumentPosition(cible) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      !root.contains(cible),
+  );
+}
+
+async function monterAvant(cible) {
+  const demos = demosAvant(cible);
+  if (!demos.length) return false;
+  await Promise.race([
+    Promise.all(demos.map((root) => monter(root))),
+    new Promise((fini) => window.setTimeout(fini, attenteMax)),
+  ]);
+  // Deux images : la mise en page des démos montées est faite.
+  await new Promise((fini) => window.requestAnimationFrame(() => window.requestAnimationFrame(fini)));
+  return true;
+}
+
+function cibleDe(hash) {
+  const id = decodeURIComponent((hash || "").slice(1));
+  return id ? document.getElementById(id) : null;
+}
+
+function initialiserLiensInternes() {
+  document.addEventListener("click", (evenement) => {
+    if (evenement.defaultPrevented || evenement.button !== 0) return;
+    if (evenement.metaKey || evenement.ctrlKey || evenement.shiftKey || evenement.altKey) return;
+    const lien = evenement.target instanceof Element ? evenement.target.closest("a[href^='#']") : null;
+    const cible = lien ? cibleDe(lien.hash) : null;
+    if (!cible || !demosAvant(cible).length) return;
+    evenement.preventDefault();
+    monterAvant(cible).then(() => {
+      if (location.hash === lien.hash) {
+        cible.scrollIntoView({ behavior: mqReduit.matches ? "auto" : "smooth" });
+      } else {
+        location.hash = lien.hash;
+      }
+    });
+  });
+
+  // Arrivée sur klythi.app/#telecharger : le navigateur a sauté à l'ancre
+  // avant que les démos du dessus soient montées. On recale une fois.
+  const navigation = performance.getEntriesByType?.("navigation")[0];
+  const cible = cibleDe(location.hash);
+  if (cible && (!navigation || navigation.type === "navigate")) {
+    let touche = false;
+    const arreter = () => {
+      touche = true;
+    };
+    for (const type of ["wheel", "touchstart", "keydown"]) {
+      window.addEventListener(type, arreter, { once: true, passive: true });
+    }
+    monterAvant(cible).then((monte) => {
+      if (monte && !touche) cible.scrollIntoView({ behavior: "auto" });
+    });
+  }
+}
+
 /* Demande d'accès à la bêta Windows : envoi sans recharger la page. Sans
    JS, le formulaire part quand même et le serveur renvoie vers un message. */
 function initialiserBeta() {
@@ -294,9 +362,17 @@ function initialiserBeta() {
   const etat = form.querySelector("#beta-etat");
   const bouton = form.querySelector("button[type=submit]");
   const valide = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  // Une fois affiché, le message d'erreur garde sa place jusqu'à l'envoi :
+  // s'il disparaissait au blur, le bouton remonterait sous le curseur et le
+  // clic sur « Demander l'accès » tomberait à côté.
   const marquer = (ok) => {
     email.setAttribute("aria-invalid", ok ? "false" : "true");
-    erreur.hidden = ok;
+    if (!ok) {
+      erreur.hidden = false;
+      erreur.classList.remove("est-efface");
+    } else if (!erreur.hidden) {
+      erreur.classList.add("est-efface");
+    }
   };
   email.addEventListener("blur", () => {
     if (email.value.trim()) marquer(valide(email.value.trim()));
@@ -320,6 +396,7 @@ function initialiserBeta() {
       });
       if (!rep.ok) throw new Error(String(rep.status));
       form.classList.add("est-envoye");
+      erreur.hidden = true;
       etat.textContent = form.querySelector("#beta-merci").textContent;
       etat.setAttribute("tabindex", "-1");
       etat.focus();
@@ -338,4 +415,5 @@ initialiserSectionCourante();
 initialiserSchema();
 initialiserCopie();
 initialiserDemos();
+initialiserLiensInternes();
 initialiserBeta();

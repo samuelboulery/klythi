@@ -49,7 +49,12 @@
         <li>les <strong>empreintes vocales</strong> des personnes que vous nommez dans une réunion, pour les reconnaître à la suivante. C'est une donnée biométrique : elle ne quitte pas votre ordinateur, et « Oublier » la supprime (rubrique Modèles) ;</li>
         <li>vos réglages et un journal technique, qui ne contient ni texte dicté ni titre de réunion.</li>
         </ul>
-        <p>Vous supprimez une dictée, une réunion ou une personne depuis l'app. Désinstaller Klythi efface tout le dossier.</p>
+        <p>Vous supprimez une dictée, une réunion ou une personne depuis l'app. À la désinstallation :</p>
+        <ul>
+        <li>installée depuis le Microsoft Store, Klythi part avec son dossier de données ;</li>
+        <li>installée avec l'installeur direct sur Windows, le désinstalleur propose d'effacer aussi les données. La case n'est pas cochée par défaut ;</li>
+        <li>sur Mac, mettre Klythi à la corbeille laisse le dossier en place : supprimez à la main <code>~/Library/Application Support/app.klythi.desktop</code>.</li>
+        </ul>
         <h2 id="ce-qui-sort-de-votre-ordinateur">Ce qui sort de votre ordinateur</h2>
         <ul>
         <li><strong>Le téléchargement des modèles</strong>, depuis <code>huggingface.co</code> et <code>blob.handy.computer</code>, quand vous le demandez. Ces serveurs voient votre adresse IP et le nom du fichier demandé, rien d'autre.</li>
@@ -58,6 +63,9 @@
         <li><strong>La recherche de mises à jour, sur macOS</strong> : au lancement puis toutes les 6 heures, Klythi demande à <code>github.com</code> s'il existe une version plus récente. GitHub voit votre adresse IP et la version demandée, rien d'autre. Réglages, À propos, permet de couper cette recherche automatique.</li>
         </ul>
         <p>Rien d'autre : ni l'audio, ni les transcriptions, ni les empreintes vocales.</p>
+        <h2 id="beta">Demande d'accès à la bêta Windows</h2>
+        <p>Le formulaire de la bêta du Microsoft Store, sur <code>klythi.app</code>, recueille votre adresse e-mail, votre prénom si vous le donnez, la date et l'état de la demande. Ils servent seulement à vous ajouter à la bêta privée : l'adresse est copiée dans Partner Center, l'espace développeur de Microsoft, qui en a besoin pour vous ouvrir la fiche du Store.</p>
+        <p>Ces données sont stockées chez Neon, dans une base hébergée à Francfort (Union européenne). Le site est servi par Cloudflare. Elles sont effacées à la fin de la bêta privée, ou avant sur simple demande à l'adresse ci-dessous.</p>
         <h2 id="enregistrer-dautres-personnes">Enregistrer d'autres personnes</h2>
         <p>Vous êtes responsable des enregistrements que vous faites. Prévenez les participants avant d'enregistrer une réunion et recueillez leur accord quand la loi le demande ; Klythi vous le rappelle au début de chaque enregistrement.</p>
         <h2 id="contenu-écrit-par-une-ia">Contenu écrit par une IA</h2>
@@ -85,7 +93,12 @@
         <li>the <strong>voiceprints</strong> of the people you name in a meeting, to recognize them in the next one. This is biometric data: it never leaves your computer, and "Forget" deletes it (Models section);</li>
         <li>your settings and a technical log, which holds no dictated text and no meeting title.</li>
         </ul>
-        <p>You delete a dictation, a meeting or a person from the app. Uninstalling Klythi erases the whole folder.</p>
+        <p>You delete a dictation, a meeting or a person from the app. When you uninstall:</p>
+        <ul>
+        <li>installed from the Microsoft Store, Klythi goes with its data folder;</li>
+        <li>installed with the direct installer on Windows, the uninstaller offers to erase the data too. The box is not checked by default;</li>
+        <li>on a Mac, moving Klythi to the Trash leaves the folder in place: delete <code>~/Library/Application Support/app.klythi.desktop</code> by hand.</li>
+        </ul>
         <h2 id="what-leaves-your-computer">What leaves your computer</h2>
         <ul>
         <li><strong>Model downloads</strong>, from <code>huggingface.co</code> and <code>blob.handy.computer</code>, when you ask for them. These servers see your IP address and the name of the file, nothing else.</li>
@@ -94,6 +107,9 @@
         <li><strong>Checking for updates, on macOS</strong>: at launch and then every 6 hours, Klythi asks <code>github.com</code> whether a newer version exists. GitHub sees your IP address and the version requested, nothing else. Settings, About, turns this automatic check off.</li>
         </ul>
         <p>Nothing else: no audio, no transcript, no voiceprint.</p>
+        <h2 id="beta-en">Windows beta access requests</h2>
+        <p>The Microsoft Store beta form, on <code>klythi.app</code>, collects your email address, your first name if you give it, and the date and status of the request. They are used only to add you to the private beta: the address is copied into Partner Center, Microsoft's developer site, which needs it to open the Store listing to you.</p>
+        <p>This data is stored by Neon, in a database hosted in Frankfurt (European Union). The site is served by Cloudflare. It is erased when the private beta ends, or sooner if you ask at the address below.</p>
         <h2 id="recording-other-people">Recording other people</h2>
         <p>You are responsible for the recordings you make. Tell the participants before you record a meeting and get their consent where the law requires it; Klythi reminds you at the start of each recording.</p>
         <h2 id="content-written-by-ai">Content written by AI</h2>

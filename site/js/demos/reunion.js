@@ -53,28 +53,30 @@ const ACTIONS = [
   [2, "Préparer le questionnaire des bénévoles", "avant le 18 janvier"],
 ];
 
-// Réponses : {1} et {2} prennent le nom courant des voix ; [[mm:ss]] est un
-// renvoi cliquable vers la transcription.
+// Réponses : {1} et {2} prennent le nom courant des voix. Comme dans l'app,
+// la réponse sur une réunion est un texte seul ; sur toutes les réunions,
+// elle cite ses passages par numéro, listés dessous avec leur réunion et
+// leur moment.
 const QUESTIONS = [
   {
     q: "Qu'a-t-on décidé sur le budget ?",
-    r: "On garde l'hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte ([[01:14]]). L'offre à 85 € a été écartée parce qu'elle demandait une migration ([[00:36]], [[01:02]]).",
+    r: "On garde l'hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L'offre à 85 € a été écartée parce qu'elle demandait une migration.",
   },
   {
     q: "Quand le site sera-t-il en ligne ?",
-    r: "Le lundi 1er février. {2} l'a proposé pour garder deux semaines de tests ([[01:51]]), et vous l'avez accepté avec {1} ([[02:09]], [[02:13]]).",
+    r: "Le lundi 1er février. {2} l'a proposé pour garder deux semaines de tests, et vous l'avez accepté avec {1}.",
   },
   {
     q: "Qu'est-ce qui pourrait retarder la mise en ligne ?",
-    r: "Les photos de l'atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes ([[02:13]]). Vous avez prévu de les demander à Karim le jour même ([[02:38]]).",
+    r: "Les photos de l'atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes. Vous avez prévu de les demander à Karim le jour même.",
   },
 ];
 const QUESTION_TOUTES = {
   q: "Qu'a-t-on décidé sur le budget ?",
-  r: "Le 17 décembre, l'équipe a fixé une enveloppe de 400 € pour la refonte du site (Point hebdo du 17 décembre, 03:05). Le 7 janvier, elle a choisi de garder l'hébergeur actuel à 120 € par an, dans cette enveloppe (Point hebdo : refonte du site de l'association, [[01:14]]).",
+  r: "Le 17 décembre, l'équipe a fixé une enveloppe de 400 € pour la refonte du site [1]. Le 7 janvier, elle a choisi de garder l'hébergeur actuel à 120 € par an, dans cette enveloppe [2].",
   sources: [
-    { reunion: "Point hebdo du 17 décembre", t: "03:05", citation: "On se fixe 400 euros pour toute la refonte, pas plus." },
-    { reunion: "Point hebdo : refonte du site de l'association", t: "01:14", citation: "120 euros, ça tient dans les 400 euros prévus pour la refonte.", lien: true },
+    { n: 1, reunion: "Point hebdo du 17 décembre", t: "03:05" },
+    { n: 2, reunion: "Point hebdo : refonte du site de l'association", t: "01:14" },
   ],
 };
 
@@ -87,7 +89,7 @@ const LIVE = {
   transcription: "Transcription prête, 14 répliques.",
   voix: (ancien, nom) => `${ancien} s'appelle désormais ${nom}, dans toute la réunion.`,
   compteRendu: "Compte rendu prêt : 3 décisions, 4 actions.",
-  reponse: (n) => `Réponse prête, avec ${n} ${n > 1 ? "renvois" : "renvoi"} à la transcription.`,
+  reponse: (n) => (n ? `Réponse prête, avec ${n} ${n > 1 ? "passages cités" : "passage cité"}.` : "Réponse prête."),
   saut: (t) => `Transcription à ${t}.`,
 };
 
@@ -1032,14 +1034,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     reponse.replaceChildren(titreQ, attente);
     rejouer(reponse, "d-reunion-entre");
 
-    // Jetons : mots (avec leurs espaces) et renvois.
-    const jetons = [];
-    for (const morceau of texte.split(/(\[\[\d\d:\d\d\]\])/)) {
-      const m = morceau.match(/^\[\[(\d\d:\d\d)\]\]$/);
-      if (m) jetons.push({ renvoi: m[1] });
-      else if (morceau) for (const mot of morceau.match(/\S+\s*|\s+/g) || []) jetons.push({ mot });
-    }
-    const renvois = jetons.filter((j) => j.renvoi).length;
+    // Jetons : les mots, avec leurs espaces.
+    const jetons = (texte.match(/\S+\s*|\s+/g) || []).map((mot) => ({ mot }));
     const finir = () => {
       curseur.remove();
       reponse.removeAttribute("aria-busy");
@@ -1047,7 +1043,6 @@ export function mount(root, { reducedMotion = false } = {}) {
         const sources = el(
           "div",
           { class: "d-reunion-sources" },
-          el("p", { class: "legende", text: "Sources" }),
           el(
             "ul",
             { role: "list" },
@@ -1055,9 +1050,9 @@ export function mount(root, { reducedMotion = false } = {}) {
               el(
                 "li",
                 { class: "d-reunion-source" },
+                el("span", { class: "d-reunion-source-numero", text: `[${s.n}]` }),
                 el("span", { class: "d-reunion-source-reunion", text: nb(s.reunion) }),
-                s.lien ? boutonTemps(s.t) : el("span", { class: "d-reunion-temps", text: s.t }),
-                el("span", { class: "d-reunion-source-citation", text: nb(`« ${s.citation} »`) }),
+                el("span", { class: "d-reunion-temps", text: s.t }),
               ),
             ),
           ),
@@ -1065,9 +1060,9 @@ export function mount(root, { reducedMotion = false } = {}) {
         reponse.append(sources);
         rejouer(sources, "d-reunion-entre");
       }
-      annoncer(LIVE.reponse(renvois));
+      annoncer(LIVE.reponse(question.sources?.length ?? 0));
     };
-    const poser = (j) => (j.renvoi ? boutonTemps(j.renvoi) : document.createTextNode(j.mot));
+    const poser = (j) => document.createTextNode(j.mot);
 
     if (reduit) {
       attente.remove();
