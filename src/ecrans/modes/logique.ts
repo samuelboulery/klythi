@@ -124,7 +124,7 @@ export const resume = (
   const apps = mode.apps ?? [];
   if (apps.length > 0) parties.push(mots.apps(apps.length));
   if (mode.shortcut) parties.push(mots.raccourci(mode.shortcut));
-  if (parties.length === 0) parties.push(mots.traitement);
+  // Nothing but the mode's own name to say: no subtitle (UI audit RA4).
   return parties.join(", ");
 };
 

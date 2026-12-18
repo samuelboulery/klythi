@@ -31,7 +31,7 @@ const mots = {
 };
 
 // summary: the processing is not repeated when it is the name
-assert.equal(resume(mode(), mots), "Message");
+assert.equal(resume(mode(), mots), "");
 assert.equal(resume(mode({ name: "Pro" }), mots), "Message");
 assert.equal(
   resume(mode({ name: "Pro", apps: ["x", "y"] }), mots),

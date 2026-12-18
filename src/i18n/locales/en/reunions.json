@@ -6,7 +6,7 @@
   "sansTitre": "Untitled meeting",
   "enregistrer": "Record a meeting",
   "recherche": "Title or text",
-  "actions": "Actions",
+  "actions": "More actions",
   "ouvrirDossier": "Open the recordings folder",
   "jours": {
     "aujourdhui": "Today",
@@ -34,8 +34,9 @@
     "sansCompteRendu": "no report"
   },
   "question": {
-    "libelle": "Question to all your meetings",
-    "invite": "Ask all your meetings: what did we decide about the budget?",
+    "libelle": "Ask a question to all your meetings",
+    "invite": "What did we decide about the budget?",
+    "manque": "Type a question first.",
     "demander": "Ask",
     "aide": "By the local model, from the passages that hold the words of the question",
     "enCours": "Answer by the local model…",
@@ -137,12 +138,12 @@
     "faire": "Write the report",
     "refaire": "Redo",
     "copier": "Copy",
-    "actions": "Actions",
+    "actions": "More actions",
     "sansModele": "No text model is ready: the report and the questions need one.",
     "ouvrirModeles": "Open Models",
     "question": {
-      "libelle": "Question about this meeting",
-      "invite": "Ask a question about this meeting",
+      "libelle": "Ask a question about this meeting",
+      "invite": "Who takes care of the next step?",
       "demander": "Ask",
       "enCours": "Answer by the local model…",
       "effacer": "Clear the answer"

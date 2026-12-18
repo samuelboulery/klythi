@@ -28,7 +28,7 @@ test("vocabulaire : ajouter, modifier, retirer un terme", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Vocabulaire");
   await page.getByRole("button", { name: "Ajouter un terme" }).click();
-  await page.getByRole("textbox", { name: "S'écrit" }).fill("Figma");
+  await page.getByRole("textbox", { name: "S’écrit" }).fill("Figma");
   await page
     .getByRole("textbox", { name: "Se dit aussi (facultatif)" })
     .fill("figue ma, fig ma");
@@ -41,7 +41,7 @@ test("vocabulaire : ajouter, modifier, retirer un terme", async ({ page }) => {
 
   // A duplicate is refused in the form, nothing is saved.
   await page.getByRole("button", { name: "Ajouter un terme" }).click();
-  await page.getByRole("textbox", { name: "S'écrit" }).fill("lefevre");
+  await page.getByRole("textbox", { name: "S’écrit" }).fill("lefevre");
   await page.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(page.getByText("lefevre est déjà dans la liste.")).toBeVisible();
   await page.getByRole("button", { name: "Annuler" }).click();
@@ -70,7 +70,7 @@ test("vocabulaire : vide, et un modèle qui entend la liste", async ({
   await page.goto("/?vocabulaire=whisper");
   await allerA(page, "Vocabulaire");
   await expect(
-    page.getByText(/entend vos termes pendant l'écoute/),
+    page.getByText(/entend vos termes pendant l’écoute/),
   ).toBeVisible();
 });
 

@@ -13,7 +13,7 @@ export interface BarreDouceProps {
 export const BarreDouce = ({ valeur, libelle, detail }: BarreDouceProps) => {
   if (valeur === undefined) {
     return (
-      <div className="flex items-center gap-petit text-second text-encre-corps">
+      <div className="flex items-center gap-petit text-corps text-encre-corps">
         <Roue libelle={libelle} />
         <span aria-hidden="true">{libelle}</span>
       </div>
@@ -22,7 +22,7 @@ export const BarreDouce = ({ valeur, libelle, detail }: BarreDouceProps) => {
   const fraction = Math.min(Math.max(valeur, 0), 1);
   return (
     <div className="flex w-full flex-col gap-serre">
-      <span className="text-second text-encre-corps">{libelle}</span>
+      <span className="text-corps text-encre-corps">{libelle}</span>
       <div
         role="progressbar"
         aria-label={libelle}
@@ -37,7 +37,7 @@ export const BarreDouce = ({ valeur, libelle, detail }: BarreDouceProps) => {
         />
       </div>
       {detail && (
-        <span className="text-mention tabular-nums text-encre-second">
+        <span className="text-corps tabular-nums text-encre-second">
           {detail}
         </span>
       )}

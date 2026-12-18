@@ -49,7 +49,7 @@ const reglesDA = async (page: Page) => {
 test("liste groupée par jour", async ({ page }) => {
   await ouvrir(page);
   await expect(
-    page.getByRole("heading", { name: "Aujourd'hui" }),
+    page.getByRole("heading", { name: "Aujourd’hui" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hier" })).toBeVisible();
   await expect(page.getByText("Dernière dictée")).toBeVisible();
@@ -102,17 +102,17 @@ test("détail : mesures, texte brut, retraitement, remplacement", async ({
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-retraitement.png` });
   await detail
-    .getByRole("button", { name: "Remplacer dans l'historique" })
+    .getByRole("button", { name: "Remplacer dans l’historique" })
     .click();
   await expect(
-    detail.getByText("Mode Message, gardé dans l'historique"),
+    detail.getByText("Mode Message, gardé dans l’historique"),
   ).toBeVisible();
 
   // A refusal from Rust is shown as it is worded.
   await detail.getByRole("button", { name: "Retraiter avec…" }).click();
   await page.getByRole("menuitem", { name: "Courriel" }).click();
   await expect(detail.getByRole("alert")).toHaveText(
-    "Aucun modèle de texte n'est prêt.",
+    "Aucun modèle de texte n’est prêt.",
   );
   await page.screenshot({ path: `${DOSSIER}/dictees-retraitement-erreur.png` });
 
@@ -127,14 +127,14 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ligne.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Voir la corbeille (3)" }).click();
   await expect(page.getByText("Effacée dans 27 jours")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille.png` });
   await reglesDA(page);
 
   await page.getByRole("button", { name: "Restaurer" }).first().click();
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Vider la corbeille…" }).click();
   await expect(
     page.getByRole("dialog", { name: "Effacer définitivement la corbeille ?" }),
@@ -147,13 +147,13 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
 
 test("tout mettre à la corbeille : confirmation", async ({ page }) => {
   await ouvrir(page);
-  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.screenshot({ path: `${DOSSIER}/dictees-menu-actions.png` });
   await page
     .getByRole("menuitem", { name: "Tout mettre à la corbeille…" })
     .click();
   const dialogue = page.getByRole("dialog", {
-    name: "Mettre tout l'historique à la corbeille ?",
+    name: "Mettre tout l’historique à la corbeille ?",
   });
   await expect(dialogue).toBeVisible();
   await expect(
@@ -239,7 +239,7 @@ test("premier lancement sans modèle : la bannière mène à Modèles", async ({
 
   await page.goto("/?accueil");
   await expect(
-    page.getByText("Aucun modèle de transcription n'est choisi"),
+    page.getByText("Aucun modèle de transcription n’est choisi"),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-sans-modele.png` });
   await reglesDA(page);
@@ -254,7 +254,7 @@ test("modèle qui ne se charge pas : la bannière le dit et mène à Modèles", 
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await allerA(page, "Dictées");
   await expect(
-    page.getByText("Le modèle de transcription n'a pas pu se charger"),
+    page.getByText("Le modèle de transcription n’a pas pu se charger"),
   ).toBeVisible();
   await page.evaluate(() =>
     window.klythiMock?.emit("engine-state", {
@@ -263,7 +263,7 @@ test("modèle qui ne se charge pas : la bannière le dit et mène à Modèles", 
     }),
   );
   await expect(
-    page.getByText("Le modèle de transcription n'a pas pu se charger"),
+    page.getByText("Le modèle de transcription n’a pas pu se charger"),
   ).toHaveCount(0);
 });
 
@@ -288,7 +288,7 @@ test("détail : un mot sélectionné rejoint le vocabulaire", async ({ page }) =
   });
   await expect(detail.getByText("Sélection : « salle bleue »")).toBeVisible();
   await detail.getByRole("button", { name: "Ajouter au vocabulaire" }).click();
-  await detail.getByRole("textbox", { name: "S'écrit" }).fill("Salle Bleue");
+  await detail.getByRole("textbox", { name: "S’écrit" }).fill("Salle Bleue");
   await expect(
     detail.getByRole("textbox", { name: "Se dit aussi (facultatif)" }),
   ).toHaveValue("salle bleue");

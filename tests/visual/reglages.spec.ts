@@ -153,7 +153,7 @@ test("réglages : la langue de l'interface change tout de suite", async ({
     .click();
   await page.waitForTimeout(700);
   const langue = page.getByRole("combobox", {
-    name: "Langue de l'interface",
+    name: "Langue de l’interface",
   });
   await expect(langue).toHaveValue("fr");
   await page.screenshot({ path: `${DOSSIER}/reglages-langue.png` });

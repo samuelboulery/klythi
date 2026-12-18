@@ -68,11 +68,11 @@ export const LecteurPiste = ({
         }}
         className="focus-contour min-w-0 flex-1 cursor-pointer accent-accent-obsidienne"
       />
-      <span className="w-[88px] shrink-0 text-right text-second tabular-nums text-encre-second">
+      <span className="w-[88px] shrink-0 text-right text-corps tabular-nums text-encre-second">
         {horloge(temps)} / {horloge(duree)}
       </span>
       {erreur && (
-        <span role="alert" className="text-second text-encre-titre">
+        <span role="alert" className="text-corps text-encre-titre">
           {t("audio.erreur")}
         </span>
       )}

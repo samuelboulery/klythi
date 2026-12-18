@@ -498,7 +498,7 @@ test.describe("pastille", () => {
       page.getByText("Pas encore disponible dans cette version."),
     ).toBeVisible();
     await capturer(page, "pastille-erreur", false);
-    await page.getByRole("button", { name: "Fermer l'alerte" }).click();
+    await page.getByRole("button", { name: "Fermer l’alerte" }).click();
     await expect(page.getByText("Visio utilise le micro")).toBeVisible();
   });
 });
@@ -597,7 +597,7 @@ test.describe("panneau", () => {
       ),
     );
     await expect(
-      page.getByRole("button", { name: /Arrêter l'enregistrement/ }),
+      page.getByRole("button", { name: /Arrêter l’enregistrement/ }),
     ).toContainText("12:47");
     await expect(page.getByText("Écoute…")).toBeVisible();
     await page
@@ -633,7 +633,7 @@ test.describe("panneau", () => {
       [{ state: "busy" }, "Transcription en cours…", "busy"],
       [
         { state: "failed", message: "Failed to load the model file" },
-        "Le modèle de transcription n'a pas pu se charger.",
+        "Le modèle de transcription n’a pas pu se charger.",
         "failed",
       ],
       [{ state: "ready" }, "Prêt à dicter en français.", "ready"],

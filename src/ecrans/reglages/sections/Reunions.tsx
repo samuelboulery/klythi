@@ -140,7 +140,7 @@ export const Reunions = () => {
                   });
               }}
             />
-            <span className="text-second text-encre-second">
+            <span className="text-corps text-encre-second">
               {reunion.summary_instructions.trim()
                 ? t("reunions.consigneCompte", {
                     n: reunion.summary_instructions.length,

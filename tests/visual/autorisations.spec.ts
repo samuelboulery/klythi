@@ -56,7 +56,7 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
 
   // Let through, the app keeps saying what is missing, and where to grant it.
   const bandeau = page.getByRole("alert").filter({
-    hasText: "Klythi n'a pas toutes les autorisations de macOS",
+    hasText: "Klythi n’a pas toutes les autorisations de macOS",
   });
   await expect(bandeau).toBeVisible();
   await bandeau.getByRole("button", { name: "Voir les autorisations" }).click();
@@ -89,7 +89,7 @@ test("macOS, tout est accordé : l'app s'ouvre directement", async ({
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await expect(page.getByRole("heading", TITRE)).toHaveCount(0);
   await expect(
-    page.getByText("Klythi n'a pas toutes les autorisations", { exact: false }),
+    page.getByText("Klythi n’a pas toutes les autorisations", { exact: false }),
   ).toHaveCount(0);
 });
 

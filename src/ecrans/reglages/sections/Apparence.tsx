@@ -110,7 +110,7 @@ export const Apparence = () => {
                     </span>
                     <span
                       className={cx(
-                        "text-second",
+                        "text-corps",
                         choisi
                           ? "font-medium text-encre-titre"
                           : "text-encre-corps",

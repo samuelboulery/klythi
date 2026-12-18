@@ -70,7 +70,7 @@ export const ChampNombre = ({
   return (
     <span className="flex items-center gap-petit">
       {refuse && (
-        <span role="alert" className="text-second text-encre-titre">
+        <span role="alert" className="text-corps text-encre-titre">
           {plage(bornes[0], bornes[1], unite)}
         </span>
       )}
@@ -86,7 +86,7 @@ export const ChampNombre = ({
         }}
         className="w-[72px] text-end tabular-nums"
       />
-      {unite && <span className="text-second text-encre-second">{unite}</span>}
+      {unite && <span className="text-corps text-encre-second">{unite}</span>}
     </span>
   );
 };

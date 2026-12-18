@@ -20,12 +20,12 @@
     "transcriptions": "Transcriptions",
     "reunions": "Réunions"
   },
-  "explorateur": "l'Explorateur",
+  "explorateur": "l’Explorateur",
   "fichiers": {
     "choisir": "Transcrire un fichier",
     "choisirAide": "Un fichier audio ou vidéo à transcrire sur cet ordinateur",
-    "pistes": "Plusieurs pistes…",
-    "pistesAide": "Un fichier par personne, transcrits puis fusionnés dans l'ordre du temps, chaque ligne étiquetée",
+    "pistes": "Transcrire plusieurs pistes…",
+    "pistesAide": "Un fichier par personne, transcrits puis fusionnés dans l’ordre du temps, chaque ligne étiquetée",
     "filtre": "Audio et vidéo"
   },
   "filtres": {
@@ -40,9 +40,9 @@
     "etiquettes": "Étiquettes"
   },
   "tri": {
-    "titre": "Ordre de la liste",
-    "modified": "Modifié",
-    "created": "Créé",
+    "titre": "Trier par",
+    "modified": "Modification",
+    "created": "Création",
     "title": "Titre"
   },
   "decompte_one": "{{count}} transcription",
@@ -56,8 +56,8 @@
     "texte": "Choisissez un fichier audio ou vidéo, ou déposez-le ici."
   },
   "file": {
-    "titre_one": "File d'attente\u00a0: {{count}} demande",
-    "titre_other": "File d'attente\u00a0: {{count}} demandes",
+    "titre_one": "File d’attente\u00a0: {{count}} demande",
+    "titre_other": "File d’attente\u00a0: {{count}} demandes",
     "pistes_one": "{{noms}}",
     "pistes_other": "{{count}} pistes\u00a0: {{noms}}",
     "transcription": "Transcription de {{nom}}…",
@@ -70,9 +70,7 @@
   },
   "ligne": {
     "mots_one": "{{count}} mot",
-    "mots_other": "{{count}} mots",
-    "favoris_one": "{{count}} favori",
-    "favoris_other": "{{count}} favoris"
+    "mots_other": "{{count}} mots"
   },
   "menu": {
     "ouvrir": "Ouvrir",
@@ -95,31 +93,31 @@
   },
   "corbeille": {
     "titre": "Mettre «\u00a0{{titre}}\u00a0» à la corbeille\u00a0?",
-    "texte": "La transcription va dans la corbeille de la bibliothèque. Le média transcrit n'est pas touché.",
+    "texte": "La transcription va dans la corbeille de la bibliothèque. Le média transcrit n’est pas touché.",
     "action": "Mettre à la corbeille",
     "afficher_one": "Afficher la corbeille ({{count}} élément)",
     "afficher_other": "Afficher la corbeille ({{count}} éléments)",
     "masquer": "Masquer la corbeille",
     "groupe": "Corbeille",
-    "note": "Rien n'est effacé d'ici\u00a0: les fichiers restent dans le dossier «\u00a0corbeille\u00a0» de la bibliothèque.",
+    "note": "Rien n’est effacé d’ici\u00a0: les fichiers restent dans le dossier «\u00a0corbeille\u00a0» de la bibliothèque.",
     "restaurer": "Restaurer",
     "restaurerNom": "Restaurer «\u00a0{{titre}}\u00a0»"
   },
   "erreurs": {
     "not_found": "Introuvable.",
-    "busy": "Occupé\u00a0: l'élément est en cours de traitement.",
-    "no_transcription_model": "Aucun modèle de transcription n'est prêt.",
+    "busy": "Occupé\u00a0: l’élément est en cours de traitement.",
+    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
     "missing_model": "Un modèle manque.",
     "io": "Lecture ou écriture impossible.",
     "unsupported": "Non pris en charge.",
     "permission_denied": "Accès refusé.",
     "segmentVide": "Un segment ne peut pas être vide\u00a0: supprimez-le plutôt.",
-    "invalid_input": "Impossible\u00a0: le fichier n'est pas lisible, ou il n'y a rien à modifier."
+    "invalid_input": "Impossible\u00a0: le fichier n’est pas lisible, ou il n’y a rien à modifier."
   },
   "ouverture": {
     "echec": "Transcription impossible à ouvrir"
   },
-  "occupe": "Ce projet est en cours de traitement\u00a0: il reste en lecture seule jusqu'à la fin.",
+  "occupe": "Ce projet est en cours de traitement\u00a0: il reste en lecture seule jusqu’à la fin.",
   "details": {
     "transcritEn": "transcrit en {{duree}}"
   },
@@ -198,14 +196,14 @@
   },
   "depot": {
     "titre": "Déposez pour transcrire",
-    "texte": "Le fichier rejoint la file d'attente des transcriptions.",
+    "texte": "Le fichier rejoint la file d’attente des transcriptions.",
     "plusieurs_one": "{{count}} fichier déposé",
     "plusieurs_other": "{{count}} fichiers déposés",
     "question": "Comment les transcrire\u00a0?",
     "projets": "Un projet par fichier",
     "projetsAide": "Chaque fichier a sa transcription.",
-    "pistes": "Les pistes d'un même projet",
-    "pistesAide": "Un fichier par personne, fusionnés dans l'ordre du temps, chaque ligne étiquetée.",
+    "pistes": "Les pistes d’un même projet",
+    "pistesAide": "Un fichier par personne, fusionnés dans l’ordre du temps, chaque ligne étiquetée.",
     "transcrire": "Transcrire"
   },
   "rechercheInvite": "Titre, étiquette ou texte"

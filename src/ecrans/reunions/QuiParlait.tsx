@@ -122,7 +122,7 @@ export const QuiParlait = ({
                 <span className="flex-1 text-corps text-encre-corps">
                   {v.label}
                 </span>
-                <span className="text-second tabular-nums text-encre-second">
+                <span className="text-corps tabular-nums text-encre-second">
                   {t("voix.parole", { duree: duree(v.speaking_ms / 1000) })}
                 </span>
                 <Bouton

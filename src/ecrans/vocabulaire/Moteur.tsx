@@ -37,18 +37,18 @@ export const Moteur = ({ nombre }: { nombre: number }) => {
   return (
     <Carte className="flex items-center gap-moyen">
       <Icone
-        symbole={cle === "pendant" ? "mic" : "text.append"}
+        symbole={cle === "pendant" ? "mic" : "cpu"}
         className="shrink-0 text-encre-second"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-fin">
         <span className="text-corps text-encre-titre">
           {t(`moteur.${cle}.titre`, { modele: nom })}
         </span>
-        <span className="text-second text-encre-second">
+        <span className="text-corps text-encre-second">
           {t(`moteur.${cle}.detail`)}
         </span>
       </span>
-      <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-mention text-encre-corps tabular-nums">
+      <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-corps text-encre-corps tabular-nums">
         {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
       </span>
     </Carte>

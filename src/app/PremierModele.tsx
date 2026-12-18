@@ -88,7 +88,7 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
         <div className="m-auto flex w-full max-w-[560px] flex-col gap-page px-page py-bloc animate-ecran">
           <header className="flex flex-col gap-serre">
             <div className="flex items-center justify-between gap-moyen">
-              <p className="text-legende uppercase text-encre-faible">
+              <p className="text-legende uppercase text-encre-second">
                 {t("accueil.modele.legende")}
               </p>
               <ChoixLangue largeur={120} />

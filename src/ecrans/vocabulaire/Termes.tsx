@@ -157,7 +157,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
             />
           </Carte>
         ) : visibles.length === 0 && recherche ? (
-          <p className="text-second text-encre-second">
+          <p className="text-corps text-encre-second">
             {t("termes.aucunResultat", { q: recherche })}
           </p>
         ) : (
@@ -190,16 +190,19 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     <span className="w-[140px] shrink-0 truncate text-corps font-medium text-encre-titre">
                       {terme.form}
                     </span>
-                    <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-mention text-encre-corps">
-                      {t(`types.${terme.kind ?? "other"}`)}
+                    {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}
+                    <span className="w-24 shrink-0">
+                      <span className="rounded-icone bg-surface-repos px-demi text-corps text-encre-corps">
+                        {t(`types.${terme.kind ?? "other"}`)}
+                      </span>
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-second text-encre-second">
+                    <span className="min-w-0 flex-1 truncate text-corps text-encre-second">
                       {alias && t("termes.seDit", { alias })}
                     </span>
                     <Icone
                       symbole={estOuvert ? "chevron.down" : "chevron.right"}
                       cote={13}
-                      className="shrink-0 text-encre-faible"
+                      className="shrink-0 text-encre-second"
                     />
                   </button>
                   {estOuvert && (

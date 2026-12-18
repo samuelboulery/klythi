@@ -419,7 +419,7 @@ export const Panneau = () => {
         <div className="flex items-center gap-petit">
           <Bouton onClick={() => void ouvrir(null)}>
             {t("panneau.ouvrirKlythi")}
-            <Touches libelle={mac ? "⌘0" : "Ctrl+0"} />
+            <Touches libelle={mac ? "⌘0" : "Ctrl+0"} compacte />
           </Bouton>
           <span className="flex-1" />
           <Bouton

@@ -7,7 +7,7 @@
     "aujourdhui": "Today",
     "hier": "Yesterday"
   },
-  "actions": "Actions",
+  "actions": "More actions",
   "voirCorbeille": "View trash ({{count}})",
   "voirDictees": "View dictations",
   "viderCorbeille": "Empty trash…",
@@ -27,7 +27,7 @@
     "mots_one": "{{count}} word",
     "mots_other": "{{count}} words",
     "copier": "Copy text",
-    "details": "Details…"
+    "details": "View details"
   },
   "ligne": {
     "copier": "Copy",

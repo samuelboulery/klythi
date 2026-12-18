@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
@@ -30,6 +30,8 @@ import { FileEnCours } from "./FileEnCours";
 import { choisir, mettreEnFile } from "./fichiers";
 import { LigneProjet } from "./LigneProjet";
 import { dureeTotale, totalSecondes } from "./logique";
+import { useKlythi } from "@/ecrans/reglages/useKlythi";
+import { useSettings } from "@/hooks/useSettings";
 import { useBibliotheque } from "./useBibliotheque";
 import { useFilesJobs } from "./useFilesJobs";
 
@@ -44,6 +46,12 @@ export const ListeTranscriptions = () => {
   const { t } = useTranslation("transcriptions");
   const { t: tc } = useTranslation("commun");
   const ouvrir = useNavigation((s) => s.ouvrir);
+  const idTri = useId();
+  const { reglages } = useKlythi();
+  const { settings } = useSettings();
+  // Files are transcribed in Fichiers' language, else in the dictation's.
+  const langueParDefaut =
+    reglages?.files.language ?? settings?.selected_language ?? null;
   const [saisie, setSaisie] = useState("");
   const [recherche, setRecherche] = useState("");
   const [type, setType] = useState<Type>("transcription");
@@ -162,6 +170,7 @@ export const ListeTranscriptions = () => {
           largeur={200}
         />
         <Onglets
+          encadre
           aria-label={t("filtres.vue")}
           valeur={favoris ? "favoris" : "tout"}
           onChange={(v) => setFavoris(v === "favoris")}
@@ -193,18 +202,6 @@ export const ListeTranscriptions = () => {
             ]}
           />
         )}
-        <span className="flex-1" />
-        <Selecteur<Tri>
-          aria-label={t("tri.titre")}
-          largeur={120}
-          valeur={tri}
-          onChange={setTri}
-          options={[
-            { valeur: "modified", libelle: t("tri.modified") },
-            { valeur: "created", libelle: t("tri.created") },
-            { valeur: "title", libelle: t("tri.title") },
-          ]}
-        />
       </div>
 
       {liste === null ? (
@@ -233,11 +230,30 @@ export const ListeTranscriptions = () => {
             t("decompte", { count: liste.length }) +
             (total >= 60 ? `, ${dureeTotale(total)}` : "")
           }
+          actions={
+            <>
+              <span id={idTri} className="text-corps text-encre-second">
+                {t("tri.titre")}
+              </span>
+              <Selecteur<Tri>
+                aria-labelledby={idTri}
+                largeur={140}
+                valeur={tri}
+                onChange={setTri}
+                options={[
+                  { valeur: "modified", libelle: t("tri.modified") },
+                  { valeur: "created", libelle: t("tri.created") },
+                  { valeur: "title", libelle: t("tri.title") },
+                ]}
+              />
+            </>
+          }
         >
           {liste.map((p) => (
             <LigneProjet
               key={p.id}
               projet={p}
+              langueParDefaut={langueParDefaut}
               tagsConnus={tags}
               surOuvrir={() => ouvrir(p.id)}
               surRenommer={() => setRenommage({ id: p.id, titre: p.title })}

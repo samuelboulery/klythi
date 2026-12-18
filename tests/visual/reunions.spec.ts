@@ -61,7 +61,7 @@ const reglesDA = async (page: Page) => {
 test("liste groupée par jour", async ({ page }) => {
   await ouvrir(page);
   await expect(
-    page.getByRole("heading", { name: "Aujourd'hui" }),
+    page.getByRole("heading", { name: "Aujourd’hui" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hier" })).toBeVisible();
   await expect(page.getByText(/31 min · 1 action/)).toBeVisible();
@@ -85,9 +85,15 @@ test("recherche et question à toutes les réunions", async ({ page }) => {
   await expect(page.getByText("Aucun résultat pour « zzzz »")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-aucun-resultat.png` });
   await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("");
-  await page
-    .getByRole("textbox", { name: "Question à toutes vos réunions" })
-    .fill("budget ?");
+  const question = page.getByRole("textbox", {
+    name: "Poser une question à toutes vos réunions",
+  });
+  // Never greyed out: asked empty, it says why and goes to the field.
+  await page.getByRole("button", { name: "Demander", exact: true }).click();
+  await expect(page.getByText("Écrivez d’abord une question.")).toBeVisible();
+  await expect(question).toBeFocused();
+  await question.fill("budget ?");
+  await expect(page.getByText("Écrivez d’abord une question.")).toHaveCount(0);
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(
     page.getByText("Les ateliers commencent le mois prochain [1]", {
@@ -106,7 +112,7 @@ test("état vide", async ({ page }) => {
   await expect(page.getByText("Aucune réunion", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Proposer d'enregistrer quand une réunion commence",
+      name: "Proposer d’enregistrer quand une réunion commence",
     }),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-vide.png` });
@@ -177,7 +183,7 @@ test("traitement en cours : progression, reprise, échec", async ({ page }) => {
   const sansModele = page
     .getByRole("alert")
     .filter({ hasText: "attend un modèle de transcription" });
-  await expect(sansModele).toContainText("L'audio est conservé");
+  await expect(sansModele).toContainText("L’audio est conservé");
   await expect(page.getByText("No transcription model")).toHaveCount(0);
   await page.screenshot({ path: `${DOSSIER}/reunions-traitement.png` });
   await reglesDA(page);
@@ -200,7 +206,7 @@ test("moteur de texte arrêté : message clair et journal lisible", async ({
   await ouvrir(page, "traitement");
   const moteur = page.getByRole("alert").filter({ hasText: "Revue de sprint" });
   await expect(moteur).toContainText(
-    "le moteur de texte de Klythi n'a pas démarré",
+    "le moteur de texte de Klythi n’a pas démarré",
   );
   await expect(moteur).toContainText("La transcription est conservée");
   await expect(page.getByText("stopped while starting")).toHaveCount(0);
@@ -225,7 +231,7 @@ test("sans modèle de transcription, rien ne s'enregistre", async ({ page }) => 
     name: "Enregistrer une réunion",
   });
   await expect(
-    dialogue.getByText("Aucun modèle de transcription n'est installé", {
+    dialogue.getByText("Aucun modèle de transcription n’est installé", {
       exact: false,
     }),
   ).toBeVisible();
@@ -363,7 +369,7 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
 test("question posée sur la réunion", async ({ page }) => {
   await ouvrirFiche(page, "Point hebdomadaire");
   await page
-    .getByRole("textbox", { name: "Question sur cette réunion" })
+    .getByRole("textbox", { name: "Poser une question sur cette réunion" })
     .fill("Qui envoie le calendrier ?");
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(
@@ -383,7 +389,7 @@ test("sans modèle de texte : le lien vers Modèles", async ({ page }) => {
   await expect(
     page
       .getByRole("alert")
-      .filter({ hasText: "Aucun modèle de texte n'est prêt" }),
+      .filter({ hasText: "Aucun modèle de texte n’est prêt" }),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-fiche-sans-modele.png` });
   await page.getByRole("button", { name: "Ouvrir Modèles" }).first().click();
@@ -407,7 +413,7 @@ test("renommer, supprimer depuis la fiche, modifier la transcription", async ({
   page,
 }) => {
   await ouvrirFiche(page, "Point hebdomadaire");
-  await page.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Renommer…" }).click();
   await page
     .getByRole("dialog", { name: "Renommer la réunion" })
@@ -421,7 +427,7 @@ test("renommer, supprimer depuis la fiche, modifier la transcription", async ({
     page.getByRole("heading", { level: 1, name: "Point du lundi" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
   const dialogue = page.getByRole("dialog", {
     name: "Mettre « Point du lundi » à la corbeille ?",

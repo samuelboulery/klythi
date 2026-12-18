@@ -69,16 +69,16 @@ export const EtapeModes = ({
           aria-live="polite"
           className="surface-taillee flex flex-col gap-moyen rounded-carte p-large"
         >
-          <p className="text-legende uppercase text-encre-faible">
+          <p className="text-legende uppercase text-encre-second">
             {consigne ? t("modes.ditConsigne") : t("modes.dit")}
           </p>
-          <p className="text-second text-encre-faible">
+          <p className="text-corps text-encre-second">
             {consigne
               ? t(`${ex}.avant`)
               : t("modes.citation", { phrase: t("modes.phrase") })}
           </p>
           <div className="h-px bg-arete-filet" />
-          <p className="text-legende uppercase text-encre-faible">
+          <p className="text-legende uppercase text-encre-second">
             {t("modes.ecrit")}
           </p>
           <p
@@ -88,7 +88,7 @@ export const EtapeModes = ({
             {t(`${ex}.apres`)}
           </p>
           <div className="h-px bg-arete-filet" />
-          <p className="text-second text-encre-second">{t(`${ex}.quand`)}</p>
+          <p className="text-corps text-encre-second">{t(`${ex}.quand`)}</p>
         </section>
       </div>
       {mode.cle !== "brut" && !pret && (

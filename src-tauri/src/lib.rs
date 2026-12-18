@@ -1262,7 +1262,7 @@ pub fn run(cli_args: CliArgs) {
                     .center()
                     // The page's own background (`fond` in tokens.css), so the
                     // window never flashes white before the first paint.
-                    .background_color(tauri::window::Color(0x07, 0x08, 0x0A, 0xFF))
+                    .background_color(tauri::window::Color(0x0A, 0x0C, 0x0F, 0xFF))
                     .resizable(true)
                     .maximizable(true)
                     .visible(false);
