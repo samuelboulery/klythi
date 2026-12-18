@@ -115,7 +115,7 @@ export const Modele = ({
   } else {
     actions = (
       <Bouton onClick={() => void store().downloadModel(info.id)}>
-        {t("transcription.telecharger", { taille })}
+        {t("transcription.telecharger")}
       </Bouton>
     );
   }
@@ -155,7 +155,7 @@ export const Transcription = () => {
   return (
     <div className="flex flex-col gap-large">
       {erreur && <Bandeau message={erreur} />}
-      <Groupe titre={t("transcription.titre")} note={t("transcription.note")}>
+      <Groupe titre={t("transcription.titre")} intro={t("transcription.note")}>
         {surDisque.length === 0 && (
           <p className="px-large py-moyen text-corps text-encre-second">
             {t("transcription.aucun")}

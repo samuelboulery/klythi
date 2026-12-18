@@ -117,7 +117,7 @@ export const Voix = () => {
     <div className="flex flex-col gap-large">
       {dialogue}
       {erreur && <Bandeau message={erreur} />}
-      <Groupe titre={t("voix.titre")} note={t("voix.note")}>
+      <Groupe titre={t("voix.titre")} intro={t("voix.note")}>
         {statut && !statut.tool_found && (
           <p className="px-large py-moyen text-corps text-encre-titre">
             {t("voix.outilAbsent")}
@@ -147,7 +147,7 @@ export const Voix = () => {
           <Ligne
             nom={t("voix.modeles")}
             detail={
-              toutInstalle ? t("voix.telecharges", { taille }) : undefined
+              toutInstalle ? t("voix.telecharges", { taille }) : taille
             }
           >
             {toutInstalle ? (
@@ -178,7 +178,7 @@ export const Voix = () => {
                   );
                 }}
               >
-                {t("voix.telecharger", { taille })}
+                {t("voix.telecharger")}
               </Bouton>
             )}
           </Ligne>

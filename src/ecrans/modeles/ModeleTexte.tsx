@@ -169,7 +169,7 @@ const Local = ({
               ? t("texte.local.telecharge", {
                   taille: formatOctets(modele.size_bytes, i18n.language),
                 })
-              : undefined
+              : formatOctets(modele.size_bytes, i18n.language)
           }
           bas={
             enCours && (
@@ -227,9 +227,7 @@ const Local = ({
                 if (r === undefined) oublie(modele.id);
               }}
             >
-              {t("texte.local.telecharger", {
-                taille: formatOctets(modele.size_bytes, i18n.language),
-              })}
+              {t("texte.local.telecharger")}
             </Bouton>
           )}
         </Ligne>
@@ -424,7 +422,7 @@ export const ModeleTexte = () => {
     <div className="flex flex-col gap-large">
       {erreur && <Bandeau message={erreur} />}
       {erreurReglages && <Bandeau message={libelleErreur(t, erreurReglages)} />}
-      <Groupe titre={t("texte.titre")} note={t("texte.note")}>
+      <Groupe titre={t("texte.titre")} intro={t("texte.note")}>
         <Rangee libelle={t("texte.source")}>
           <Selecteur
             largeur={280}
