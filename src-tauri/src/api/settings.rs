@@ -59,8 +59,9 @@ pub fn set_klythi_settings(app: AppHandle, settings: KlythiSettings) -> ApiResul
         .values()
         .map(|b| b.current_binding.clone())
         .collect();
-    let settings = normalized(settings);
+    let mut settings = normalized(settings);
     validate(&settings, &bindings)?;
+    settings.vocabulary = stored.klythi.vocabulary.clone();
     let modes_changed = stored.klythi.modes != settings.modes
         || stored.klythi.active_mode_id != settings.active_mode_id;
     stored.klythi = settings.clone();

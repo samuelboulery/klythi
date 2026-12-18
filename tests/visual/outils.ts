@@ -1,11 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
-/** The six sections, by their French sidebar label, with a file-safe id. */
+/** The sections, by their French sidebar label, with a file-safe id. */
 export const RUBRIQUES = [
   { id: "dictees", nom: "Dictées" },
   { id: "modes", nom: "Modes" },
   { id: "transcriptions", nom: "Transcriptions" },
   { id: "reunions", nom: "Réunions" },
+  { id: "vocabulaire", nom: "Vocabulaire" },
   { id: "reglages", nom: "Réglages" },
   { id: "modeles", nom: "Modèles" },
 ] as const;

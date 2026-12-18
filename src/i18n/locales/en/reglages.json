@@ -171,44 +171,9 @@
       "note": "Only lengthen it if an app pastes the old clipboard content."
     },
     "vocabulaire": {
-      "titre": "Vocabulary",
-      "libelle": "Vocabulary, one term per line or separated by commas",
-      "exemple": "ACME, Kubernetes, Ms. Smith",
-      "importer": "Import a CSV…",
-      "note": "One term per line, or separated by commas: proper nouns, acronyms, jargon. {{n}} of {{max}}.",
-      "trop": "{{n}} terms after adding, {{max}} at most: nothing is added.",
-      "aucunTerme": "No term in {{nom}}.",
-      "illisible": "Unreadable file ({{nom}}).",
-      "importe_one": "{{count}} term added, {{ecartes}} already present skipped.",
-      "importe_other": "{{count}} terms added, {{ecartes}} already present skipped."
-    },
-    "remplacements": {
-      "titre": "Replacements",
-      "aucun": "No replacement.",
-      "dicte": "Dictated word",
-      "remplace": "Replaced by",
-      "dicteRegle": "Dictated word, rule {{n}}",
-      "remplaceRegle": "Replaced by, rule {{n}}",
-      "supprimer": "Delete rule {{n}}",
-      "ajouter": "Add",
-      "ponctuation": "Dictated punctuation",
-      "ponctuationAide": "Adds \"virgule\", \"à la ligne\", \"point d'interrogation\"… in French",
-      "importer": "Import…",
-      "exporter": "Export…",
-      "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most.",
-      "trop": "{{n}} rules after adding, {{max}} at most: nothing is added.",
-      "ajoutees_one": "{{count}} rule added, {{ecartees}} already present skipped.",
-      "ajoutees_other": "{{count}} rules added, {{ecartees}} already present skipped.",
-      "importees_one": "{{count}} rule added, {{ignorees}} skipped.",
-      "importees_other": "{{count}} rules added, {{ignorees}} skipped.",
-      "exportees_one": "{{count}} rule exported.",
-      "exportees_other": "{{count}} rules exported.",
-      "import": {
-        "echec": "Import of {{nom}} failed: {{detail}}"
-      },
-      "export": {
-        "echec": "Export failed: {{detail}}"
-      }
+      "titre": "Vocabulary and replacements",
+      "deplace": "Terms and replacements have their own section.",
+      "ouvrir": "Open Vocabulary"
     }
   },
   "fichiers": {

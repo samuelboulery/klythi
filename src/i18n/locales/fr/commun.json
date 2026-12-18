@@ -18,6 +18,10 @@
       "titre": "Réunions",
       "sousTitre": "Chaque enregistrement avec le micro, son compte rendu, ses notes et ses invités."
     },
+    "vocabulaire": {
+      "titre": "Vocabulaire",
+      "sousTitre": "Les mots que Klythi doit écrire comme vous : noms, sigles, jargon."
+    },
     "reglages": {
       "titre": "Réglages",
       "sousTitre": "Tout s'enregistre à la frappe. Rien ne part de cet ordinateur."

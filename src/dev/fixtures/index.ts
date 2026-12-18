@@ -25,6 +25,7 @@ import {
   summaryTemplates,
 } from "./reglages";
 import * as reunions from "./reunions";
+import * as vocabulaire from "./vocabulaire";
 import { accorder, lireAutorisations } from "./autorisations";
 import { lireMiseAJour, rechercherMiseAJour } from "./misesAJour";
 import {
@@ -165,6 +166,13 @@ export const commandFixtures: CommandFixtures = {
     return null;
   },
   getKlythiSettings: () => klythiSettings,
+
+  // Vocabulaire
+  getVocabulary: () => vocabulaire.lire(),
+  setVocabulary: (args) => vocabulaire.ecrire(args.terms as never),
+  tryVocabulary: (args) => vocabulaire.essayer(args.text as string),
+  getVocabularyStatus: () => vocabulaire.etat(),
+
   setKlythiSettings: (args) => {
     Object.assign(klythiSettings, args.settings);
     // Rust tells every window; the theme and the small windows listen.

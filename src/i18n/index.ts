@@ -26,6 +26,7 @@ export const NAMESPACES = [
   "modes",
   "transcriptions",
   "reunions",
+  "vocabulaire",
   "reglages",
   "modeles",
   "fenetres",

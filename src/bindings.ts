@@ -2201,6 +2201,54 @@ async exportReplacements(path: string) : Promise<Result<number, ApiError>> {
 }
 },
 /**
+ * The vocabulary, in priority order.
+ */
+async getVocabulary() : Promise<Result<VocabularyTerm[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_vocabulary") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Replaces the vocabulary with `terms` (see `normalized`) and returns it as
+ * kept. `InvalidInput` past 200 terms, 8 pronunciations or 80 characters:
+ * nothing is saved then. Emits `KlythiSettingsChanged`.
+ */
+async setVocabulary(terms: VocabularyTerm[]) : Promise<Result<VocabularyTerm[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_vocabulary", { terms }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * `text` as Klythi would write it after a model that never heard the list,
+ * for the "try a sentence" box. Nothing is saved or logged.
+ */
+async tryVocabulary(text: string) : Promise<Result<VocabularyTrial, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("try_vocabulary", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Whether the selected model hears the list while it listens, or only gets
+ * corrected after.
+ */
+async getVocabularyStatus() : Promise<Result<VocabularyStatus, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_vocabulary_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Shows the main window in front and, with a route, emits `NavigateTo`.
  * Closes the panneau when it is open.
  */
@@ -3158,7 +3206,13 @@ active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSet
 /**
  * The color theme of every window (`src/styles/tokens.css`).
  */
-theme: ColorTheme; updates: UpdateSettings }
+theme: ColorTheme; updates: UpdateSettings; 
+/**
+ * How the terms of the vocabulary may be heard, and their kind, for the
+ * terms that have any (`api::vocabulary`). Written by `set_vocabulary`
+ * only; `set_klythi_settings` keeps what is stored.
+ */
+vocabulary: VocabularyTerm[] }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -4032,6 +4086,11 @@ name: string;
  */
 parts: string[] }
 /**
+ * What a term is, for the list's filters and labels. Changes nothing in the
+ * correction.
+ */
+export type TermKind = "other" | "proper-name" | "acronym" | "place" | "jargon"
+/**
  * Why the chosen text model cannot answer.
  */
 export type TextModelProblem = 
@@ -4243,6 +4302,41 @@ supported: boolean;
  */
 current_version: string; phase: UpdatePhase }
 export type VadBackend = "silero" | "earshot"
+/**
+ * When the selected transcription model meets the terms.
+ */
+export type VocabularyHearing = 
+/**
+ * The model is given the list while it listens (Whisper and a few
+ * others), and Klythi corrects what it still misspells.
+ */
+"while-listening" | 
+/**
+ * The model never sees the list: Klythi corrects its text right after.
+ */
+"after-only" | 
+/**
+ * No transcription model is chosen.
+ */
+"no-model"
+export type VocabularyStatus = { hearing: VocabularyHearing; 
+/**
+ * The selected model's id (`apple-speech` for macOS's own), if any.
+ */
+model_id: string | null; 
+/**
+ * Its name as the catalog gives it.
+ */
+model_name: string | null }
+/**
+ * One term: how it is written, how the engine may hear it ("figue ma" for
+ * Figma, matched exactly), and its kind.
+ */
+export type VocabularyTerm = { form: string; aliases?: string[]; kind?: TermKind }
+/**
+ * A sentence as Klythi would write it, and the forms it put in.
+ */
+export type VocabularyTrial = { text: string; corrected: string[] }
 /**
  * Whether voices can be told apart on this machine.
  */

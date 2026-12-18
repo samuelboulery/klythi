@@ -115,6 +115,15 @@ export const TRACES = {
       "M3.6 6.6 12 13.2l8.4-6.6",
     ],
   },
+  // Not in the Mac app: the Vocabulary section, a closed book with a letter.
+  "character.book.closed": {
+    traits: [
+      "M6.4 3.4H18.6V17.4H6.4A2 2 0 0 0 4.4 19.4V5.4A2 2 0 0 1 6.4 3.4Z",
+      "M4.4 19.4A2 2 0 0 0 6.4 21.4H18.6V17.4",
+      "M9.4 13.4 11.6 7.2H12.2L14.4 13.4",
+      "M10.2 11.2H13.6",
+    ],
+  },
   "note.text": {
     traits: [
       "M6.6 3.4H17.4A2.2 2.2 0 0 1 19.6 5.6V18.4A2.2 2.2 0 0 1 17.4 20.6H6.6A2.2 2.2 0 0 1 4.4 18.4V5.6A2.2 2.2 0 0 1 6.6 3.4Z",

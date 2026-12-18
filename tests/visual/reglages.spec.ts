@@ -104,48 +104,6 @@ test("réglages : un nombre hors bornes est refusé, l'ancienne valeur reste", a
   ).toHaveCount(0);
 });
 
-test("réglages : remplacements, ajout et ponctuation dictée", async ({
-  page,
-}) => {
-  await ouvrirCoquille(page);
-  await allerA(page, "Réglages");
-  await page
-    .getByRole("navigation", { name: "Sections des réglages" })
-    .getByRole("button", { name: /^Texte/ })
-    .click();
-  await page.getByRole("button", { name: "Ponctuation dictée" }).click();
-  await expect(page.getByText(/règles ajoutées/)).toBeVisible();
-  await expect(
-    page.getByRole("textbox", { name: "Mot dicté, règle 16" }),
-  ).toHaveValue(/.+/);
-  expect(await commandesSansFixture(page)).toEqual([]);
-  await page.screenshot({ path: `${DOSSIER}/reglages-remplacements.png` });
-});
-
-test("réglages : remplacements, import et export par les sélecteurs", async ({
-  page,
-}) => {
-  await ouvrirCoquille(page);
-  await allerA(page, "Réglages");
-  await page
-    .getByRole("navigation", { name: "Sections des réglages" })
-    .getByRole("button", { name: /^Texte/ })
-    .click();
-  await page.getByRole("button", { name: "Importer…" }).first().click();
-  await expect(
-    page.getByText("2 règles ajoutées, 1 ignorée(s)."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("textbox", { name: "Mot dicté, règle 2" }),
-  ).toHaveValue("beta");
-  await page.getByRole("button", { name: "Exporter…" }).first().click();
-  await expect(page.getByText("2 règles exportées.")).toBeVisible();
-  expect(await commandesSansFixture(page)).toEqual([]);
-  await page.screenshot({
-    path: `${DOSSIER}/reglages-remplacements-fichier.png`,
-  });
-});
-
 test("réglages sur le Mac simulé : même écran", async ({ page }) => {
   await ouvrirCoquille(page, "macos");
   await allerA(page, "Réglages");

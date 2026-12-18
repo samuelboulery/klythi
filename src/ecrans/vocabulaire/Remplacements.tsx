@@ -1,0 +1,211 @@
+import { useEffect, useState } from "react";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { useTranslation } from "react-i18next";
+import { commands } from "@/bindings";
+import { useSettings } from "@/hooks/useSettings";
+import { Bouton, ChampTexte, Groupe } from "@/ui";
+import { libelleErreur } from "@/ecrans/reglages/erreur";
+import {
+  MAX_REMPLACEMENTS,
+  PONCTUATION_FR,
+  fusionner,
+  type Remplacement,
+} from "@/ecrans/reglages/dictionnaire";
+import { Resultat, type Bilan } from "./Resultat";
+
+/**
+ * The replacement rules (Mac: Remplacements.swift): a spoken phrase becomes
+ * other text. Moved from Settings, Text.
+ */
+export const Remplacements = () => {
+  const { t } = useTranslation("vocabulaire");
+  const { t: tr } = useTranslation("reglages");
+  const { settings, updateSetting, refreshSettings } = useSettings();
+  const [lignes, setLignes] = useState<Remplacement[]>([]);
+  const [bilan, setBilan] = useState<Bilan | null>(null);
+  const reglees = settings?.text_replacements ?? [];
+  const cle = JSON.stringify(reglees);
+
+  useEffect(() => {
+    setLignes((courantes) =>
+      JSON.stringify(courantes.filter((r) => r.from.trim())) === cle
+        ? courantes
+        : reglees.map((r) => ({ from: r.from, to: r.to })),
+    );
+  }, [cle]);
+
+  const enregistrer = (suite: Remplacement[]) => {
+    setLignes(suite);
+    void updateSetting(
+      "text_replacements",
+      suite.filter((r) => r.from.trim()),
+    );
+  };
+
+  const ajouter = (nouvelles: Remplacement[]) => {
+    const { regles, ecartees } = fusionner(lignes, nouvelles);
+    if (regles.length > MAX_REMPLACEMENTS) {
+      setBilan({
+        message: t("remplacements.trop", {
+          n: regles.length,
+          max: MAX_REMPLACEMENTS,
+        }),
+        erreur: true,
+      });
+      return;
+    }
+    enregistrer(regles);
+    setBilan({
+      message: t("remplacements.ajoutees", {
+        count: nouvelles.length - ecartees,
+        ecartees,
+      }),
+      erreur: false,
+    });
+  };
+
+  // The system pickers, and the file itself is read and written by the
+  // backend (`import_replacements`, `export_replacements`).
+  const importer = async () => {
+    try {
+      const choisi = await open({
+        multiple: false,
+        directory: false,
+        filters: [{ name: "JSON, CSV", extensions: ["json", "csv", "txt"] }],
+      });
+      if (typeof choisi !== "string") return;
+      const nom = choisi.split(/[\\/]/).pop() ?? choisi;
+      const r = await commands.importReplacements(choisi);
+      if (r.status === "error") {
+        console.error("replacements import refused:", r.error);
+        setBilan({
+          message: t("remplacements.import.echec", {
+            nom,
+            detail: libelleErreur(tr, r.error),
+          }),
+          erreur: true,
+        });
+        return;
+      }
+      await refreshSettings();
+      setBilan({
+        message: t("remplacements.importees", {
+          count: r.data.added,
+          ignorees: r.data.ignored,
+        }),
+        erreur: false,
+      });
+    } catch (e) {
+      console.error("replacements import failed:", e);
+      setBilan({
+        message: t("remplacements.import.echec", {
+          nom: "",
+          detail: String(e),
+        }),
+        erreur: true,
+      });
+    }
+  };
+
+  const exporter = async () => {
+    try {
+      const chemin = await save({
+        defaultPath: "klythi-dictionnaire.json",
+        filters: [{ name: "JSON", extensions: ["json"] }],
+      });
+      if (!chemin) return;
+      const r = await commands.exportReplacements(chemin);
+      if (r.status === "error") {
+        console.error("replacements export refused:", r.error);
+        setBilan({
+          message: t("remplacements.export.echec", {
+            detail: libelleErreur(tr, r.error),
+          }),
+          erreur: true,
+        });
+        return;
+      }
+      setBilan({
+        message: t("remplacements.exportees", { count: r.data }),
+        erreur: false,
+      });
+    } catch (e) {
+      console.error("replacements export failed:", e);
+      setBilan({
+        message: t("remplacements.export.echec", { detail: String(e) }),
+        erreur: true,
+      });
+    }
+  };
+
+  const modifier = (i: number, champ: keyof Remplacement, valeur: string) =>
+    setLignes((l) =>
+      l.map((r, j) => (j === i ? { ...r, [champ]: valeur } : r)),
+    );
+
+  return (
+    <Groupe note={t("remplacements.note", { max: MAX_REMPLACEMENTS })}>
+      {lignes.length === 0 && (
+        <p className="px-large py-moyen text-second text-encre-second">
+          {t("remplacements.aucun")}
+        </p>
+      )}
+      {lignes.map((r, i) => (
+        <div key={i} className="flex items-center gap-petit px-large py-moyen">
+          <ChampTexte
+            className="min-w-0 flex-1"
+            placeholder={t("remplacements.dicte")}
+            aria-label={t("remplacements.dicteRegle", { n: i + 1 })}
+            value={r.from}
+            onChange={(e) => modifier(i, "from", e.target.value)}
+            onBlur={() => enregistrer(lignes)}
+          />
+          <span aria-hidden="true" className="text-encre-second">
+            →
+          </span>
+          <ChampTexte
+            className="min-w-0 flex-1"
+            placeholder={t("remplacements.remplace")}
+            aria-label={t("remplacements.remplaceRegle", { n: i + 1 })}
+            value={r.to}
+            onChange={(e) => modifier(i, "to", e.target.value)}
+            onBlur={() => enregistrer(lignes)}
+          />
+          <Bouton
+            variante="icone"
+            aria-label={t("remplacements.supprimer", { n: i + 1 })}
+            onClick={() => enregistrer(lignes.filter((_, j) => j !== i))}
+            icone={<span aria-hidden="true">−</span>}
+          />
+        </div>
+      ))}
+      <div className="flex flex-col gap-petit px-large py-moyen">
+        <div className="flex flex-wrap items-center gap-petit">
+          <Bouton
+            disabled={lignes.length >= MAX_REMPLACEMENTS}
+            onClick={() => setLignes((l) => [...l, { from: "", to: "" }])}
+          >
+            {t("remplacements.ajouter")}
+          </Bouton>
+          <span className="flex-1" />
+          <Bouton
+            title={t("remplacements.ponctuationAide")}
+            onClick={() => ajouter(PONCTUATION_FR)}
+          >
+            {t("remplacements.ponctuation")}
+          </Bouton>
+          <Bouton onClick={() => void importer()}>
+            {t("remplacements.importer")}
+          </Bouton>
+          <Bouton
+            disabled={lignes.length === 0}
+            onClick={() => void exporter()}
+          >
+            {t("remplacements.exporter")}
+          </Bouton>
+        </div>
+        <Resultat bilan={bilan} />
+      </div>
+    </Groupe>
+  );
+};

@@ -1,12 +1,13 @@
 import { create } from "zustand";
 import type { Symbole } from "@/ui";
 
-/** The six sections of the main window, in sidebar order. */
+/** The sections of the main window, in sidebar order. */
 export const RUBRIQUES = [
   "dictees",
   "modes",
   "transcriptions",
   "reunions",
+  "vocabulaire",
   "reglages",
   "modeles",
 ] as const;
@@ -18,6 +19,7 @@ export const SYMBOLES_RUBRIQUES: Record<Rubrique, Symbole> = {
   modes: "wand.and.sparkles",
   transcriptions: "doc.text",
   reunions: "person.2",
+  vocabulaire: "character.book.closed",
   reglages: "gearshape",
   modeles: "cpu",
 };

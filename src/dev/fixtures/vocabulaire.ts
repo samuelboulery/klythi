@@ -1,0 +1,68 @@
+// Vocabulary of the simulated backend. Made-up terms; `?vocabulaire=vide`
+// starts empty, `?vocabulaire=whisper` names a model that hears the list.
+import type {
+  VocabularyStatus,
+  VocabularyTerm,
+  VocabularyTrial,
+} from "@/bindings";
+
+const scenario = new URLSearchParams(window.location.search).get("vocabulaire");
+
+let termes: VocabularyTerm[] =
+  scenario === "vide"
+    ? []
+    : [
+        { form: "Klythi", aliases: ["clitie", "cliti"], kind: "proper-name" },
+        { form: "RGAA", aliases: ["R G A A"], kind: "acronym" },
+        { form: "Lefèvre", aliases: ["lefebvre"], kind: "proper-name" },
+        { form: "Villeurbanne", aliases: ["ville urbaine"], kind: "place" },
+        { form: "design tokens", aliases: [], kind: "jargon" },
+        { form: "Kubernetes", aliases: [], kind: "other" },
+      ];
+
+export const lire = (): VocabularyTerm[] => structuredClone(termes);
+
+export const ecrire = (liste: VocabularyTerm[]): VocabularyTerm[] => {
+  if (liste.length > 200) throw { code: "invalid_input", message: "200" };
+  termes = liste
+    .map((t) => ({
+      form: t.form.trim(),
+      aliases: (t.aliases ?? []).map((a) => a.trim()).filter(Boolean),
+      kind: t.kind ?? "other",
+    }))
+    .filter((t) => t.form);
+  return lire();
+};
+
+/** Exact replacement of forms and pronunciations, longest first. */
+export const essayer = (texte: string): VocabularyTrial => {
+  const paires = termes
+    .flatMap((t) => [t.form, ...(t.aliases ?? [])].map((a) => [a, t.form]))
+    .sort((a, b) => b[0].length - a[0].length);
+  let sortie = texte;
+  const corrected: string[] = [];
+  for (const [entendu, forme] of paires) {
+    const motif = new RegExp(
+      `\\b${entendu.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+      "giu",
+    );
+    sortie = sortie.replace(motif, (trouve) => {
+      if (trouve !== forme && !corrected.includes(forme)) corrected.push(forme);
+      return forme;
+    });
+  }
+  return { text: sortie, corrected };
+};
+
+export const etat = (): VocabularyStatus =>
+  scenario === "whisper"
+    ? {
+        hearing: "while-listening",
+        model_id: "whisper-turbo",
+        model_name: "Whisper Large v3 Turbo",
+      }
+    : {
+        hearing: "after-only",
+        model_id: "parakeet-tdt-0.6b-v3",
+        model_name: "Parakeet TDT 0.6B V3",
+      };

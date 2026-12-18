@@ -670,7 +670,7 @@ pub(crate) fn shape(
                 &replaced,
                 language,
                 context,
-                &settings.custom_words,
+                &crate::api::vocabulary::correction_terms(settings),
                 limit,
                 budget,
                 ask,
@@ -695,7 +695,7 @@ pub(crate) fn apply_mode(
     text: &str,
     language: &str,
     context: Option<&DictationContext>,
-    custom_words: &[String],
+    terms: &[vocabulary::Term],
     limit: usize,
     budget: Duration,
     ask: impl FnOnce(String, String) -> ApiResult<String> + Send + 'static,
@@ -706,8 +706,7 @@ pub(crate) fn apply_mode(
     };
     // The terms the dictation holds, so a mode that rewrites keeps their
     // spelling ("Nettoyage" must not turn "Lefèvre" into "Lefebvre").
-    let terms: Vec<vocabulary::Term> = custom_words.iter().map(vocabulary::Term::new).collect();
-    request.instructions += &summary::vocabulary_guide(&vocabulary::present(text, &terms));
+    request.instructions += &summary::vocabulary_guide(&vocabulary::present(text, terms));
     let (tx, rx) = mpsc::channel();
     let spawned = std::thread::Builder::new()
         .name("mode".into())
