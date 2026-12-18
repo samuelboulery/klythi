@@ -53,6 +53,33 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
 
   await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+
+  // Let through, the app keeps saying what is missing, and where to grant it.
+  const bandeau = page.getByRole("alert").filter({
+    hasText: "Klythi n'a pas toutes les autorisations de macOS",
+  });
+  await expect(bandeau).toBeVisible();
+  await bandeau.getByRole("button", { name: "Voir les autorisations" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Réglages" }),
+  ).toBeVisible();
+  // The Mac's own permissions, read live: never the Windows check.
+  await expect(
+    page.getByRole("group", { name: "Accessibilité" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Micro" }).getByText("Refusé.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Windows doit laisser", { exact: false }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Avancé/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Vérifier les autorisations…" }),
+  ).toHaveCount(0);
+  expect(await commandesSansFixture(page)).toEqual([]);
 });
 
 test("macOS, tout est accordé : l'app s'ouvre directement", async ({
@@ -61,6 +88,9 @@ test("macOS, tout est accordé : l'app s'ouvre directement", async ({
   await page.goto("/?plateforme=macos");
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await expect(page.getByRole("heading", TITRE)).toHaveCount(0);
+  await expect(
+    page.getByText("Klythi n'a pas toutes les autorisations", { exact: false }),
+  ).toHaveCount(0);
 });
 
 test("Windows : jamais d'écran d'autorisations", async ({ page }) => {

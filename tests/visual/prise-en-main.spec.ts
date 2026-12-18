@@ -16,7 +16,9 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
 }) => {
   await page.goto("/?priseenmain&premiermodele");
   await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
-  await expect(page.getByText("Rien n'est envoyé.")).toBeVisible();
+  await expect(
+    page.getByText("Rien de ce que vous dites n'est envoyé."),
+  ).toBeVisible();
   // Windows asks for no permission: no such step.
   await expect(page.getByRole("button", { name: /Autorisations/ })).toHaveCount(
     0,

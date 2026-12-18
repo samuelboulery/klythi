@@ -35,7 +35,7 @@
     "sonAide": "Pendant une réunion enregistrée, pour entendre vos interlocuteurs.",
     "garde": "Ce qu'il garde",
     "local": "Tout reste sur cet ordinateur",
-    "localAide": "Transcription, modes et comptes rendus tournent ici. Rien n'est envoyé."
+    "localAide": "Transcription, modes et comptes rendus tournent ici. Rien de ce que vous dites n'est envoyé."
   },
   "autorisations": {
     "legende": "Autorisations macOS",

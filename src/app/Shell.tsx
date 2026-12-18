@@ -6,6 +6,7 @@ import { FileDropOverlay } from "@/components/FileDropOverlay";
 import SecureInputWarning from "@/components/SecureInputWarning";
 import { Bandeau } from "@/ui";
 import { AppelPropose } from "./AppelPropose";
+import { AutorisationsManquantes } from "./AutorisationsManquantes";
 import { Nouveautes } from "./Nouveautes";
 import { Invitation } from "./priseEnMain/Invitation";
 import { BarreLaterale } from "./BarreLaterale";
@@ -63,6 +64,7 @@ export const Shell = () => {
         <BarreLaterale />
         <main className="flex min-w-0 flex-1 flex-col pt-titre">
           <SecureInputWarning />
+          <AutorisationsManquantes />
           <AppelPropose />
           <Nouveautes />
           <Invitation />

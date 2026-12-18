@@ -6,7 +6,7 @@
 
 <p align="center">
   Dictation and meeting notes, on your computer.<br>
-  Windows and macOS. No account, no telemetry, nothing is sent.
+  Windows and macOS. No account, no telemetry, your voice is never sent.
 </p>
 
 <p align="center">
@@ -65,10 +65,12 @@ Expect several hundred MB depending on your choices.
 ## Privacy
 
 Audio, transcripts, summaries and voiceprints stay in the app's data folder.
-The network is used for two things only: downloading a model when you ask
-(`huggingface.co`, `blob.handy.computer`), and reaching an Ollama server if you
-point it at another machine. The technical log holds no dictated text and no
-meeting title.
+The network is used for four things: downloading a model when you ask
+(`huggingface.co`, `blob.handy.computer`), reading the list of vocabulary packs
+on `klythi.app` when you open the Packs tab, looking for an update on
+`github.com` (macOS, at launch then every 6 hours, can be turned off in About),
+and reaching an Ollama server if you point it at another machine. The technical
+log holds no dictated text and no meeting title.
 
 Voiceprints are biometric data: "Forget", in Models, deletes them. Tell the
 participants before you record a meeting. Details in

@@ -539,7 +539,11 @@ pub async fn start_text_server(app: AppHandle) -> ApiResult<()> {
 #[specta::specta]
 pub async fn stop_text_server() -> ApiResult<()> {
     blocking(|| {
-        shutdown();
+        // Not `shutdown`: its `close` is for the app's exit and keeps the
+        // engine from ever starting again in this run.
+        if let Some(server) = SERVER.get() {
+            server.stop();
+        }
         Ok(())
     })
     .await

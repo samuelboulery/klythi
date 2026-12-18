@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DebugSettings } from "@/components/settings/debug/DebugSettings";
+import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
 import { ChampRecherche, cx, Page } from "@/ui";
@@ -46,9 +47,15 @@ export const EcranReglages = () => {
   const ancres = useRef(new Map<string, HTMLElement>());
   const pause = useRef(false);
 
+  // "Avancé" holds what Windows needs and the Mac does not have.
+  const os = useOsType();
+  const visibles = useMemo(
+    () => SECTIONS.filter((s) => s !== "avance" || os !== "macos"),
+    [os],
+  );
   const sections = useMemo(
-    () => [...SECTIONS, ...(settings?.debug_mode ? (["debug"] as const) : [])],
-    [settings?.debug_mode],
+    () => [...visibles, ...(settings?.debug_mode ? (["debug"] as const) : [])],
+    [visibles, settings?.debug_mode],
   );
 
   const aller = (id: string) => {
@@ -74,7 +81,7 @@ export const EcranReglages = () => {
   const surDefilement = () => {
     const zone = defilement.current;
     if (!zone || pause.current) return;
-    let choisie: string = SECTIONS[0];
+    let choisie: string = visibles[0];
     for (const id of sections) {
       const ancre = ancres.current.get(id);
       if (ancre && ancre.offsetTop - zone.offsetTop <= zone.scrollTop + 48)
@@ -87,7 +94,7 @@ export const EcranReglages = () => {
 
   const trouvees = useMemo(() => {
     const c = plier(cherche);
-    return SECTIONS.flatMap((s) => {
+    return visibles.flatMap((s) => {
       if (!c) return [{ id: s, reglages: [] as string[] }];
       const reglages = LIBELLES[s]
         .map((cle) => t(cle))
@@ -96,13 +103,13 @@ export const EcranReglages = () => {
         ? [{ id: s, reglages }]
         : [];
     });
-  }, [cherche, t]);
+  }, [cherche, t, visibles]);
 
   const surRecherche = (valeur: string) => {
     setCherche(valeur);
     const c = plier(valeur);
     if (!c) return;
-    const premiere = SECTIONS.find((s) =>
+    const premiere = visibles.find((s) =>
       LIBELLES[s].some((cle) => plier(t(cle)).includes(c)),
     );
     if (premiere) aller(premiere);
