@@ -25,10 +25,9 @@ pub fn is_clamshell() -> Result<bool, String> {
     Ok(stdout.contains("\"AppleClamshellState\" = Yes"))
 }
 
-/// Checks if the Mac is a laptop by detecting battery presence
-///
-/// This uses pmset to check for battery information.
-/// Returns true if a battery is detected (laptop), false otherwise (desktop)
+/// Whether this computer is a Mac laptop: pmset reports a battery. Always
+/// false off macOS. Both versions keep this same comment, which specta copies
+/// into src/bindings.ts: the file must not depend on where it was generated.
 #[cfg(target_os = "macos")]
 #[tauri::command]
 #[specta::specta]
@@ -52,8 +51,9 @@ pub fn is_clamshell() -> Result<bool, String> {
     Ok(false)
 }
 
-/// Stub implementation for non-macOS platforms
-/// Always returns false since laptop detection is macOS-specific
+/// Whether this computer is a Mac laptop: pmset reports a battery. Always
+/// false off macOS. Both versions keep this same comment, which specta copies
+/// into src/bindings.ts: the file must not depend on where it was generated.
 #[cfg(not(target_os = "macos"))]
 #[tauri::command]
 #[specta::specta]
