@@ -2,10 +2,35 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
+import { useOsType } from "@/hooks/useOsType";
 import { useModelStore } from "@/stores/modelStore";
+import { ListeAutorisations } from "@/app/Autorisations";
+import { useAutorisationsMac } from "@/app/useAutorisationsMac";
 import { Bandeau, Bouton, Groupe, Interrupteur, Rangee, Selecteur } from "@/ui";
 
 const PAR_DEFAUT = "default";
+
+/**
+ * macOS: the three permissions as the first launch shows them, read live.
+ * The microphone and Accessibility both count: without the second one the
+ * shortcut is not heard and nothing is pasted.
+ */
+const AutorisationsMac = () => {
+  const { t } = useTranslation("reglages");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const autorisations = useAutorisationsMac(true, (message) =>
+    setErreur(t("accueil.permissions.demandeEchec", { message })),
+  );
+  return (
+    <>
+      {autorisations.echec && (
+        <Bandeau message={t("accueil.permissions.echec")} />
+      )}
+      {erreur && <Bandeau message={erreur} />}
+      <ListeAutorisations autorisations={autorisations} onErreur={setErreur} />
+    </>
+  );
+};
 
 /** The Mac's "Dictée" section: language, during dictation, microphone, window, audio, login, permissions. */
 export const Dictee = () => {
@@ -14,6 +39,7 @@ export const Dictee = () => {
     useSettings();
   const modeles = useModelStore((s) => s.models);
   const [permission, setPermission] = useState<string | null>(null);
+  const os = useOsType();
   if (!settings) return null;
 
   const modele = modeles.find((m) => m.id === settings.selected_model);
@@ -217,22 +243,31 @@ export const Dictee = () => {
         </Rangee>
       </Groupe>
 
-      <Groupe titre={t("dictee.permissions.titre")}>
-        <Rangee
-          libelle={t("dictee.permissions.micro")}
-          aide={t("dictee.permissions.microAide")}
-          libre
+      {os === "macos" ? (
+        <section
+          aria-label={t("dictee.permissions.titre")}
+          className="flex flex-col gap-large"
         >
-          <div className="flex flex-col gap-petit">
-            <div>
-              <Bouton onClick={() => void verifierPermissions()}>
-                {t("dictee.permissions.verifier")}
-              </Bouton>
+          <AutorisationsMac />
+        </section>
+      ) : (
+        <Groupe titre={t("dictee.permissions.titre")}>
+          <Rangee
+            libelle={t("dictee.permissions.micro")}
+            aide={t("dictee.permissions.microAide")}
+            libre
+          >
+            <div className="flex flex-col gap-petit">
+              <div>
+                <Bouton onClick={() => void verifierPermissions()}>
+                  {t("dictee.permissions.verifier")}
+                </Bouton>
+              </div>
+              {permission && <Bandeau message={permission} />}
             </div>
-            {permission && <Bandeau message={permission} />}
-          </div>
-        </Rangee>
-      </Groupe>
+          </Rangee>
+        </Groupe>
+      )}
     </>
   );
 };

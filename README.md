@@ -6,7 +6,7 @@
 
 <p align="center">
   Dictée et comptes rendus de réunion, sur votre ordinateur.<br>
-  Windows et macOS. Sans compte, sans télémétrie, rien n'est envoyé.
+  Windows et macOS. Sans compte, sans télémétrie, votre voix n'est jamais envoyée.
 </p>
 
 <p align="center">
@@ -65,11 +65,13 @@ Prévoir plusieurs centaines de Mo selon les choix.
 ## Confidentialité
 
 L'audio, les transcriptions, les comptes rendus et les empreintes vocales
-restent dans le dossier de données de l'app. Le réseau ne sert qu'à deux
-choses : télécharger un modèle quand vous le demandez (`huggingface.co`,
-`blob.handy.computer`), et joindre un serveur Ollama si vous en désignez un
-sur une autre machine. Le journal technique ne contient ni texte dicté ni
-titre de réunion.
+restent dans le dossier de données de l'app. Le réseau sert à quatre choses :
+télécharger un modèle quand vous le demandez (`huggingface.co`,
+`blob.handy.computer`), lire la liste des packs de vocabulaire sur
+`klythi.app` quand vous ouvrez l'onglet Packs, chercher une mise à jour sur
+`github.com` (macOS, au lancement puis toutes les 6 heures, réglable dans
+À propos), et joindre un serveur Ollama si vous en désignez un sur une autre
+machine. Le journal technique ne contient ni texte dicté ni titre de réunion.
 
 Les empreintes vocales sont des données biométriques : « Oublier », dans
 Modèles, les supprime. Prévenez les participants avant d'enregistrer une

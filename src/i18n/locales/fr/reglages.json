@@ -95,7 +95,7 @@
       "micro": "Micro",
       "parDefaut": "Micro par défaut du système",
       "debranche": "Micro choisi, débranché",
-      "aideParDefaut": "Le micro par défaut du système suit les changements de Windows.",
+      "aideParDefaut": "Le micro par défaut suit celui que vous choisissez dans le système.",
       "aideChoisi": "Débranché au moment de dicter : le micro par défaut du système prend le relais.",
       "sortie": "Sortie des sons",
       "sortieAide": "Où jouent le son de début et de fin de dictée."

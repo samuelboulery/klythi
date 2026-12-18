@@ -95,7 +95,7 @@
       "micro": "Microphone",
       "parDefaut": "System default microphone",
       "debranche": "Chosen microphone, unplugged",
-      "aideParDefaut": "The system default microphone follows Windows changes.",
+      "aideParDefaut": "The default microphone follows the one you choose in the system.",
       "aideChoisi": "Unplugged when you dictate: the system default microphone takes over.",
       "sortie": "Sound output",
       "sortieAide": "Where the start and end sounds play."

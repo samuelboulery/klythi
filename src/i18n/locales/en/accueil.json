@@ -35,7 +35,7 @@
     "sonAide": "During a recorded meeting, to hear the other people.",
     "garde": "What it keeps",
     "local": "Everything stays on this computer",
-    "localAide": "Transcription, modes and meeting notes run here. Nothing is sent."
+    "localAide": "Transcription, modes and meeting notes run here. Nothing you say is sent."
   },
   "autorisations": {
     "legende": "macOS permissions",

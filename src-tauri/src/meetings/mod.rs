@@ -1091,6 +1091,7 @@ impl MeetingManager {
             .get(id)
             .cloned()
             .ok_or_else(|| anyhow!("This meeting is no longer in the library"))?;
+        let title_before = project.title.clone();
         self.set_step(job, MeetingStep::Summarizing { step: 0, total: 1 });
         pipeline::summarize(&self.app, &mut project, template, name_it, |step, total| {
             self.set_step(
@@ -1101,16 +1102,26 @@ impl MeetingManager {
                 },
             )
         })?;
-        let title = project.title.clone();
         {
+            // The model wrote for minutes on a copy, and the project stayed
+            // open to edits meanwhile: only what the report brings goes onto
+            // the project as it stands now. A project deleted meanwhile
+            // stays deleted.
             let mut library = self.library();
+            let mut current = library
+                .get(id)
+                .cloned()
+                .ok_or_else(|| anyhow!("This meeting is no longer in the library"))?;
+            let renamed_meanwhile = current.title != title_before;
+            carry_report(&mut current, &project);
             library
-                .save(project)
+                .save(current)
                 .map_err(|e| anyhow!("Failed to save the summary: {e}"))?;
-            // `save` keeps the stored title; the model's name is a rename.
-            if name_it {
+            // `save` keeps the stored title; the model's name is a rename,
+            // unless the user gave a name of their own meanwhile.
+            if name_it && !renamed_meanwhile {
                 library
-                    .rename(id, &title)
+                    .rename(id, &project.title)
                     .map_err(|e| anyhow!("Failed to name the meeting: {e}"))?;
             }
         }
@@ -1145,6 +1156,21 @@ impl MeetingManager {
             Ok(path) => info!("Meeting report written to {}", path.display()),
             Err(e) => warn!("The meeting report could not be written: {e}"),
         }
+    }
+}
+
+/// Puts what a report brought (`pipeline::summarize`) onto the project as
+/// it stands now: the report, its template and its actions, and nothing of
+/// the copy the model worked on. Segments, speakers and favorites edited
+/// meanwhile stay; an action ticked meanwhile stays ticked.
+fn carry_report(current: &mut klythi_core::Project, written: &klythi_core::Project) {
+    current.summary = written.summary.clone();
+    current.modified = written.modified;
+    if let Some(written) = &written.meeting {
+        let meeting = current.meeting.get_or_insert_with(|| written.clone());
+        meeting.template = written.template.clone();
+        let texts: Vec<&str> = written.actions.iter().map(|a| a.text.as_str()).collect();
+        meeting.actions = klythi_core::actions::replace(&meeting.actions, &texts);
     }
 }
 
@@ -1263,5 +1289,41 @@ impl ChunkControl for TrackControl<'_> {
                 percent: (done * 100 / total.max(1)).min(100) as u8,
             },
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use klythi_core::{Project, Segment};
+
+    #[test]
+    fn a_report_leaves_edits_made_meanwhile() {
+        let now = Utc::now();
+        let mut written = Project::new("Point", "fr", now);
+        written.segments = vec![Segment::new("as transcribed", 0, 1000)];
+        let mut current = written.clone();
+        // Edited while the model wrote.
+        current.segments = vec![Segment::new("as corrected", 0, 1000)];
+        let mut meeting = MeetingInfo::new(now);
+        meeting.actions = klythi_core::actions::replace(&[], &["Send the notes"]);
+        meeting.actions[0].done = true;
+        current.meeting = Some(meeting);
+        // What the model brought.
+        written.summary = Some("The report".into());
+        let mut brought = MeetingInfo::new(now);
+        brought.template = "point".into();
+        brought.actions = klythi_core::actions::replace(&[], &["Send the notes", "Book a room"]);
+        written.meeting = Some(brought);
+
+        carry_report(&mut current, &written);
+
+        assert_eq!(current.segments[0].text, "as corrected");
+        assert_eq!(current.summary.as_deref(), Some("The report"));
+        let meeting = current.meeting.expect("the meeting is kept");
+        assert_eq!(meeting.template, "point");
+        assert_eq!(meeting.actions.len(), 2);
+        assert!(meeting.actions[0].done);
+        assert!(!meeting.actions[1].done);
     }
 }

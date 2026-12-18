@@ -1,5 +1,9 @@
 {
   "marque": "Klythi",
+  "autorisations": {
+    "manquantes": "Klythi lacks some macOS permissions: without the microphone and Accessibility, dictation does not work.",
+    "voir": "See the permissions"
+  },
   "rubriques": {
     "nom": "Sections",
     "dictees": {
@@ -24,7 +28,7 @@
     },
     "reglages": {
       "titre": "Settings",
-      "sousTitre": "Everything is saved as you type. Nothing leaves this computer."
+      "sousTitre": "Everything is saved as you type. Nothing you dictate leaves this computer."
     },
     "modeles": {
       "titre": "Models",

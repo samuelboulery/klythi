@@ -1,5 +1,9 @@
 {
   "marque": "Klythi",
+  "autorisations": {
+    "manquantes": "Klythi n'a pas toutes les autorisations de macOS : sans le micro et l'Accessibilité, la dictée ne marche pas.",
+    "voir": "Voir les autorisations"
+  },
   "rubriques": {
     "nom": "Rubriques",
     "dictees": {
@@ -24,7 +28,7 @@
     },
     "reglages": {
       "titre": "Réglages",
-      "sousTitre": "Tout s'enregistre à la frappe. Rien ne part de cet ordinateur."
+      "sousTitre": "Tout s'enregistre à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
     },
     "modeles": {
       "titre": "Modèles",
