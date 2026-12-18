@@ -1,6 +1,6 @@
 // Klythi, site web : navigation, en-tête, apparitions au défilement,
 // section courante, copie des commandes et montage des démos.
-// Sans JS, la page reste entière : tout est visible, la nav s'affiche à plat.
+// Sans JS, la page reste entière : tout est visible, la nav s’affiche à plat.
 
 const racine = document.documentElement;
 racine.classList.add("js");
@@ -18,6 +18,25 @@ function surMac() {
 if (surMac()) {
   document.querySelectorAll("[data-touche-mod]").forEach((touche) => {
     touche.textContent = "Option";
+  });
+}
+
+/* ----------------------------------------------- Bouton de téléchargement */
+// Sans JS, Mac et Windows x64 sont tous deux pleins. Quand le système est
+// reconnu, seul le sien le reste : l’autre passe en bouton doux.
+function systemeDuVisiteur() {
+  const plateforme =
+    navigator.userAgentData?.platform || navigator.platform || "";
+  if (/mac/i.test(plateforme)) return "mac";
+  if (/win/i.test(plateforme)) return "windows";
+  return null;
+}
+const systeme = systemeDuVisiteur();
+if (systeme) {
+  document.querySelectorAll("[data-telecharger]").forEach((bouton) => {
+    const sien = bouton.dataset.telecharger === systeme;
+    bouton.classList.toggle("bouton--plein", sien);
+    bouton.classList.toggle("bouton--doux", !sien);
   });
 }
 
@@ -83,8 +102,8 @@ function initialiserEntete() {
   );
   mettreAJour();
 
-  // Le navigateur ne fait pas défiler un élément déjà à l'écran, même s'il
-  // est sous l'en-tête collant : on le dégage pour que le focus reste visible.
+  // Le navigateur ne fait pas défiler un élément déjà à l’écran, même s’il
+  // est sous l’en-tête collant : on le dégage pour que le focus reste visible.
   document.addEventListener("focusin", (evenement) => {
     const cible = evenement.target;
     if (!(cible instanceof Element) || entete.contains(cible)) return;
@@ -112,8 +131,8 @@ function initialiserApparitions() {
         }
       }
     },
-    // Seuil à 0 : un bloc plus haut que l'écran (zoom à 400 %) doit apparaître
-    // dès qu'il entre, sinon il reste invisible.
+    // Seuil à 0 : un bloc plus haut que l’écran (zoom à 400 %) doit apparaître
+    // dès qu’il entre, sinon il reste invisible.
     { rootMargin: "0px 0px -12% 0px", threshold: 0 },
   );
   elements.forEach((element) => observateur.observe(element));
@@ -130,7 +149,7 @@ function initialiserSectionCourante() {
   const visibles = new Set();
 
   const appliquer = () => {
-    // La dernière section, dans l'ordre du document, qui touche la bande.
+    // La dernière section, dans l’ordre du document, qui touche la bande.
     let courante = null;
     sections.forEach((section) => {
       if (visibles.has(section.id)) courante = section.id;
@@ -272,9 +291,9 @@ function initialiserDemos() {
     );
     conteneurs.forEach((root) => observateur.observe(root));
   }
-  // Au clavier, le focus saute d'un élément à l'autre sans faire défiler
+  // Au clavier, le focus saute d’un élément à l’autre sans faire défiler
   // devant les démos : à la première tabulation, on les monte toutes pour
-  // qu'aucune ne soit sautée.
+  // qu’aucune ne soit sautée.
   const toutMonter = (evenement) => {
     if (evenement.key !== "Tab") return;
     document.removeEventListener("keydown", toutMonter);
@@ -285,9 +304,9 @@ function initialiserDemos() {
 }
 
 /* ------------------------------------------------------ Liens internes
-   Une démo se monte quand on l'approche, et elle est plus haute que sa
-   place réservée. Pendant le défilement vers une ancre, celles qu'on
-   traverse grandissent et la cible s'éloigne. On monte donc d'abord les
+   Une démo se monte quand on l’approche, et elle est plus haute que sa
+   place réservée. Pendant le défilement vers une ancre, celles qu’on
+   traverse grandissent et la cible s’éloigne. On monte donc d’abord les
    démos placées avant la cible, puis on y va. */
 const attenteMax = 1500;
 
@@ -334,7 +353,7 @@ function initialiserLiensInternes() {
     });
   });
 
-  // Arrivée sur klythi.app/#telecharger : le navigateur a sauté à l'ancre
+  // Arrivée sur klythi.app/#telecharger : le navigateur a sauté à l’ancre
   // avant que les démos du dessus soient montées. On recale une fois.
   const navigation = performance.getEntriesByType?.("navigation")[0];
   const cible = cibleDe(location.hash);
@@ -352,7 +371,7 @@ function initialiserLiensInternes() {
   }
 }
 
-/* Demande d'accès à la bêta Windows : envoi sans recharger la page. Sans
+/* Demande d’accès à la bêta Windows : envoi sans recharger la page. Sans
    JS, le formulaire part quand même et le serveur renvoie vers un message. */
 function initialiserBeta() {
   const form = document.querySelector(".beta__formulaire");
@@ -362,9 +381,9 @@ function initialiserBeta() {
   const etat = form.querySelector("#beta-etat");
   const bouton = form.querySelector("button[type=submit]");
   const valide = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  // Une fois affiché, le message d'erreur garde sa place jusqu'à l'envoi :
-  // s'il disparaissait au blur, le bouton remonterait sous le curseur et le
-  // clic sur « Demander l'accès » tomberait à côté.
+  // Une fois affiché, le message d’erreur garde sa place jusqu’à l’envoi :
+  // s’il disparaissait au blur, le bouton remonterait sous le curseur et le
+  // clic sur « Demander l’accès » tomberait à côté.
   const marquer = (ok) => {
     email.setAttribute("aria-invalid", ok ? "false" : "true");
     if (!ok) {
@@ -401,7 +420,7 @@ function initialiserBeta() {
       etat.setAttribute("tabindex", "-1");
       etat.focus();
     } catch (err) {
-      console.warn("Demande d'accès non envoyée.", err);
+      console.warn("Demande d’accès non envoyée.", err);
       etat.textContent = form.querySelector("#beta-erreur").textContent;
       bouton.disabled = false;
     }

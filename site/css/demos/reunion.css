@@ -224,7 +224,7 @@
 .d-reunion-titre-page {
   font-family: var(--police-texte);
   font-size: var(--app-titre-page);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.4px;
   line-height: 1.25;
   color: var(--encre-titre);
@@ -265,8 +265,14 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--espace-petit);
-  filter: blur(6px);
-  opacity: 0.7;
+  filter: blur(8px);
+  opacity: 0.4;
+}
+/* Sur grand écran, la pastille, sujet de la scène, grossit d'un quart. */
+@container d-reunion (min-width: 768px) {
+  .d-reunion-ancre {
+    zoom: 1.25;
+  }
 }
 .d-reunion-visio-tuile {
   display: grid;
@@ -506,7 +512,7 @@
   background: var(--surface-bouton);
   color: var(--encre-titre);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color var(--duree-doux) var(--ease-doux);
 }
 .d-reunion-carte-action:hover {
@@ -650,7 +656,7 @@
     padding-bottom: var(--espace-large);
   }
   .d-reunion-titre-page {
-    font-size: 19px;
+    font-size: var(--texte-titre-3);
   }
 }
 .d-reunion-fiche-entete {
@@ -672,7 +678,7 @@
   padding: 0 12px;
   border-radius: var(--rayon-controle);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--encre-second);
   transition:
     background-color var(--duree-doux) var(--ease-doux),
@@ -767,7 +773,7 @@
   background: var(--surface-bouton);
   color: var(--encre-titre);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color var(--duree-doux) var(--ease-doux);
 }
 .d-reunion-bouton-app:hover {
@@ -1042,7 +1048,7 @@
   padding: 0 12px;
   border-radius: calc(var(--rayon-controle) - 2px);
   font-size: var(--app-second);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--encre-second);
 }
 .d-reunion-segment[aria-checked="true"] {
@@ -1157,7 +1163,7 @@
 }
 .d-reunion-source-reunion {
   color: var(--encre-titre);
-  font-weight: 500;
+  font-weight: 600;
 }
 .d-reunion-source > .d-reunion-temps {
   color: var(--encre-second);
@@ -1251,5 +1257,17 @@
   }
   .d-reunion-replique.est-citee {
     outline: 2px solid Highlight;
+  }
+}
+
+/* ---------------------------------------- Écran tactile ou étroit : 44px */
+@media (max-width: 767px), (pointer: coarse) {
+  .d-reunion-etape {
+    min-width: var(--cible-tactile);
+    min-height: var(--cible-tactile);
+  }
+  .d-reunion-carte-action,
+  .d-reunion-bouton-app {
+    min-height: var(--cible-tactile);
   }
 }

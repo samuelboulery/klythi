@@ -181,8 +181,9 @@
   -webkit-touch-callout: none;
   touch-action: none;
 }
-.d-dictee-dicter__touches {
-  font-size: 12px;
+/* Touches à 12px au moins : la taille de .touche (0.875em) n'y descend pas. */
+.d-dictee-dicter__touches .touche {
+  font-size: var(--app-mention);
 }
 .d-dictee-dicter--ecoute,
 .d-dictee-dicter--ecoute:hover {
@@ -204,10 +205,17 @@
   color: var(--encre-second);
 }
 
+/* Une action à suivre, puis deux liens sur une ligne. */
 .d-dictee-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-serre);
+}
+.d-dictee-liens {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace-petit);
+  margin-inline-start: calc(-1 * var(--espace-serre));
 }
 
 /* ------------------------------------------------------- Fausse fenêtre */
@@ -552,7 +560,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 1px var(--espace-demi);
-  border-radius: 6px;
+  border-radius: var(--rayon-controle);
   background: var(--surface-repos);
   font-size: var(--app-mention);
   font-weight: 600;
@@ -742,5 +750,12 @@
     forced-color-adjust: none;
     background: CanvasText;
     color: Canvas;
+  }
+}
+
+/* ---------------------------------------- Écran tactile ou étroit : 44px */
+@media (max-width: 767px), (pointer: coarse) {
+  .d-dictee-puce {
+    min-height: var(--cible-tactile);
   }
 }

@@ -1,4 +1,4 @@
-// Cloudflare Pages, mode avancé : ce fichier n'est pas servi comme ressource.
+// Cloudflare Pages, mode avancé : ce fichier n’est pas servi comme ressource.
 // Il écrit dans la page la version de la dernière release GitHub, côté
 // serveur, pour que klythi.app la montre sans retouche ni requête du
 // navigateur vers un autre domaine (la CSP reste à 'self').
@@ -6,13 +6,13 @@
 // Les éléments [data-version="court"] et [data-version="long"] reçoivent le
 // texte ; sans réponse de GitHub, ils gardent leur texte de repli.
 //
-// Il reçoit aussi les demandes d'accès à la bêta Windows du Store
+// Il reçoit aussi les demandes d’accès à la bêta Windows du Store
 // (POST /api/acces-beta) et les écrit dans Neon par son API HTTP.
-// Variables de l'environnement Cloudflare Pages (jamais dans le dépôt) :
+// Variables de l’environnement Cloudflare Pages (jamais dans le dépôt) :
 //   DATABASE_URL  chaîne de connexion Neon (projet klythi-tests)
 //   ADMIN_KEY     mot de passe de GET /api/acces-beta, la liste des adresses
 //                 (authentification HTTP Basic : le navigateur le demande,
-//                 nom d'utilisateur indifférent ; jamais dans l'URL)
+//                 nom d’utilisateur indifférent ; jamais dans l’URL)
 //   STORE_URL     lien de la fiche Store ; vide, les boutons Store restent cachés
 // Les limites par adresse IP ci-dessous valent par instance du worker : une
 // règle « Rate limiting » de Cloudflare sur /api/acces-beta (tableau de bord,
@@ -69,7 +69,7 @@ async function derniereVersion(ctx) {
 }
 
 
-/* ------------------------------------------------ Demandes d'accès bêta */
+/* ------------------------------------------------ Demandes d’accès bêta */
 // Une adresse ordinaire : pas de ; , < > ni de caractère de contrôle, qui
 // casseraient la liste à coller dans Partner Center.
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,40}$/;
@@ -95,7 +95,7 @@ function compteur(espace, ip) {
   return c;
 }
 
-/* Compte un passage ; vrai tant que `ip` n'a pas dépassé `max`. */
+/* Compte un passage ; vrai tant que `ip` n’a pas dépassé `max`. */
 function sousLaLimite(espace, ip, max) {
   const c = compteur(espace, ip);
   c.n += 1;
@@ -116,7 +116,7 @@ async function egalSecret(a, b) {
   return crypto.subtle.timingSafeEqual(ha, hb);
 }
 
-/* Une requête SQL par l'API HTTP de Neon, celle du pilote serverless :
+/* Une requête SQL par l’API HTTP de Neon, celle du pilote serverless :
    https://api.<région>/sql, la chaîne de connexion en en-tête. */
 async function sql(env, query, params = []) {
   const url = new URL(env.DATABASE_URL);
@@ -186,7 +186,7 @@ async function demandeBeta(request, env) {
   return reponseDemande(request, true);
 }
 
-/* Le mot de passe d'une en-tête Authorization: Basic, ou "". */
+/* Le mot de passe d’une en-tête Authorization: Basic, ou "". */
 function motDePasseBasic(request) {
   const entete = request.headers.get("Authorization") || "";
   const m = /^Basic\s+([A-Za-z0-9+/=]+)$/.exec(entete);
@@ -220,7 +220,7 @@ async function listeBeta(request, env) {
   // Seuls les essais ratés comptent ; au-delà, même le bon est refusé.
   const echecs = compteur("admin", ipDe(request));
   if (echecs.n >= ESSAIS_ADMIN_MAX) {
-    return new Response("Trop d'essais, réessayez dans dix minutes", { status: 429 });
+    return new Response("Trop d’essais, réessayez dans dix minutes", { status: 429 });
   }
   const essai = motDePasseBasic(request);
   if (!essai) return demanderIdentification();
@@ -267,11 +267,13 @@ class Texte {
   }
   element(el) {
     const genre = el.getAttribute("data-version");
+    // « Version 1.0.0 bêta 15 » ne se coupe pas en fin de ligne.
+    const version = `Version ${this.v.version}`.replaceAll(" ", "\u00a0");
     if (genre === "court") {
-      el.setInnerContent(`Version ${this.v.version}, licence MIT`);
+      el.setInnerContent(`${version}, licence MIT`);
     } else if (genre === "long") {
       const date = this.v.date ? `, publiée le ${this.v.date}` : "";
-      el.setInnerContent(`Version ${this.v.version}${date}`);
+      el.setInnerContent(`${version}${date}`);
     }
   }
 }

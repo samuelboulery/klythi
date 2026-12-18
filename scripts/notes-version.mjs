@@ -233,7 +233,7 @@ const ecrireSite = (notes) => {
   <header class="entete">
     <div class="conteneur entete__barre">
       <a class="marque" href="/">
-        <img src="/assets/klythi-256.png" alt="" width="28" height="28">
+        <img src="/assets/klythi-64.png" alt="" width="28" height="28">
         <span>Klythi</span>
       </a>
       <a class="legal__langue" href="${p.autreLien}" hreflang="${l === "fr" ? "en" : "fr"}" lang="${l === "fr" ? "en" : "fr"}">${p.autre}</a>
@@ -259,7 +259,9 @@ const ecrireSite = (notes) => {
 `;
     const fichier = path.join(dossierSite, l === "fr" ? "index.html" : "en/index.html");
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
-    fs.writeFileSync(fichier, page);
+    // Apostrophe typographique sur le site, entre deux lettres seulement :
+    // les guillemets simples de la CSP ('self') ne sont pas touchés.
+    fs.writeFileSync(fichier, page.replace(/(?<=\p{L})'(?=\p{L})/gu, "’"));
   }
 };
 

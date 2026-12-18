@@ -94,7 +94,7 @@
   height: auto;
   border: 1px solid var(--arete-filet);
   border-radius: var(--rayon-carte);
-  box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  box-shadow: var(--ombre-flottant);
 }
 
 .version__corps {
@@ -112,7 +112,7 @@
   font-size: var(--texte-legende);
   letter-spacing: var(--texte-legende--approche);
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--encre-faible);
 }
 .version__corps h3 + ul {

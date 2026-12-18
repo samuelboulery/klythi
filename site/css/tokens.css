@@ -140,13 +140,13 @@
   --texte-geant: clamp(4.5rem, 2.5rem + 10vw, 11rem); /* 72 à 176, κλῦθι */
 
   /* Échelle de l'app dans les fausses fenêtres (légèrement agrandie). */
-  --app-titre-page: 22px; /* poids 300, approche -0.4px */
+  --app-titre-page: 22px; /* poids 400, approche -0.4px */
   --app-titre-section: 15px; /* poids 600 */
   --app-corps: 14px;
   --app-corps--interligne: 20px;
   --app-second: 13px;
   --app-mention: 12px;
-  --app-legende: 11px; /* 500, majuscules, approche 0.6px : seul texte à 11px */
+  --app-legende: 11px; /* 600, majuscules, approche 0.6px : seul texte à 11px */
 
   /* -------------------------------------------------------------- Espacement
      Grille de 4px de l'app, puis les mesures de page. */
@@ -165,6 +165,7 @@
   --hauteur-controle: 28px; /* contrôles dans les fausses fenêtres */
   --hauteur-bouton: 48px; /* boutons de la page web */
   --cible-min: 24px; /* WCAG 2.5.8 */
+  --cible-tactile: 44px; /* WCAG 2.5.5, sous 768px ou au doigt */
   --hauteur-entete: 64px;
 
   --largeur-page: 1240px; /* contenu total, gouttières comprises */
@@ -174,13 +175,13 @@
   --largeur-titre: 18ch; /* un h1 ou h2 casse avant */
 
   /* ------------------------------------------------------------------ Rayons */
-  --rayon-touche: 5px;
-  --rayon-icone: 7px;
+  --rayon-touche: 8px;
+  --rayon-icone: 8px;
   --rayon-controle: 8px;
   --rayon-ligne: 12px;
   --rayon-carte: 16px;
   --rayon-panneau: 24px; /* grandes cartes de section */
-  --rayon-fenetre: 14px; /* fausse fenêtre d'app */
+  --rayon-fenetre: 16px; /* fausse fenêtre d'app */
   --rayon-bouton: 12px; /* boutons de la page */
   --rayon-plein: 999px; /* pastille, puce */
 
@@ -543,7 +544,7 @@
     font-family: var(--police-texte);
     font-size: var(--texte-legende);
     line-height: 1.4;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: var(--texte-legende--approche);
     text-transform: uppercase;
     color: var(--encre-faible);
@@ -614,6 +615,25 @@
     border-radius: var(--rayon-controle);
     font-size: var(--texte-second);
   }
+  /* Action tertiaire : du texte, sans fond ni bord. */
+  .bouton--lien {
+    padding-inline: var(--espace-serre);
+    background: none;
+    color: var(--encre-corps);
+    text-decoration: underline;
+    text-decoration-color: var(--arete-champ);
+    text-underline-offset: 0.2em;
+  }
+  .bouton--lien:hover {
+    color: var(--encre-titre);
+    text-decoration-color: currentColor;
+  }
+  /* Écran tactile ou étroit : cibles de 44px (WCAG 2.5.5). */
+  @media (max-width: 767px), (pointer: coarse) {
+    .bouton--compact {
+      min-height: var(--cible-tactile);
+    }
+  }
 
   /* Touche de clavier dessinée. .est-enfoncee pendant l'écoute. */
   .touche {
@@ -623,7 +643,7 @@
     min-width: 2.1em;
     height: 2.1em;
     padding: 0 0.6em;
-    border-radius: calc(var(--rayon-touche) + 2px);
+    border-radius: var(--rayon-touche);
     border: 1px solid var(--arete-survol);
     background: linear-gradient(
       to bottom,
@@ -634,7 +654,7 @@
     color: var(--encre-titre);
     font-family: var(--police-texte);
     font-size: 0.875em;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -691,7 +711,7 @@
     background: color-mix(in srgb, var(--voix) 14%, transparent);
     color: var(--encre-titre);
     font-size: var(--texte-mention);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.2;
   }
   .puce-voix::before {

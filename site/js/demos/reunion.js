@@ -13,81 +13,81 @@ const nb = (s) =>
     .replace(/ »/g, `${NB}»`);
 
 const DUREE_REUNION = 292; // 04:52
-const TITRE = nb("Point hebdo : refonte du site de l'association");
+const TITRE = nb("Point hebdo : refonte du site de l’association");
 const META = "Jeudi 7 janvier 2027, 10 h 00 · 04:52 · Visio";
 
-/** Voix : "moi", 1 (Intervenant 1), 2 (Intervenant 2). Couleurs de l'app. */
+/** Voix : "moi", 1 (Intervenant 1), 2 (Intervenant 2). Couleurs de l’app. */
 const COULEUR = { moi: "4", 1: "1", 2: "2" };
 const NOMS_PROPOSES = { 1: "Léa", 2: "Thomas" };
 const PAROLE = { 1: "1 min 32 de parole", 2: "1 min 48 de parole" };
 
 const LIGNES = [
   ["00:04", "moi", "Bon, on fait le point sur la refonte. Léa, tu en es où des maquettes ?"],
-  ["00:11", 1, "L'accueil et la page Agenda sont faites. Il me reste la page Dons, je la finis d'ici demain."],
+  ["00:11", 1, "L’accueil et la page Agenda sont faites. Il me reste la page Dons, je la finis d’ici demain."],
   ["00:29", "moi", "Parfait. Thomas, côté hébergement ?"],
-  ["00:36", 2, "J'ai comparé trois offres. On peut rester chez l'hébergeur actuel, 120 euros par an, ou passer à 85 euros mais il faut tout migrer."],
-  ["01:02", 1, "La migration, on n'aura jamais le temps avant la mise en ligne."],
-  ["01:14", "moi", "D'accord, on reste où on est. 120 euros, ça tient dans les 400 euros prévus pour la refonte."],
+  ["00:36", 2, "J’ai comparé trois offres. On peut rester chez l’hébergeur actuel, 120 euros par an, ou passer à 85 euros mais il faut tout migrer."],
+  ["01:02", 1, "La migration, on n’aura jamais le temps avant la mise en ligne."],
+  ["01:14", "moi", "D’accord, on reste où on est. 120 euros, ça tient dans les 400 euros prévus pour la refonte."],
   ["01:51", 2, "Pour la date, je propose le lundi 1er février. Ça laisse deux semaines de tests."],
   ["02:09", "moi", "Ça me va. Léa ?"],
-  ["02:13", 1, "Moi aussi, à condition d'avoir les photos de l'atelier avant le 15."],
-  ["02:38", "moi", "Je les demande à Karim aujourd'hui."],
-  ["03:17", 2, "Dernier point, le formulaire de dons. J'aimerais le faire tester par deux ou trois bénévoles."],
-  ["03:40", "moi", "Bonne idée. Tu peux t'en occuper la semaine du 18 ?"],
+  ["02:13", 1, "Moi aussi, à condition d’avoir les photos de l’atelier avant le 15."],
+  ["02:38", "moi", "Je les demande à Karim aujourd’hui."],
+  ["03:17", 2, "Dernier point, le formulaire de dons. J’aimerais le faire tester par deux ou trois bénévoles."],
+  ["03:40", "moi", "Bonne idée. Tu peux t’en occuper la semaine du 18 ?"],
   ["03:46", 2, "Oui. Je prépare un petit questionnaire pour eux."],
   ["04:31", "moi", "On se revoit jeudi prochain. Merci à vous deux."],
 ].map(([t, v, x]) => ({ t, v, x: nb(x) }));
 
 const RESUME = nb(
-  "Point d'avancement sur la refonte du site. Les maquettes sont presque terminées : il ne reste que la page Dons. L'équipe garde l'hébergeur actuel et fixe la mise en ligne au lundi 1er février.",
+  "Point d’avancement sur la refonte du site. Les maquettes sont presque terminées : il ne reste que la page Dons. L’équipe garde l’hébergeur actuel et fixe la mise en ligne au lundi 1er février.",
 );
 const DECISIONS = [
-  ["Rester chez l'hébergeur actuel, 120 € par an, dans l'enveloppe de 400 € prévue pour la refonte", "01:14"],
+  ["Rester chez l’hébergeur actuel, 120 € par an, dans l’enveloppe de 400 € prévue pour la refonte", "01:14"],
   ["Mise en ligne le lundi 1er février, après deux semaines de tests", "01:51"],
   ["Faire tester le formulaire de dons par deux ou trois bénévoles", "03:17"],
 ];
 const ACTIONS = [
   [1, "Finir la maquette de la page Dons", "vendredi 8 janvier"],
-  ["moi", "Demander les photos de l'atelier à Karim", "jeudi 7 janvier"],
+  ["moi", "Demander les photos de l’atelier à Karim", "jeudi 7 janvier"],
   [2, "Faire tester le formulaire de dons par des bénévoles", "semaine du 18 janvier"],
   [2, "Préparer le questionnaire des bénévoles", "avant le 18 janvier"],
 ];
 
-// Réponses : {1} et {2} prennent le nom courant des voix. Comme dans l'app,
+// Réponses : {1} et {2} prennent le nom courant des voix. Comme dans l’app,
 // la réponse sur une réunion est un texte seul ; sur toutes les réunions,
 // elle cite ses passages par numéro, listés dessous avec leur réunion et
 // leur moment.
 const QUESTIONS = [
   {
-    q: "Qu'a-t-on décidé sur le budget ?",
-    r: "On garde l'hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L'offre à 85 € a été écartée parce qu'elle demandait une migration.",
+    q: "Qu’a-t-on décidé sur le budget ?",
+    r: "On garde l’hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L’offre à 85 € a été écartée parce qu’elle demandait une migration.",
   },
   {
     q: "Quand le site sera-t-il en ligne ?",
-    r: "Le lundi 1er février. {2} l'a proposé pour garder deux semaines de tests, et vous l'avez accepté avec {1}.",
+    r: "Le lundi 1er février. {2} l’a proposé pour garder deux semaines de tests, et vous l’avez accepté avec {1}.",
   },
   {
-    q: "Qu'est-ce qui pourrait retarder la mise en ligne ?",
-    r: "Les photos de l'atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes. Vous avez prévu de les demander à Karim le jour même.",
+    q: "Qu’est-ce qui pourrait retarder la mise en ligne ?",
+    r: "Les photos de l’atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes. Vous avez prévu de les demander à Karim le jour même.",
   },
 ];
 const QUESTION_TOUTES = {
-  q: "Qu'a-t-on décidé sur le budget ?",
-  r: "Le 17 décembre, l'équipe a fixé une enveloppe de 400 € pour la refonte du site [1]. Le 7 janvier, elle a choisi de garder l'hébergeur actuel à 120 € par an, dans cette enveloppe [2].",
+  q: "Qu’a-t-on décidé sur le budget ?",
+  r: "Le 17 décembre, l’équipe a fixé une enveloppe de 400 € pour la refonte du site [1]. Le 7 janvier, elle a choisi de garder l’hébergeur actuel à 120 € par an, dans cette enveloppe [2].",
   sources: [
     { n: 1, reunion: "Point hebdo du 17 décembre", t: "03:05" },
-    { n: 2, reunion: "Point hebdo : refonte du site de l'association", t: "01:14" },
+    { n: 2, reunion: "Point hebdo : refonte du site de l’association", t: "01:14" },
   ],
 };
 
 const ETAPES = ["Enregistrer", "Transcription", "Qui parlait ?", "Compte rendu", "Questions"].map(nb);
 
 const LIVE = {
-  proposition: "Une app de visio utilise le micro. Klythi propose d'enregistrer.",
+  proposition: "Une app de visio utilise le micro. Klythi propose d’enregistrer.",
   debut: "Enregistrement de deux pistes, Moi et Autres.",
   arret: "Enregistrement arrêté. Transcription sur cet ordinateur.",
   transcription: "Transcription prête, 14 répliques.",
-  voix: (ancien, nom) => `${ancien} s'appelle désormais ${nom}, dans toute la réunion.`,
+  voix: (ancien, nom) => `${ancien} s’appelle désormais ${nom}, dans toute la réunion.`,
   compteRendu: "Compte rendu prêt : 3 décisions, 4 actions.",
   reponse: (n) => (n ? `Réponse prête, avec ${n} ${n > 1 ? "passages cités" : "passage cité"}.` : "Réponse prête."),
   saut: (t) => `Transcription à ${t}.`,
@@ -141,8 +141,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     nettoyages.push(() => cible.removeEventListener(type, fn, opts));
   };
 
-  /* Horloge unique : tout ce qui bouge avance ici, et s'arrête quand la
-     démo est hors écran ou l'onglet caché. */
+  /* Horloge unique : tout ce qui bouge avance ici, et s’arrête quand la
+     démo est hors écran ou l’onglet caché. */
   let aLEcran = true;
   let ongletVisible = !document.hidden;
   const actif = () => aLEcran && ongletVisible;
@@ -260,7 +260,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     el("span", { class: "d-reunion-visio-tuile" }, el("span", { class: "d-reunion-visio-tete" })),
   );
 
-  /* La pastille de l'app : un rail accroché au bord droit de l'écran, avec
+  /* La pastille de l’app : un rail accroché au bord droit de l’écran, avec
      une carte à côté pour ce qui demande une réponse (src/fenetres/pastille). */
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => {
@@ -286,14 +286,14 @@ export function mount(root, { reducedMotion = false } = {}) {
   };
 
   // Le rond du repos : le micro dans un anneau (pointillé bleu quand Klythi
-  // propose, ambre pendant l'enregistrement, son opacité suit le niveau).
+  // propose, ambre pendant l’enregistrement, son opacité suit le niveau).
   const anneauPuce = svgEl("circle", { cx: "22", cy: "22", r: "19.5", fill: "none", "stroke-width": "2.5", "stroke-linecap": "round", class: "d-reunion-puce-arc" });
   const svgPuce = svgEl("svg", { width: "44", height: "44", viewBox: "0 0 44 44", "aria-hidden": "true", class: "d-reunion-puce-anneau" });
   svgPuce.append(svgEl("circle", { cx: "22", cy: "22", r: "19.5", fill: "none", "stroke-width": "2", class: "d-reunion-puce-fond" }), anneauPuce);
   const puce = el("span", { class: "d-reunion-puce", "aria-hidden": "true" }, svgPuce, iconeTrace(ICONE_MICRO, 18));
   const duree = el("span", { class: "d-reunion-duree", text: "00:00" });
 
-  // Niveau d'une piste : un anneau qui se remplit et un point, le nom dessous.
+  // Niveau d’une piste : un anneau qui se remplit et un point, le nom dessous.
   const creerNiveau = (nom, ton) => {
     const arc = svgEl("circle", { cx: "15", cy: "15", r: "13", fill: "none", "stroke-width": "2.5", "stroke-linecap": "round", stroke: "currentColor", "stroke-dasharray": `0 ${tour(13)}` });
     const s = svgEl("svg", { width: "30", height: "30", viewBox: "0 0 30 30", "aria-hidden": "true" });
@@ -393,7 +393,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     "div",
     { class: "d-reunion-scene d-reunion-scene--traitement", hidden: true },
     titreTraitement,
-    el("p", { class: "d-reunion-second", text: "À l'arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur." }),
+    el("p", { class: "d-reunion-second", text: "À l’arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur." }),
     el("ol", { class: "d-reunion-traitement", role: "list" }, lignesTraitement.map((l) => l.ligne)),
     pistesTraitement,
     boutonVoirFiche,
@@ -581,7 +581,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     el(
       "div",
       { class: "d-reunion-invite" },
-      el("p", { class: "d-reunion-invite-texte", text: nb("Demander à toutes vos réunions : qu'a-t-on décidé sur le budget ?") }),
+      el("p", { class: "d-reunion-invite-texte", text: nb("Demander à toutes vos réunions : qu’a-t-on décidé sur le budget ?") }),
       el("button", { type: "button", class: "d-reunion-bouton-app", text: "Demander", onclick: () => { arreterAuto(); demander(QUESTION_TOUTES); } }),
     ),
   );
@@ -602,10 +602,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   /* ---------------------------------------------------------- Commandes */
   const boutonPrecedent = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Étape précédente", onclick: () => { arreterAuto(); if (etat.etape > 1) allerEtape(etat.etape - 1, { focus: true }); } });
   const boutonSuivant = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Étape suivante", onclick: () => { arreterAuto(); suivant({ focus: true }); } });
-  const libelleAuto = el("span", { text: "Lecture" });
+  const libelleAuto = el("span", { text: "Lancer la démo" });
   const iconeAuto = el("span", { class: "d-reunion-icone-auto", "aria-hidden": "true" }, svg(ICONES.lecture, 14));
-  const boutonAuto = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", hidden: reduit, onclick: () => (etat.auto ? arreterAuto() : lancerAuto()) }, iconeAuto, libelleAuto);
-  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => { arreterAuto(); recommencer({ focus: true }); } });
+  const boutonAuto = el("button", { type: "button", class: "bouton bouton--plein bouton--compact", hidden: reduit, onclick: () => (etat.auto ? arreterAuto() : lancerAuto()) }, iconeAuto, libelleAuto);
+  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--lien bouton--compact", text: "Recommencer", onclick: () => { arreterAuto(); recommencer({ focus: true }); } });
   const commandes = el(
     "div",
     { class: "d-reunion-commandes" },
@@ -615,8 +615,8 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const region = el(
     "div",
-    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "region", "aria-label": "Démonstration d'une réunion enregistrée" },
-    el("p", { class: "d-reunion-consigne", text: "Lancez l'enregistrement, puis parcourez les étapes. Tout est simulé, aucun son n'est joué." }),
+    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "region", "aria-label": "Démonstration d’une réunion enregistrée" },
+    el("p", { class: "d-reunion-consigne", text: "Lancez l’enregistrement, puis parcourez les étapes. Tout est simulé, aucun son n’est joué." }),
     etapes,
     etapeCourante,
     fenetre,
@@ -674,7 +674,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     carteInfo.hidden = true;
   };
   /* Une carte brève à côté du rail (« Prévenez les participants », repère).
-     Mouvement réduit : elle reste jusqu'à la suivante. */
+     Mouvement réduit : elle reste jusqu’à la suivante. */
   function carteBreve(contenu, ms) {
     cacherCarteInfo();
     carteInfo.replaceChildren(...contenu);
@@ -1110,7 +1110,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     majAuto();
   }
   function majAuto() {
-    libelleAuto.textContent = etat.auto ? "Pause" : "Lecture";
+    libelleAuto.textContent = etat.auto ? "Mettre en pause" : "Lancer la démo";
     iconeAuto.replaceChildren(svg(etat.auto ? ICONES.pause : ICONES.lecture, 14));
   }
   function pasAuto() {
