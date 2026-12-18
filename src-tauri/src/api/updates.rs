@@ -369,4 +369,18 @@ mod tests {
         assert_eq!(json["phase"], "failed");
         assert_eq!(json["code"], "network");
     }
+
+    /// The updater offers a release when its version is greater than the
+    /// app's, in semver order. A published build is `<version>-beta.<run>`
+    /// (construire.yml), so the run number has to compare as a number.
+    #[test]
+    fn a_later_beta_is_greater_whatever_its_digits() {
+        let v = |s: &str| semver::Version::parse(s).unwrap();
+        assert!(v("1.0.0-beta.10") > v("1.0.0-beta.9"));
+        assert!(v("1.0.0-beta.100") > v("1.0.0-beta.99"));
+        assert!(v("1.1.0-beta.1") > v("1.0.0-beta.250"));
+        // A build without a beta number (a local one) is never
+        // offered a beta of the same version.
+        assert!(v("1.0.0-beta.250") < v("1.0.0"));
+    }
 }

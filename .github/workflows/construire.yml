@@ -493,7 +493,7 @@ jobs:
           cp "$(un artefacts/klythi-win-arm64 '*.exe')" publies/Klythi-Windows-ARM64.exe
           cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
           cp "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz')" publies/Klythi-macOS.app.tar.gz
-          signature=$(cat "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')")
+          signature=$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')
           # Notes de version : celles de notes-version/ que la release
           # précédente n'avait pas, puis l'installation pour les testeurs.
           deja=""
@@ -510,16 +510,9 @@ jobs:
           node scripts/notes-version.mjs --github --deja "$deja" --depuis "$depuis" > notes.md
           if [ -s notes.md ]; then printf '\n---\n\n' >> notes.md; fi
           cat scripts/notes-version-test.md >> notes.md
-          node -e '
-            const [version, signature, url, numero] = process.argv.slice(1);
-            const manifeste = {
-              version,
-              notes: `Bêta ${numero}.`,
-              pub_date: new Date().toISOString(),
-              platforms: { "darwin-aarch64": { signature, url } },
-            };
-            console.log(JSON.stringify(manifeste, null, 2));
-          ' "${version}-beta.${NUMERO}" "$signature" \
+          # Le script refuse un champ vide ou incohérent plutôt que de publier
+          # un manifeste que l'app rejetterait en silence.
+          node scripts/manifeste-maj.mjs "${version}-beta.${NUMERO}" "$signature" \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
             "$NUMERO" > publies/latest.json
           # L'installeur Windows n'est pas signé : la somme publiée à côté
