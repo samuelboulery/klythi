@@ -89,7 +89,7 @@ test("détail : mesures, texte brut, retraitement, remplacement", async ({
   const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
   await expect(detail).toBeVisible();
   await expect(
-    detail.getByText("Texte reconnu, avant remplacements et traduction"),
+    detail.getByText("Texte reconnu, avant remplacements"),
   ).toBeVisible();
   await expect(detail.getByText(/mots par minute/)).toBeVisible();
   await expect(detail.getByText(/Mode Message/)).toBeVisible();

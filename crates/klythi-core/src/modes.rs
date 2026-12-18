@@ -493,12 +493,51 @@ pub struct Request {
     pub text: String,
 }
 
-/// The text to paste, and what went wrong if anything (for the window and
-/// the log). An empty `text` means: paste nothing, the selection stays.
+/// The text to paste, and what went wrong if anything. An empty `text`
+/// means: paste nothing, the selection stays.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Applied {
     pub text: String,
-    pub alert: Option<String>,
+    pub alert: Option<Alert>,
+}
+
+/// Why a mode gave its text back untouched. The window words it from a
+/// notice code; `Display` is for the log and the errors of the API.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Alert {
+    /// Nothing left of the answer once the thinking block is removed.
+    Empty,
+    /// `BUDGET` went by.
+    TimedOut,
+    /// The model failed, with its raw message.
+    Failed(String),
+    /// An instruction on a selection longer than `DictationContext::MAX`.
+    SelectionTooLong { length: usize },
+}
+
+impl Alert {
+    /// What only Rust knows, for the notice: the model's raw error.
+    pub fn detail(&self) -> Option<&str> {
+        match self {
+            Self::Failed(message) => Some(message),
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Display for Alert {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Empty => f.write_str("le modèle de texte n'a rien rendu"),
+            Self::TimedOut => write!(f, "le modèle de texte a dépassé {} s", BUDGET.as_secs()),
+            Self::Failed(message) => f.write_str(message),
+            Self::SelectionTooLong { length } => write!(
+                f,
+                "sélection de {length} caractères, {} au plus",
+                DictationContext::MAX
+            ),
+        }
+    }
 }
 
 /// First half of `Modes.appliquer`.
@@ -531,7 +570,7 @@ pub fn prepare(
     context: Option<&DictationContext>,
     limit: usize,
 ) -> Prepared {
-    let done = |text: &str, alert: Option<String>| {
+    let done = |text: &str, alert: Option<Alert>| {
         Prepared::Done(Applied {
             text: text.to_string(),
             alert,
@@ -550,14 +589,7 @@ pub fn prepare(
         if length > DictationContext::MAX {
             // ponytail: as on the Mac, a longer selection is refused; by
             // chunks if it ever matters.
-            return done(
-                "",
-                Some(format!(
-                    "Mode « {} » : sélection de {length} caractères, {} au plus, {UNTOUCHED}",
-                    mode.name,
-                    DictationContext::MAX
-                )),
-            );
+            return done("", Some(Alert::SelectionTooLong { length }));
         }
         return Prepared::Ask(Request {
             instructions: instruction_prompt(spoken),
@@ -587,9 +619,6 @@ fn sent(text: &str, limit: usize) -> String {
     summary::text(&[Segment::new(text, 0, 0)], limit).0
 }
 
-const PASTED_RAW: &str = "texte brut collé.";
-const UNTOUCHED: &str = "sélection laissée telle quelle.";
-
 /// Second half of `Modes.appliquer`: the answer of the model for the
 /// request `prepare` gave, turned into the text to paste. An answer is
 /// invalid when nothing is left of it once the thinking block and the
@@ -597,12 +626,12 @@ const UNTOUCHED: &str = "sélection laissée telle quelle.";
 /// recognised `text` back, with an alert. For `Processing::Instruction`
 /// they give an empty text instead: nothing is pasted, the selection stays.
 pub fn accept(mode: &Mode, text: &str, answer: Answer<'_>) -> Applied {
-    let (fallback, kept) = if mode.processing == Processing::Instruction {
-        ("", UNTOUCHED)
+    let fallback = if mode.processing == Processing::Instruction {
+        ""
     } else {
-        (text, PASTED_RAW)
+        text
     };
-    let failure = match answer {
+    let alert = match answer {
         Answer::Text(answer) => {
             let clean = strip_thinking(answer);
             if !clean.is_empty() {
@@ -611,14 +640,14 @@ pub fn accept(mode: &Mode, text: &str, answer: Answer<'_>) -> Applied {
                     alert: None,
                 };
             }
-            "le modèle de texte n'a rien rendu".to_string()
+            Alert::Empty
         }
-        Answer::TimedOut => format!("le modèle de texte a dépassé {} s", BUDGET.as_secs()),
-        Answer::Failed(error) => error.to_string(),
+        Answer::TimedOut => Alert::TimedOut,
+        Answer::Failed(error) => Alert::Failed(error.to_string()),
     };
     Applied {
         text: fallback.to_string(),
-        alert: Some(format!("Mode « {} » : {failure}, {kept}", mode.name)),
+        alert: Some(alert),
     }
 }
 
@@ -901,10 +930,7 @@ mod tests {
             accept(message, "bonjour", Answer::Text("   ")),
             Applied {
                 text: "bonjour".to_string(),
-                alert: Some(
-                    "Mode « Message » : le modèle de texte n'a rien rendu, texte brut collé."
-                        .to_string()
-                ),
+                alert: Some(Alert::Empty),
             }
         );
         assert_eq!(
@@ -915,10 +941,7 @@ mod tests {
             accept(message, "bonjour", Answer::TimedOut),
             Applied {
                 text: "bonjour".to_string(),
-                alert: Some(
-                    "Mode « Message » : le modèle de texte a dépassé 20 s, texte brut collé."
-                        .to_string()
-                ),
+                alert: Some(Alert::TimedOut),
             }
         );
         assert_eq!(
@@ -929,13 +952,16 @@ mod tests {
             ),
             Applied {
                 text: "bonjour".to_string(),
-                alert: Some(
-                    "Mode « Message » : Apple Intelligence est coupé., texte brut collé."
-                        .to_string()
-                ),
+                alert: Some(Alert::Failed("Apple Intelligence est coupé.".to_string())),
             }
         );
         assert_eq!(BUDGET, Duration::from_secs(20));
+        assert_eq!(
+            Alert::TimedOut.to_string(),
+            "le modèle de texte a dépassé 20 s"
+        );
+        assert_eq!(Alert::TimedOut.detail(), None);
+        assert_eq!(Alert::Failed("coupé".to_string()).detail(), Some("coupé"));
     }
 
     #[test]
@@ -990,19 +1016,26 @@ mod tests {
         );
         // Any failure pastes nothing: the selection stays.
         assert_eq!(
-            accept(&mode, "plus court", Answer::Failed("Apple Intelligence est coupé.")),
+            accept(
+                &mode,
+                "plus court",
+                Answer::Failed("Apple Intelligence est coupé.")
+            ),
             Applied {
                 text: String::new(),
-                alert: Some("Mode « Consigne » : Apple Intelligence est coupé., sélection laissée telle quelle.".to_string()),
+                alert: Some(Alert::Failed("Apple Intelligence est coupé.".to_string())),
             }
         );
         assert_eq!(
-            accept(&mode, "plus court", Answer::TimedOut).alert.as_deref(),
-            Some("Mode « Consigne » : le modèle de texte a dépassé 20 s, sélection laissée telle quelle.")
+            accept(&mode, "plus court", Answer::TimedOut),
+            Applied {
+                text: String::new(),
+                alert: Some(Alert::TimedOut),
+            }
         );
         assert_eq!(
-            accept(&mode, "plus court", Answer::Text(" ")).alert.as_deref(),
-            Some("Mode « Consigne » : le modèle de texte n'a rien rendu, sélection laissée telle quelle.")
+            accept(&mode, "plus court", Answer::Text(" ")).alert,
+            Some(Alert::Empty)
         );
         // A selection too long is refused, nothing to paste.
         let long = selected(&"a".repeat(DictationContext::MAX + 1));
@@ -1010,7 +1043,7 @@ mod tests {
             done(prepare(&mode, "plus court", "fr", Some(&long), LIMIT)),
             Applied {
                 text: String::new(),
-                alert: Some("Mode « Consigne » : sélection de 2001 caractères, 2000 au plus, sélection laissée telle quelle.".to_string()),
+                alert: Some(Alert::SelectionTooLong { length: 2001 }),
             }
         );
     }

@@ -7,6 +7,7 @@ import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
 import { Feuille } from "./Feuille";
 import { mesures } from "./liste";
+import { nomMode } from "@/lib/nomsLivres";
 
 /**
  * Detail of a dictation (Mac: DetailDictee in VueHistorique.swift): full
@@ -76,7 +77,7 @@ export const DetailDictee = ({
     setRemplace(false);
     const r = await appeler(commands.reprocessDictation(entree.id, mode.id));
     setEnCours(false);
-    if (r.ok) setRetraite({ mode: mode.name, texte: r.data });
+    if (r.ok) setRetraite({ mode: nomMode(mode.name), texte: r.data });
     else {
       setRetraite(null);
       setAlerte(r.message);
@@ -127,7 +128,7 @@ export const DetailDictee = ({
             <p className="text-second text-encre-second">
               {quand}
               {entree.mode_name &&
-                ` · ${t("detail.mode", { mode: entree.mode_name })}`}
+                ` · ${t("detail.mode", { mode: nomMode(entree.mode_name) })}`}
             </p>
           </div>
         </div>
@@ -178,7 +179,7 @@ export const DetailDictee = ({
             <Menu
               titre={t("detail.retraiter")}
               elements={modes.map((mode) => ({
-                libelle: mode.name,
+                libelle: nomMode(mode.name),
                 action: () => void retraiter(mode),
                 desactive: enCours,
               }))}

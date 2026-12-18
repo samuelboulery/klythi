@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
-import { keycapLabels } from "@/lib/utils/keyboard";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
+import { decouperTouches } from "@/ui/Touche";
 import { useNoticeStore } from "@/stores/noticeStore";
 import { useMiseAJour } from "./useMiseAJour";
 import { cx, Icone, Touche } from "@/ui";
@@ -85,15 +86,16 @@ export const BarreLaterale = () => {
  * Settings, About) and the reminder of the dictation shortcut.
  */
 const Pied = () => {
-  const { t } = useTranslation("commun");
+  const { t, i18n } = useTranslation("commun");
   const osType = useOsType();
   const { getSetting } = useSettings();
   const raccourci = getSetting("bindings")?.transcribe?.current_binding;
-  const touches = raccourci
-    ? keycapLabels(raccourci, osType).map((touche) =>
-        touche === "Space" ? t("raccourcis.espace") : touche,
-      )
-    : [];
+  const libelle = libelleRaccourci(
+    raccourci,
+    osType === "macos",
+    i18n.language,
+  );
+  const touches = libelle ? decouperTouches(libelle) : [];
   const alertes = useNoticeStore(
     (s) => s.notices.length + s.local.filter((n) => n.kept).length,
   );

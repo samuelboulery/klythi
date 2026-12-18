@@ -4,24 +4,18 @@ import { commands, events, type EngineState } from "@/bindings";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
-import { keycapLabels } from "@/lib/utils/keyboard";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
 import { Bandeau, BarreDouce, Touches } from "@/ui";
 import { EnteteEtape } from "./Cadre";
 
 /** The dictation shortcut as keys, and how it is pressed. */
 export const useRaccourci = () => {
-  const { t } = useTranslation("commun");
+  const { i18n } = useTranslation("commun");
   const os = useOsType();
   const { settings } = useSettings();
   const binding = settings?.bindings?.transcribe?.current_binding ?? "";
-  // As the sidebar writes it, the space bar in the interface's language.
-  const touches = binding
-    ? keycapLabels(binding, os).map((touche) =>
-        touche === "Space" ? t("raccourcis.espace") : touche,
-      )
-    : [];
   return {
-    libelle: touches.join(os === "macos" ? "" : "+"),
+    libelle: libelleRaccourci(binding, os === "macos", i18n.language) ?? "",
     activation: settings?.shortcut_activation ?? "hold_or_toggle",
   };
 };

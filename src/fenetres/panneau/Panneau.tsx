@@ -34,6 +34,7 @@ import {
   type Resultat,
 } from "../commun";
 import { aPlat, horloge, libelleRaccourci, phraseErreur } from "../regles";
+import { nomMode } from "@/lib/nomsLivres";
 
 /** Width of the panel (PanneauMenu.swift, VueMenu.largeur). */
 export const LARGEUR_PANNEAU = 308;
@@ -173,7 +174,7 @@ export const Panneau = () => {
       case "transcribing":
         return t("panneau.transcription");
       case "formatting":
-        return `${hud.mode_name ?? t("hud.miseEnForme")}…`;
+        return `${hud.mode_name ? nomMode(hud.mode_name) : t("hud.miseEnForme")}…`;
       case "error":
         return phraseErreur(hud.phase.message);
     }
@@ -203,8 +204,11 @@ export const Panneau = () => {
     }
   })();
   const touche =
-    libelleRaccourci(reglages?.bindings?.transcribe?.current_binding, mac) ??
-    t("hud.laTouche");
+    libelleRaccourci(
+      reglages?.bindings?.transcribe?.current_binding,
+      mac,
+      i18n.language,
+    ) ?? t("hud.laTouche");
   const geste =
     reglages?.shortcut_activation === "toggle"
       ? t("panneau.gesteBascule", { touche })
@@ -342,7 +346,7 @@ export const Panneau = () => {
                         : "text-encre-corps",
                     )}
                   >
-                    {m.name}
+                    {nomMode(m.name)}
                   </span>
                 </button>
               );

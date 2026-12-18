@@ -13,6 +13,7 @@ import { appeler } from "./appel";
 import { etapeDe } from "./Enregistrement";
 import { libelleErreur } from "./erreurs";
 import { decouperCompteRendu, estTitre, texteTitre } from "./liste";
+import { nomGabarit } from "@/lib/nomsLivres";
 
 /** The report as the model wrote it, its headings set apart. */
 const Texte = ({ texte }: { texte: string }) => (
@@ -143,7 +144,7 @@ export const CompteRendu = ({
         titre={t("fiche.compteRendu")}
         note={
           resume && gabarit
-            ? t("fiche.gabarit", { nom: gabarit.name })
+            ? t("fiche.gabarit", { nom: nomGabarit(gabarit) })
             : undefined
         }
       >
@@ -174,7 +175,7 @@ export const CompteRendu = ({
             <Menu
               titre={resume ? t("fiche.refaire") : t("fiche.faire")}
               elements={modeles.map((m) => ({
-                libelle: m.name,
+                libelle: nomGabarit(m),
                 action: () => void resumer(m.id),
                 desactive: enCours || sansModele,
               }))}

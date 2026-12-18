@@ -19,7 +19,7 @@ import { estMac, executer, phraseEchec, useEvenement } from "../commun";
 import { horloge, libelleRaccourci, trierCarnet } from "../regles";
 
 export const Carnet = () => {
-  const { t } = useTranslation("fenetres");
+  const { t, i18n } = useTranslation("fenetres");
   const [lignes, setLignes] = useState<NotebookLine[]>([]);
   const [klythi, setKlythi] = useState<KlythiSettings | null>(null);
   const [saisie, setSaisie] = useState("");
@@ -64,10 +64,10 @@ export const Carnet = () => {
   }, [lignes.length]);
 
   const raccourci =
-    libelleRaccourci(klythi?.meeting.notebook_shortcut, mac) ??
+    libelleRaccourci(klythi?.meeting.notebook_shortcut, mac, i18n.language) ??
     (mac ? "⌥N" : "Alt+N");
   const repere =
-    libelleRaccourci(klythi?.meeting.marker_shortcut, mac) ??
+    libelleRaccourci(klythi?.meeting.marker_shortcut, mac, i18n.language) ??
     (mac ? "⌥M" : "Alt+M");
   const enPause = etat?.shape.shape === "paused";
 
