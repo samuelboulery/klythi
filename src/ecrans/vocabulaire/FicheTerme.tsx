@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TermKind, VocabularyTerm } from "@/bindings";
 import { Bouton, ChampTexte, Selecteur } from "@/ui";
@@ -12,6 +12,10 @@ interface Props {
   onValider: (terme: VocabularyTerm) => void;
   onAnnuler: () => void;
   onRetirer?: () => void;
+  /** A prefilled term that is not in the list yet. */
+  nouveau?: boolean;
+  /** Shown above the buttons (an option of the caller). */
+  enPlus?: ReactNode;
 }
 
 /** The form of one term: how it is written, how it is heard, its kind. */
@@ -21,6 +25,8 @@ export const FicheTerme = ({
   onValider,
   onAnnuler,
   onRetirer,
+  nouveau = !terme,
+  enPlus,
 }: Props) => {
   const { t } = useTranslation("vocabulaire");
   const [forme, setForme] = useState(terme?.form ?? "");
@@ -61,6 +67,7 @@ export const FicheTerme = ({
         </label>
       </div>
       <p className="text-mention text-encre-faible">{t("fiche.aliasAide")}</p>
+      {enPlus}
       {erreur && (
         <p role="alert" className="text-second text-encre-corps">
           {erreur}
@@ -89,7 +96,7 @@ export const FicheTerme = ({
           {t("fiche.annuler")}
         </Bouton>
         <Bouton type="submit" disabled={!forme.trim()}>
-          {terme ? t("fiche.enregistrer") : t("fiche.ajouter")}
+          {nouveau ? t("fiche.ajouter") : t("fiche.enregistrer")}
         </Bouton>
       </div>
     </form>

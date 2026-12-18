@@ -98,5 +98,12 @@
       "echec": "Export failed: {{detail}}"
     },
     "intro": "A spoken phrase becomes other text: abbreviations, signatures, dictated punctuation. Applied after the vocabulary."
+  },
+  "capture": {
+    "selection": "Selected: “{{entendu}}”",
+    "ajouter": "Add to vocabulary",
+    "ici": "Fix this dictation too",
+    "ajoute": "{{forme}} is in the vocabulary: Klythi will write it this way from now on.",
+    "astuce": "Select a misspelt word to add it to the vocabulary."
   }
 }

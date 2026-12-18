@@ -950,6 +950,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::replacements::export_replacements,
             api::vocabulary::get_vocabulary,
             api::vocabulary::set_vocabulary,
+            api::vocabulary::add_vocabulary_term,
             api::vocabulary::try_vocabulary,
             api::vocabulary::get_vocabulary_status,
             api::windows::open_main_window,

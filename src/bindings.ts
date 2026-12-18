@@ -2225,6 +2225,19 @@ async setVocabulary(terms: VocabularyTerm[]) : Promise<Result<VocabularyTerm[], 
 }
 },
 /**
+ * Adds one term, or its pronunciations to the term of the same form (from a
+ * word picked in a dictation or a transcript). Returns the list as kept.
+ * Same errors and event as `set_vocabulary`.
+ */
+async addVocabularyTerm(term: VocabularyTerm) : Promise<Result<VocabularyTerm[], ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("add_vocabulary_term", { term }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * `text` as Klythi would write it after a model that never heard the list,
  * for the "try a sentence" box. Nothing is saved or logged.
  */

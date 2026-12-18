@@ -34,6 +34,16 @@ export const ecrire = (liste: VocabularyTerm[]): VocabularyTerm[] => {
   return lire();
 };
 
+export const ajouter = (terme: VocabularyTerm): VocabularyTerm[] => {
+  const connu = termes.find(
+    (t) => t.form.toLowerCase() === terme.form.trim().toLowerCase(),
+  );
+  if (connu)
+    connu.aliases = [...(connu.aliases ?? []), ...(terme.aliases ?? [])];
+  else termes = [{ ...terme, form: terme.form.trim() }, ...termes];
+  return lire();
+};
+
 /** Exact replacement of forms and pronunciations, longest first. */
 export const essayer = (texte: string): VocabularyTrial => {
   const paires = termes

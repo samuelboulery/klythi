@@ -266,3 +266,39 @@ test("modèle qui ne se charge pas : la bannière le dit et mène à Modèles", 
     page.getByText("Le modèle de transcription n'a pas pu se charger"),
   ).toHaveCount(0);
 });
+
+test("détail : un mot sélectionné rejoint le vocabulaire", async ({ page }) => {
+  await ouvrir(page);
+  await page
+    .getByRole("button", {
+      name: /Détails de la dictée .* La réunion de suivi/,
+    })
+    .click();
+  const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
+  const texte = detail.getByText(/^La réunion de suivi est déplacée/);
+  await texte.evaluate((el) => {
+    const noeud = el.firstChild as Text;
+    const debut = noeud.data.indexOf("salle bleue");
+    const plage = document.createRange();
+    plage.setStart(noeud, debut);
+    plage.setEnd(noeud, debut + "salle bleue".length);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(plage);
+    el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+  await expect(detail.getByText("Sélection : « salle bleue »")).toBeVisible();
+  await detail.getByRole("button", { name: "Ajouter au vocabulaire" }).click();
+  await detail.getByRole("textbox", { name: "S'écrit" }).fill("Salle Bleue");
+  await expect(
+    detail.getByRole("textbox", { name: "Se dit aussi (facultatif)" }),
+  ).toHaveValue("salle bleue");
+  await page.screenshot({ path: `${DOSSIER}/dictees-capture.png` });
+  await detail.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(
+    detail.getByText(/Salle Bleue est dans le vocabulaire/),
+  ).toBeVisible();
+  await expect(
+    detail.getByText(/quatorze heures, Salle Bleue\./),
+  ).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});

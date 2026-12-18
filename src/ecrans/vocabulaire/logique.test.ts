@@ -1,7 +1,14 @@
 // Run: node src/ecrans/vocabulaire/logique.test.ts
 import assert from "node:assert/strict";
 import type { VocabularyTerm } from "@/bindings";
-import { aliasDepuis, avec, dejaLa, filtrer, segments } from "./logique.ts";
+import {
+  aliasDepuis,
+  avec,
+  dejaLa,
+  filtrer,
+  remplacerEntendu,
+  segments,
+} from "./logique.ts";
 
 const terme = (form: string, aliases: string[] = []): VocabularyTerm => ({
   form,
@@ -30,5 +37,15 @@ assert.deepEqual(segments("le RGAA de Klythi, pas RGAAX", ["Klythi", "RGAA"]), [
   { texte: ", pas RGAAX", corrige: false },
 ]);
 assert.deepEqual(segments("rien", []), [{ texte: "rien", corrige: false }]);
+
+assert.equal(
+  remplacerEntendu(
+    "Je branche Sous pas  base, et sous pas basement.",
+    "sous pas base",
+    "Supabase",
+  ),
+  "Je branche Supabase, et sous pas basement.",
+);
+assert.equal(remplacerEntendu("rien", "  ", "X"), "rien");
 
 console.log("vocabulaire/logique: ok");
