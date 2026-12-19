@@ -6,8 +6,11 @@ On first launch, the getting-started explains what Klythi listens to and keeps, 
 
 During a meeting, the pill stays attached to the edge of the screen. It offers Always or Never for the call app, and opens the notebook to take notes at the right moment.
 
+The icon's panel, in the menu bar or the notification area, is redone: one status line, the current mode, recording a meeting, the last three dictations to copy. On a Mac, right-click opens it too.
+
 **Fixed**
 
 - Redoing the summary no longer erases your edits without warning.
 - A deleted meeting goes to the trash and can come back.
 - The Stop button really stops the text model.
+- Whisper models all download from Hugging Face.
