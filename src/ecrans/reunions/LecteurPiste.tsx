@@ -1,9 +1,9 @@
-import { Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bouton } from "@/ui";
 import { urlFichier } from "./appel";
 import { horloge } from "./liste";
+import { Icone } from "@/ui/icones/Icone";
 
 /**
  * Player of one audio track of a meeting: play and pause, a seek bar, the
@@ -48,9 +48,9 @@ export const LecteurPiste = ({
         onClick={basculer}
         icone={
           joue ? (
-            <Pause size={14} aria-hidden="true" />
+            <Icone symbole="pause" cote={14} />
           ) : (
-            <Play size={14} aria-hidden="true" />
+            <Icone symbole="play" cote={14} />
           )
         }
       />

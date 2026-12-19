@@ -1,4 +1,3 @@
-import { Star } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
@@ -177,11 +176,7 @@ export const LigneSegment = ({
           segment.favorite ? "text-accent-obsidienne" : "text-encre-second",
         )}
       >
-        <Star
-          size={14}
-          aria-hidden="true"
-          fill={segment.favorite ? "currentColor" : "none"}
-        />
+        <Icone symbole="star" cote={14} plein={segment.favorite} />
       </button>
       {!lectureSeule && (
         <div className="flex shrink-0 gap-serre opacity-0 mouvement-doux transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">

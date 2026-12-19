@@ -7,6 +7,10 @@ export interface IconeProps {
   cote?: number;
   /** Plays the comet once along the strokes each time it turns true. */
   comete?: boolean;
+  /** Stroke width, 1.6 by default. */
+  epaisseur?: number;
+  /** Fills the strokes' shape too (a favorite's star). */
+  plein?: boolean;
   className?: string;
 }
 
@@ -18,6 +22,8 @@ export const Icone = ({
   symbole,
   cote = 16,
   comete = false,
+  epaisseur = 1.6,
+  plein = false,
   className,
 }: IconeProps) => {
   const id = useId();
@@ -27,9 +33,9 @@ export const Icone = ({
       width={cote}
       height={cote}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={plein ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth={1.6}
+      strokeWidth={epaisseur}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

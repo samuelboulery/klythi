@@ -8,18 +8,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import {
-  Check,
-  CircleDot,
-  Copy,
-  FilePlus,
-  Flag,
-  MoreHorizontal,
-  NotebookPen,
-  Power,
-  Square,
-  X,
-} from "lucide-react";
-import {
   commands,
   events,
   type ApiError,
@@ -440,7 +428,7 @@ export const Panneau = () => {
                       variante="icone"
                       aria-label={t("panneau.ecarter")}
                       title={t("panneau.ecarter")}
-                      icone={<X size={14} aria-hidden />}
+                      icone={<Icone symbole="xmark" cote={14} />}
                       onClick={() => ecarter(n)}
                     />
                   </>
@@ -511,7 +499,9 @@ export const Panneau = () => {
               className="min-w-0 flex-1"
               aria-label={t("panneau.arreter")}
               title={t("panneau.arreter")}
-              icone={<Square size={12} aria-hidden className="fill-current" />}
+              icone={
+                <Icone symbole="stop" cote={12} className="fill-current" />
+              }
               onClick={() =>
                 void lancer(
                   "stop_meeting_recording",
@@ -526,7 +516,7 @@ export const Panneau = () => {
             <Bouton
               className="px-petit"
               title={t("panneau.repereAide")}
-              icone={<Flag size={14} aria-hidden />}
+              icone={<Icone symbole="flag" cote={14} />}
               onClick={() =>
                 void lancer("add_meeting_marker", commands.addMeetingMarker())
               }
@@ -536,7 +526,7 @@ export const Panneau = () => {
             <Bouton
               className="px-petit"
               title={t("panneau.carnetAide")}
-              icone={<NotebookPen size={14} aria-hidden />}
+              icone={<Icone symbole="note.text" cote={14} />}
               onClick={() =>
                 void lancer(
                   "close_window",
@@ -556,7 +546,7 @@ export const Panneau = () => {
             variante="plein"
             className="min-w-0 flex-1"
             title={t("panneau.enregistrerAide")}
-            icone={<CircleDot size={14} aria-hidden />}
+            icone={<Icone symbole="record.circle" cote={14} />}
             onClick={() =>
               void lancer(
                 "start_meeting",
@@ -578,7 +568,7 @@ export const Panneau = () => {
             variante="icone"
             aria-label={t("panneau.fichierAide")}
             title={t("panneau.fichierAide")}
-            icone={<FilePlus size={15} aria-hidden />}
+            icone={<Icone symbole="doc.badge.plus" cote={15} />}
             onClick={() =>
               void ouvrir({ screen: "transcriptions", project_id: null })
             }
@@ -604,7 +594,7 @@ export const Panneau = () => {
             libelle: nomMode(m.name),
             icone:
               m.id === actifId ? (
-                <Check size={14} aria-hidden />
+                <Icone symbole="checkmark" cote={14} />
               ) : (
                 <span aria-hidden className="size-[14px]" />
               ),
@@ -671,9 +661,9 @@ export const Panneau = () => {
                   )}
                 >
                   {copie === d.id ? (
-                    <Check size={12} aria-hidden />
+                    <Icone symbole="checkmark" cote={12} />
                   ) : (
-                    <Copy size={12} aria-hidden />
+                    <Icone symbole="doc.on.doc" cote={12} />
                   )}
                 </button>
               </li>
@@ -712,7 +702,7 @@ export const Panneau = () => {
           <span className="flex-1" />
           <Menu
             titre={t("panneau.plus")}
-            icone={<MoreHorizontal size={15} aria-hidden />}
+            icone={<Icone symbole="ellipsis.circle" cote={15} />}
             alignement="droite"
             elements={plus}
           />
@@ -733,7 +723,7 @@ export const Panneau = () => {
             title={t("panneau.quitterAide", {
               raccourci: mac ? "⌘Q" : "Ctrl+Q",
             })}
-            icone={<Power size={14} aria-hidden />}
+            icone={<Icone symbole="power" cote={14} />}
             onClick={() => void quitter()}
           />
         </div>

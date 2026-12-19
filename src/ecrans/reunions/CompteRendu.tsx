@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,6 +20,7 @@ import { etapeDe } from "./Enregistrement";
 import { libelleErreur } from "./erreurs";
 import { decouperCompteRendu, estTitre, texteTitre } from "./liste";
 import { nomGabarit } from "@/lib/nomsLivres";
+import { Icone } from "@/ui/icones/Icone";
 
 /** The report as the model wrote it, its headings set apart. */
 const Texte = ({ texte }: { texte: string }) => (
@@ -126,7 +126,7 @@ export const CompteRendu = ({
                         : "mt-fin grid size-4 shrink-0 place-items-center rounded-icone border border-arete-champ"
                     }
                   >
-                    {a.done && <Check size={11} />}
+                    {a.done && <Icone symbole="checkmark" cote={11} />}
                   </span>
                   <span
                     className={

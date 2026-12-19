@@ -15,7 +15,7 @@ import { Shell } from "./app/Shell";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
-import { NoticePanel } from "@/components/notices/NoticePanel";
+import { NoticePanel } from "@/app/Notices";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
 function App() {

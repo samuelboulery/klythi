@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check } from "lucide-react";
 import { type } from "@tauri-apps/plugin-os";
 import { commands } from "@/bindings";
 import { Bouton, Icone, cx } from "@/ui";
@@ -155,7 +154,11 @@ export const PriseEnMain = ({
                           "border border-arete-survol text-encre-second",
                       )}
                     >
-                      {fait ? <Check size={12} strokeWidth={2.5} /> : n + 1}
+                      {fait ? (
+                        <Icone symbole="checkmark" cote={12} epaisseur={2.5} />
+                      ) : (
+                        n + 1
+                      )}
                     </span>
                     {t(`rail.etapes.${c}`)}
                   </button>

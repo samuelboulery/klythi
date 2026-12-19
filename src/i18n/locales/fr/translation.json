@@ -44,7 +44,8 @@
       },
       "soundTheme": {
         "label": "Thème sonore",
-        "description": "Choisir un thème sonore pour les retours de début et de fin d’enregistrement"
+        "description": "Choisir un thème sonore pour les retours de début et de fin d’enregistrement",
+        "ecouter": "Écouter le début puis la fin"
       },
       "clamshellMicrophone": {
         "title": "Micro capot fermé",

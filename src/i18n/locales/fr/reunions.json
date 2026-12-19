@@ -26,7 +26,8 @@
   "ligne": {
     "ouvrir": "Ouvrir la réunion {{titre}} de {{heure}}",
     "renommer": "Renommer…",
-    "supprimer": "Mettre à la corbeille…"
+    "supprimer": "Mettre à la corbeille…",
+    "actions": "Actions pour {{titre}}"
   },
   "sous": {
     "actions_one": "{{count}} action",

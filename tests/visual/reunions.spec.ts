@@ -278,7 +278,8 @@ test("renommer et mettre à la corbeille depuis la liste", async ({ page }) => {
   await ouvrir(page);
   const ligne = page.locator(".group").filter({ hasText: "Revue de projet" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Renommer" }).click();
+  await ligne.getByRole("button", { name: /^Actions pour/ }).click();
+  await page.getByRole("menuitem", { name: "Renommer…" }).click();
   const dialogue = page.getByRole("dialog", { name: "Renommer la réunion" });
   await dialogue
     .getByRole("textbox", { name: "Titre" })
@@ -289,7 +290,8 @@ test("renommer et mettre à la corbeille depuis la liste", async ({ page }) => {
     .locator(".group")
     .filter({ hasText: "Revue du trimestre" });
   await ligne2.hover();
-  await ligne2.getByRole("button", { name: "Mettre à la corbeille" }).click();
+  await ligne2.getByRole("button", { name: /^Actions pour/ }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
   await page.screenshot({
     path: `${DOSSIER}/reunions-confirmer-corbeille.png`,
   });
@@ -307,7 +309,9 @@ test("fiche avec compte rendu : actions, notes, transcription", async ({
   await expect(
     page.getByRole("heading", { name: "Compte rendu" }),
   ).toBeVisible();
-  await expect(page.getByText("Gabarit : Compte rendu et actions")).toBeVisible();
+  await expect(
+    page.getByText("Gabarit : Compte rendu et actions"),
+  ).toBeVisible();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
   await expect(page.getByText("Prochaine réunion")).toBeVisible();
   const action = page.getByRole("checkbox", { name: /envoyer le calendrier/ });

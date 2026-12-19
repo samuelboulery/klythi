@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ColorTheme } from "@/bindings";
 import { appliquerTheme } from "@/lib/theme";
@@ -6,6 +5,7 @@ import { ChoixLangue } from "@/app/ChoixLangue";
 import { cx, Groupe, Legende, Rangee } from "@/ui";
 import { Erreur } from "../BandeauErreur";
 import { useKlythi } from "../useKlythi";
+import { Icone } from "@/ui/icones/Icone";
 
 /** The themes as the section lists them, family by family. */
 const FAMILLES: { id: string; themes: ColorTheme[] }[] = [
@@ -104,7 +104,7 @@ export const Apparence = () => {
                       )}
                       {choisi && (
                         <span className="absolute top-serre right-serre grid size-4 place-items-center rounded-full bg-accent-plein text-blanc">
-                          <Check size={11} strokeWidth={3} aria-hidden />
+                          <Icone symbole="checkmark" cote={11} epaisseur={3} />
                         </span>
                       )}
                     </span>

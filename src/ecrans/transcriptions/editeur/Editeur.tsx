@@ -1,5 +1,4 @@
 import { platform } from "@tauri-apps/plugin-os";
-import { Check, Pause, Play, Search, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EditOp, ExportFormat } from "@/bindings";
@@ -399,7 +398,7 @@ export const Editeur = ({ id }: { id: string }) => {
             role="status"
             className="flex items-center gap-petit text-corps text-encre-second"
           >
-            <Check size={12} aria-hidden="true" />
+            <Icone symbole="checkmark" cote={12} />
             <span className="min-w-0 flex-1 truncate">{exports.statut}</span>
             <Bouton variante="fantome" onClick={() => exports.setStatut(null)}>
               {t("fermer")}
@@ -411,9 +410,9 @@ export const Editeur = ({ id }: { id: string }) => {
           <Bouton
             icone={
               lecteur.lecture ? (
-                <Pause size={12} aria-hidden="true" />
+                <Icone symbole="pause" cote={12} />
               ) : (
-                <Play size={12} aria-hidden="true" />
+                <Icone symbole="play" cote={12} />
               )
             }
             disabled={!lecteur.possible}
@@ -471,7 +470,7 @@ export const Editeur = ({ id }: { id: string }) => {
             })}
             disabled={!detail.can_undo || lectureSeule}
             onClick={() => void projet.defaire()}
-            icone={<Undo2 size={14} aria-hidden="true" />}
+            icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
           />
           <Bouton
             variante="icone"
@@ -485,7 +484,7 @@ export const Editeur = ({ id }: { id: string }) => {
             })}
             aria-pressed={rechercheOuverte}
             onClick={() => setRechercheOuverte((v) => !v)}
-            icone={<Search size={14} aria-hidden="true" />}
+            icone={<Icone symbole="magnifyingglass" cote={14} />}
           />
         </div>
 
@@ -704,4 +703,8 @@ export const Editeur = ({ id }: { id: string }) => {
 
 /** A check or its place, so that the labels of a menu stay aligned. */
 const Coche = ({ vrai }: { vrai: boolean }) =>
-  vrai ? <Check size={12} aria-hidden="true" /> : <span className="w-[12px]" />;
+  vrai ? (
+    <Icone symbole="checkmark" cote={12} />
+  ) : (
+    <span className="w-[12px]" />
+  );

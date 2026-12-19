@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AudioLines, Check, HardDrive } from "lucide-react";
 import { type } from "@tauri-apps/plugin-os";
 import type { ShortcutActivation } from "@/bindings";
 import { RaccourciDictee } from "@/ecrans/reglages/controles";
@@ -33,14 +32,14 @@ export const EtapeBienvenue = () => {
           aide={t("bienvenue.microAide")}
         />
         <LigneInfo
-          icone={<AudioLines size={16} strokeWidth={1.5} />}
+          icone={<Icone symbole="waveform" cote={16} epaisseur={1.5} />}
           titre={t("bienvenue.son")}
           aide={t("bienvenue.sonAide")}
         />
       </Groupe>
       <Groupe titre={t("bienvenue.garde")}>
         <LigneInfo
-          icone={<HardDrive size={16} strokeWidth={1.5} />}
+          icone={<Icone symbole="internaldrive" cote={16} epaisseur={1.5} />}
           titre={t("bienvenue.local")}
           aide={t("bienvenue.localAide")}
         />
@@ -266,7 +265,11 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
             key={l.nom}
             icone={
               l.ok ? (
-                <Check size={14} className="text-accent-obsidienne" />
+                <Icone
+                  symbole="checkmark"
+                  cote={14}
+                  className="text-accent-obsidienne"
+                />
               ) : (
                 <span className="size-1.5 rounded-full bg-encre-second" />
               )

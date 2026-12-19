@@ -1,5 +1,5 @@
-import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { Icone } from "./icones/Icone";
 
 export interface EntetePageProps {
   titre: string;
@@ -38,7 +38,7 @@ export const EntetePage = ({
             onClick={retour.action}
             className="focus-contour absolute -top-6 left-0 flex h-6 cursor-pointer items-center gap-fin rounded-controle text-corps text-encre-second hover:text-encre-titre"
           >
-            <ChevronLeft size={12} aria-hidden="true" />
+            <Icone symbole="chevron.left" cote={12} />
             {retour.libelle}
           </button>
         )}

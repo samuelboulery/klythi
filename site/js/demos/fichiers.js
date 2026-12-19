@@ -1,7 +1,7 @@
 // Démo « fichiers » : un fichier déposé, transcrit sur l’ordinateur, puis
 // exporté. Aucun fichier n’est jamais lu : tout dépôt joue le scénario du
 // fichier d’exemple de atelier/COPY.md.
-import { iconeRubrique } from "./icones-app.js";
+import { iconeRubrique } from "./icones-app.js?v=2";
 
 const NB = " ";
 const nb = (s) =>

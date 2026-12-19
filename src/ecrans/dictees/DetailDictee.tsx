@@ -1,13 +1,13 @@
-import { MessageSquareText } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Dictation, type Mode } from "@/bindings";
 import { Bouton, Menu, Roue } from "@/ui";
 import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
-import { Feuille } from "./Feuille";
+import { Feuille } from "@/ui/Feuille";
 import { mesures } from "./liste";
 import { nomMode } from "@/lib/nomsLivres";
+import { Icone } from "@/ui/icones/Icone";
 
 /**
  * Detail of a dictation (Mac: DetailDictee in VueHistorique.swift): full
@@ -114,7 +114,7 @@ export const DetailDictee = ({
       <div className="flex flex-col gap-moyen">
         <div className="flex items-center gap-moyen">
           <span className="grid size-8 shrink-0 place-items-center rounded-icone bg-surface-repos text-encre-second">
-            <MessageSquareText size={16} aria-hidden="true" />
+            <Icone symbole="text.bubble" cote={16} />
           </span>
           <div className="flex min-w-0 flex-col">
             <h2
@@ -237,9 +237,7 @@ export const DetailDictee = ({
           <Bouton onClick={() => void copier(false)}>
             {t("detail.copier")}
           </Bouton>
-          <Bouton variante="plein" onClick={surFermer}>
-            {t("detail.fermer")}
-          </Bouton>
+          <Bouton onClick={surFermer}>{t("detail.fermer")}</Bouton>
         </div>
       </div>
     </Feuille>
