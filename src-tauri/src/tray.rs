@@ -581,6 +581,16 @@ fn apply_on_main(app: &AppHandle) {
     let mut menu_ok = false;
     if menu_changed {
         match build_menu(app, &desired.menu) {
+            // macOS: no menu on the icon, both clicks open the panneau
+            // (`lib.rs`, the tray's events). The tooltip still follows.
+            #[cfg(target_os = "macos")]
+            Ok((_, tooltip)) => {
+                menu_ok = true;
+                if let Err(err) = tray.set_tooltip(Some(tooltip)) {
+                    error!("Failed to set tray tooltip: {err}");
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
             Ok((menu, tooltip)) => match tray.set_menu(Some(menu)) {
                 Ok(()) => {
                     menu_ok = true;

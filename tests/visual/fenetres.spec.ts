@@ -553,9 +553,11 @@ test.describe("panneau", () => {
     await expect(page.getByText("Prêt à dicter en français.")).toBeVisible();
     await expect(page.getByText("Maintenir Ctrl+Espace")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Voix brute" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      page.getByRole("button", { name: /Mode\s*Voix brute/ }),
+    ).toBeVisible();
     await expect(page.getByText("Penser à arroser les plantes")).toBeVisible();
+    // One status line, one dot.
+    await expect(page.locator("[data-point]")).toHaveCount(1);
     await page
       .locator('[data-fenetre="panneau"]')
       .screenshot({ path: `${DOSSIER}/fenetre-panneau-repos.png` });
@@ -566,12 +568,17 @@ test.describe("panneau", () => {
       .evaluate((e) => e.getBoundingClientRect().height);
     console.log(`panneau au repos : ${Math.round(hauteur)} px de haut`);
 
-    await page.getByRole("button", { name: "Copier" }).click();
-    await expect(page.getByRole("button", { name: "Copié" })).toBeVisible();
-    await page.getByRole("button", { name: "Courriel" }).click();
+    const ligne = page
+      .locator('[aria-labelledby="panneau-dernieres"] li')
+      .first();
+    await ligne.hover();
+    await ligne.getByRole("button", { name: "Copier" }).click();
+    await expect(ligne.getByRole("button", { name: "Copié" })).toBeVisible();
+    await page.getByRole("button", { name: /Mode\s*Voix brute/ }).click();
+    await page.getByRole("menuitem", { name: "Courriel" }).click();
     await expect(
-      page.getByRole("button", { name: "Courriel" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      page.getByRole("button", { name: /Mode\s*Courriel/ }),
+    ).toBeVisible();
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
@@ -597,9 +604,21 @@ test.describe("panneau", () => {
       ),
     );
     await expect(
-      page.getByRole("button", { name: /Arrêter l’enregistrement/ }),
-    ).toContainText("12:47");
+      page.getByRole("button", { name: "Arrêter l’enregistrement" }),
+    ).toBeVisible();
+    await expect(page.getByText("12:47")).toBeVisible();
+    // The dictation takes the one status line; the meeting keeps its clock.
     await expect(page.getByText("Écoute…")).toBeVisible();
+    await expect(page.locator("[data-point]")).toHaveCount(1);
+    await page
+      .locator('[data-fenetre="panneau"]')
+      .screenshot({ path: `${DOSSIER}/fenetre-panneau-reunion-ecoute.png` });
+    await emettre(
+      page,
+      "hud-state",
+      hud({ state: "hidden" }, { mode_name: null }),
+    );
+    await expect(page.getByText("Réunion en cours")).toBeVisible();
     await page
       .locator('[data-fenetre="panneau"]')
       .screenshot({ path: `${DOSSIER}/fenetre-panneau-reunion.png` });
@@ -666,5 +685,50 @@ test.describe("panneau", () => {
       ),
     );
     await expect(page.getByText("Écoute…")).toBeVisible();
+  });
+
+  test("alertes en tête : notices et Secure Input", async ({ page }) => {
+    await page.setViewportSize(TAILLES.panneau);
+    await page.goto("/?fenetre=panneau&plateforme=macos");
+    await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await emettre(page, "notices-changed", {
+      notices: [
+        {
+          code: "TranscriptionFailed",
+          level: "error",
+          source: "dictation",
+          detail: null,
+        },
+      ],
+      raised: null,
+    });
+    await emettre(page, "secure-input-changed", {
+      enabled: true,
+      sustained: true,
+      culprit_pid: 42,
+      culprit_name: "Terminal",
+      fallback_active: true,
+      covered_bindings: [],
+      degraded_bindings: [],
+      uncovered_bindings: ["transcribe"],
+      recorder_blocked: false,
+    });
+    const alertes = page.getByRole("region", { name: "Alertes" });
+    await expect(alertes.getByRole("alert")).toHaveCount(2);
+    await expect(
+      alertes.getByText("Terminal bloque peut-être 1 raccourci"),
+    ).toBeVisible();
+    await expect(alertes.getByText("Transcription impossible")).toBeVisible();
+    await expect(alertes.getByRole("button", { name: "Voir" })).toBeVisible();
+    // Still one status dot: the alerts carry a glyph, not a dot.
+    await expect(page.locator("[data-point]")).toHaveCount(1);
+    await page
+      .locator('[data-fenetre="panneau"]')
+      .screenshot({ path: `${DOSSIER}/fenetre-panneau-alertes.png` });
+    await alertes.getByRole("button", { name: "Écarter l’alerte" }).click();
+    await expect(page.getByText("Transcription impossible")).toHaveCount(0);
+    await expect(alertes.getByRole("alert")).toHaveCount(1);
   });
 });

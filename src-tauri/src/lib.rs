@@ -290,8 +290,10 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         .icon_as_template(true);
 
     // klythi: on Windows and macOS a left click opens the panneau next to the
-    // icon (the Mac's `PanneauMenu`, a window under the menu bar item) and the
-    // right click shows the menu. On Linux the menu stays on the left click.
+    // icon (the Mac's `PanneauMenu`, a window under the menu bar item). On
+    // Windows the right click shows the menu; on macOS it opens the panneau
+    // as well, which holds everything. On Linux the menu stays on the left
+    // click.
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
         tray_builder = tray_builder
@@ -301,6 +303,15 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 match event {
                     TrayIconEvent::Click {
                         button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        rect,
+                        ..
+                    } => tray::on_left_click(tray.app_handle(), rect),
+                    // macOS: the right click (and ⌃click) opens the panneau
+                    // too; the icon has no menu there (`tray::apply_on_main`).
+                    #[cfg(target_os = "macos")]
+                    TrayIconEvent::Click {
+                        button: MouseButton::Right,
                         button_state: MouseButtonState::Up,
                         rect,
                         ..
