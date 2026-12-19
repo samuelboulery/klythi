@@ -98,7 +98,7 @@ test("vocabulaire : packs, activer, importer, retirer, partager", async ({
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Vocabulaire");
-  await page.getByRole("tab", { name: "Packs · 1 actifs" }).click();
+  await page.getByRole("tab", { name: "Packs · 1 actif" }).click();
   const dev = page.getByRole("switch", {
     name: "Activer le pack Développement logiciel",
   });
@@ -128,7 +128,7 @@ test("vocabulaire : packs de klythi.app, télécharger et mettre à jour", async
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Vocabulaire");
-  await page.getByRole("tab", { name: "Packs · 1 actifs" }).click();
+  await page.getByRole("tab", { name: "Packs · 1 actif" }).click();
   await expect(page.getByText("Sur klythi.app")).toBeVisible();
   // Design et UX is already here: only the new pack and the update show.
   const immo = page.getByRole("button", {

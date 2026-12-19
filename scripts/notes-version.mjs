@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { typographier } from "./typographie.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dossierNotes = path.join(racine, "notes-version");
@@ -144,8 +145,10 @@ const PAGE = {
   fr: {
     titre: "Nouveautés de Klythi",
     description: "Ce qui change dans Klythi, version après version.",
-    chapeau: "Ce qui change dans Klythi, version après version. Les mises à jour arrivent toutes seules sur Mac et par le Microsoft Store sur Windows. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
+    chapeau: "Ce qui change dans Klythi, version après version. Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
     accueil: "Retour à l'accueil",
+    accueilLien: "/",
+    image: "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
     autre: "English",
     autreLien: "/nouveautes/en/",
     lien: "/nouveautes/",
@@ -154,8 +157,11 @@ const PAGE = {
   en: {
     titre: "What's new in Klythi",
     description: "What changes in Klythi, release after release.",
-    chapeau: "What changes in Klythi, release after release. Updates arrive on their own on a Mac and through the Microsoft Store on Windows. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
-    accueil: "Back to the home page",
+    chapeau: "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
+    // The home page is French only: English readers go to the English README.
+    accueil: "Klythi on GitHub",
+    accueilLien: "https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md",
+    image: "Klythi: you speak, the text writes itself. Dictation and meeting notes, on your computer.",
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
@@ -174,7 +180,8 @@ const htmlNote = (n, l) => {
   const systemes = n.systemes
     ? `<span class="version__systeme">${n.systemes.map((s) => (s === "macos" ? "macOS" : "Windows")).join(", ")}</span>`
     : "";
-  return `<article class="version" id="${n.date}" aria-labelledby="titre-${n.date}">
+  // data-note : le worker du site retire la note tant que sa release n'est pas publiée.
+  return `<article class="version" id="${n.date}" data-note="${n.date}" aria-labelledby="titre-${n.date}">
         <div class="version__date">
           <p class="legende"><time datetime="${n.date}">${dateLisible(n.date, l)}</time></p>
           ${systemes}
@@ -219,6 +226,17 @@ const ecrireSite = (notes) => {
   <meta name="theme-color" content="#07080a">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="${SITE}${p.lien}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Klythi">
+  <meta property="og:locale" content="${l === "fr" ? "fr_FR" : "en_US"}">
+  <meta property="og:url" content="${SITE}${p.lien}">
+  <meta property="og:title" content="${p.titre}">
+  <meta property="og:description" content="${p.description}">
+  <meta property="og:image" content="${SITE}/assets/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${p.image}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="fr" href="${SITE}/nouveautes/">
   <link rel="alternate" hreflang="en" href="${SITE}/nouveautes/en/">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -232,7 +250,7 @@ const ecrireSite = (notes) => {
   <div class="fond-halo" aria-hidden="true"></div>
   <header class="entete">
     <div class="conteneur entete__barre">
-      <a class="marque" href="/">
+      <a class="marque" href="${p.accueilLien}">
         <img src="/assets/klythi-64.png" alt="" width="28" height="28">
         <span>Klythi</span>
       </a>
@@ -251,7 +269,7 @@ const ecrireSite = (notes) => {
 
   <footer class="pied">
     <div class="conteneur">
-      <p class="pied__mention"><a href="/">${p.accueil}</a> · ${p.mention}</p>
+      <p class="pied__mention"><a href="${p.accueilLien}">${p.accueil}</a> · ${p.mention}</p>
     </div>
   </footer>
 </body>
@@ -259,10 +277,34 @@ const ecrireSite = (notes) => {
 `;
     const fichier = path.join(dossierSite, l === "fr" ? "index.html" : "en/index.html");
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
-    // Apostrophe typographique sur le site, entre deux lettres seulement :
-    // les guillemets simples de la CSP ('self') ne sont pas touchés.
-    fs.writeFileSync(fichier, page.replace(/(?<=\p{L})'(?=\p{L})/gu, "’"));
+    // Apostrophes et espaces insécables, dans le texte seulement (audit L10).
+    fs.writeFileSync(fichier, typographier(page, l));
   }
+  ecrirePlan(notes);
+};
+
+// --- Sitemap (audit L5): the site's pages, the news dated by the last note.
+const ecrirePlan = (notes) => {
+  const derniere = notes.at(-1)?.date;
+  const pages = [
+    ["/", derniere],
+    ["/nouveautes/", derniere],
+    ["/nouveautes/en/", derniere],
+    ["/confidentialite/"],
+    ["/confidentialite/en/"],
+  ];
+  const urls = pages
+    .map(([lien, date]) => `  <url><loc>${SITE}${lien}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`)
+    .join("\n");
+  fs.writeFileSync(
+    path.join(racine, "site/sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated by scripts/notes-version.mjs. Do not edit. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`,
+  );
 };
 
 // --- GitHub: the notes a release brings, French then English, images

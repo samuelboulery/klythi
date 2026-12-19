@@ -83,7 +83,7 @@ const QUESTION_TOUTES = {
 const ETAPES = ["Enregistrer", "Transcription", "Qui parlait ?", "Compte rendu", "Questions"].map(nb);
 
 const LIVE = {
-  proposition: "Une app de visio utilise le micro. Klythi propose d’enregistrer.",
+  proposition: "Une app de visio utilise le micro. Klythi propose d’enregistrer, comme il peut le faire une fois l’option activée.",
   debut: "Enregistrement de deux pistes, Moi et Autres.",
   arret: "Enregistrement arrêté. Transcription sur cet ordinateur.",
   transcription: "Transcription prête, 14 répliques.",
@@ -198,7 +198,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     live.textContent = "";
     tAnnonce = setTimeout(() => (live.textContent = nb(msg)), 60);
   };
-  const focaliser = (n) => n && n.focus({ preventScroll: false });
+  // Dans la fiche, allerSection fait déjà défiler la page jusqu’au bloc.
+  const focaliser = (n) => n && n.focus({ preventScroll: page.contains(n) });
 
   /* ------------------------------------------------------- Étapes (haut) */
   const boutonsEtapes = ETAPES.map((libelle, i) =>
@@ -279,6 +280,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   };
   const ICONE_DRAPEAU = { traits: ["M6 21V4", "M6 4.6h11.2l-2.4 3.9 2.4 3.9H6"] };
   const ICONE_PAUSE = { traits: ["M9 6v12", "M15 6v12"] };
+  const ICONE_CARNET = { traits: ["M7 3.5h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z", "M9.5 8h5", "M9.5 11.5h5", "M9.5 15h3"] };
   const ICONE_REPRENDRE = { traits: ["M8 5.5v13l10-6.5Z"] };
   const iconeTrace = ({ traits }, cote) => {
     const s = svgEl("svg", { viewBox: "0 0 24 24", width: cote, height: cote, fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
@@ -316,6 +318,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     return b;
   };
   const boutonRepere = boutonRail("Poser un repère", iconeTrace(ICONE_DRAPEAU, 14), () => poserRepere());
+  const boutonCarnet = boutonRail("Ouvrir le carnet", iconeTrace(ICONE_CARNET, 14), () => ouvrirCarnet());
   const boutonPause = boutonRail("Pause", iconeTrace(ICONE_PAUSE, 14), () => basculerPause());
   const boutonArreter = boutonRail("Arrêter", el("span", { class: "d-reunion-carre", "aria-hidden": "true" }), () => { arreterAuto(); arreter({ focus: true }); });
   const commandesRail = el(
@@ -326,6 +329,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     niveauAutres.noeud,
     filet(),
     boutonRepere,
+    boutonCarnet,
     boutonPause,
     boutonArreter,
   );
@@ -341,19 +345,22 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   // Cartes à côté du rail.
   const boutonEnregistrer = el("button", { type: "button", class: "d-reunion-carte-action d-reunion-carte-action--principal", text: "Enregistrer", onclick: () => { arreterAuto(); enregistrer({ focus: true }); } });
+  const boutonToujours = el("button", { type: "button", class: "d-reunion-carte-action", text: "Toujours", title: "Enregistrer, et toujours enregistrer cette app sans demander", onclick: () => { arreterAuto(); enregistrer({ focus: true }); annoncer("Visio sera toujours enregistrée, sans demander."); } });
+  const boutonJamais = el("button", { type: "button", class: "d-reunion-carte-action", text: "Jamais", title: "Ne plus proposer pour cette app", onclick: () => { arreterAuto(); ignorer({ jamais: true }); } });
   const boutonIgnorer = el("button", { type: "button", class: "d-reunion-carte-action", text: "Ignorer", onclick: () => { arreterAuto(); ignorer(); } });
   const idCarte = `d-reunion-carte-${Math.random().toString(36).slice(2, 8)}`;
   const carteProposition = el(
     "div",
     { class: "d-reunion-carte carte-taillee", role: "group", "aria-labelledby": idCarte },
     el("span", { class: "d-reunion-carte-titre", id: idCarte, text: "Visio utilise le micro" }),
-    el("span", { class: "d-reunion-carte-ligne" }, boutonEnregistrer, boutonIgnorer),
+    el("span", { class: "d-reunion-carte-ligne" }, boutonEnregistrer, boutonToujours, boutonJamais, boutonIgnorer),
   );
   const carteInfo = el("div", { class: "d-reunion-carte carte-taillee", "aria-hidden": "true", hidden: true });
   const ancre = el("div", { class: "d-reunion-ancre", "data-forme": "proposee" }, rail, carteProposition, carteInfo);
 
   const boutonReproposer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => { allerEtape(1, { focus: true }); } });
-  const ignore = el("div", { class: "d-reunion-ignore", hidden: true }, boutonReproposer);
+  const texteIgnore = el("p", { class: "d-reunion-second", hidden: true, text: "Klythi ne proposera plus d’enregistrer pour Visio." });
+  const ignore = el("div", { class: "d-reunion-ignore", hidden: true }, texteIgnore, boutonReproposer);
   const sceneVisio = el("div", { class: "d-reunion-scene d-reunion-scene--visio" }, visio, ancre, ignore);
 
   /* Scène 2 : traitement. */
@@ -402,46 +409,10 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   /* Scène 3 : la fiche. */
   const titreFiche = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: TITRE });
-  const ONGLETS = [
-    ["transcription", "Transcription"],
-    ["cr", "Compte rendu"],
-    ["questions", "Questions"],
-  ];
   const uid = Math.random().toString(36).slice(2, 8);
-  const onglets = {};
-  const panneaux = {};
-  for (const [id, libelle] of ONGLETS) {
-    onglets[id] = el("button", {
-      type: "button",
-      role: "tab",
-      id: `d-reunion-onglet-${id}-${uid}`,
-      "aria-controls": `d-reunion-panneau-${id}-${uid}`,
-      class: "d-reunion-onglet",
-      text: libelle,
-      onclick: () => { arreterAuto(); choisirOnglet(id, { depuisOnglet: true }); },
-    });
-    panneaux[id] = el("div", {
-      role: "tabpanel",
-      id: `d-reunion-panneau-${id}-${uid}`,
-      "aria-labelledby": `d-reunion-onglet-${id}-${uid}`,
-      class: "d-reunion-panneau",
-      tabindex: "0",
-    });
-  }
-  const listeOnglets = el("div", { role: "tablist", class: "d-reunion-onglets", "aria-label": "Fiche de la réunion" }, Object.values(onglets));
-  ecouter(listeOnglets, "keydown", (e) => {
-    const ids = ONGLETS.map((o) => o[0]);
-    let i = ids.indexOf(etat.onglet);
-    if (e.key === "ArrowRight") i = (i + 1) % ids.length;
-    else if (e.key === "ArrowLeft") i = (i - 1 + ids.length) % ids.length;
-    else if (e.key === "Home") i = 0;
-    else if (e.key === "End") i = ids.length - 1;
-    else return;
-    e.preventDefault();
-    arreterAuto();
-    choisirOnglet(ids[i], { depuisOnglet: true });
-    onglets[ids[i]].focus();
-  });
+  // Comme l’app (src/ecrans/reunions/Fiche.tsx) : une page continue, compte
+  // rendu, qui parlait, question, transcription ; Exporter dans l’en-tête.
+  const page = el("div", { class: "d-reunion-panneau d-reunion-page", tabindex: "0", role: "group", "aria-label": "Fiche de la réunion" });
 
   // Transcription : qui parlait, pistes, répliques.
   const noteConnue = el(
@@ -474,7 +445,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const titreQui = el("h4", { class: "d-reunion-titre-section", tabindex: "-1", text: nb("Qui parlait ?") });
   const quiParlait = el(
     "section",
-    { class: "d-reunion-qui carte-taillee", hidden: true, "aria-labelledby": `d-reunion-qui-${uid}` },
+    { class: "d-reunion-qui carte-taillee", "aria-labelledby": `d-reunion-qui-${uid}` },
     titreQui,
     el("p", { class: "d-reunion-second", text: nb("Donnez un nom à une voix : il vaut partout, dans la transcription, le compte rendu et les actions.") }),
     el("ul", { class: "d-reunion-voix-liste", role: "list" }, lignesVoix[1], lignesVoix[2]),
@@ -501,7 +472,14 @@ export function mount(root, { reducedMotion = false } = {}) {
     repliques.append(li);
     return li;
   });
-  panneaux.transcription.append(quiParlait, el("div", { class: "d-reunion-entete-transcription" }, lecture, pistesVoix()), repliques);
+  const titreTranscription = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-tr-${uid}`, tabindex: "-1", text: "Transcription" });
+  const secTranscription = el(
+    "section",
+    { class: "d-reunion-bloc", "aria-labelledby": titreTranscription.id },
+    titreTranscription,
+    el("div", { class: "d-reunion-entete-transcription" }, lecture, pistesVoix()),
+    repliques,
+  );
 
   // Compte rendu.
   const boutonTemps = (t) =>
@@ -537,7 +515,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     );
   };
   remplirActions();
-  const titreCr = el("h4", { class: "d-reunion-titre-section", tabindex: "-1", text: "Compte rendu" });
+  const titreCr = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-cr-${uid}`, tabindex: "-1", text: "Compte rendu" });
   const compteRendu = el(
     "div",
     { class: "d-reunion-cr" },
@@ -552,7 +530,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     el("h5", { class: "legende d-reunion-cascade", style: "--rang:5", text: "Actions" }),
     listeActions,
   );
-  panneaux.cr.append(compteRendu);
+  const secCr = el("section", { class: "d-reunion-bloc", "aria-labelledby": titreCr.id }, compteRendu);
 
   // Questions.
   const radios = {};
@@ -587,14 +565,45 @@ export function mount(root, { reducedMotion = false } = {}) {
     ),
   );
   const reponse = el("div", { class: "d-reunion-reponse carte-taillee", hidden: true });
-  panneaux.questions.append(groupePortee, questionsReunion, questionsToutes, reponse);
+  const secQuestions = el("section", { class: "d-reunion-bloc d-reunion-bloc--questions", "aria-label": "Questions" }, groupePortee, questionsReunion, questionsToutes, reponse);
+  page.append(secCr, quiParlait, secQuestions, secTranscription);
+  const sections = { cr: secCr, qui: quiParlait, questions: secQuestions, transcription: secTranscription };
+
+  // Exporter : la liste des formats de l’app, sans fichier écrit dans la démo.
+  const listeFormats = el(
+    "ul",
+    { class: "d-reunion-menu carte-taillee", role: "list", hidden: true },
+    ["Compte rendu complet (.md)", "Texte (.txt)", "Sous-titres (.srt)", "Sous-titres web (.vtt)", "Word (.docx)", "JSON (.json)", "Tableur (.csv)", "Page web (.html)", "Format personnalisé (.txt)"].map((f) =>
+      el("li", {}, el("button", { type: "button", class: "d-reunion-menu-element", text: f, onclick: () => fermerExport({ annonce: `Export ${f} simulé : aucun fichier n’est écrit dans la démo.` }) })),
+    ),
+  );
+  const boutonExporter = el("button", { type: "button", class: "d-reunion-bouton-app", text: "Exporter", "aria-expanded": "false", onclick: () => { arreterAuto(); if (listeFormats.hidden) ouvrirExport(); else fermerExport(); } });
+  const boutonModifier = el("button", { type: "button", class: "d-reunion-bouton-app d-reunion-bouton-app--fantome", text: "Modifier la transcription", onclick: () => { arreterAuto(); allerSection("transcription", { etapeVoulue: Math.max(2, etat.etape) }); focaliser(titreTranscription); } });
+  const actionsFiche = el("div", { class: "d-reunion-fiche-actions" }, boutonModifier, el("div", { class: "d-reunion-menu-ancre" }, boutonExporter, listeFormats));
+  function ouvrirExport() {
+    listeFormats.hidden = false;
+    boutonExporter.setAttribute("aria-expanded", "true");
+    listeFormats.querySelector("button")?.focus();
+  }
+  function fermerExport({ annonce = null } = {}) {
+    if (listeFormats.hidden) return;
+    listeFormats.hidden = true;
+    boutonExporter.setAttribute("aria-expanded", "false");
+    boutonExporter.focus();
+    if (annonce) annoncer(annonce);
+  }
+  ecouter(listeFormats, "keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      fermerExport();
+    }
+  });
 
   const sceneFiche = el(
     "div",
     { class: "d-reunion-scene d-reunion-scene--fiche", hidden: true },
-    el("div", { class: "d-reunion-fiche-entete" }, titreFiche, el("p", { class: "d-reunion-second d-reunion-chiffres", text: META })),
-    listeOnglets,
-    Object.values(panneaux),
+    el("div", { class: "d-reunion-fiche-entete" }, el("div", {}, titreFiche, el("p", { class: "d-reunion-second d-reunion-chiffres", text: META })), actionsFiche),
+    page,
   );
 
   const contenu = el("div", { class: "d-reunion-contenu" }, sceneVisio, sceneTraitement, sceneFiche);
@@ -674,7 +683,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     tCarte = null;
     carteInfo.hidden = true;
   };
-  /* Une carte brève à côté du rail (« Prévenez les participants », repère).
+  /* Une carte brève à côté du rail (« Prévenez les personnes présentes », repère).
      Mouvement réduit : elle reste jusqu’à la suivante. */
   function carteBreve(contenu, ms) {
     cacherCarteInfo();
@@ -708,10 +717,12 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (focus) focaliser(boutonEnregistrer);
   }
 
-  function ignorer() {
+  function ignorer({ jamais = false } = {}) {
     etat.phase = "ignore";
     ancre.hidden = true;
     ignore.hidden = false;
+    texteIgnore.hidden = !jamais;
+    if (jamais) annoncer(texteIgnore.textContent);
     focaliser(boutonReproposer);
   }
 
@@ -730,7 +741,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     majPause();
     etat.secondes = reduit ? DUREE_REUNION : 0;
     duree.textContent = secVersHorloge(etat.secondes);
-    carteBreve([el("span", { text: nb("Prévenez les participants") })], 3200);
+    carteBreve([el("span", { text: nb("Prévenez les personnes présentes") })], 3200);
     if (reduit) {
       // Jauges fixes, lisibles : un instant de parole figé.
       figerNiveaux();
@@ -760,6 +771,19 @@ export function mount(root, { reducedMotion = false } = {}) {
       2200,
     );
     annoncer(`Repère posé à ${secVersHorloge(etat.secondes)}.`);
+  }
+
+  /* Le carnet : dans l’app une petite fenêtre, ici une carte qui l’explique. */
+  function ouvrirCarnet() {
+    if (etat.phase !== "enregistrement") return;
+    carteBreve(
+      [
+        el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_CARNET, 12), el("span", { text: "Carnet" })),
+        el("span", { class: "d-reunion-carte-second", text: `Une note écrite à ${secVersHorloge(etat.secondes)} garde ce moment et rejoint la réunion.` }),
+      ],
+      3600,
+    );
+    annoncer("Carnet ouvert : vos notes gardent leur moment dans la réunion.");
   }
 
   function demarrerOndes() {
@@ -884,9 +908,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     lignesTraitement.forEach((l) => regler(l, 100));
     etat.phase = "fiche";
     montrerScene("fiche");
-    choisirOnglet("transcription", { etapeVoulue: 2 });
+    allerSection("transcription", { etapeVoulue: 2 });
     if (fichePremiere) {
-      panneaux.transcription.scrollTop = 0;
       rejouer(repliques, "d-reunion-arrivee");
       fichePremiere = false;
     }
@@ -894,21 +917,15 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (focus) focaliser(titreFiche);
   }
 
-  function choisirOnglet(id, { etapeVoulue = null, depuisOnglet = false } = {}) {
-    const change = etat.onglet !== id;
+  /* Une étape montre son bloc de la page : on y fait défiler la fiche. */
+  function allerSection(id, { etapeVoulue = null } = {}) {
     etat.onglet = id;
-    for (const [k, b] of Object.entries(onglets)) {
-      const oui = k === id;
-      b.setAttribute("aria-selected", String(oui));
-      b.tabIndex = oui ? 0 : -1;
-      panneaux[k].hidden = !oui;
-    }
-    if (change) rejouer(panneaux[id], "d-reunion-entre");
+    const bloc = sections[id];
+    page.scrollTo({ top: Math.max(0, bloc.offsetTop - 8), behavior: reduit ? "auto" : "smooth" });
     let etape = etapeVoulue;
-    if (etape === null) etape = id === "transcription" ? (etat.max >= 3 ? 3 : 2) : id === "cr" ? 4 : 5;
+    if (etape === null) etape = id === "transcription" ? 2 : id === "qui" ? 3 : id === "cr" ? 4 : 5;
     etat.etape = etape;
     etat.max = Math.max(etat.max, etape);
-    quiParlait.hidden = etat.max < 3;
     if (id === "cr") {
       if (!etat.crVu) {
         etat.crVu = true;
@@ -921,7 +938,6 @@ export function mount(root, { reducedMotion = false } = {}) {
     }
     if (id === "questions") choisirPortee(etat.portee, { focus: false });
     majEtapes();
-    void depuisOnglet;
   }
 
   function allerEtape(n, { focus = false } = {}) {
@@ -932,21 +948,20 @@ export function mount(root, { reducedMotion = false } = {}) {
       montrerScene("fiche");
     }
     if (n === 2) {
-      choisirOnglet("transcription", { etapeVoulue: 2 });
-      if (focus) focaliser(titreFiche);
+      allerSection("transcription", { etapeVoulue: 2 });
+      if (focus) focaliser(titreTranscription);
     } else if (n === 3) {
-      choisirOnglet("transcription", { etapeVoulue: 3 });
-      panneaux.transcription.scrollTop = 0;
+      allerSection("qui", { etapeVoulue: 3 });
       if (focus) {
         const libre = [1, 2].find((v) => !etat.noms[v] && !etat.plusTard[v]);
         focaliser(libre ? champs[libre] : titreQui);
       }
     } else if (n === 4) {
-      choisirOnglet("cr");
-      if (focus) focaliser(onglets.cr);
+      allerSection("cr");
+      if (focus) focaliser(titreCr);
     } else if (n === 5) {
-      choisirOnglet("questions");
-      if (focus) focaliser(onglets.questions);
+      allerSection("questions");
+      if (focus) focaliser(radios[etat.portee]);
     }
   }
 
@@ -995,9 +1010,9 @@ export function mount(root, { reducedMotion = false } = {}) {
   function allerAuMoment(t) {
     const i = LIGNES.findIndex((l) => l.t === t);
     if (i < 0) return;
-    choisirOnglet("transcription");
+    allerSection("transcription", { etapeVoulue: Math.max(2, etat.etape) });
     const ligne = noeudsLignes[i];
-    const panneau = panneaux.transcription;
+    const panneau = page;
     const haut = ligne.offsetTop - panneau.clientHeight / 2 + ligne.offsetHeight / 2;
     panneau.scrollTo({ top: Math.max(0, haut), behavior: reduit ? "auto" : "smooth" });
     noeudsLignes.forEach((n) => n.classList.remove("est-citee"));
@@ -1169,7 +1184,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     reponse.hidden = true;
     reponse.replaceChildren();
     noeudsLignes.forEach((n) => n.classList.remove("est-citee"));
-    panneaux.transcription.scrollTop = 0;
+    page.scrollTop = 0;
+    fermerExport();
     etat.onglet = "transcription";
     montrerProposition({ focus });
   }
@@ -1177,6 +1193,8 @@ export function mount(root, { reducedMotion = false } = {}) {
   /* ----------------------------------------------- Pause hors écran, caché */
   const io = new IntersectionObserver((entrees) => {
     for (const e of entrees) aLEcran = e.isIntersecting;
+    // L'arc CSS de la pastille s'arrête aussi hors écran (audit L11).
+    region.classList.toggle("est-hors-ecran", !aLEcran);
   });
   io.observe(region);
   ecouter(document, "visibilitychange", () => {

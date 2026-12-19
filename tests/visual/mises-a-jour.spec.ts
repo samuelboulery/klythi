@@ -54,9 +54,11 @@ test("macOS : une version attend, le pied de la barre y mène", async ({
 
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {
   await ouvrir(page, "plateforme=macos&nouveautes");
-  const bloc = page.getByRole("region", { name: "Votre langue, vos couleurs" });
+  const bloc = page.getByRole("region", {
+    name: "Vos mots, et une vraie prise en main",
+  });
   await expect(bloc).toBeVisible();
-  await expect(bloc.getByText("et 1 autre")).toBeVisible();
+  await expect(bloc.getByText("et 2 autres")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes.png` });
   await verifierDA(page, "main");
   await bloc.getByRole("button", { name: "Compris" }).click();
@@ -71,19 +73,26 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   await ouvrir(page, "plateforme=macos&nouveautes");
   await page.getByRole("button", { name: "Voir", exact: true }).click();
   const fenetre = page.getByRole("dialog", {
-    name: "Votre langue, vos couleurs",
+    name: "Vos mots, et une vraie prise en main",
   });
   await expect(fenetre).toBeVisible();
   await expect(
-    fenetre.getByRole("img", { name: /thèmes sombres et clairs/ }),
+    fenetre.getByRole("img", { name: /rubrique Vocabulaire/ }),
   ).toBeVisible();
   await fenetre.getByRole("button", { name: "Image 2" }).click();
   await expect(
-    fenetre.getByRole("img", { name: /trois modèles de transcription/ }),
+    fenetre.getByRole("img", { name: /la prise en main/ }),
   ).toBeVisible();
   await expect(fenetre.getByRole("heading", { name: "Corrigé" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes-fenetre.png` });
   await fenetre.getByRole("button", { name: "Nouveauté suivante" }).click();
+  const precedente = page.getByRole("dialog", {
+    name: "Votre langue, vos couleurs",
+  });
+  await expect(
+    precedente.getByRole("img", { name: /thèmes sombres et clairs/ }),
+  ).toBeVisible();
+  await precedente.getByRole("button", { name: "Nouveauté suivante" }).click();
   await expect(
     page.getByRole("dialog", { name: "Klythi se met à jour tout seul" }),
   ).toBeVisible();
@@ -93,7 +102,7 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
-    page.getByRole("region", { name: "Votre langue, vos couleurs" }),
+    page.getByRole("region", { name: "Vos mots, et une vraie prise en main" }),
   ).toHaveCount(0);
 });
 
@@ -101,7 +110,10 @@ test("nouveautés : sur Windows, pas celles qui ne parlent que du Mac", async ({
   page,
 }) => {
   await ouvrir(page, "nouveautes");
-  const bloc = page.getByRole("region", { name: "Votre langue, vos couleurs" });
+  const bloc = page.getByRole("region", {
+    name: "Vos mots, et une vraie prise en main",
+  });
   await expect(bloc).toBeVisible();
-  await expect(bloc.getByText("et 1 autre")).toHaveCount(0);
+  // The macOS-only note of 2026-12-14 is left out.
+  await expect(bloc.getByText("et 1 autre")).toBeVisible();
 });

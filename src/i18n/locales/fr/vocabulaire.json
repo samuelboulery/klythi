@@ -107,7 +107,8 @@
     "astuce": "Sélectionnez un mot mal écrit pour l’ajouter au vocabulaire."
   },
   "packs": {
-    "onglet": "Packs · {{n}} actifs",
+    "onglet_one": "Packs · {{count}} actif",
+    "onglet_other": "Packs · {{count}} actifs",
     "intro": "Un pack ajoute le vocabulaire d’un métier. Ses termes sont corrigés tels qu’écrits, sans rapprochement par le son ; vos propres termes passent toujours devant.",
     "importer": "Importer un pack…",
     "partager": "Partager mes termes…",

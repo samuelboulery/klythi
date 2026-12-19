@@ -37,6 +37,12 @@ structurée, ou instruction appliquée au texte sélectionné (« plus court »,
 « en anglais »). Chaque mode peut avoir son raccourci et s'activer seul quand
 une app donnée est au premier plan.
 
+**Vocabulaire.** Les noms, sigles et termes de métier que le modèle écrit mal :
+Klythi les lui donne pendant l'écoute quand il sait les recevoir, ou corrige
+juste après la dictée. Les remplacements changent un mot dicté en un autre
+(ponctuation dictée comprise), et dix packs métier (droit, santé,
+développement, finance…) s'activent en un clic.
+
 **Réunions.** Deux pistes enregistrées, la vôtre et celle des autres.
 L'app peut proposer d'enregistrer dès qu'une app de visio prend le micro. À
 l'arrêt, elle transcrit, distingue les personnes, et retient les voix que vous
@@ -49,10 +55,16 @@ personne à fusionner dans l'ordre du temps. Un éditeur corrige le texte, les
 noms et l'horodatage. Export en txt, Markdown, srt, vtt, csv, html, json,
 Word, ou selon un modèle de ligne à vous.
 
+Sur Mac, le panneau de la barre des menus change de mode, copie la dernière
+dictée, lance une réunion ou transcrit un fichier. L'interface est en français
+ou en anglais, en douze thèmes : sombres, clairs ou à contraste élevé.
+
 ## Modèles
 
 Rien n'est livré avec l'installeur : chaque modèle se télécharge une fois,
-depuis la rubrique Modèles, puis reste sur l'ordinateur.
+depuis la rubrique Modèles, puis reste sur l'ordinateur. Sous macOS 26, les
+modèles intégrés au système (reconnaissance vocale, Apple Intelligence)
+dictent et résument sans rien télécharger.
 
 | Usage                                    | Modèles proposés                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------- |
@@ -74,16 +86,16 @@ télécharger un modèle quand vous le demandez (`huggingface.co`,
 À propos), et joindre un serveur Ollama si vous en désignez un sur une autre
 machine. Le journal technique ne contient ni texte dicté ni titre de réunion.
 
-Les empreintes vocales sont des données biométriques : « Oublier », dans
-Modèles, les supprime. Prévenez les participants avant d'enregistrer une
+Les empreintes vocales sont des données biométriques : « Supprimer », dans
+Modèles, les efface. Prévenez les personnes avant d'enregistrer une
 réunion. Le détail est dans [docs/confidentialite.md](docs/confidentialite.md).
 
 ## Configuration requise
 
-- **Windows 10 ou 11**, x64 ou ARM64. Sur ARM64, la séparation des voix tourne en
-  émulation x64.
-- **macOS 10.15 ou plus récent**, Apple Silicon. Enregistrer le son des autres
-  apps demande macOS 14.6. Il faut autoriser le micro, l'accessibilité (pour
+- **Windows 10 ou 11** en x64, **Windows 11** en ARM64 : la séparation des voix y
+  tourne en émulation x64.
+- **macOS 11 ou plus récent**, Apple Silicon. Enregistrer le son des autres
+  apps demande macOS 14.2. Il faut autoriser le micro, l'accessibilité (pour
   coller le texte) et l'enregistrement audio du système.
 
 ## Construire depuis les sources

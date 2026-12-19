@@ -114,7 +114,9 @@ kbd {
 .onglet-cache *::before,
 .onglet-cache *::after,
 .animations-en-pause .fond-halo,
-.animations-en-pause .lien-interne__comete {
+.animations-en-pause .lien-interne__comete,
+.animations-en-pause .d-reunion-puce-arc,
+.est-hors-ecran .d-reunion-puce-arc {
   animation-play-state: paused !important;
 }
 
@@ -444,6 +446,9 @@ kbd {
 /* Note qui conclut une section : détachée de la démo qui la précède. */
 .section__demo + .note {
   margin-top: var(--espace-page);
+}
+.note + .note {
+  margin-top: var(--espace-petit);
 }
 
 .points {

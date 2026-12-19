@@ -15,7 +15,11 @@
   <meta property="og:url" content="https://klythi.app/">
   <meta property="og:title" content="Klythi : vous parlez, le texte s’écrit">
   <meta property="og:description" content="Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre machine, même hors ligne.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://klythi.app/assets/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/klythi-256.png" type="image/png" sizes="256x256">
   <link rel="apple-touch-icon" href="assets/klythi-256.png">
@@ -78,7 +82,7 @@
               Voir le code source
             </a>
           </div>
-          <p class="heros__plateformes">Windows 10 et 11, x64 et ARM64. macOS sur Apple Silicon. <span data-version="court">Licence MIT</span>.</p>
+          <p class="heros__plateformes">Windows 10 ou 11 en x64, Windows 11 en ARM64. macOS 11 ou plus récent sur Apple Silicon. <span data-version="court">Licence MIT</span>.</p>
         </div>
         <div class="heros__demo demo-cadre">
           <div class="demo-repli demo-repli--heros carte-taillee">
@@ -109,7 +113,25 @@
           </div>
           <div class="demo" data-demo="dictee"></div>
         </div>
-              </div>
+        <ul class="points apparait" role="list">
+          <li class="point">
+            <h3>Vos mots, bien écrits</h3>
+            <p>Dans la rubrique Vocabulaire, ajoutez les noms, sigles et termes de métier que le modèle écrit mal. Klythi les lui donne pendant l’écoute, ou les corrige juste après.</p>
+          </li>
+          <li class="point">
+            <h3>Remplacements</h3>
+            <p>Un mot dicté est remplacé par celui de votre choix, à chaque dictée. En français, « virgule » ou « à la ligne » peuvent devenir la ponctuation.</p>
+          </li>
+          <li class="point">
+            <h3>Packs métier</h3>
+            <p>Droit, santé, développement, finance et six autres : le vocabulaire d’un métier s’active en un clic. Vos propres termes passent toujours devant.</p>
+          </li>
+          <li class="point">
+            <h3>Dans la barre des menus</h3>
+            <p>Sur Mac, le panneau de Klythi change de mode, copie la dernière dictée, lance une réunion ou transcrit un fichier.</p>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <div class="conteneur"><hr></div>
@@ -137,7 +159,8 @@
           </div>
           <div class="demo" data-demo="reunion"></div>
         </div>
-        <p class="note apparait">Prévenez les participants avant d’enregistrer, et relisez le compte rendu : il peut se tromper.</p>
+        <p class="note apparait">Pendant l’enregistrement, un raccourci pose un repère et le carnet garde vos notes au bon moment. Si vous l’activez, Klythi propose d’enregistrer dès qu’une app de visio prend le micro, sur Windows et sous macOS 14.2 ou plus récent.</p>
+        <p class="note apparait">Prévenez les personnes avant d’enregistrer, et relisez le compte rendu : il peut se tromper.</p>
       </div>
     </section>
 
@@ -258,12 +281,12 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
           <ul class="plateformes" role="list">
             <li class="plateforme carte-taillee">
               <h3>Mac</h3>
-              <p>Apple Silicon. Signée et notarisée par Apple, mises à jour automatiques.</p>
+              <p>Apple Silicon, macOS 11 ou plus récent. Signée et notarisée par Apple. Klythi signale les mises à jour et les installe en un clic.</p>
               <a class="bouton bouton--plein" data-telecharger="mac" href="/telecharger/mac"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour Mac</a>
             </li>
             <li class="plateforme carte-taillee">
               <h3>Windows</h3>
-              <p>Windows 10 ou 11. Pas encore signé, sans mise à jour automatique.</p>
+              <p>Windows 10 ou 11 en x64, Windows 11 en ARM64. Pas encore signé, sans mise à jour automatique.</p>
               <a class="bouton bouton--plein" data-telecharger="windows" href="/telecharger/windows-x64"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour PC</a>
               <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="/telecharger/windows-arm64">version ARM64</a>.</p>
             </li>
@@ -280,7 +303,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
             <ol class="etapes" role="list">
               <li>Ouvrez <strong>Klythi-macOS.dmg</strong> et glissez Klythi dans le dossier Applications.</li>
               <li>Lancez Klythi depuis Applications.</li>
-              <li>Au premier lancement, choisissez la langue de l’interface, puis autorisez le micro et l’Accessibilité : Klythi en a besoin pour coller le texte. Pour les réunions, autorisez aussi l’Enregistrement audio du système (macOS 14.6 ou plus récent).</li>
+              <li>Au premier lancement, choisissez la langue de l’interface, puis autorisez le micro et l’Accessibilité : Klythi en a besoin pour coller le texte. Pour les réunions, autorisez aussi l’Enregistrement audio du système (macOS 14.2 ou plus récent).</li>
               <li>Suivez la prise en main : Klythi télécharge un modèle de transcription, puis vous fait essayer le raccourci et une première dictée.</li>
               <li>Ensuite, maintenez <kbd>Option</kbd>+<kbd>Espace</kbd> pour dicter, où que vous soyez.</li>
             </ol>
@@ -290,11 +313,11 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
             <dl class="config">
               <div class="config__ligne">
                 <dt class="legende">Windows</dt>
-                <dd>Windows 10 ou 11, x64 ou ARM64.</dd>
+                <dd>Windows 10 ou 11 en x64, Windows 11 en ARM64.</dd>
               </div>
               <div class="config__ligne">
                 <dt class="legende">macOS</dt>
-                <dd>macOS 10.15 ou plus récent, sur Apple Silicon (14.6 pour enregistrer le son des visios).</dd>
+                <dd>macOS 11 ou plus récent, sur Apple Silicon (14.2 pour enregistrer le son des visios).</dd>
               </div>
               <div class="config__ligne">
                 <dt class="legende">Espace</dt>
@@ -365,11 +388,11 @@ pnpm tauri dev</code></pre>
         <div class="faq apparait" style="--rang: 2">
           <details class="faq__item">
             <summary>Faut-il une connexion internet ?</summary>
-            <p>Pour télécharger les modèles, une fois, puis pour les mises à jour. La dictée et les réunions fonctionnent hors ligne.</p>
+            <p>Pas pour dicter ni pour enregistrer : la dictée et les réunions fonctionnent hors ligne. Le réseau sert à télécharger un modèle ou un pack de vocabulaire, une fois, et à chercher les mises à jour sur Mac. Sous macOS 26, les modèles intégrés au système dictent et résument sans rien télécharger.</p>
           </details>
           <details class="faq__item">
             <summary>Avec quelles apps de visio ?</summary>
-            <p>Toutes : Klythi enregistre votre micro et le son de l’ordinateur, quelle que soit l’app.</p>
+            <p>Toutes : Klythi enregistre votre micro et le son de l’ordinateur, quelle que soit l’app.</p>
           </details>
           <details class="faq__item">
             <summary>Où sont mes fichiers ?</summary>
@@ -377,7 +400,7 @@ pnpm tauri dev</code></pre>
           </details>
           <details class="faq__item">
             <summary>En quelle langue est l’app ?</summary>
-            <p>En français ou en anglais, au choix au premier lancement ou dans les réglages. La dictée comprend d’autres langues, selon le modèle choisi.</p>
+            <p>En français ou en anglais, au choix au premier lancement ou dans les réglages. La dictée comprend d’autres langues, selon le modèle choisi. Au même endroit, douze thèmes : sombres, clairs ou à contraste élevé.</p>
           </details>
           <details class="faq__item">
             <summary>Klythi est-il gratuit ?</summary>

@@ -1,0 +1,68 @@
+// La typographie des pages de klythi.app (audit L10) : apostrophe courbe
+// entre deux lettres, et en français une espace insécable devant : ; ? ! et
+// à l'intérieur des guillemets. Seul le texte entre les balises change :
+// ni les attributs, ni <script>, <style>, <pre>, <code> et <kbd>.
+//
+// node scripts/typographie.mjs           vérifie, échoue sur une page à corriger
+// node scripts/typographie.mjs --ecrire  corrige les pages écrites à la main
+// Les pages générées (site/nouveautes/) passent par scripts/notes-version.mjs.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const INSECABLE = "\u00a0";
+const BRUT = /^<(script|style|pre|code|kbd)\b/i;
+
+const texte = (t, langue) => {
+  let s = t.replace(/(?<=\p{L})'(?=\p{L})/gu, "’");
+  if (langue === "fr")
+    s = s
+      .replace(/&nbsp;/g, INSECABLE)
+      .replace(/(?<=\S)[ \t]+(?=[:;?!](?:\s|$|»|\)))/g, INSECABLE)
+      // Le point-virgule d'une entité (&amp;) n'est pas une ponctuation.
+      .replace(/(?<!&#?\w+)(?<=\p{L}|»|\)|\d)(?=[;?!](?:\s|$))/gu, INSECABLE)
+      .replace(/«[ \t\u00a0]*/g, `«${INSECABLE}`)
+      .replace(/[ \t\u00a0]*»/g, `${INSECABLE}»`);
+  return s;
+};
+
+/** The page with its text set right; `langue` is the page's own. */
+export const typographier = (html, langue) => {
+  let sortie = "";
+  let brut = null;
+  for (const morceau of html.split(/(<[^>]*>)/)) {
+    if (morceau.startsWith("<")) {
+      const ouvre = BRUT.exec(morceau);
+      if (!brut && ouvre && !morceau.endsWith("/>")) brut = ouvre[1].toLowerCase();
+      else if (brut && new RegExp(`^</${brut}\\b`, "i").test(morceau)) brut = null;
+      sortie += morceau;
+    } else sortie += brut ? morceau : texte(morceau, langue);
+  }
+  return sortie;
+};
+
+export const PAGES = [
+  ["site/index.html", "fr"],
+  ["site/404.html", "fr"],
+  ["site/confidentialite/index.html", "fr"],
+  ["site/confidentialite/en/index.html", "en"],
+];
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const ecrire = process.argv.includes("--ecrire");
+  const fautives = [];
+  for (const [page, langue] of PAGES) {
+    const fichier = path.join(racine, page);
+    const avant = fs.readFileSync(fichier, "utf8");
+    const apres = typographier(avant, langue);
+    if (apres === avant) continue;
+    if (ecrire) fs.writeFileSync(fichier, apres);
+    else fautives.push(page);
+  }
+  if (fautives.length) {
+    console.error(`Typographie à corriger (node scripts/typographie.mjs --ecrire) :\n  ${fautives.join("\n  ")}`);
+    process.exit(1);
+  }
+  console.log(ecrire ? "typographie : pages corrigées" : "typographie ok");
+}
