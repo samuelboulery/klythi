@@ -28,6 +28,11 @@ export interface MenuProps {
   declencheur?: ReactNode;
   /** The button and its list take the width of their parent. */
   pleineLargeur?: boolean;
+  /**
+   * Opens above whatever the room under it: a button at the foot of a
+   * window that ends there (the tray panel).
+   */
+  versLeHaut?: boolean;
 }
 
 /** Where the list opens, and how tall it may be before it scrolls. */
@@ -53,7 +58,11 @@ const HAUTEUR_ENTREE = 30;
  * or that of the nearest ancestor that clips (a sheet, a scrolling column):
  * past it the entries could not be reached.
  */
-const poser = (bouton: HTMLElement, entrees: number): Pose => {
+const poser = (
+  bouton: HTMLElement,
+  entrees: number,
+  forcerHaut = false,
+): Pose => {
   const r = bouton.getBoundingClientRect();
   let haut = 0;
   let bas = window.innerHeight;
@@ -67,7 +76,7 @@ const poser = (bouton: HTMLElement, entrees: number): Pose => {
   const dessous = bas - r.bottom - MARGE;
   const dessus = r.top - haut - MARGE;
   const besoin = entrees * HAUTEUR_ENTREE + MARGE;
-  const versLeHaut = dessous < besoin && dessus > dessous;
+  const versLeHaut = forcerHaut || (dessous < besoin && dessus > dessous);
   return {
     versLeHaut,
     hauteur: Math.max(versLeHaut ? dessus : dessous, HAUTEUR_ENTREE * 2),
@@ -82,6 +91,7 @@ export const Menu = ({
   alignement = "gauche",
   declencheur,
   pleineLargeur = false,
+  versLeHaut = false,
 }: MenuProps) => {
   const [ouvert, setOuvert] = useState(false);
   const [pose, setPose] = useState<Pose>({ versLeHaut: false, hauteur: 0 });
@@ -97,7 +107,8 @@ export const Menu = ({
       ) ?? [],
     );
   const ouvrir = (dernier = false) => {
-    if (bouton.current) setPose(poser(bouton.current, elements.length));
+    if (bouton.current)
+      setPose(poser(bouton.current, elements.length, versLeHaut));
     setOuvert(true);
     requestAnimationFrame(() => {
       const liste = entrees();

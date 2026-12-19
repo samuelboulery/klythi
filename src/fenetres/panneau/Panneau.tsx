@@ -704,6 +704,7 @@ export const Panneau = () => {
             titre={t("panneau.plus")}
             icone={<Icone symbole="ellipsis.circle" cote={15} />}
             alignement="droite"
+            versLeHaut
             elements={plus}
           />
           <Bouton

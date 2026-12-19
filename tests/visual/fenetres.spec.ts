@@ -687,6 +687,20 @@ test.describe("panneau", () => {
     await expect(page.getByText("Écoute…")).toBeVisible();
   });
 
+  test("le menu Plus s'ouvre au-dessus, dans la fenêtre", async ({ page }) => {
+    // The window's real size (PANNEAU_SIZE): under the foot there is no room.
+    await page.setViewportSize({ width: 308, height: 434 });
+    await page.goto("/?fenetre=panneau&plateforme=macos");
+    await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const bouton = page.getByRole("button", { name: "Plus" });
+    await bouton.click();
+    const menu = await page.getByRole("menu").boundingBox();
+    const pied = await bouton.boundingBox();
+    expect(menu && pied && menu.y + menu.height <= pied.y).toBe(true);
+    expect(menu && menu.y >= 0).toBe(true);
+  });
+
   test("alertes en tête : notices et Secure Input", async ({ page }) => {
     await page.setViewportSize(TAILLES.panneau);
     await page.goto("/?fenetre=panneau&plateforme=macos");
