@@ -502,6 +502,59 @@ pub fn french_long_date<Tz: TimeZone>(date: DateTime<Utc>, zone: &Tz) -> String 
     )
 }
 
+/// What a meeting's title starts with until someone or the text model names
+/// it: "Réunion du 21 novembre 2026 à 10:02" (`french_long_date`).
+pub const DEFAULT_TITLE_PREFIX: &str = "Réunion du ";
+
+const ENGLISH_MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// A default title as written by Klythi or the Mac app; older ones lack
+/// the year or the time.
+static DEFAULT_TITLE: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| {
+    regex::Regex::new(
+        r"^Réunion du (\d{1,2})(?:er)? (\p{L}+)(?: (\d{4}))?(?: à (\d{1,2})[:h](\d{2}))?$",
+    )
+    .expect("the default title pattern is valid")
+});
+
+/// The default title of a meeting in English, "Meeting on November 21,
+/// 2026 at 10:02 AM"; `None` for a title someone gave. The library keeps
+/// the French one, as the Mac app writes it.
+pub fn english_default_title(title: &str) -> Option<String> {
+    let found = DEFAULT_TITLE.captures(title.trim())?;
+    let day: u32 = found.get(1)?.as_str().parse().ok()?;
+    let month = found.get(2)?.as_str().to_lowercase();
+    let month = ENGLISH_MONTHS[MONTHS.iter().position(|m| *m == month)?];
+    let mut date = format!("{month} {day}");
+    if let Some(year) = found.get(3) {
+        date.push_str(&format!(", {}", year.as_str()));
+    }
+    if let (Some(hour), Some(minute)) = (found.get(4), found.get(5)) {
+        let hour: u32 = hour.as_str().parse().ok()?;
+        let (twelve, half) = match hour {
+            0 => (12, "AM"),
+            1..=11 => (hour, "AM"),
+            12 => (12, "PM"),
+            _ => (hour - 12, "PM"),
+        };
+        date.push_str(&format!(" at {twelve}:{} {half}", minute.as_str()));
+    }
+    Some(format!("Meeting on {date}"))
+}
+
 /// Abbreviated French duration, at least one second: "45 min",
 /// "1 h, 2 min et 5 s". As on the Mac, a narrow no-break space comes before
 /// "h" and "s", a no-break space before "min".
@@ -1094,6 +1147,24 @@ mod tests {
         ] {
             assert_eq!(french_duration(seconds), expected, "{seconds}");
         }
+    }
+
+    #[test]
+    fn a_default_title_reads_in_english() {
+        assert_eq!(
+            english_default_title("Réunion du 21 novembre 2026 à 14:02").as_deref(),
+            Some("Meeting on November 21, 2026 at 2:02 PM")
+        );
+        assert_eq!(
+            english_default_title("Réunion du 1er août 2026 à 0:05").as_deref(),
+            Some("Meeting on August 1, 2026 at 12:05 AM")
+        );
+        assert_eq!(
+            english_default_title("Réunion du 27 novembre").as_deref(),
+            Some("Meeting on November 27")
+        );
+        assert_eq!(english_default_title("Réunion du conseil"), None);
+        assert_eq!(english_default_title("Point d'équipe"), None);
     }
 
     fn meeting() -> (Project, MeetingInfo) {

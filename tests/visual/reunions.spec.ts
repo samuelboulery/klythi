@@ -476,3 +476,30 @@ test("clavier : ouvrir une réunion, revenir, menu d'export", async ({
     page.getByRole("heading", { level: 1, name: "Réunions" }),
   ).toBeVisible();
 });
+
+test("en anglais : les voix numérotées et les pistes suivent l'interface", async ({
+  page,
+}) => {
+  await ouvrir(page);
+  await allerA(page, "Réglages");
+  await page
+    .getByRole("navigation", { name: "Sections des réglages" })
+    .getByRole("button", { name: /^Langue et apparence/ })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Langue de l’interface" })
+    .selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await allerA(page, "Meetings");
+  await page
+    .getByRole("button", { name: /Open the meeting Atelier de cadrage/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Atelier de cadrage" }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const contenu = page.locator("main");
+  await expect(contenu.getByText("Speaker 1").first()).toBeVisible();
+  await expect(contenu.getByText(/Intervenant \d/)).toHaveCount(0);
+  await expect(contenu.getByText(/\bAutres\b/)).toHaveCount(0);
+});

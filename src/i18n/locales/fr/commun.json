@@ -131,5 +131,11 @@
     "preparation": "Téléchargement…",
     "redemarrage": "Redémarrage…",
     "occupe": "Un enregistrement est en cours\u00a0: réessayez à la fin."
-  }
+  },
+  "voixLivrees": {
+    "moi": "Moi",
+    "autres": "Autres",
+    "intervenant": "Intervenant {{n}}"
+  },
+  "titreReunion": "Réunion du {{date}}"
 }

@@ -171,7 +171,8 @@ pub struct MeetingFacts<'a> {
 /// The name a meeting has until someone or the text model names it.
 pub fn default_title(started: DateTime<Utc>) -> String {
     format!(
-        "Réunion du {}",
+        "{}{}",
+        klythi_core::export::DEFAULT_TITLE_PREFIX,
         klythi_core::export::french_long_date(started, &chrono::Local)
     )
 }

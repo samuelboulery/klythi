@@ -6,6 +6,7 @@ import { ChampQuestion } from "./ChampQuestion";
 import { appeler } from "./appel";
 import { libelleErreur } from "./erreurs";
 import { horloge } from "./liste";
+import { titreProjet } from "@/lib/nomsLivres";
 
 /**
  * A question put to every meeting (Mac: `questionATous`): the answer, then
@@ -69,7 +70,7 @@ export const QuestionATous = ({
                 [{p.number}]
               </span>
               <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
-                {p.title}
+                {titreProjet(p.title)}
               </span>
               <span className="text-corps tabular-nums text-encre-second">
                 {p.position_ms === null
