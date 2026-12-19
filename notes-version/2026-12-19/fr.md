@@ -6,8 +6,11 @@ Au premier lancement, la prise en main explique ce que Klythi écoute et garde, 
 
 Pendant une réunion, la pastille reste accrochée au bord de l'écran. Elle propose Toujours ou Jamais pour l'app de visio, et ouvre le carnet pour prendre des notes au bon moment.
 
+Le panneau de l'icône, dans la barre des menus ou la zone de notification, est refait : une ligne d'état, le mode en cours, l'enregistrement d'une réunion, les trois dernières dictées à copier. Sur Mac, le clic droit l'ouvre aussi.
+
 **Corrigé**
 
 - Refaire le compte rendu n'efface plus vos modifications sans prévenir.
 - Une réunion supprimée passe par la corbeille et peut revenir.
 - Le bouton Arrêter coupe bien le modèle de texte.
+- Les modèles Whisper se téléchargent tous depuis Hugging Face.
