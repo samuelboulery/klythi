@@ -2,7 +2,7 @@
   "erreurs": {
     "not_implemented": "Cette fonction n’est pas encore disponible.",
     "not_found": "Élément introuvable.",
-    "invalid_input": "Valeur refusée.",
+    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
     "busy": "Une autre opération est en cours. Réessayez dans un instant.",
     "no_text_model": "Aucun modèle de texte n’est prêt.",
     "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
@@ -353,7 +353,9 @@
       "revoirAide": "Les remet en haut de la fenêtre.",
       "notes": "Ouvrir",
       "notesLibelle": "Toutes les nouveautés",
-      "notesAide": "Chaque version, avec ses images, sur klythi.app."
+      "notesAide": "Chaque version, avec ses images, sur klythi.app.",
+      "store": "Par le Microsoft Store",
+      "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour l’installer tout de suite\u00a0: app Microsoft Store, Bibliothèque, Obtenir les mises à jour."
     }
   },
   "accueil": {

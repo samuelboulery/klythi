@@ -110,6 +110,10 @@
     "reglages": "Settings",
     "reglagesAide": "Settings ({{raccourci}})",
     "quitter": "Quit Klythi",
-    "quitterAide": "Quit Klythi ({{raccourci}})"
+    "quitterAide": "Quit Klythi ({{raccourci}})",
+    "quitterEnregistrement": "A meeting is recording. Quitting stops the recording; the audio is kept and picked up at the next launch.",
+    "quitterTraitement": "A meeting is being processed. Quitting interrupts it; the recording stays on disk.",
+    "annuler": "Cancel",
+    "quitterQuandMeme": "Quit anyway"
   }
 }

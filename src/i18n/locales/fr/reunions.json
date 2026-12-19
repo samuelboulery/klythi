@@ -147,7 +147,11 @@
       "demander": "Demander",
       "enCours": "Réponse par le modèle local…",
       "effacer": "Effacer la réponse"
-    }
+    },
+    "refaireTitre": "Refaire le compte rendu\u00a0?",
+    "refaireTexte": "Le compte rendu actuel et les actions cochées sont remplacés par un nouveau, au gabarit {{nom}}.",
+    "refaireAction": "Refaire",
+    "refaireAnnuler": "Annuler"
   },
   "voix": {
     "titre": "Qui parlait\u00a0?",
@@ -194,16 +198,16 @@
     "favori": "Favori"
   },
   "erreurs": {
-    "no_text_model": "Aucun modèle de texte n’est prêt.",
-    "missing_model": "Un modèle manque.",
-    "missing_tool": "Un outil manque.",
-    "busy": "Une autre opération est en cours.",
-    "not_found": "Réunion introuvable.",
-    "permission_denied": "Accès refusé par le système.",
+    "no_text_model": "Aucun modèle de texte n’est prêt\u00a0: choisissez-en un dans la rubrique Modèles.",
+    "missing_model": "Un modèle de voix manque\u00a0: téléchargez-le dans la rubrique Modèles.",
+    "missing_tool": "Un programme de Klythi manque dans l’installation\u00a0: réinstallez Klythi.",
+    "busy": "Une autre opération est en cours sur cette réunion\u00a0: réessayez quand elle est finie.",
+    "not_found": "Cette réunion n’est plus dans la bibliothèque.",
+    "permission_denied": "Le système a refusé l’accès\u00a0: autorisez Klythi dans les réglages de confidentialité, puis réessayez.",
     "unsupported": "Pas disponible sur ce système.",
-    "io": "Lecture ou écriture impossible.",
-    "invalid_input": "Valeur refusée.",
-    "no_transcription_model": "Aucun modèle de transcription n’est installé.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré."
+    "io": "Klythi n’a pas pu lire ou écrire le fichier\u00a0: vérifiez que le dossier existe et que vous pouvez y écrire.",
+    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
+    "no_transcription_model": "Aucun modèle de transcription n’est installé\u00a0: téléchargez-en un dans la rubrique Modèles.",
+    "text_engine_failed": "Le moteur de texte n’a pas démarré\u00a0: réessayez, ou choisissez un autre modèle de texte dans la rubrique Modèles."
   }
 }

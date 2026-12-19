@@ -2,7 +2,7 @@
   "erreurs": {
     "not_implemented": "Cette fonction n’est pas encore disponible.",
     "not_found": "Élément introuvable.",
-    "invalid_input": "Valeur refusée.",
+    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
     "busy": "Une autre opération est en cours. Réessayez dans un instant.",
     "no_text_model": "Aucun modèle de texte n’est prêt.",
     "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
@@ -37,7 +37,17 @@
     "apple": {
       "nom": "Reconnaissance vocale de macOS",
       "detail": "Intégrée à macOS, sur ce Mac"
-    }
+    },
+    "langues_one": "{{count}} langue",
+    "langues_other": "{{count}} langues",
+    "languesDont_one": "{{langue}}",
+    "languesDont_other": "{{count}} langues, {{langue}} compris",
+    "tresRapide": "très rapide",
+    "rapide": "rapide",
+    "lent": "plus lent",
+    "tresPrecis": "très précis",
+    "precis": "précis",
+    "moinsPrecis": "moins précis"
   },
   "texte": {
     "titre": "Résumé, titre et question",

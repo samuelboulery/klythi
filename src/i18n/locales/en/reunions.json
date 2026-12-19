@@ -147,7 +147,11 @@
       "demander": "Ask",
       "enCours": "Answer by the local model…",
       "effacer": "Clear the answer"
-    }
+    },
+    "refaireTitre": "Redo the report?",
+    "refaireTexte": "The current report and its ticked actions are replaced by a new one, with the {{nom}} template.",
+    "refaireAction": "Redo",
+    "refaireAnnuler": "Cancel"
   },
   "voix": {
     "titre": "Who was talking?",
@@ -194,16 +198,16 @@
     "favori": "Favorite"
   },
   "erreurs": {
-    "no_text_model": "No text model is ready.",
-    "missing_model": "A model is missing.",
-    "missing_tool": "A tool is missing.",
-    "busy": "Another operation is running.",
-    "not_found": "Meeting not found.",
-    "permission_denied": "Access denied by the system.",
+    "no_text_model": "No text model is ready: choose one in Models.",
+    "missing_model": "A voice model is missing: download it in Models.",
+    "missing_tool": "A Klythi program is missing from the installation: reinstall Klythi.",
+    "busy": "Something else is running on this meeting: try again when it is done.",
+    "not_found": "This meeting is no longer in the library.",
+    "permission_denied": "The system refused access: allow Klythi in the privacy settings, then try again.",
     "unsupported": "Not available on this system.",
-    "io": "Cannot read or write.",
-    "invalid_input": "Value refused.",
-    "no_transcription_model": "No transcription model is installed.",
-    "text_engine_failed": "The text engine did not start."
+    "io": "Klythi could not read or write the file: check that the folder exists and that you can write to it.",
+    "invalid_input": "This value is not accepted: check the field, then try again.",
+    "no_transcription_model": "No transcription model is installed: download one in Models.",
+    "text_engine_failed": "The text engine did not start: try again, or choose another text model in Models."
   }
 }

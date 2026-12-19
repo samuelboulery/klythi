@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import type { NoticeLevel } from "@/bindings";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
+import { useNavigation } from "@/app/navigation";
 import { noticeDisplay } from "@/lib/notices";
 import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
 
@@ -65,13 +66,28 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const footerShown = useNoticeStore((s) => s.footerShown);
   const hide = useNoticeStore((s) => s.hide);
   const [hovered, setHovered] = useState(false);
+  // Keyboard focus inside holds the card like the pointer does, and goes
+  // back where it came from when the card closes (audit U14).
+  const [focused, setFocused] = useState(false);
+  const focusBack = useRef<HTMLElement | null>(null);
 
   // `toasts` changes with every new notice, which restarts the time.
   useEffect(() => {
-    if (panelOpen || hovered) return;
+    if (panelOpen || hovered || focused) return;
     const timer = setTimeout(hide, TOAST_MS);
     return () => clearTimeout(timer);
-  }, [panelOpen, hovered, toasts, hide]);
+  }, [panelOpen, hovered, focused, toasts, hide]);
+
+  useEffect(
+    () => () => {
+      const back = focusBack.current;
+      const lost =
+        document.activeElement === null ||
+        document.activeElement === document.body;
+      if (back?.isConnected && lost) back.focus();
+    },
+    [],
+  );
 
   // Only the open list closes this way. A toast ends by itself, and dialogs
   // and shortcut capture have their own use for Escape.
@@ -116,6 +132,16 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       data-notices
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        setFocused(true);
+        const from = event.relatedTarget;
+        if (from instanceof HTMLElement && !card.current?.contains(from))
+          focusBack.current = from;
+      }}
+      onBlur={(event) => {
+        if (!card.current?.contains(event.relatedTarget as Node | null))
+          setFocused(false);
+      }}
       className={`fixed inset-auto ${position} end-4 z-[60] m-0 max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background p-0 text-xs text-ink-2 shadow-lg motion-safe:animate-rise`}
     >
       {children}
@@ -162,6 +188,7 @@ export const NoticePanel: React.FC = () => {
   const panelOpen = useNoticeStore((s) => s.panelOpen);
   const dismiss = useNoticeStore((s) => s.dismiss);
   const clearLocal = useNoticeStore((s) => s.clearLocal);
+  const hide = useNoticeStore((s) => s.hide);
 
   const isShown = (id: string) => panelOpen || toasts.includes(id);
   const rows: (NoticeRowProps & { id: string })[] = [
@@ -178,13 +205,22 @@ export const NoticePanel: React.FC = () => {
     ...notices
       .filter((notice) => isShown(notice.source))
       .map((notice) => {
-        const { title, explanation } = noticeDisplay(notice.code);
+        const { title, explanation, rubrique } = noticeDisplay(notice.code);
         return {
           id: notice.source,
           level: notice.level,
           title: t(title),
           explanation: explanation?.(t),
           detail: notice.detail,
+          action: rubrique && {
+            label: t("errors.ouvrirRubrique", {
+              rubrique: t(`rubriques.${rubrique}.titre`, { ns: "commun" }),
+            }),
+            onClick: () => {
+              useNavigation.getState().aller(rubrique);
+              hide();
+            },
+          },
           onDismiss: () => dismiss(notice),
         };
       }),

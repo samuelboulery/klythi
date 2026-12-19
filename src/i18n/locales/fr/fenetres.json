@@ -110,6 +110,10 @@
     "reglages": "Réglages",
     "reglagesAide": "Réglages ({{raccourci}})",
     "quitter": "Quitter Klythi",
-    "quitterAide": "Quitter Klythi ({{raccourci}})"
+    "quitterAide": "Quitter Klythi ({{raccourci}})",
+    "quitterEnregistrement": "Une réunion s’enregistre. Quitter arrête l’enregistrement\u00a0; l’audio est gardé et repris au prochain lancement.",
+    "quitterTraitement": "Une réunion est en cours de traitement. Quitter l’interrompt\u00a0; l’enregistrement reste sur le disque.",
+    "annuler": "Annuler",
+    "quitterQuandMeme": "Quitter quand même"
   }
 }

@@ -127,8 +127,8 @@
     "pasteFailed": "Le texte n’a pas pu être collé dans l’application active.",
     "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
     "pasteBlockedElevated": "L’application active s’exécute en tant qu’administrateur, Klythi ne peut donc pas y coller de texte. Vous pouvez copier le texte depuis la rubrique Dictées.",
-    "postProcessFailedTitle": "Collé sans post-traitement",
-    "postProcessFailed": "Le post-traitement n’a pas abouti, la transcription a donc été collée telle quelle.",
+    "postProcessFailedTitle": "Collé sans le mode",
+    "postProcessFailed": "Le modèle de texte n’a pas répondu\u00a0: la dictée a été collée telle que reconnue. Vérifiez le modèle de texte dans Modèles.",
     "instructionNotAppliedTitle": "Consigne non appliquée",
     "instructionNotApplied": "Le modèle de texte n’a pas répondu : rien n’a été collé, la sélection est restée telle quelle.",
     "selectionTooLongTitle": "Sélection trop longue",
@@ -136,7 +136,11 @@
     "libraryUnreadableTitle": "Transcriptions illisibles",
     "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de la bibliothèque. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
-    "transcriptionFailedTitle": "Échec de la transcription"
+    "transcriptionFailedTitle": "Échec de la transcription",
+    "transcriptionFailed": "Rien n’a été collé. Réessayez\u00a0; si l’échec revient, choisissez un autre modèle de transcription.",
+    "recordingFailed": "Klythi n’a pas pu ouvrir le microphone. Vérifiez qu’aucune autre app ne l’occupe, ou choisissez-en un autre dans Réglages.",
+    "fileTranscriptionFailed": "Le fichier n’a pas été transcrit. Vérifiez qu’il contient du son lisible, puis relancez-le depuis Transcriptions.",
+    "ouvrirRubrique": "Ouvrir {{rubrique}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} bloque peut-être 1 raccourci",

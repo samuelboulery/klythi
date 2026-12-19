@@ -6,6 +6,7 @@ import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
 import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
 import { usePriseEnMain } from "@/app/priseEnMain/memoire";
+import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,
@@ -27,6 +28,7 @@ export const APropos = () => {
   const [version, setVersion] = useState("");
   const [echec, setEchec] = useState<string | null>(null);
   const maj = useMiseAJour();
+  const os = useOsType();
   const { getSetting, updateSetting } = useSettings();
   const { revoir } = useNouveautes();
   const ouvrirPriseEnMain = usePriseEnMain((s) => s.ouvrir);
@@ -106,6 +108,15 @@ export const APropos = () => {
         </Rangee>
       </Groupe>
       {maj?.supported && <MisesAJour maj={maj} signaler={setEchec} />}
+      {/* Windows: the Store updates Klythi, the row says so (audit U20). */}
+      {maj && !maj.supported && os === "windows" && (
+        <Groupe titre={t("apropos.maj.titre")}>
+          <Rangee
+            libelle={t("apropos.maj.store")}
+            aide={t("apropos.maj.storeAide")}
+          />
+        </Groupe>
+      )}
     </>
   );
 };

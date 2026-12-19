@@ -1,7 +1,7 @@
-import { Copy, Trash2 } from "lucide-react";
+import { Check, Copy, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Dictation } from "@/bindings";
-import { Bouton } from "@/ui";
+import { Bouton, cx } from "@/ui";
 import { motsDe } from "./liste";
 
 /**
@@ -12,12 +12,15 @@ import { motsDe } from "./liste";
 export const LigneDictee = ({
   entree,
   heure,
+  copiee = false,
   surOuvrir,
   surCopier,
   surSupprimer,
 }: {
   entree: Dictation;
   heure: string;
+  /** Just copied: the button says so for a moment (audit U10). */
+  copiee?: boolean;
   surOuvrir: () => void;
   surCopier: () => void;
   surSupprimer: () => void;
@@ -44,13 +47,24 @@ export const LigneDictee = ({
           {t("derniere.mots", { count: motsDe(entree.text) })}
         </span>
       </button>
-      <div className="surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
+      <div
+        className={cx(
+          "surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity",
+          copiee && "pointer-events-auto opacity-100",
+        )}
+      >
         <Bouton
           variante="icone"
-          aria-label={t("ligne.copier")}
+          aria-label={copiee ? t("ligne.copiee") : t("ligne.copier")}
           title={t("ligne.copierAide")}
           onClick={surCopier}
-          icone={<Copy size={14} aria-hidden="true" />}
+          icone={
+            copiee ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )
+          }
         />
         <Bouton
           variante="icone"

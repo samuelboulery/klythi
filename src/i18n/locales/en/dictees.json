@@ -9,7 +9,6 @@
   },
   "actions": "More actions",
   "voirCorbeille": "View trash ({{count}})",
-  "voirDictees": "View dictations",
   "viderCorbeille": "Empty trash…",
   "exporter_one": "Export {{count}} dictation as .{{format}}…",
   "exporter_other": "Export {{count}} dictations as .{{format}}…",
@@ -27,14 +26,16 @@
     "mots_one": "{{count}} word",
     "mots_other": "{{count}} words",
     "copier": "Copy text",
-    "details": "View details"
+    "details": "View details",
+    "copie": "Copied"
   },
   "ligne": {
     "copier": "Copy",
     "copierAide": "Copy the dictation",
     "supprimer": "Delete",
     "supprimerAide": "Move the dictation to the trash",
-    "ouvrir": "Details of the {{heure}} dictation: {{texte}}"
+    "ouvrir": "Details of the {{heure}} dictation: {{texte}}",
+    "copiee": "Copied"
   },
   "corbeille": {
     "groupe": "Trash",
@@ -52,7 +53,9 @@
       "titre": "Delete this dictation for good?",
       "texte": "Its text and audio are erased from this computer. This cannot be undone.",
       "annuler": "Cancel"
-    }
+    },
+    "sousTitre_one": "Dictations are erased from it after {{count}} day.",
+    "sousTitre_other": "Dictations are erased from it after {{count}} days."
   },
   "confirmer": {
     "toutTitre": "Move the whole history to the trash?",
@@ -96,5 +99,6 @@
   },
   "echecModele": {
     "message": "The transcription model could not load: nothing can be dictated for now."
-  }
+  },
+  "annonceCopie": "Dictation copied."
 }

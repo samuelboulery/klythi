@@ -20,6 +20,7 @@ import {
   useConfirmation,
 } from "@/ui";
 import { useNavigation } from "@/app/navigation";
+import { useEphemere } from "@/hooks/useEphemere";
 import { appeler, type Resultat } from "./appel";
 import { DetailDictee } from "./DetailDictee";
 import { LigneDictee } from "./LigneDictee";
@@ -145,8 +146,9 @@ export const Dictees = () => {
     agir(commands.purgeDictation(id), () =>
       setListe((l) => (l ? retirer(l, id) : l)),
     );
+  const [copiee, setCopiee] = useEphemere<number>();
   const copier = (id: number) =>
-    agir(commands.copyDictation(id, false), () => {});
+    agir(commands.copyDictation(id, false), () => setCopiee(id));
 
   const exporter = async (format: "txt" | "json") => {
     let chemin: string | null;
@@ -189,12 +191,15 @@ export const Dictees = () => {
 
   const total = liste?.total ?? 0;
   const elements: ElementMenu[] = [
-    {
-      libelle: corbeilleOuverte
-        ? t("voirDictees")
-        : t("voirCorbeille", { count: nbCorbeille }),
-      action: () => setCorbeilleOuverte((o) => !o),
-    },
+    // The trash is a view of its own, left by its back button (audit U19).
+    ...(corbeilleOuverte
+      ? []
+      : [
+          {
+            libelle: t("voirCorbeille", { count: nbCorbeille }),
+            action: () => setCorbeilleOuverte(true),
+          },
+        ]),
     ...(corbeilleOuverte
       ? [
           {
@@ -234,13 +239,31 @@ export const Dictees = () => {
 
   return (
     <Page
-      titre={tc("rubriques.dictees.titre")}
-      sousTitre={tc("rubriques.dictees.sousTitre")}
+      titre={
+        corbeilleOuverte ? t("corbeille.groupe") : tc("rubriques.dictees.titre")
+      }
+      sousTitre={
+        corbeilleOuverte
+          ? t("corbeille.sousTitre", { count: joursCorbeille })
+          : tc("rubriques.dictees.sousTitre")
+      }
+      retour={
+        corbeilleOuverte
+          ? {
+              libelle: tc("rubriques.dictees.titre"),
+              action: () => setCorbeilleOuverte(false),
+            }
+          : undefined
+      }
     >
-      {derniere && (
+      <p role="status" className="sr-only">
+        {copiee !== null ? t("annonceCopie") : ""}
+      </p>
+      {derniere && !corbeilleOuverte && (
         <DerniereDictee
           entree={derniere}
           langue={langue}
+          copiee={copiee === derniere.id}
           surCopier={() => void copier(derniere.id)}
           surDetails={() => setDetail(derniere)}
         />
@@ -251,7 +274,7 @@ export const Dictees = () => {
         <Menu titre={t("actions")} elements={elements} alignement="droite" />
       </div>
 
-      {alerteMoteur && (
+      {alerteMoteur && !corbeilleOuverte && (
         <Bandeau
           message={alerteMoteur}
           actions={
@@ -365,6 +388,7 @@ export const Dictees = () => {
                 key={e.id}
                 entree={e}
                 heure={heure(e)}
+                copiee={copiee === e.id}
                 surOuvrir={() => setDetail(e)}
                 surCopier={() => void copier(e.id)}
                 surSupprimer={() => void mettreALaCorbeille(e.id)}
@@ -463,11 +487,13 @@ const AucunResultat = ({ recherche }: { recherche: string }) => {
 const DerniereDictee = ({
   entree,
   langue,
+  copiee,
   surCopier,
   surDetails,
 }: {
   entree: Dictation;
   langue: string;
+  copiee: boolean;
   surCopier: () => void;
   surDetails: () => void;
 }) => {
@@ -503,7 +529,9 @@ const DerniereDictee = ({
           {entree.text}
         </p>
         <div className="flex gap-moyen">
-          <Bouton onClick={surCopier}>{t("derniere.copier")}</Bouton>
+          <Bouton onClick={surCopier}>
+            {copiee ? t("derniere.copie") : t("derniere.copier")}
+          </Bouton>
           <Bouton onClick={surDetails}>{t("derniere.details")}</Bouton>
         </div>
       </div>
