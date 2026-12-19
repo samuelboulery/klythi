@@ -271,8 +271,9 @@ export const ListeReunions = () => {
                       {sousTitre(r)}
                     </span>
                   </span>
+                  <span className="w-controle shrink-0" aria-hidden="true" />
                 </button>
-                <div className="surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
+                <div className="pointer-events-none absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
                   <Menu
                     titre={t("ligne.actions", {
                       titre: r.title || t("sansTitre"),
