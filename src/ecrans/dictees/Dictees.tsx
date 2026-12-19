@@ -1,5 +1,4 @@
 import { save } from "@tauri-apps/plugin-dialog";
-import { Search, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, events, type Dictation, type EngineState } from "@/bindings";
@@ -314,7 +313,7 @@ export const Dictees = () => {
           <EtatVide
             titre={t("corbeille.vide.titre")}
             texte={t("corbeille.vide.texte", { count: joursCorbeille })}
-            icone={<Trash2 size={28} aria-hidden="true" />}
+            icone={<Icone symbole="trash" cote={28} />}
           />
         ) : rechercheVide ? (
           <AucunResultat recherche={recherche} />
@@ -344,7 +343,7 @@ export const Dictees = () => {
                     aria-label={t("corbeille.restaurer")}
                     title={t("corbeille.restaurerAide")}
                     onClick={() => void restaurer(e.id)}
-                    icone={<Undo2 size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="arrow.counterclockwise" cote={14} />}
                   />
                   <Bouton
                     variante="icone"
@@ -359,7 +358,7 @@ export const Dictees = () => {
                         action: () => void supprimerDefinitivement(e.id),
                       })
                     }
-                    icone={<Trash2 size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="trash" cote={14} />}
                   />
                 </div>
               );
@@ -478,7 +477,7 @@ const AucunResultat = ({ recherche }: { recherche: string }) => {
     <EtatVide
       titre={t("aucunResultat.titre", { recherche })}
       texte={t("aucunResultat.texte")}
-      icone={<Search size={28} aria-hidden="true" />}
+      icone={<Icone symbole="magnifyingglass" cote={28} />}
     />
   );
 };

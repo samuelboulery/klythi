@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { events, type MainScreen } from "@/bindings";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
-import SecureInputWarning from "@/components/SecureInputWarning";
+import { SaisieSecurisee } from "./SaisieSecurisee";
 import { Bandeau } from "@/ui";
 import { AppelPropose } from "./AppelPropose";
 import { AutorisationsManquantes } from "./AutorisationsManquantes";
@@ -63,7 +63,7 @@ export const Shell = () => {
       <div className="relative flex min-w-0 flex-1">
         <BarreLaterale />
         <main className="flex min-w-0 flex-1 flex-col pt-titre">
-          <SecureInputWarning />
+          <SaisieSecurisee />
           <AutorisationsManquantes />
           <AppelPropose />
           <Nouveautes />

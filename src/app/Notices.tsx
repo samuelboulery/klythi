@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
 import type { NoticeLevel } from "@/bindings";
-import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import { useNavigation } from "@/app/navigation";
 import { noticeDisplay } from "@/lib/notices";
 import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
+import { Bouton, Icone } from "@/ui";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
 const TOAST_MS = 8000;
@@ -29,33 +28,37 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   onDismiss,
 }) => {
   const { t } = useTranslation();
-  const color = level === "error" ? "text-error" : "text-warning";
-
+  // No red in the art direction: the glyph tells an error from a warning.
   return (
-    <div className="flex items-start gap-2.5 px-3 py-2.5">
-      <NoticeBadgeIcon className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${color}`} />
-      <div className="min-w-0 flex-1 select-text break-words">
-        <p className="text-sm font-medium text-text">{title}</p>
-        {explanation && <p className="mt-0.5">{explanation}</p>}
-        {detail && <p className="mt-0.5 text-ink-3">{detail}</p>}
+    <div className="flex items-start gap-petit px-moyen py-petit">
+      <Icone
+        symbole={
+          level === "error" ? "xmark.circle" : "exclamationmark.triangle"
+        }
+        cote={14}
+        className="mt-fin text-encre-titre"
+      />
+      <div className="flex min-w-0 flex-1 select-text flex-col gap-fin break-words">
+        <p className="font-medium text-encre-titre">{title}</p>
+        {explanation && <p>{explanation}</p>}
+        {detail && <p className="text-encre-second">{detail}</p>}
         {action && (
-          <button
-            type="button"
+          <Bouton
+            variante="fantome"
             onClick={action.onClick}
-            className="mt-1 cursor-pointer rounded-sm text-text underline underline-offset-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
+            className="self-start px-0 underline underline-offset-2"
           >
             {action.label}
-          </button>
+          </Bouton>
         )}
       </div>
-      <button
-        type="button"
+      <Bouton
+        variante="icone"
         aria-label={t("common.close")}
+        title={t("common.close")}
         onClick={onDismiss}
-        className="-me-1 -mt-0.5 shrink-0 cursor-pointer rounded-md p-1 text-ink-3 transition-colors hover:text-text focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
-      >
-        <X className="h-3.5 w-3.5" />
-      </button>
+        icone={<Icone symbole="xmark" cote={12} />}
+      />
     </div>
   );
 };
@@ -142,7 +145,7 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         if (!card.current?.contains(event.relatedTarget as Node | null))
           setFocused(false);
       }}
-      className={`fixed inset-auto ${position} end-4 z-[60] m-0 max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background p-0 text-xs text-ink-2 shadow-lg motion-safe:animate-rise`}
+      className={`surface-taillee fixed inset-auto ${position} end-4 z-[60] m-0 max-h-[60vh] w-80 overflow-y-auto rounded-carte p-0 text-corps text-encre-corps shadow-flottant motion-safe:animate-flottant [&>*+*]:border-t [&>*+*]:border-arete-filet`}
     >
       {children}
     </div>,

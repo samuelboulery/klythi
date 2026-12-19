@@ -3,7 +3,6 @@
 /* eslint-disable i18next/no-literal-string */
 import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
-import { Plus, Search } from "lucide-react";
 import "../App.css";
 import "../i18n";
 import {
@@ -72,7 +71,7 @@ const Galerie = () => {
                 largeur={180}
               />
               <Bouton
-                icone={<Plus size={14} aria-hidden="true" />}
+                icone={<Icone symbole="plus" cote={14} />}
                 variante="plein"
               >
                 Action principale
@@ -87,7 +86,7 @@ const Galerie = () => {
               <Bouton
                 variante="icone"
                 aria-label="Rechercher"
-                icone={<Search size={14} aria-hidden="true" />}
+                icone={<Icone symbole="magnifyingglass" cote={14} />}
               />
               <Bouton disabled>Doux désactivé</Bouton>
               <Bouton variante="fantome" disabled>

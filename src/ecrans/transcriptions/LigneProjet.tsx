@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, cx, type ElementMenu } from "@/ui";
@@ -61,7 +60,7 @@ export const LigneProjet = ({
       libelle: tag,
       action: () => surBasculerTag(tag),
       icone: projet.tags.includes(tag) ? (
-        <Check size={12} aria-hidden="true" />
+        <Icone symbole="checkmark" cote={12} />
       ) : (
         <span className="w-[12px]" />
       ),

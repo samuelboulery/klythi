@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bouton, Icone } from "@/ui";
+import { Bouton, Feuille, Icone } from "@/ui";
 import type { Bloc, NoteVersion, Segment } from "./notesVersion";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { pageNouveautes, useNouveautes } from "./useNouveautes";
@@ -67,33 +67,17 @@ const Fenetre = ({
 }) => {
   const { t } = useTranslation("commun");
   const langue = useLangue();
-  const ref = useRef<HTMLDialogElement>(null);
   const idTitre = useId();
   const [page, setPage] = useState(0);
   const [image, setImage] = useState(0);
 
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (ouvert && !d.open) d.showModal();
-    if (!ouvert && d.open) d.close();
-  }, [ouvert]);
-
   const note = notes[page];
-  if (!note) return null;
+  if (!ouvert || !note) return null;
   const texte = note.textes[langue];
   const illustration = note.images[image];
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={idTitre}
-      onCancel={(e) => {
-        e.preventDefault();
-        onFermer();
-      }}
-      className="surface-taillee m-auto max-h-[calc(100vh-var(--spacing-chapitre))] w-[min(640px,calc(100vw-var(--spacing-chapitre)))] overflow-y-auto rounded-carte text-encre-corps shadow-flottant backdrop:bg-voile open:animate-flottant"
-    >
+    <Feuille idTitre={idTitre} onFermer={onFermer} large>
       {illustration && (
         <div className="flex flex-col items-center gap-petit px-page pt-page">
           <img
@@ -166,12 +150,10 @@ const Fenetre = ({
           >
             {t("nouveautes.toutes")}
           </Bouton>
-          <Bouton variante="plein" onClick={onFermer}>
-            {t("nouveautes.compris")}
-          </Bouton>
+          <Bouton onClick={onFermer}>{t("nouveautes.compris")}</Bouton>
         </div>
       </div>
-    </dialog>
+    </Feuille>
   );
 };
 

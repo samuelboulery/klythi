@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Download } from "lucide-react";
 import type { VocabularyTerm } from "@/bindings";
 import {
   MAX_VOCABULAIRE,
@@ -132,7 +131,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
           />
           <span className="flex-1" />
           <Bouton
-            icone={<Download size={14} aria-hidden="true" />}
+            icone={<Icone symbole="square.and.arrow.down" cote={14} />}
             onClick={() => fichier.current?.click()}
           >
             {t("termes.importer")}

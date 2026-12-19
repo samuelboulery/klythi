@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Undo2 } from "lucide-react";
 import { commands, type ProjectKind, type TrashedItem } from "@/bindings";
 import { Bandeau, Bouton, Groupe } from "@/ui";
 import { appeler } from "./appel";
+import { Icone } from "@/ui/icones/Icone";
 
 /**
  * The trash of the library, for one kind of project: what was deleted is
@@ -73,7 +73,7 @@ export const Corbeille = ({
                   titre: e.item.title,
                 })}
                 onClick={() => void restaurer(e.file)}
-                icone={<Undo2 size={14} aria-hidden="true" />}
+                icone={<Icone symbole="arrow.counterclockwise" cote={14} />}
               >
                 {t("corbeille.restaurer")}
               </Bouton>

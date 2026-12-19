@@ -195,6 +195,113 @@ export const TRACES = {
   minus: { traits: ["M6.4 12H17.6"] },
   "chevron.down": { traits: ["M6.6 9.4 12 14.8 17.4 9.4"] },
   "chevron.right": { traits: ["M9.4 6.6 14.8 12 9.4 17.4"] },
+  // The interface's own controls, drawn like lucide (ISC), so a screen needs
+  // no second icon set: lucide stays for the Windows title bar only.
+  checkmark: {
+    traits: ["M20 6 9 17l-5-5"],
+  },
+  magnifyingglass: {
+    traits: ["m21 21-4.34-4.34", "M11 3A8 8 0 1 1 11 19A8 8 0 1 1 11 3Z"],
+  },
+  "xmark.circle": {
+    traits: [
+      "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2Z",
+      "m15 9-6 6",
+      "m9 9 6 6",
+    ],
+  },
+  trash: {
+    traits: [
+      "M10 11v6",
+      "M14 11v6",
+      "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+      "M3 6h18",
+      "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+    ],
+  },
+  "arrow.uturn.backward": {
+    traits: [
+      "M9 14 4 9l5-5",
+      "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11",
+    ],
+  },
+  "arrow.counterclockwise": {
+    traits: ["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5"],
+  },
+  "doc.on.doc": {
+    traits: [
+      "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
+      "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+    ],
+  },
+  plus: {
+    traits: ["M5 12h14", "M12 5v14"],
+  },
+  "chevron.up": {
+    traits: ["m18 15-6-6-6 6"],
+  },
+  "chevron.left": {
+    traits: ["m15 18-6-6 6-6"],
+  },
+  pencil: {
+    traits: [
+      "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+      "m15 5 4 4",
+    ],
+  },
+  star: {
+    traits: [
+      "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+    ],
+  },
+  "square.and.arrow.down": {
+    traits: [
+      "M12 15V3",
+      "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+      "m7 10 5 5 5-5",
+    ],
+  },
+  power: {
+    traits: ["M12 2v10", "M18.4 6.6a9 9 0 1 1-12.77.04"],
+  },
+  "doc.badge.plus": {
+    traits: [
+      "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+      "M14 2v4a2 2 0 0 0 2 2h4",
+      "M9 15h6",
+      "M12 18v-6",
+    ],
+  },
+  "record.circle": {
+    traits: [
+      "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2Z",
+      "M12 11A1 1 0 1 1 12 13A1 1 0 1 1 12 11Z",
+    ],
+  },
+  internaldrive: {
+    traits: [
+      "M22 12L2 12",
+      "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+      "M6 16L6.01 16",
+      "M10 16L10.01 16",
+    ],
+  },
+  accessibility: {
+    traits: [
+      "M12 4A1 1 0 1 1 12 6A1 1 0 1 1 12 4Z",
+      "m9 20 3-6 3 6",
+      "m6 8 6 2 6-2",
+      "M12 10v4",
+    ],
+  },
+  "text.bubble": {
+    traits: [
+      "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
+      "M7 11h10",
+      "M7 15h6",
+      "M7 7h8",
+    ],
+  },
 } satisfies Record<string, Trace>;
 
 export type Symbole = keyof typeof TRACES;

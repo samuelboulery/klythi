@@ -1,5 +1,5 @@
-import { CircleX, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Icone } from "./icones/Icone";
 
 export interface ChampRechercheProps {
   valeur: string;
@@ -24,9 +24,9 @@ export const ChampRecherche = ({
       style={{ width: largeur }}
       className="mouvement-doux flex h-controle shrink-0 items-center gap-petit rounded-controle border border-arete-filet bg-surface-repos pl-petit transition-colors focus-within:border-surface-contour focus-within:bg-surface-survol"
     >
-      <Search
-        size={12}
-        aria-hidden="true"
+      <Icone
+        symbole="magnifyingglass"
+        cote={12}
         className="shrink-0 text-encre-second"
       />
       <input
@@ -50,7 +50,7 @@ export const ChampRecherche = ({
           aria-label={t("recherche.effacer")}
           className="focus-contour grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle text-encre-second hover:text-encre-titre"
         >
-          <CircleX size={12} aria-hidden="true" />
+          <Icone symbole="xmark.circle" cote={12} />
         </button>
       ) : (
         <span className="w-petit" />

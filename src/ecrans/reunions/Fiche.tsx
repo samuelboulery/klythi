@@ -1,5 +1,4 @@
 import { save } from "@tauri-apps/plugin-dialog";
-import { MoreHorizontal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,6 +20,7 @@ import { QuestionReunion } from "./QuestionReunion";
 import { QuiParlait } from "./QuiParlait";
 import { idSegment, NotesEtReperes, Transcription } from "./Transcription";
 import { useEtatReunions } from "./useEtat";
+import { Icone } from "@/ui/icones/Icone";
 
 /** Formats of the contract, in the menu's order. `perso` is written as .txt. */
 const FORMATS: ExportFormat[] = [
@@ -306,7 +306,7 @@ export const Fiche = ({ id }: { id: string }) => {
           />
           <Menu
             titre={t("fiche.plus")}
-            icone={<MoreHorizontal size={16} aria-hidden="true" />}
+            icone={<Icone symbole="ellipsis.circle" cote={16} />}
             alignement="droite"
             elements={[
               { libelle: t("fiche.renommer"), action: () => setRenommer(true) },

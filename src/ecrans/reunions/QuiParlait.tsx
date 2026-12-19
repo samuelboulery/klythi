@@ -1,4 +1,3 @@
-import { Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,6 +13,7 @@ import { appeler, urlFichier } from "./appel";
 import { DialogueRenommer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
 import { duree, rangVoix } from "./liste";
+import { Icone } from "@/ui/icones/Icone";
 
 /** Voices shown at once, the most talkative first (Mac: four). */
 const VISIBLES = 4;
@@ -127,7 +127,7 @@ export const QuiParlait = ({
                 </span>
                 <Bouton
                   aria-label={t("voix.ecouter", { voix: v.label })}
-                  icone={<Play size={12} aria-hidden="true" />}
+                  icone={<Icone symbole="play" cote={12} />}
                   onClick={() => ecouter(v)}
                 >
                   {t("voix.ecouterCourt")}

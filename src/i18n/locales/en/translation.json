@@ -44,7 +44,8 @@
       },
       "soundTheme": {
         "label": "Sound theme",
-        "description": "Choose a sound theme for recording start and stop feedback"
+        "description": "Choose a sound theme for recording start and stop feedback",
+        "ecouter": "Play the start then the stop"
       },
       "clamshellMicrophone": {
         "title": "Microphone with the lid closed",

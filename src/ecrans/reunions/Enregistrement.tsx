@@ -1,4 +1,3 @@
-import { Pause, Play, Square } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@/app/navigation";
@@ -25,6 +24,7 @@ import {
 import { appeler } from "./appel";
 import { horloge } from "./liste";
 import { libelleErreur } from "./erreurs";
+import { Icone } from "@/ui/icones/Icone";
 
 const SYSTEME = "";
 
@@ -254,9 +254,9 @@ export const CarteEnregistrement = ({
             disabled={occupe}
             icone={
               pause ? (
-                <Play size={14} aria-hidden="true" />
+                <Icone symbole="play" cote={14} />
               ) : (
-                <Pause size={14} aria-hidden="true" />
+                <Icone symbole="pause" cote={14} />
               )
             }
             onClick={() =>
@@ -271,7 +271,7 @@ export const CarteEnregistrement = ({
           </Bouton>
           <Bouton
             disabled={occupe}
-            icone={<Square size={14} aria-hidden="true" />}
+            icone={<Icone symbole="stop" cote={14} />}
             onClick={() => void agir(commands.stopMeetingRecording())}
           >
             {t("enCours.arreter")}

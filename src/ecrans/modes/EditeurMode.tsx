@@ -1,4 +1,3 @@
-import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -281,7 +280,7 @@ export const EditeurMode = ({
               variante="icone"
               aria-label={t("editeur.retirer", { app: nomApp(id) })}
               onClick={() => modifier({ apps: apps.filter((a) => a !== id) })}
-              icone={<Minus size={14} aria-hidden="true" />}
+              icone={<Icone symbole="minus" cote={14} />}
             />
           </Rangee>
         ))}
@@ -290,7 +289,7 @@ export const EditeurMode = ({
             <Bouton
               aria-expanded={choix !== "ferme"}
               onClick={() => void ouvrirApps()}
-              icone={<Plus size={14} aria-hidden="true" />}
+              icone={<Icone symbole="plus" cote={14} />}
             >
               {t("editeur.ajouterApp")}
             </Bouton>

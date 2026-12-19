@@ -1,6 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AudioLines, Check, PersonStanding } from "lucide-react";
 import type { Access, MacPermission } from "@/bindings";
 import { Bandeau, Bouton, Groupe, Icone } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
@@ -52,7 +51,7 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
       <span aria-live="polite" className="flex shrink-0 items-center">
         {acces === "granted" ? (
           <span className="flex h-controle items-center gap-serre text-corps text-encre-second">
-            <Check size={14} aria-hidden="true" />
+            <Icone symbole="checkmark" cote={14} />
             {t("accueil.permissions.accordee")}
           </span>
         ) : (
@@ -127,7 +126,7 @@ export const ListeAutorisations = ({
           )}
         />
         <Ligne
-          icone={<PersonStanding size={16} strokeWidth={1.5} />}
+          icone={<Icone symbole="accessibility" cote={16} epaisseur={1.5} />}
           titre={t("accueil.permissions.accessibilite")}
           aide={
             accessibiliteDemandee
@@ -146,7 +145,7 @@ export const ListeAutorisations = ({
 
       <Groupe titre={t("accueil.permissions.facultatives")}>
         <Ligne
-          icone={<AudioLines size={16} strokeWidth={1.5} />}
+          icone={<Icone symbole="waveform" cote={16} epaisseur={1.5} />}
           titre={t("accueil.permissions.sonSysteme")}
           aide={
             sonSysteme === "denied"

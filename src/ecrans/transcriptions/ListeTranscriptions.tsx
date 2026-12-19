@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
@@ -215,7 +214,7 @@ export const ListeTranscriptions = () => {
           <EtatVide
             titre={t("aucunResultat.titre")}
             texte={t("aucunResultat.texte")}
-            icone={<Search size={28} aria-hidden="true" />}
+            icone={<Icone symbole="magnifyingglass" cote={28} />}
           />
         ) : (
           <EtatVide

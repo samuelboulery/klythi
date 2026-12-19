@@ -1,8 +1,8 @@
-import { Flag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
 import { Bouton, Groupe } from "@/ui";
 import { horloge, lignesNotes, rangVoix } from "./liste";
+import { Icone } from "@/ui/icones/Icone";
 
 const POINTS = [
   "bg-voix-1",
@@ -143,8 +143,9 @@ export const Transcription = ({
                   )}
                   {s.text}
                   {s.favorite && (
-                    <Flag
-                      size={11}
+                    <Icone
+                      symbole="flag"
+                      cote={11}
                       aria-label={t("transcription.favori")}
                       className="ml-petit inline text-encre-second"
                     />
