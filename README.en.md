@@ -37,6 +37,12 @@ structured note, or an instruction applied to the selected text ("shorter",
 "in English"). Each mode can have its own shortcut and switch on by itself
 when a given app is in front.
 
+**Vocabulary.** The names, acronyms and trade terms the model gets wrong:
+Klythi hands them to it while listening when it can take them, or corrects
+right after the dictation. Replacements turn one dictated word into another
+(spoken punctuation included), and ten trade packs (law, healthcare, software,
+finance…) switch on in one click.
+
 **Meetings.** Two tracks are recorded, yours and everyone else's. The app can
 offer to record as soon as a video call app takes the microphone. When you
 stop, it transcribes, separates the speakers and remembers the voices you name
@@ -49,10 +55,16 @@ merged in time order. An editor fixes the text, the names and the timestamps.
 Export to txt, Markdown, srt, vtt, csv, html, json, Word, or a line template of
 your own.
 
+On a Mac, the menu bar panel switches modes, copies the last dictation, starts
+a meeting or transcribes a file. The interface is in French or English, with
+twelve themes: dark, light or high contrast.
+
 ## Models
 
 The installer ships no model: each one is downloaded once, from the Models
-section, and stays on the computer.
+section, and stays on the computer. On macOS 26, the models built into the
+system (speech recognition, Apple Intelligence) dictate and summarize without
+downloading anything.
 
 | Use                                | Available models                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------------- |
@@ -73,16 +85,16 @@ on `klythi.app` when you open the Packs tab, looking for an update on
 and reaching an Ollama server if you point it at another machine. The technical
 log holds no dictated text and no meeting title.
 
-Voiceprints are biometric data: "Forget", in Models, deletes them. Tell the
+Voiceprints are biometric data: "Delete", in Models, erases them. Tell the
 participants before you record a meeting. Details in
 [docs/confidentialite.md](docs/confidentialite.md) (English below the French).
 
 ## Requirements
 
-- **Windows 10 or 11**, x64 or ARM64. On ARM64, speaker separation runs under
-  x64 emulation.
-- **macOS 10.15 or later**, Apple Silicon. Recording other apps' audio needs
-  macOS 14.6. Grant microphone, accessibility (to paste the text) and system
+- **Windows 10 or 11** on x64, **Windows 11** on ARM64, where speaker separation
+  runs under x64 emulation.
+- **macOS 11 or later**, Apple Silicon. Recording other apps' audio needs
+  macOS 14.2. Grant microphone, accessibility (to paste the text) and system
   audio recording.
 
 ## Building from source

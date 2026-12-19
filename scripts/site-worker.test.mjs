@@ -21,6 +21,7 @@ const {
   sourceDe,
   jourParis,
   pageStats,
+  notePubliee,
 } = await import("../site/_worker.js");
 
 const CLE = "une-cle-admin-assez-longue";
@@ -429,4 +430,12 @@ test("la page des chiffres échappe ce qu'elle affiche", () => {
   });
   assert.ok(!html.includes("<script>"));
   assert.match(html, /&lt;script&gt;/);
+});
+
+test("une note des nouveautés attend sa release", () => {
+  assert.equal(notePubliee("2026-12-14", "2026-12-14"), true);
+  assert.equal(notePubliee("2026-12-17", "2026-12-14"), false);
+  // Sans release connue (GitHub injoignable), tout reste visible.
+  assert.equal(notePubliee("2026-12-17", ""), true);
+  assert.equal(notePubliee(null, "2026-12-14"), true);
 });

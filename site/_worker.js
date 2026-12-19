@@ -71,7 +71,14 @@ async function derniereVersion(ctx) {
   const data = await rep.json();
   const version = libelleVersion(data.tag_name);
   if (!version) return null;
-  return { version, date: dateFr(data.published_at) };
+  return { version, date: dateFr(data.published_at), jour: String(data.published_at || "").slice(0, 10) };
+}
+
+/* Une note des nouveautés (audit L9) ne paraît qu’avec la release qui la
+   contient : datée après la dernière release publiée, elle attend. */
+export function notePubliee(dateNote, jourRelease) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jourRelease || "")) return true;
+  return !dateNote || dateNote <= jourRelease;
 }
 
 
@@ -515,6 +522,15 @@ class Store {
   }
 }
 
+class NoteAVenir {
+  constructor(v) {
+    this.v = v;
+  }
+  element(el) {
+    if (!notePubliee(el.getAttribute("data-note"), this.v.jour)) el.remove();
+  }
+}
+
 class Texte {
   constructor(v) {
     this.v = v;
@@ -569,7 +585,7 @@ export default {
     const store = lienStore(env);
     if (!v && !store) return reponse;
     let reecriture = new HTMLRewriter();
-    if (v) reecriture = reecriture.on("[data-version]", new Texte(v));
+    if (v) reecriture = reecriture.on("[data-version]", new Texte(v)).on("article[data-note]", new NoteAVenir(v));
     if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
     const page = reecriture.transform(reponse);
     // La page change quand une release sort : pas de cache navigateur long.

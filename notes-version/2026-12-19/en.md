@@ -1,0 +1,13 @@
+The new **Vocabulary** section keeps the names, acronyms and trade terms the transcription model gets wrong. For each one, you can say how it is pronounced and try it on a sentence. Depending on the model, Klythi hands it the list while listening or corrects right after the dictation. A word misspelled in a dictation can be added to the vocabulary from the history.
+
+Packs add a trade's vocabulary in one click: law, healthcare, software, finance and more. Eight are included, the others download from klythi.app. Replacements, which turn one dictated word into another, moved to the same section.
+
+On first launch, the getting-started explains what Klythi listens to and keeps, asks for permissions on a Mac, downloads a model, then has you try the shortcut and a first dictation.
+
+During a meeting, the pill stays attached to the edge of the screen. It offers Always or Never for the call app, and opens the notebook to take notes at the right moment.
+
+**Fixed**
+
+- Redoing the summary no longer erases your edits without warning.
+- A deleted meeting goes to the trash and can come back.
+- The Stop button really stops the text model.

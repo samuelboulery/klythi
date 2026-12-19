@@ -36,6 +36,10 @@ notes-version/2026-12-17/
 - **Ordre** : les dossiers se suivent par date ; le rang sert de repère « déjà
   lu » dans l'app. Ne jamais renommer ni insérer un dossier avant une note
   déjà publiée.
+- **Publication** : une note entre dans `main` avec ce qu'elle décrit, et
+  paraît avec la release qui le contient. Sur klythi.app, le worker retire
+  toute note datée après la dernière release publiée (`data-note`, audit L9) :
+  un visiteur ne lit pas une nouveauté absente de ce qu'il télécharge.
 
 Après une modification : `pnpm notes`, puis committer les fichiers générés
 (`pnpm check:notes` échoue sinon). La page du site part avec le prochain

@@ -1,6 +1,8 @@
 // Démo « hero » : animation d’accroche du haut de page.
 // Une fausse fenêtre de message et la pastille
-// d’écoute : repos, écoute (ambre, onde), la phrase qui s’écrit, collé.
+// d’écoute : repos, écoute (ambre, onde) avec l’aperçu de ce qui est entendu
+// au-dessus d’elle, puis la phrase collée d’un bloc dans le message, comme
+// dans l’app.
 // Boucle de 9 s, en pause hors écran, onglet caché, survol, ou par le bouton
 // (WCAG 2.2.2). Mouvement réduit : l’état final, figé, sans boucle.
 
@@ -135,7 +137,13 @@ export function mount(root, { reducedMotion = false } = {}) {
   const duree = el("span", "d-hero-duree pastille-ecoute__duree", "0:00");
   pastille.append(point, roue, groupeBarres, libelle, duree);
 
-  scene.append(fenetre, pastille);
+  // L’aperçu de l’app (src/fenetres/hud/Hud.tsx) : ce qui est entendu reste
+  // hors du message jusqu’au collage.
+  const apercu = el("p", "d-hero-apercu");
+  const apercuTexte = el("span");
+  apercu.append(apercuTexte);
+  apercu.hidden = true;
+  scene.append(fenetre, apercu, pastille);
 
   const lu = el(
     "p",
@@ -172,11 +180,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   const ecrireMots = (indexPhrase, n) => {
     const liste = PHRASES[indexPhrase].brut.split(" ");
     // On n’ajoute que les mots nouveaux : le dernier arrive en fondu.
-    if (n < mots.childElementCount) mots.textContent = "";
-    for (let k = mots.childElementCount; k < n; k += 1) {
+    if (n < apercuTexte.childElementCount) apercuTexte.textContent = "";
+    for (let k = apercuTexte.childElementCount; k < n; k += 1) {
       const m = el("span", "d-hero-mot", (k ? " " : "") + liste[k]);
-      mots.append(m);
+      apercuTexte.append(m);
     }
+    apercu.hidden = n === 0;
   };
 
   const appliquer = (phase, indexPhrase, t) => {
@@ -187,9 +196,12 @@ export function mount(root, { reducedMotion = false } = {}) {
       if (phase === "repos") {
         libelle.textContent = `${modif}+Espace`;
         mots.textContent = "";
+        apercuTexte.textContent = "";
+        apercu.hidden = true;
         poserNiveaux(BARRES.map(() => 1));
       } else if (phase === "ecoute") {
-        libelle.textContent = "Écoute…";
+        // Comme l’app : l’onde et la durée, sans libellé.
+        libelle.textContent = "";
         lisse = 0.5;
         ondes.fill(0.1);
         poserNiveaux(ondes);
@@ -198,6 +210,8 @@ export function mount(root, { reducedMotion = false } = {}) {
         poserNiveaux(BARRES.map(() => 0.08));
       } else if (phase === "colle" || phase === "sortie") {
         libelle.textContent = "Collé";
+        apercuTexte.textContent = "";
+        apercu.hidden = true;
         poserNiveaux(BARRES.map(() => 1));
         if (phase === "colle" || vue.phase !== "colle") {
           mots.textContent = "";

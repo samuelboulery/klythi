@@ -120,6 +120,29 @@
 }
 
 /* ----------------------------------------------------------- Pastille */
+/* L'aperçu : deux lignes au plus, au-dessus de la pastille. */
+.d-hero-apercu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--d-hero-pastille-h) + 8px);
+  translate: -50% 0;
+  width: min(360px, 86%);
+  max-height: calc(2 * 1.45em + 16px);
+  padding: 8px 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: var(--rayon-carte);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-taillee), var(--surface-taillee)) padding-box,
+    var(--arete-taillee) border-box;
+  box-shadow: var(--ombre-pastille);
+  font-size: var(--app-second);
+  line-height: 1.45;
+  text-align: center;
+}
 .d-hero-pastille {
   position: absolute;
   left: 50%;

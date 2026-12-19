@@ -265,7 +265,8 @@ export function mount(root, { reducedMotion = false } = {}) {
   let finMaintien = 0;
   let motsAttendus = [];
   let motsMontres = 0;
-  let enApercuHud = false;
+  // Une consigne dictée sur une sélection la remplace (sinon la dictée est collée).
+  let remplaceSel = false;
   let minute = 41;
   let historique = HISTORIQUE_DEPART.slice();
   const onde = CLOCHE.map(() => 0);
@@ -422,7 +423,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   const hud = el("div", "d-dictee-hud");
   hud.setAttribute("aria-hidden", "true");
   hud.dataset.etat = "repos";
+  // L’aperçu de l’app : les deux dernières lignes de ce qui est entendu.
   const hudApercu = el("p", "d-dictee-hud__apercu");
+  const hudApercuTexte = el("span");
+  hudApercu.append(hudApercuTexte);
   const hudLigne = el("div", "d-dictee-hud__ligne");
   const hudMicro = icone(MICRO, "d-dictee-hud__micro", 14);
   const hudOnde = el("span", "onde d-dictee-hud__onde");
@@ -517,22 +521,21 @@ export function mount(root, { reducedMotion = false } = {}) {
   const hudEtat = (e, details = {}) => {
     vider("hud");
     hud.dataset.etat = e;
-    hudApercu.textContent = "";
+    hudApercuTexte.textContent = "";
     hudApercu.hidden = true;
     hudDuree.textContent = "";
     if (e === "repos") {
       hudLibelle.textContent = raccourci;
     } else if (e === "ecoute") {
-      hudLibelle.textContent = "Écoute…";
+      // Comme l’app : le micro, la jauge, le mode et la durée, sans libellé.
+      hudLibelle.textContent = "";
       hudDuree.textContent = "0:00";
     } else if (e === "miseEnForme") {
-      hudLibelle.textContent = "Mise en forme…";
+      // Le nom du mode suivi de « … », comme dans l’app.
+      hudLibelle.textContent = `${hudPuce.textContent}…`;
     } else if (e === "colle") {
       hudLibelle.textContent = "Collé";
       hudDuree.textContent = `${details.mots} mots`;
-    } else if (e === "conseil") {
-      hudLibelle.textContent = "Maintenez un peu plus longtemps pour dicter.";
-      plus("hud", () => hudEtat("repos"), 2600);
     }
   };
 
@@ -733,21 +736,11 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   /* --------------------------------------------------------- La dictée */
   const montrerMot = () => {
-    const mot = motsAttendus[motsMontres];
     motsMontres += 1;
-    if (enApercuHud) {
-      hudApercu.hidden = false;
-      hudApercu.textContent = `«${NB}${motsAttendus.slice(0, motsMontres).join(" ")}${NB}»`;
-      return;
-    }
-    let p = zoneDictee.querySelector(".d-dictee-texte--apercu");
-    if (!p) {
-      p = el("p", "d-dictee-texte d-dictee-texte--apercu");
-      zoneDictee.append(p);
-    }
-    const s = motSpan(mot, fixe ? "" : "d-dictee-mot--neuf");
-    p.append(s);
-    corps.scrollTop = corps.scrollHeight;
+    // Rien n’est écrit dans l’app pendant l’écoute : l’aperçu reste dans le
+    // HUD, le texte est collé d’un bloc à la fin (src/fenetres/hud/Hud.tsx).
+    hudApercu.hidden = false;
+    hudApercuTexte.textContent = motsAttendus.slice(0, motsMontres).join(" ");
   };
 
   const planifierMots = () => {
@@ -771,9 +764,9 @@ export function mount(root, { reducedMotion = false } = {}) {
     source = src;
     debut = performance.now();
     motsMontres = 0;
-    enApercuHud = mode === "consigne" && selectionActive;
-    motsAttendus = (enApercuHud ? CONSIGNES[consigne].dit : PHRASES[phrase].brut).split(" ");
-    if (!enApercuHud) {
+    remplaceSel = mode === "consigne" && selectionActive;
+    motsAttendus = (remplaceSel ? CONSIGNES[consigne].dit : PHRASES[phrase].brut).split(" ");
+    if (!remplaceSel) {
       zoneDictee.textContent = "";
       if (mode !== "consigne") zoneSel.textContent = "";
     }
@@ -794,19 +787,21 @@ export function mount(root, { reducedMotion = false } = {}) {
     etat = "colle";
     let texteColle;
     let fin;
-    if (enApercuHud) {
+    if (remplaceSel) {
       rendreRemplace(true);
       selectionActive = false;
       remplacee = true;
       texteColle = CONSIGNES[consigne].resultat;
       fin = `Sélection remplacée, consigne «${NB}${CONSIGNES[consigne].dit}${NB}».`;
     } else if (mode === "consigne") {
-      transformer({ texte: PHRASES[phrase].brut }, zoneDictee, true);
+      rendreFinal({ texte: PHRASES[phrase].brut }, zoneDictee, !fixe);
       texteColle = PHRASES[phrase].brut;
       dicte = true;
     } else {
       const cible = cibleDe(mode, phrase);
-      transformer(cible, zoneDictee, true);
+      // Collé d’un bloc, déjà mis en forme.
+      rendreFinal(cible, zoneDictee, !fixe);
+      corps.scrollTop = corps.scrollHeight;
       texteColle = cible.lignes
         ? cible.lignes.map((l) => l.titre || l.puce).join(" ")
         : cible.paragraphes
@@ -829,7 +824,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const traiter = () => {
     arreterOnde();
-    if (mode === "brut" || (mode === "consigne" && !enApercuHud)) {
+    if (mode === "brut" || (mode === "consigne" && !remplaceSel)) {
       annoncer(
         mode === "brut"
           ? `Texte collé dans ${APP}, sans mise en forme.`
@@ -856,7 +851,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       etat = "repos";
       arreterOnde();
       rendrePose();
-      hudEtat("conseil");
+      hudEtat("repos");
       libelleBouton();
       annoncer("Maintenez un peu plus longtemps pour dicter.");
       return;

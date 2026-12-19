@@ -107,7 +107,8 @@
     "astuce": "Select a misspelt word to add it to the vocabulary."
   },
   "packs": {
-    "onglet": "Packs · {{n}} on",
+    "onglet_one": "Packs · {{count}} on",
+    "onglet_other": "Packs · {{count}} on",
     "intro": "A pack adds the vocabulary of a trade. Its terms are fixed as written, never matched by sound; your own terms always come first.",
     "importer": "Import a pack…",
     "partager": "Share my terms…",

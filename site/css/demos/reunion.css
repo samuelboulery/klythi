@@ -661,36 +661,66 @@
 }
 .d-reunion-fiche-entete {
   display: flex;
-  flex-direction: column;
-  gap: var(--espace-serre);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espace-petit) var(--espace-moyen);
   margin-bottom: var(--espace-moyen);
-}
-.d-reunion-onglets {
-  display: flex;
-  gap: var(--espace-serre);
   padding-bottom: var(--espace-petit);
   border-bottom: 1px solid var(--arete-filet);
-  flex-wrap: wrap;
 }
-.d-reunion-onglet {
-  flex: none;
-  min-height: var(--hauteur-controle);
-  padding: 0 12px;
+.d-reunion-fiche-entete > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-serre);
+}
+.d-reunion-fiche-actions {
+  display: flex;
+  gap: var(--espace-serre);
+}
+/* Exporter : un menu simple, ouvert sous son bouton. */
+.d-reunion-menu-ancre {
+  position: relative;
+}
+.d-reunion-menu {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 220px;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
   border-radius: var(--rayon-controle);
+  box-shadow: 0 12px 32px var(--voile);
+}
+.d-reunion-menu-element {
+  width: 100%;
+  min-height: var(--hauteur-controle);
+  padding: 0 10px;
+  border-radius: var(--rayon-controle);
+  text-align: start;
   font-size: var(--app-second);
-  font-weight: 600;
-  color: var(--encre-second);
-  transition:
-    background-color var(--duree-doux) var(--ease-doux),
-    color var(--duree-doux) var(--ease-doux);
+  color: var(--encre-corps);
 }
-.d-reunion-onglet:hover {
+.d-reunion-menu-element:hover,
+.d-reunion-menu-element:focus-visible {
+  background: var(--surface-survol);
   color: var(--encre-titre);
-  background: var(--surface-repos);
 }
-.d-reunion-onglet[aria-selected="true"] {
-  background: var(--surface-selection);
-  color: var(--encre-titre);
+/* La fiche : des blocs les uns sous les autres, comme dans l'app. */
+.d-reunion-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-large);
+}
+.d-reunion-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-petit);
+}
+.d-reunion-bloc--questions {
+  gap: var(--espace-moyen);
 }
 .d-reunion-panneau {
   position: relative;
@@ -706,10 +736,7 @@
 .d-reunion-panneau:focus-visible {
   outline-offset: -2px;
 }
-/* Onglets et panneaux défilent : le contour reste dans leur boîte. */
-.d-reunion-onglet:focus-visible {
-  outline-offset: -2px;
-}
+/* La page défile : le contour reste dans sa boîte. */
 .d-reunion-panneau :focus-visible {
   outline-offset: 1px;
 }
@@ -721,7 +748,6 @@
   gap: var(--espace-petit);
   padding: var(--espace-moyen) var(--espace-large);
   border-radius: var(--rayon-ligne);
-  margin-bottom: var(--espace-moyen);
 }
 .d-reunion-voix-liste {
   list-style: none;
@@ -1227,7 +1253,7 @@
   .d-reunion-bouton-app,
   .d-reunion-question,
   .d-reunion-segment,
-  .d-reunion-onglet,
+  .d-reunion-menu,
   .d-reunion-renvoi,
   .d-reunion-rail-bouton,
   .d-reunion-etape-rond {
@@ -1239,12 +1265,6 @@
   .d-reunion-niveau-point {
     forced-color-adjust: none;
     background: CanvasText;
-  }
-  .d-reunion-onglet[aria-selected="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-    border-color: Highlight;
   }
   .d-reunion-segment[aria-checked="true"],
   .d-reunion-case[aria-checked="true"] .d-reunion-case-carre {

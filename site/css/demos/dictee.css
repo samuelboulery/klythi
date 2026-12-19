@@ -524,10 +524,12 @@
   color: var(--encre-second);
   z-index: 1;
 }
+/* Deux lignes au plus, les dernières : collées en bas, coupées en haut. */
 .d-dictee-hud__apercu {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 40px;
   overflow: hidden;
   margin-bottom: var(--espace-demi);
   color: var(--encre-second);
@@ -607,8 +609,7 @@
   display: block;
 }
 .d-dictee-hud[data-etat="ecoute"],
-.d-dictee-hud[data-etat="miseEnForme"],
-.d-dictee-hud[data-etat="conseil"] {
+.d-dictee-hud[data-etat="miseEnForme"] {
   color: var(--encre-titre);
 }
 .d-dictee-hud[data-etat="ecoute"] .d-dictee-hud__duree {
@@ -619,11 +620,8 @@
   color: var(--encre-faible);
 }
 .d-dictee-hud[data-etat="colle"] .d-dictee-hud__puce,
-.d-dictee-hud[data-etat="conseil"] .d-dictee-hud__puce {
+.d-dictee-hud[data-etat="miseEnForme"] .d-dictee-hud__puce {
   display: none;
-}
-.d-dictee-hud[data-etat="conseil"] .d-dictee-hud__libelle {
-  white-space: normal;
 }
 /* L'onde suit le pas de 60 ms : transition courte, la jauge reste vive. */
 .d-dictee-hud__onde > span {

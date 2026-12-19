@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Klythi privacy policy</title>
+  <meta name="description" content="What Klythi listens to, keeps and sends: everything stays on your computer, except model downloads and the update check.">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://klythi.app/confidentialite/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Klythi">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://klythi.app/confidentialite/en/">
+  <meta property="og:title" content="Klythi privacy policy">
+  <meta property="og:description" content="What Klythi listens to, keeps and sends: everything stays on your computer, except model downloads and the update check.">
+  <meta property="og:image" content="https://klythi.app/assets/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Klythi: you speak, the text writes itself. Dictation and meeting notes, on your computer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="fr" href="https://klythi.app/confidentialite/">
+  <link rel="alternate" hreflang="en" href="https://klythi.app/confidentialite/en/">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="preload" href="../../fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/site.css">
+</head>
+<body class="page-legale">
+  <a class="evitement bouton bouton--doux bouton--compact" href="#contenu">Skip to content</a>
+
+  <header class="entete">
+    <div class="conteneur entete__barre">
+      <a class="marque" href="https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md" hreflang="en">
+        <img src="../../assets/klythi-64.png" alt="" width="28" height="28">
+        <span>Klythi</span>
+      </a>
+      <a class="legal__langue" href="../" hreflang="fr" lang="fr">Français</a>
+    </div>
+  </header>
+
+  <main id="contenu" class="conteneur legal">
+    <article>
+        <h1 id="klythi-privacy-policy">Klythi privacy policy</h1>
+        <p>Last updated: December 18, 2026.</p>
+        <p>Klythi is a dictation and meeting notes app. It runs on your computer: no account, no telemetry, no crash reports, no ads.</p>
+        <h2 id="what-klythi-listens-to">What Klythi listens to</h2>
+        <ul>
+        <li><strong>Your microphone</strong>, during a dictation or while a meeting is recorded. It is closed the rest of the time.</li>
+        <li><strong>The sound of other apps</strong>, while a meeting is recorded, to hear the other participants.</li>
+        </ul>
+        <p>To type the dictated text, Klythi also reads the name of the app you are using and, if you turned it on for a mode, the selected text and the clipboard.</p>
+        <h2 id="what-klythi-keeps-and-where">What Klythi keeps, and where</h2>
+        <p>In its data folder, on your computer:</p>
+        <ul>
+        <li>the audio of dictations and meetings;</li>
+        <li>transcripts, summaries and your notes;</li>
+        <li>the dictation history, with the name of the app the text was typed into;</li>
+        <li>the <strong>voiceprints</strong> of the people you name in a meeting, to recognize them in the next one. This is biometric data: it never leaves your computer, and "Delete", in the Models section, erases it;</li>
+        <li>your settings and a technical log, which holds no dictated text and no meeting title.</li>
+        </ul>
+        <p>You delete a dictation, a meeting or a person from the app. When you uninstall:</p>
+        <ul>
+        <li>installed from the Microsoft Store, Klythi goes with its data folder;</li>
+        <li>installed with the direct installer on Windows, the uninstaller offers to erase the data too. The box is not checked by default;</li>
+        <li>on a Mac, moving Klythi to the Trash leaves the folder in place: delete <code>~/Library/Application Support/app.klythi.desktop</code> by hand.</li>
+        </ul>
+        <h2 id="what-leaves-your-computer">What leaves your computer</h2>
+        <ul>
+        <li><strong>Model downloads</strong>, from <code>huggingface.co</code> and <code>blob.handy.computer</code>, when you ask for them. These servers see your IP address and the name of the file, nothing else.</li>
+        <li><strong>The list of vocabulary packs</strong>, asked from <code>klythi.app</code> when you open the Packs tab, and the pack you choose to download. The site sees your IP address and the file requested; your own terms are never sent.</li>
+        <li><strong>Ollama, if you choose it</strong> as the text model and give it the address of another machine: the text to format is then sent to it. Klythi warns you when the address is not your own computer.</li>
+        <li><strong>Checking for updates, on macOS</strong>: at launch and then every 6 hours, Klythi asks <code>github.com</code> whether a newer version exists. GitHub sees your IP address and the version requested, nothing else. Settings, About, turns this automatic check off.</li>
+        </ul>
+        <p>Nothing else: no audio, no transcript, no voiceprint.</p>
+        <h2 id="beta">Windows beta access requests</h2>
+        <p>The Microsoft Store beta form, on <code>klythi.app</code>, collects your email address, your first name if you give it, and the date and status of the request. They are used only to add you to the private beta: the address is copied into Partner Center, Microsoft’s developer site, which needs it to open the Store listing to you.</p>
+        <p>This data is stored by Neon, in a database hosted in Frankfurt (European Union). The site is served by Cloudflare. It is erased when the private beta ends, or sooner if you ask at the address below.</p>
+        <h2 id="visit-counts">Visit counts on klythi.app</h2>
+        <p>The <code>klythi.app</code> server counts page views and clicks on the download buttons, to know how many people discover Klythi. The page sets no cookie and loads no measurement script or third-party service. For each visit it records the page or file, the site you came from, your country as Cloudflare infers it from your IP address, and a daily fingerprint computed from the IP address and the browser. The IP address itself is not kept, and the fingerprint changes every day: it cannot recognize you from one day to the next. These figures stay three months at Cloudflare (Workers Analytics Engine) and only Klythi’s publisher looks at them.</p>
+        <h2 id="recording-other-people">Recording other people</h2>
+        <p>You are responsible for the recordings you make. Tell the participants before you record a meeting and get their consent where the law requires it; Klythi reminds you at the start of each recording.</p>
+        <h2 id="content-written-by-ai">Content written by AI</h2>
+        <p>Summaries, titles and answers are written by a language model running on your computer. They may contain mistakes: read them over.</p>
+        <h2 id="contact">Contact</h2>
+        <p>For any question or to report content: <a href="mailto:samuel@boulery.com"><span>samuel@boulery.com</span></a>.</p>
+    </article>
+  </main>
+
+  <footer class="pied" aria-label="Footer">
+    <div class="conteneur">
+      <p class="pied__mention"><a href="https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md">Klythi on GitHub</a> · This page loads no outside resource and sets no cookie. The server counts visits without tracking you.</p>
+    </div>
+  </footer>
+</body>
+</html>

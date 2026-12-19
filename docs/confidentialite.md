@@ -26,7 +26,7 @@ Dans son dossier de données, sur votre ordinateur :
 - l'historique des dictées, avec le nom de l'app où le texte a été écrit ;
 - les **empreintes vocales** des personnes que vous nommez dans une réunion,
   pour les reconnaître à la suivante. C'est une donnée biométrique : elle ne
-  quitte pas votre ordinateur, et « Oublier » la supprime (rubrique Modèles) ;
+  quitte pas votre ordinateur, et « Supprimer », dans la rubrique Modèles, l’efface ;
 - vos réglages et un journal technique, qui ne contient ni texte dicté ni
   titre de réunion.
 
@@ -88,7 +88,7 @@ Klythi les consulte.
 ## Enregistrer d'autres personnes
 
 Vous êtes responsable des enregistrements que vous faites. Prévenez les
-participants avant d'enregistrer une réunion et recueillez leur accord quand
+personnes avant d'enregistrer une réunion et recueillez leur accord quand
 la loi le demande ; Klythi vous le rappelle au début de chaque enregistrement.
 
 ## Contenu écrit par une IA
@@ -131,7 +131,7 @@ In its data folder, on your computer:
 - the dictation history, with the name of the app the text was typed into;
 - the **voiceprints** of the people you name in a meeting, to recognize them
   in the next one. This is biometric data: it never leaves your computer, and
-  "Forget" deletes it (Models section);
+  "Delete", in the Models section, erases it;
 - your settings and a technical log, which holds no dictated text and no
   meeting title.
 

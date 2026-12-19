@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "fichier": "vocabulaire.webp",
+      "fr": "La rubrique Vocabulaire : vos termes, avec la façon dont ils se disent.",
+      "en": "The Vocabulary section: your terms, with how they are said."
+    },
+    {
+      "fichier": "prise-en-main.webp",
+      "fr": "Premier lancement : la prise en main, de l’accueil à la première dictée.",
+      "en": "First launch: the getting-started, from the welcome to the first dictation."
+    }
+  ],
+  "fr": {
+    "titre": "Vos mots, et une vraie prise en main",
+    "resume": "Une rubrique Vocabulaire apprend à Klythi vos noms et vos termes, avec des packs par métier. Au premier lancement, une prise en main vous guide jusqu'à la première dictée."
+  },
+  "en": {
+    "titre": "Your words, and a real getting-started",
+    "resume": "A Vocabulary section teaches Klythi your names and terms, with packs by trade. On first launch, a getting-started guides you to your first dictation."
+  }
+}

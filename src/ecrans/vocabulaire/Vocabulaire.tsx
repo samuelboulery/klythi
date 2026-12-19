@@ -61,7 +61,7 @@ export const Vocabulaire = () => {
           },
           {
             valeur: "packs",
-            libelle: t("packs.onglet", { n: actifs ?? 0 }),
+            libelle: t("packs.onglet", { count: actifs ?? 0 }),
           },
           {
             valeur: "remplacements",
