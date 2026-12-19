@@ -21,6 +21,11 @@ use tauri_specta::Event;
 
 use super::{ApiErrorCode, ApiResult};
 
+/// The Microsoft Store's "Downloads and updates", whose button looks for
+/// a newer Klythi at once (the tray's item on Windows, Settings, About).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const STORE_UPDATES_URL: &str = "ms-windows-store://downloadsandupdates";
+
 /// Where the update stands. Emitted whole at every change.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type, Event)]
 pub struct UpdateState {
@@ -196,6 +201,10 @@ mod imp {
                         version: update.version.clone(),
                     },
                 );
+                // Found by hand, the screen that asked shows it.
+                if quiet {
+                    crate::system_notifications::update_available(app, &update.version);
+                }
                 Ok(Some(update.version))
             }
             Ok(None) => {

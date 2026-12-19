@@ -10,7 +10,16 @@
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
     "autoLanguage": "Auto",
-    "otherLanguages": "Other languages"
+    "otherLanguages": "Other languages",
+    "notificationUpdate": "Klythi {{version}} is available",
+    "notificationUpdateBody": "Open Klythi to install it.",
+    "notificationMeetingReady": "Meeting notes ready",
+    "notificationMeetingFailed": "Meeting not processed",
+    "notificationMeetingFailedBody": "Open Klythi to see what happened.",
+    "notificationFileDone": "Transcription done",
+    "notificationFileFailed": "Transcription failed",
+    "notificationTest": "Klythi’s notifications work",
+    "notificationTestBody": "They arrive when Klythi’s window is not in front."
   },
   "settings": {
     "general": {

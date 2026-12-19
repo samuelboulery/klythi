@@ -22,6 +22,8 @@ import { useKlythi } from "../useKlythi";
 
 const HANDY = "https://github.com/cjpais/Handy";
 const LICENCE = "https://github.com/cjpais/Handy/blob/main/LICENSE";
+/** The Store's "Downloads and updates", whose button checks at once. */
+const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
 
 /** Version, updates (macOS), credit to Handy, licences. */
 export const APropos = () => {
@@ -115,7 +117,11 @@ export const APropos = () => {
           <Rangee
             libelle={t("apropos.maj.store")}
             aide={t("apropos.maj.storeAide")}
-          />
+          >
+            <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
+              {t("apropos.maj.storeOuvrir")}
+            </Bouton>
+          </Rangee>
         </Groupe>
       )}
     </>

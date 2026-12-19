@@ -2111,6 +2111,19 @@ async installUpdate() : Promise<Result<null, ApiError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Sends a notification right away, even with the window in front: the
+ * settings' "Essayer". On macOS the first one asks for the authorization;
+ * once refused, nothing shows (System Settings, Notifications).
+ */
+async sendTestNotification() : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("send_test_notification") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -2898,6 +2911,11 @@ active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSet
  */
 theme: ColorTheme; updates: UpdateSettings; 
 /**
+ * What Klythi announces in the system's notification centre
+ * (`system_notifications.rs`).
+ */
+notifications: NotificationSettings; 
+/**
  * How the terms of the vocabulary may be heard, and their kind, for the
  * terms that have any (`api::vocabulary`). Written by `set_vocabulary`
  * only; `set_klythi_settings` keeps what is stored.
@@ -3391,6 +3409,23 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+/**
+ * System notifications (`system_notifications.rs`), each shown only while
+ * Klythi's window is not in front: there the screen already says it.
+ */
+export type NotificationSettings = { 
+/**
+ * A newer version found by the automatic check (macOS), once per version.
+ */
+updates: boolean; 
+/**
+ * A meeting transcribed and summarized, or one that failed.
+ */
+meetings: boolean; 
+/**
+ * A file of Transcriptions done, or one that failed.
+ */
+files: boolean }
 export type OverlayPosition = "top" | "bottom"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base

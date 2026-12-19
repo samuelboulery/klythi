@@ -112,6 +112,7 @@ every struct, defaults from the Mac):
 | `files.auto_export`, `auto_export_formats`, `auto_export_dir` | false, `["txt"]`, null (next to the media)                                                                                                                                                                                                                        |
 | `files.export_options`                                        | `ExportOptions` defaults                                                                                                                                                                                                                                          |
 | `theme: ColorTheme`                                           | `obsidienne`; also `systeme` (Obsidienne or Porcelaine by the OS), `nuit`, `ardoise`, `aubergine`, `lagune`, `porcelaine`, `sauge`, `glycine`, `lin`, `brume`, `contraste-sombre`, `contraste-clair`. Every window sets `data-theme` from it (`src/lib/theme.ts`) |
+| `notifications.updates`, `meetings`, `files`                  | true, true, true (system notifications, sent while the main window is not in front; `updates` is macOS only)                                                                                                                                                      |
 
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements
@@ -500,7 +501,30 @@ Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
 `idle`, `checking`, `up_to_date`, `available { version }`,
 `downloading { version, progress: number \| null }` (0 to 1),
 `restarting { version }`, `failed { code, message }`.
-The tray's "Rechercher des mises à jour" opens Settings at About and checks.
+The tray's "Rechercher des mises à jour" opens Settings at About and checks
+on macOS; on Windows it opens the Store's "Downloads and updates"
+(`ms-windows-store://downloadsandupdates`, also Settings, About's "Ouvrir le
+Store"), whose button checks. The sidebar shows a found version with
+"Mettre à jour", which calls `install_update`, then its progress. The
+automatic check that finds a version sends a system notification, once per
+version (below).
+
+## Notifications (`notifications.rs`)
+
+`system_notifications.rs` sends them in the system's centre (macOS:
+`UNUserNotificationCenter`, authorization asked at the first one; Windows: a
+toast under the package's AppUserModelID, the identifier outside the Store).
+Each is sent only while the main window is not shown in front, and only when
+its switch in `KlythiSettings.notifications` is on: a version found by the
+automatic check (`updates`, macOS), a meeting job ended, ready or failed
+(`meetings`), a file job done or failed (`files`). Texts are the `tray`
+strings of `translation.json`, in the interface's language. A click opens
+the main window at the news (`NavigateTo`): the meeting, the transcription,
+or Settings, About.
+
+| Command                    | Does                                                         | Errors | Emits | Called from              |
+| -------------------------- | ------------------------------------------------------------ | ------ | ----- | ------------------------ |
+| `send_test_notification()` | sends one at once, window in front or not (macOS asks first) |        |       | settings (Notifications) |
 
 ## Windows (`windows.rs`)
 
@@ -591,7 +615,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-203 commands, 196 called by the interface. Generated from
+204 commands, 197 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -642,6 +666,7 @@ open) or is to retire.
 | `api::modes`           | `reorder_modes`                              | yes                     |
 | `api::modes`           | `set_active_mode`                            | yes                     |
 | `api::modes`           | `update_mode`                                | yes                     |
+| `api::notifications`   | `send_test_notification`                     | yes                     |
 | `api::packs`           | `download_pack`                              | yes                     |
 | `api::packs`           | `export_vocabulary_pack`                     | yes                     |
 | `api::packs`           | `import_pack`                                | yes                     |
