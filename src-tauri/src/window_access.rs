@@ -24,17 +24,22 @@ const SMALL_WINDOW_COMMANDS: &[&str] = &[
     "add_meeting_note",
     "answer_meeting_proposal",
     "change_app_language_setting",
+    "check_for_update",
     "close_window",
     "continue_meeting_recording",
     "copy_dictation",
+    "dismiss_notice",
     "dismiss_pastille",
+    "get_active_notices",
     "get_app_settings",
     "get_engine_state",
     "get_hud_state",
     "get_klythi_settings",
     "get_meeting_notebook",
+    "get_meetings_state",
     "get_pastille_layout",
     "get_pastille_state",
+    "get_secure_input_status",
     "list_dictations",
     "list_modes",
     "open_main_window",
@@ -125,8 +130,14 @@ mod tests {
         let mut missing = Vec::new();
         for file in files {
             let text = std::fs::read_to_string(&file).expect("read a source");
-            for (i, _) in text.match_indices("commands.") {
-                let name: String = text[i + "commands.".len()..]
+            // `commands.name(`, and the chained form `commands\n  .name(`
+            // that Prettier writes for a long call.
+            for (i, _) in text.match_indices("commands") {
+                let rest = text[i + "commands".len()..].trim_start();
+                let Some(rest) = rest.strip_prefix('.') else {
+                    continue;
+                };
+                let name: String = rest
                     .chars()
                     .take_while(|c| c.is_ascii_alphanumeric())
                     .collect();
