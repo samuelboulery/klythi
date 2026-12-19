@@ -53,6 +53,16 @@ impl Term {
     }
 }
 
+/// The terms Klythi knows without being told: its own name, which no engine
+/// spells right ("Cliti", "Clitty" in the recorded bench). They come after
+/// the person's own terms and before the packs', and never show in the
+/// list the person edits.
+pub fn built_in() -> Vec<Term> {
+    vec![Term::new("Klythi").with_aliases(&[
+        "cliti", "clitty", "clitie", "clity", "kliti", "klity", "klitie", "klyti", "clithy",
+    ])]
+}
+
 /// A corrected text and which terms it wrote, by index, once per change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Corrected {
@@ -435,6 +445,21 @@ fn split_suffix(word: &str) -> (&str, &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn klythi_knows_its_own_name() {
+        let terms = built_in();
+        for heard in [
+            "Cliti transcrit la réunion sans rien envoyer en ligne.",
+            "Est-ce que Clitty gère bien les noms propres ?",
+            "J'ouvre clitie pour dicter.",
+        ] {
+            let corrected = correct(heard, &terms).text;
+            assert!(corrected.contains("Klythi"), "{corrected}");
+        }
+        let neutral = "Le client a cité trois clichés de la cité.";
+        assert_eq!(correct(neutral, &terms).text, neutral);
+    }
 
     fn vocabulary() -> Vec<Term> {
         vec![

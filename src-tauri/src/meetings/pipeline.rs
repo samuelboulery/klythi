@@ -207,11 +207,15 @@ pub fn build_project(facts: &MeetingFacts<'_>, transcribed: Transcribed) -> Proj
 }
 
 /// The user's own terms, for the model to spell as they do: the custom
-/// words, then what the replacements write.
+/// words, then what the replacements write, then Klythi's own name.
 fn known_terms(settings: &AppSettings) -> Vec<String> {
     let mut terms: Vec<String> = Vec::new();
-    let replaced = settings.text_replacements.iter().map(|r| &r.to);
-    for term in settings.custom_words.iter().chain(replaced) {
+    let replaced = settings.text_replacements.iter().map(|r| r.to.clone());
+    let built_in = klythi_core::vocabulary::built_in()
+        .into_iter()
+        .map(|t| t.form);
+    let own = settings.custom_words.iter().cloned();
+    for term in own.chain(replaced).chain(built_in) {
         let term = term.trim();
         if !term.is_empty() && !terms.iter().any(|known| known.eq_ignore_ascii_case(term)) {
             terms.push(term.to_string());
