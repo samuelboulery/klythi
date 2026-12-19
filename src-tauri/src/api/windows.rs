@@ -368,6 +368,10 @@ fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
         .minimizable(false)
         // Hidden from screen capture, as on the Mac (`sharingType = .none`).
         .content_protected(true)
+        // On a Mac, a click in a window that is not the key one is
+        // otherwise swallowed: the pastille never becomes key, so without
+        // this neither its rail (moving it) nor its buttons get the click.
+        .accept_first_mouse(true)
         .visible(false);
     let style = match label {
         PASTILLE_LABEL => {
