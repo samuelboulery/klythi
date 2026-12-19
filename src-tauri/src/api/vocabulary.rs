@@ -182,7 +182,8 @@ pub fn terms_of(settings: &AppSettings) -> Vec<VocabularyTerm> {
 }
 
 /// The terms for `klythi_core::vocabulary`, with their pronunciations: the
-/// person's own, then those of the active packs.
+/// person's own, then the ones Klythi knows by itself (its name), then
+/// those of the active packs.
 pub fn correction_terms(settings: &AppSettings) -> Vec<Term> {
     let mut terms: Vec<Term> = terms_of(settings)
         .into_iter()
@@ -192,20 +193,36 @@ pub fn correction_terms(settings: &AppSettings) -> Vec<Term> {
             exact: false,
         })
         .collect();
-    terms.extend(super::packs::active_terms(settings));
+    terms.extend(built_in_terms(settings));
+    for t in super::packs::active_terms(settings) {
+        if !terms.iter().any(|known| same(&known.form, &t.form)) {
+            terms.push(t);
+        }
+    }
     terms
 }
 
+/// The terms every vocabulary holds without the person adding them
+/// (`klythi_core::vocabulary::built_in`), unless they wrote one themselves,
+/// in which case theirs wins.
+pub fn built_in_terms(settings: &AppSettings) -> Vec<Term> {
+    core::built_in()
+        .into_iter()
+        .filter(|t| !settings.custom_words.iter().any(|w| same(w, &t.form)))
+        .collect()
+}
+
 /// The forms a model that takes a list hears, in priority order: the
-/// person's own first, then the active packs' (the model drops the end of
-/// a list past its budget).
+/// person's own first, then Klythi's name, then the active packs' (the
+/// model drops the end of a list past its budget).
 pub fn listening_forms(settings: &AppSettings) -> Vec<String> {
     let mut forms = settings.custom_words.clone();
-    forms.extend(
-        super::packs::active_terms(settings)
-            .into_iter()
-            .map(|t| t.form),
-    );
+    forms.extend(built_in_terms(settings).into_iter().map(|t| t.form));
+    for t in super::packs::active_terms(settings) {
+        if !forms.iter().any(|f| same(f, &t.form)) {
+            forms.push(t.form);
+        }
+    }
     forms
 }
 
@@ -403,6 +420,21 @@ mod tests {
         );
         let correction = correction_terms(&settings);
         assert_eq!(correction[1], Term::new("Figma"));
+    }
+
+    #[test]
+    fn klythi_hears_its_name_without_being_told() {
+        let mut settings = get_default_settings();
+        assert!(terms_of(&settings).is_empty());
+        assert_eq!(listening_forms(&settings), ["Klythi"]);
+        assert_eq!(correction_terms(&settings)[0].form, "Klythi");
+
+        // A person who wrote it, aliases and all, keeps their own entry.
+        settings.custom_words = vec!["Lefèvre".into(), "klythi".into()];
+        assert_eq!(listening_forms(&settings), ["Lefèvre", "klythi"]);
+        let correction = correction_terms(&settings);
+        assert_eq!(correction.len(), 2);
+        assert_eq!(correction[1].form, "klythi");
     }
 
     #[test]
