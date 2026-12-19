@@ -166,6 +166,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       ["modes", "Modes"],
       ["transcriptions", "Transcriptions"],
       ["reunions", "Réunions"],
+      ["vocabulaire", "Vocabulaire"],
       ["reglages", "Réglages"],
       ["modeles", "Modèles"],
     ].map(([id, l]) =>

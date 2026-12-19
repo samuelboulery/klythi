@@ -48,6 +48,14 @@ const RUBRIQUES = {
       ]
     }
   },
+  "vocabulaire": {
+    "traits": [
+      "M6.4 3.4H18.6V17.4H6.4A2 2 0 0 0 4.4 19.4V5.4A2 2 0 0 1 6.4 3.4Z",
+      "M4.4 19.4A2 2 0 0 0 6.4 21.4H18.6V17.4",
+      "M9.4 13.4 11.6 7.2H12.2L14.4 13.4",
+      "M10.2 11.2H13.6"
+    ]
+  },
   "reglages": {
     "traits": [
       "M10.507 3.531A8.6 8.6 0 0 1 13.493 3.531L13.764 5.848A6.4 6.4 0 0 1 15.103 6.402L16.933 4.955A8.6 8.6 0 0 1 19.045 7.067L17.598 8.897A6.4 6.4 0 0 1 18.152 10.236L20.469 10.507A8.6 8.6 0 0 1 20.469 13.493L18.152 13.764A6.4 6.4 0 0 1 17.598 15.103L19.045 16.933A8.6 8.6 0 0 1 16.933 19.045L15.103 17.598A6.4 6.4 0 0 1 13.764 18.152L13.493 20.469A8.6 8.6 0 0 1 10.507 20.469L10.236 18.152A6.4 6.4 0 0 1 8.897 17.598L7.067 19.045A8.6 8.6 0 0 1 4.955 16.933L6.402 15.103A6.4 6.4 0 0 1 5.848 13.764L3.531 13.493A8.6 8.6 0 0 1 3.531 10.507L5.848 10.236A6.4 6.4 0 0 1 6.402 8.897L4.955 7.067A8.6 8.6 0 0 1 7.067 4.955L8.897 6.402A6.4 6.4 0 0 1 10.236 5.848L10.507 3.531Z",
@@ -81,7 +89,7 @@ const chemin = (d, attrs = {}) => {
 };
 
 /** Icône d’une rubrique de la barre latérale (dictees, modes, transcriptions,
-    reunions, reglages, modeles), cachée des lecteurs d’écran. */
+    reunions, vocabulaire, reglages, modeles), cachée des lecteurs d’écran. */
 export function iconeRubrique(id, cote = 16) {
   const t = RUBRIQUES[id];
   const svg = document.createElementNS(NS, "svg");
