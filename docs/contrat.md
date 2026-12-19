@@ -116,8 +116,8 @@ every struct, defaults from the Mac):
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements
 (`text_replacements`), vocabulary, HUD style and position, history limit,
-audio retention, `meeting_template`, `meeting_notes_dir`,
-`meeting_auto_summary`, post-processing provider, URL, model and keys.
+audio retention, `meeting_template` and `meeting_notes_dir`. A meeting's summary follows
+`MeetingSettings::process_after_stop`, whenever a text model is ready.
 
 ## Dictation and HUD (`dictation.rs`, D)
 
@@ -298,8 +298,8 @@ Event `KnownPeopleChanged { people }`. Naming a voice and merging two voices
 of a meeting stay `rename_meeting_speaker(id, from, to)` (kept; `busy` while
 the meeting's report is being written); the report
 stays `summarize_meeting(id, template)` and the template settings
-`change_meeting_template_setting`, `change_meeting_auto_summary_setting`,
-`change_meeting_notes_dir_setting` (kept). Seam:
+`change_meeting_template_setting` and `change_meeting_notes_dir_setting`
+(kept). Seam:
 `learn_from_project(app, project)`, called by L after every save.
 
 ## Text model (`text_model.rs`, T)
@@ -591,7 +591,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-206 commands, 198 called by the interface. Generated from
+203 commands, 196 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -708,7 +708,6 @@ open) or is to retire.
 | `commands`             | `get_default_settings`                       | yes                     |
 | `commands`             | `initialize_enigo`                           | yes                     |
 | `commands`             | `initialize_shortcuts`                       | yes                     |
-| `commands`             | `is_update_checks_locked`                    | yes                     |
 | `commands`             | `open_recordings_folder`                     | yes                     |
 | `commands`             | `set_log_level`                              | yes                     |
 | `commands::audio`      | `change_airpods_mode_setting`                | yes                     |
@@ -733,7 +732,6 @@ open) or is to retire.
 | `commands::models`     | `rescan_local_models`                        | yes                     |
 | `commands::models`     | `set_active_model`                           | yes                     |
 | `helpers::clamshell`   | `is_laptop`                                  | yes                     |
-| `lib`                  | `trigger_update_check`                       | no                      |
 | `meetings::commands`   | `change_meeting_notes_dir_setting`           | yes                     |
 | `meetings::commands`   | `change_meeting_template_setting`            | yes                     |
 | `meetings::commands`   | `delete_meeting`                             | yes                     |
@@ -790,7 +788,6 @@ open) or is to retire.
 | `shortcut`             | `change_transcribe_gpu_device`               | yes                     |
 | `shortcut`             | `change_translate_to_english_setting`        | yes                     |
 | `shortcut`             | `change_typing_tool_setting`                 | yes                     |
-| `shortcut`             | `change_update_checks_setting`               | yes                     |
 | `shortcut`             | `change_vad_backend_setting`                 | yes                     |
 | `shortcut`             | `change_vad_enabled_setting`                 | yes                     |
 | `shortcut`             | `change_whats_new_last_seen_version_setting` | yes                     |

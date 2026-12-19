@@ -32,7 +32,7 @@
   "ligne": {
     "copier": "Copier",
     "copierAide": "Copier la dictée",
-    "supprimer": "Supprimer",
+    "supprimer": "Mettre à la corbeille",
     "supprimerAide": "Mettre la dictée à la corbeille",
     "ouvrir": "Détails de la dictée de {{heure}}\u00a0: {{texte}}",
     "copiee": "Copié"
@@ -41,11 +41,11 @@
     "groupe": "Corbeille",
     "vide": {
       "titre": "Corbeille vide",
-      "texte_one": "Une dictée supprimée reste ici {{count}} jour.",
-      "texte_other": "Une dictée supprimée reste ici {{count}} jours."
+      "texte_one": "Une dictée mise à la corbeille reste ici {{count}} jour.",
+      "texte_other": "Une dictée mise à la corbeille reste ici {{count}} jours."
     },
-    "efface_one": "Effacée dans {{count}} jour",
-    "efface_other": "Effacée dans {{count}} jours",
+    "efface_one": "Supprimée dans {{count}} jour",
+    "efface_other": "Supprimée dans {{count}} jours",
     "restaurer": "Restaurer",
     "restaurerAide": "Remettre dans l’historique",
     "supprimerDefinitivement": "Supprimer définitivement",
@@ -54,8 +54,8 @@
       "texte": "Son texte et son audio sont effacés de cet ordinateur. Cette action ne s’annule pas.",
       "annuler": "Annuler"
     },
-    "sousTitre_one": "Les dictées s’y effacent au bout de {{count}} jour.",
-    "sousTitre_other": "Les dictées s’y effacent au bout de {{count}} jours."
+    "sousTitre_one": "Les dictées y sont supprimées au bout de {{count}} jour.",
+    "sousTitre_other": "Les dictées y sont supprimées au bout de {{count}} jours."
   },
   "confirmer": {
     "toutTitre": "Mettre tout l’historique à la corbeille\u00a0?",
@@ -63,10 +63,10 @@
     "toutTexte_other": "Elles restent dans la corbeille pendant {{count}} jours.",
     "toutAction_one": "Mettre {{count}} dictée à la corbeille",
     "toutAction_other": "Mettre {{count}} dictées à la corbeille",
-    "viderTitre": "Effacer définitivement la corbeille\u00a0?",
+    "viderTitre": "Vider la corbeille\u00a0?",
     "viderTexte": "Ces dictées ne pourront plus être récupérées.",
-    "viderAction_one": "Effacer {{count}} dictée",
-    "viderAction_other": "Effacer {{count}} dictées",
+    "viderAction_one": "Supprimer {{count}} dictée",
+    "viderAction_other": "Supprimer {{count}} dictées",
     "annuler": "Annuler"
   },
   "detail": {
@@ -81,7 +81,7 @@
     "audio": "{{count}} s d’audio",
     "debit": "{{count}} mots par minute",
     "audioGarde": "Audio gardé\u00a0: {{fichier}}",
-    "supprimer": "Supprimer",
+    "supprimer": "Mettre à la corbeille",
     "copier": "Copier",
     "copierBrut": "Copier le brut",
     "copierBrutAide": "Le texte tel que reconnu, avant remplacements et traduction",

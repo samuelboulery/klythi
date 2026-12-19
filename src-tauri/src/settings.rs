@@ -369,8 +369,6 @@ pub struct AppSettings {
     pub start_hidden: bool,
     #[serde(default = "default_autostart_enabled")]
     pub autostart_enabled: bool,
-    #[serde(default = "default_update_checks_enabled")]
-    pub update_checks_enabled: bool,
     #[serde(default = "default_show_whats_new_on_update")]
     pub show_whats_new_on_update: bool,
     /// The app version whose What's New the user has already seen. Fresh installs
@@ -422,10 +420,6 @@ pub struct AppSettings {
     /// no file is written.
     #[serde(default)]
     pub meeting_notes_dir: Option<String>,
-    /// klythi: summarize a meeting as soon as it is transcribed, when a text
-    /// model is set up.
-    #[serde(default = "default_meeting_auto_summary")]
-    pub meeting_auto_summary: bool,
     /// klythi's own settings, read and written whole through
     /// `api::settings` (`get_klythi_settings`, `set_klythi_settings`).
     #[serde(default)]
@@ -530,7 +524,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 4;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 5;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -553,10 +547,6 @@ fn default_start_hidden() -> bool {
 }
 
 fn default_autostart_enabled() -> bool {
-    false
-}
-
-fn default_update_checks_enabled() -> bool {
     false
 }
 
@@ -601,10 +591,6 @@ fn default_eager_chunks() -> bool {
 
 fn default_meeting_template() -> String {
     "decisions".to_string()
-}
-
-fn default_meeting_auto_summary() -> bool {
-    true
 }
 
 fn default_language_detection_window_secs() -> u32 {
@@ -656,8 +642,10 @@ fn default_auto_submit() -> bool {
     false
 }
 
+/// The dictations kept, saved ones aside (the Mac's 200). Handy's 5 was below
+/// the interface's smallest value.
 fn default_history_limit() -> usize {
-    5
+    200
 }
 
 fn default_recording_retention_period() -> RecordingRetentionPeriod {
@@ -763,7 +751,6 @@ pub fn get_default_settings() -> AppSettings {
         sound_theme: default_sound_theme(),
         start_hidden: default_start_hidden(),
         autostart_enabled: default_autostart_enabled(),
-        update_checks_enabled: default_update_checks_enabled(),
         show_whats_new_on_update: default_show_whats_new_on_update(),
         whats_new_last_seen_version: default_whats_new_last_seen_version(),
         selected_model: "".to_string(),
@@ -783,7 +770,6 @@ pub fn get_default_settings() -> AppSettings {
         text_replacements: Vec::new(),
         meeting_template: default_meeting_template(),
         meeting_notes_dir: None,
-        meeting_auto_summary: default_meeting_auto_summary(),
         model_unload_timeout: ModelUnloadTimeout::default(),
         word_correction_threshold: default_word_correction_threshold(),
         history_limit: default_history_limit(),
@@ -1084,6 +1070,15 @@ fn apply_settings_migrations(
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
+    if stored_schema_version < 5 {
+        // Handy's default kept 5 dictations, under the interface's smallest
+        // value (10): nobody chose it, so it becomes the Mac's 200.
+        if settings.history_limit < 10 {
+            settings.history_limit = default_history_limit();
+        }
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
 
     // The generic GPU choice was removed in favor of Auto or an exact device.
     // Normalize settings created by builds that exposed that short-lived option.
@@ -1211,7 +1206,7 @@ fn self_update_possible() -> bool {
 /// updates through the Microsoft Store, so the tray's item goes away there.
 const FORK_UPDATES_DISABLED: bool = !cfg!(target_os = "macos");
 
-/// Update checks are forced off (without touching the persisted setting) when
+/// Update checks are forced off when
 /// `KLYTHI_DISABLE_UPDATER` is set, e.g. by the Nix package, since self-update
 /// can't work against an immutable /nix/store install — or when this build
 /// cannot install its own update (see `linux_self_update_possible`).
@@ -1223,14 +1218,6 @@ pub fn update_checks_forced_disabled() -> bool {
             || utils::env_flag_enabled("KLYTHI_DISABLE_UPDATER")
             || !self_update_possible()
     })
-}
-
-/// Effective updater state: the user's stored preference, overridden to `false`
-/// while `KLYTHI_DISABLE_UPDATER` is set. Callers deciding whether to actually
-/// check for updates must use this rather than reading `update_checks_enabled`
-/// directly, so the forced-off state never leaks into the persisted setting.
-pub fn update_checks_effectively_enabled(settings: &AppSettings) -> bool {
-    settings.update_checks_enabled && !update_checks_forced_disabled()
 }
 
 /// Holds the settings store for one read-modify-write: every writer reads,
@@ -1897,6 +1884,19 @@ mod tests {
             1,
             "a mode deleted since stays deleted"
         );
+    }
+
+    #[test]
+    fn handy_history_limit_becomes_the_macs_once() {
+        let raw = serde_json::json!({ "settings_schema_version": 4, "history_limit": 5 });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        assert!(apply_settings_migrations(&mut settings, &raw));
+        assert_eq!(settings.history_limit, 200);
+
+        let raw = serde_json::json!({ "settings_schema_version": 4, "history_limit": 50 });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        apply_settings_migrations(&mut settings, &raw);
+        assert_eq!(settings.history_limit, 50, "a chosen limit stays");
     }
 
     #[test]

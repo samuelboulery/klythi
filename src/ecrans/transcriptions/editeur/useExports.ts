@@ -37,6 +37,7 @@ export const useExports = (
   surErreur: (m: string) => void,
 ) => {
   const { t } = useTranslation("transcriptions");
+  const { t: tc } = useTranslation("commun");
   const [options, setOptions] = useState<ExportOptions>(DEFAUTS);
   const [statut, setStatut] = useState<string | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export const useExports = (
         defaultPath: nom.data,
         filters: [
           {
-            name: format === "perso" ? t("export.format.perso") : format,
+            name: format === "perso" ? tc("formats.perso") : format,
             extensions: [extension(format)],
           },
         ],

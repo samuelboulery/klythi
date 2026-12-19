@@ -35,16 +35,16 @@
     "seDit": "se dit {{alias}}",
     "vide": {
       "titre": "Aucun terme",
-      "texte": "Ajoutez les noms, sigles et mots de métier que le moteur écrit mal. Klythi les corrigera après chaque dictée."
+      "texte": "Ajoutez les noms, sigles et mots de métier que le modèle de transcription écrit mal. Klythi les corrigera après chaque dictée."
     },
     "aucunResultat": "Aucun terme ne correspond à « {{q}} ».",
     "ouvrir": "Modifier {{forme}}",
-    "trop": "{{n}} termes, {{max}} au plus : rien n’est enregistré.",
+    "trop": "{{n}} termes, {{max}} au plus\u00a0: rien n’est gardé.",
     "importe_one": "{{count}} terme ajouté, {{ecartes}} déjà présent(s) écarté(s).",
     "importe_other": "{{count}} termes ajoutés, {{ecartes}} déjà présent(s) écarté(s).",
     "aucunTerme": "Aucun terme dans {{nom}}.",
     "illisible": "Fichier illisible ({{nom}}).",
-    "echec": "Enregistrement impossible : {{detail}}"
+    "echec": "Sauvegarde impossible\u00a0: {{detail}}"
   },
   "fiche": {
     "nouveau": "Nouveau terme",
@@ -52,17 +52,17 @@
     "formeExemple": "Villeurbanne",
     "alias": "Se dit aussi (facultatif)",
     "aliasExemple": "ville urbaine, ville hurbane",
-    "aliasAide": "Ce que le moteur écrit à la place, séparé par des virgules. Corrigé tel quel.",
+    "aliasAide": "Ce que le modèle de transcription écrit à la place, séparé par des virgules. Corrigé tel quel.",
     "type": "Type",
     "annuler": "Annuler",
     "ajouter": "Ajouter",
-    "enregistrer": "Enregistrer",
+    "enregistrer": "Valider",
     "retirer": "Retirer",
     "doublon": "{{forme}} est déjà dans la liste."
   },
   "essai": {
     "titre": "Essayer une phrase",
-    "entendu": "Telle que le moteur l’a entendue",
+    "entendu": "Telle que le modèle de transcription l’a entendue",
     "exemple": "j’ai fait l’audit R G A A de clitie avec madame lefebvre",
     "ecrit": "Ce que Klythi écrit",
     "aucun": "Aucun terme reconnu.",

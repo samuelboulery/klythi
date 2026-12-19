@@ -1,21 +1,4 @@
 {
-  "erreurs": {
-    "not_implemented": "This feature is not available yet.",
-    "not_found": "Item not found.",
-    "invalid_input": "This value is not accepted: check the field, then try again.",
-    "busy": "Another operation is running. Try again in a moment.",
-    "no_text_model": "No text model is ready.",
-    "no_transcription_model": "No transcription model is ready.",
-    "missing_model": "A model is missing. Download it in the Models section.",
-    "missing_tool": "A tool of the engine is missing from the installation.",
-    "permission_denied": "Permission denied.",
-    "unsupported": "Not available on this system.",
-    "cancelled": "Operation cancelled.",
-    "io": "Could not read or write.",
-    "network": "The network does not answer.",
-    "internal": "Something went wrong.",
-    "text_engine_failed": "The text engine did not start."
-  },
   "sommaire": {
     "nom": "Settings sections",
     "chercher": "Search settings",
@@ -120,7 +103,7 @@
     "audio": {
       "titre": "Dictation audio",
       "garder": "Keep the audio of each pasted dictation",
-      "efface": "Erased after",
+      "efface": "Deleted after",
       "durees": {
         "preserve_limit": "Following the history limit",
         "days_3": "3 days",
@@ -206,22 +189,12 @@
       "choisir": "Choose…",
       "retirer": "Remove",
       "dossierEchec": "The folder picker could not open."
-    },
-    "formats": {
-      "txt": "Text (txt)",
-      "md": "Markdown (md)",
-      "srt": "Subtitles (srt)",
-      "vtt": "Web subtitles (vtt)",
-      "docx": "Word (docx)",
-      "json": "JSON",
-      "csv": "CSV",
-      "html": "HTML"
     }
   },
   "reunions": {
     "titre": "Recording and summary",
     "detecter": "Offer to record when a meeting starts",
-    "detecterAide": "The pill offers it when Zoom, Teams, Meet in a browser… takes the microphone.",
+    "detecterAide": "The meeting pill offers it when Zoom, Teams, Meet in a browser… takes the microphone.",
     "enchainer": "Transcribe and write the summary at once when it stops",
     "enchainerAide": "Tracks, voices, title and summary follow one another without a click.",
     "gabarit": "Summary template",
@@ -235,7 +208,7 @@
     "choisir": "Choose…",
     "retirer": "Remove",
     "dossierEchec": "The folder picker could not open.",
-    "position": "Meeting bar position",
+    "position": "Meeting pill position",
     "positionAide": "You can also drag it with the mouse, and it snaps to the nearest edge.",
     "ancres": {
       "left": "Left",
@@ -246,7 +219,7 @@
       "top": "Top, around the notch"
     },
     "apps": {
-      "titre": "Apps the pill remembers",
+      "titre": "Apps the meeting pill remembers",
       "note": "Your “Always” and “Never” answers to the offer to record. Once removed here, an app is offered again.",
       "toujours": "Always recorded, without asking",
       "jamais": "Never offered",
@@ -272,7 +245,7 @@
   "apparence": {
     "langue": {
       "libelle": "Interface language",
-      "aide": "Windows, menus and the tray icon. The language you dictate in is set in Dictation."
+      "aide": "Windows, menus and the icon in the notification area or the menu bar. The language you dictate in is set in Dictation."
     },
     "theme": "Theme",
     "note": "Only the colors change. Every theme meets the WCAG contrast ratios; the two high contrast themes aim for 7:1 on text. On Windows, a system contrast theme still takes over.",
@@ -300,7 +273,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "How text is pasted, the engine's acceleration, the tray icon.",
+    "note": "How text is pasted, the transcription's acceleration, the notification area icon.",
     "collage": "Paste method",
     "collageAide": "Ctrl+V works nearly everywhere. Change it if an app does not get the text.",
     "methodes": {
@@ -315,7 +288,7 @@
       "auto": "Automatic",
       "cpu": "Processor"
     },
-    "icone": "Icon in the system tray",
+    "icone": "Icon in the notification area",
     "iconeAide": "Without it, closing the window quits Klythi."
   },
   "apropos": {
@@ -372,7 +345,7 @@
       "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
       "accessibiliteAttente": "Turn Klythi on in System Settings, Privacy & Security, Accessibility.",
       "sonSysteme": "Other apps' sound",
-      "sonSystemeAide": "To record the people you talk with. macOS will ask at the first recording.",
+      "sonSystemeAide": "To record the other people. macOS asks the first time you record.",
       "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings, Privacy & Security, System Audio Recording.",
       "autoriser": "Allow…",
       "ouvrir": "Open Settings",

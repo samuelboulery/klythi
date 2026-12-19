@@ -169,7 +169,7 @@ export const Dictee = () => {
           aide={t("dictee.fenetre.fenetreAide")}
         >
           <Selecteur
-            valeur={settings.overlay_style ?? "minimal"}
+            valeur={settings.overlay_style ?? "live"}
             onChange={(v) => void updateSetting("overlay_style", v)}
             options={(["live", "minimal", "none"] as const).map((v) => ({
               valeur: v,
@@ -180,11 +180,11 @@ export const Dictee = () => {
         <Rangee
           libelle={t("dictee.fenetre.position")}
           aide={t("dictee.fenetre.positionAide")}
-          desactive={(settings.overlay_style ?? "minimal") === "none"}
+          desactive={(settings.overlay_style ?? "live") === "none"}
         >
           <Selecteur
             valeur={settings.overlay_position ?? "bottom"}
-            disabled={(settings.overlay_style ?? "minimal") === "none"}
+            disabled={(settings.overlay_style ?? "live") === "none"}
             onChange={(v) => void updateSetting("overlay_position", v)}
             options={(["bottom", "top"] as const).map((v) => ({
               valeur: v,

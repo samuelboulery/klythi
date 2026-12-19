@@ -104,13 +104,7 @@
     "restaurerNom": "Restore “{{titre}}”"
   },
   "erreurs": {
-    "not_found": "Not found.",
     "busy": "Busy: the item is being processed.",
-    "no_transcription_model": "No transcription model is ready.",
-    "missing_model": "A model is missing.",
-    "io": "Cannot read or write.",
-    "unsupported": "Not supported.",
-    "permission_denied": "Access denied.",
     "segmentVide": "A segment cannot be empty: delete it instead.",
     "invalid_input": "Not possible: the file cannot be read, or there is nothing to change."
   },
@@ -171,17 +165,6 @@
   },
   "export": {
     "titre": "Export",
-    "format": {
-      "txt": "Text .txt",
-      "md": "Markdown .md",
-      "srt": "Subtitles .srt",
-      "vtt": "Subtitles .vtt",
-      "docx": "Word .docx",
-      "json": "Segments .json",
-      "csv": "Spreadsheet .csv",
-      "html": "Web page .html",
-      "perso": "Custom format .txt"
-    },
     "apercu": "Preview the custom format…",
     "apercuTitre": "Custom format preview",
     "apercuAide": "Custom format set in Settings, Files.",

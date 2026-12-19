@@ -97,11 +97,11 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await ouvrir(page);
   await page.getByRole("button", { name: "Mode Note" }).click();
   const nom = page.getByRole("textbox", { name: "Nom" });
-  const enregistrer = page.getByRole("button", { name: "Enregistrer" });
+  const enregistrer = page.getByRole("button", { name: "Valider" });
   await expect(enregistrer).toHaveCount(0);
 
   await nom.fill("");
-  await expect(page.getByText("Modifications non enregistrées.")).toBeVisible();
+  await expect(page.getByText("Modifications non validées.")).toBeVisible();
   await enregistrer.click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Mode refusé" }),
@@ -204,7 +204,7 @@ test("sur macOS la liste des apps dit pourquoi elle manque", async ({
   await expect(
     page
       .getByRole("alert")
-      .filter({ hasText: "Pas encore disponible sur ce système." }),
+      .filter({ hasText: "Pas disponible sur ce système." }),
   ).toBeVisible();
 });
 
@@ -213,7 +213,7 @@ test("erreur de lecture : la phrase du code, et Réessayer", async ({
 }) => {
   await ouvrir(page, "?modes=erreur");
   await expect(page.getByRole("alert")).toContainText(
-    "Une erreur est survenue.",
+    "Une erreur est survenue dans Klythi.",
   );
   await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modes-erreur.png` });

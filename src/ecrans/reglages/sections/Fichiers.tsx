@@ -32,6 +32,7 @@ const BORNES_CARACTERES: [number, number] = [0, 200];
 /** The Mac's "Fichiers" section: language, export layout, end of a transcription. */
 export const Fichiers = () => {
   const { t, i18n } = useTranslation("reglages");
+  const { t: tc } = useTranslation("commun");
   const plage = usePlage();
   const { settings } = useSettings();
   const modeles = useModelStore((s) => s.models);
@@ -192,7 +193,7 @@ export const Fichiers = () => {
               </Bouton>
             </Rangee>
             {FORMATS.map((f) => (
-              <Rangee key={f} libelle={t(`fichiers.formats.${f}`)}>
+              <Rangee key={f} libelle={tc(`formats.${f}`)}>
                 <Interrupteur
                   actif={fichiers.auto_export_formats.includes(f)}
                   onChange={(v) =>

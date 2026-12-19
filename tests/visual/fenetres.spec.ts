@@ -352,7 +352,7 @@ const FORMES: {
     nom: "depart",
     shape: { shape: "starting" },
     extra: { elapsed_secs: 3 },
-    texte: "Prévenez les participants",
+    texte: "Prévenez les personnes présentes",
     ambre: true,
   },
   { nom: "pause", shape: { shape: "paused" }, texte: "En pause", ambre: false },

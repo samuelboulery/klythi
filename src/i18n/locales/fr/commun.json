@@ -20,7 +20,7 @@
     },
     "reunions": {
       "titre": "Réunions",
-      "sousTitre": "Chaque enregistrement avec le micro, son compte rendu, ses notes et ses invités."
+      "sousTitre": "Chaque enregistrement avec le micro, son compte rendu, ses notes et les personnes présentes."
     },
     "vocabulaire": {
       "titre": "Vocabulaire",
@@ -28,11 +28,11 @@
     },
     "reglages": {
       "titre": "Réglages",
-      "sousTitre": "Tout s’enregistre à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
+      "sousTitre": "Tout est gardé à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
     },
     "modeles": {
       "titre": "Modèles",
-      "sousTitre": "Deux modèles différents. L’un entend, l’autre met en forme. Les deux tournent sur cet ordinateur."
+      "sousTitre": "Trois familles de modèles\u00a0: la transcription entend, le texte met en forme, les voix disent qui parle. Tous tournent sur cet ordinateur."
     }
   },
   "aVenir": {
@@ -68,7 +68,22 @@
     "debug": "Débogage"
   },
   "erreurs": {
-    "reglageRefuse": "Réglage refusé"
+    "reglageRefuse": "Réglage refusé",
+    "not_implemented": "Pas encore disponible dans cette version.",
+    "not_found": "Introuvable\u00a0: l’élément a peut-être été supprimé.",
+    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
+    "busy": "Une autre opération est en cours. Réessayez dans un instant.",
+    "no_text_model": "Aucun modèle de texte n’est prêt\u00a0: choisissez-en un dans Modèles.",
+    "no_transcription_model": "Aucun modèle de transcription n’est prêt\u00a0: choisissez-en un dans Modèles.",
+    "missing_model": "Un modèle manque\u00a0: téléchargez-le dans Modèles.",
+    "missing_tool": "Un programme de Klythi manque à l’installation\u00a0: réinstallez Klythi.",
+    "text_engine_failed": "Le moteur de texte n’a pas démarré. Réessayez, ou choisissez un autre modèle de texte dans Modèles.",
+    "permission_denied": "Le système a refusé l’accès\u00a0: autorisez Klythi dans les réglages de confidentialité, puis réessayez.",
+    "unsupported": "Pas disponible sur ce système.",
+    "cancelled": "Annulé.",
+    "io": "Un fichier n’a pas pu être lu ou écrit\u00a0: vérifiez que le dossier existe et que vous pouvez y écrire.",
+    "network": "Le réseau ne répond pas.",
+    "internal": "Une erreur est survenue dans Klythi."
   },
   "nouveautes": {
     "titre": "Nouveautés",
@@ -96,5 +111,17 @@
     "entretien": "Entretien",
     "cours": "Cours",
     "perso": "Instructions à moi"
+  },
+  "formats": {
+    "txt": "Texte (.txt)",
+    "md": "Markdown (.md)",
+    "srt": "Sous-titres (.srt)",
+    "vtt": "Sous-titres web (.vtt)",
+    "docx": "Word (.docx)",
+    "json": "JSON (.json)",
+    "jsonMots": "JSON avec les mots (.json)",
+    "csv": "Tableur (.csv)",
+    "html": "Page web (.html)",
+    "perso": "Format personnalisé (.txt)"
   }
 }

@@ -168,7 +168,7 @@ test("liste vide : invite à déposer un fichier", async ({ page }) => {
 test("liste en erreur : la phrase du code, et Réessayer", async ({ page }) => {
   await ouvrir(page, "transcriptions=erreur");
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue.",
+    "Une erreur est survenue dans Klythi.",
   );
   await page.screenshot({ path: `${DOSSIER}/transcriptions-erreur.png` });
   await reglesDA(page);
@@ -226,7 +226,7 @@ test("sélecteur annulé : rien ne change ; modèle absent : le message", async 
   await allerA(page, "Transcriptions");
   await page.getByRole("button", { name: "Transcrire un fichier" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Aucun modèle de transcription n’est prêt.",
+    "Aucun modèle de transcription n’est prêt",
   );
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-modele-absent.png`,
@@ -429,7 +429,7 @@ test("éditeur : exports, copie, aperçu, mots", async ({ page }) => {
   await page.getByRole("button", { name: "Exporter" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/transcriptions-menu-export.png` });
-  await page.getByRole("menuitem", { name: "Sous-titres .srt" }).click();
+  await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
   await expect(page.locator("p[role=status]")).toContainText(
     "Écrit dans /exports/Entretien de saison.srt",
   );

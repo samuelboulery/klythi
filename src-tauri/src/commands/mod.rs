@@ -2,17 +2,9 @@ pub mod audio;
 pub mod history;
 pub mod models;
 
-use crate::settings::{
-    get_settings, update_checks_forced_disabled, write_settings, AppSettings, LogLevel,
-};
+use crate::settings::{get_settings, write_settings, AppSettings, LogLevel};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
-
-#[tauri::command]
-#[specta::specta]
-pub fn is_update_checks_locked() -> bool {
-    update_checks_forced_disabled()
-}
 
 #[tauri::command]
 #[specta::specta]

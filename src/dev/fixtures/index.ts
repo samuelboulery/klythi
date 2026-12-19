@@ -82,7 +82,6 @@ export const commandFixtures: CommandFixtures = {
   initializeEnigo: ok,
   initializeShortcuts: ok,
   startHandyKeysRecording: ok,
-  isUpdateChecksLocked: () => true,
   checkCustomSounds: () => ({ start: false, stop: false }),
   getActiveNotices: () => [],
   getSecureInputStatus: () => ({

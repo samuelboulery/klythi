@@ -37,7 +37,6 @@ changeTranscribeAcceleratorSetting
 changeTranscribeGpuDevice
 changeTranslateToEnglishSetting
 changeTypingToolSetting
-changeUpdateChecksSetting
 changeVadBackendSetting
 changeVadEnabledSetting
 changeWordCorrectionThresholdSetting

@@ -26,11 +26,11 @@ const Collage = () => {
           onChange={(v) => void updateSetting("paste_delay_ms", v)}
         />
       </Rangee>
-      <Rangee libelle={t("texte.collage.apres")} aide={plage(100, 10000, "ms")}>
+      <Rangee libelle={t("texte.collage.apres")} aide={plage(10, 10000, "ms")}>
         <ChampNombre
           nom={t("texte.collage.apres")}
-          valeur={settings.paste_delay_after_ms ?? 600}
-          bornes={[100, 10000]}
+          valeur={settings.paste_delay_after_ms ?? 60}
+          bornes={[10, 10000]}
           unite="ms"
           onChange={(v) => void updateSetting("paste_delay_after_ms", v)}
         />

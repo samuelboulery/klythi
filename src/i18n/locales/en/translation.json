@@ -1,82 +1,74 @@
 {
   "tray": {
-    "settings": "Settings...",
-    "checkUpdates": "Check for Updates...",
-    "copyLastTranscript": "Copy Last Transcript",
-    "unloadModel": "Unload Model",
-    "model": "Model",
+    "settings": "Settings…",
+    "checkUpdates": "Check for updates…",
+    "copyLastTranscript": "Copy the last dictation",
+    "unloadModel": "Free the transcription model",
+    "model": "Transcription model",
     "quit": "Quit",
     "cancel": "Cancel",
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
     "autoLanguage": "Auto",
-    "otherLanguages": "Other Languages"
+    "otherLanguages": "Other languages"
   },
   "settings": {
     "general": {
       "shortcut": {
         "errors": {
-          "set": "Failed to set shortcut: {{error}}"
+          "set": "Shortcut not set: {{error}}"
         }
       }
     },
     "sound": {
       "microphone": {
-        "placeholder": "Select microphone..."
+        "placeholder": "Choose a microphone…"
       }
     },
     "debug": {
       "title": "Debug",
       "logLevel": {
-        "title": "Log Level",
-        "description": "Set the verbosity of logging"
+        "title": "Log level",
+        "description": "How much the logs say"
       },
       "liveLogs": {
-        "title": "Live Logs",
-        "description": "Stream application logs in real time to diagnose issues without opening the log file. Only logs emitted while this panel is open are shown; respects the Log Level setting above.",
+        "title": "Live logs",
+        "description": "Klythi's logs as they come, to diagnose without opening the file. Only logs written while this panel is open show, at the level chosen above.",
         "live": "Live",
         "paused": "Paused",
         "pause": "Pause",
         "resume": "Resume",
         "copied": "Copied",
         "lineCount": "{{count}} lines",
-        "empty": "Waiting for logs… Entries appear here as the app emits them."
+        "empty": "Waiting for logs… They show here as they come."
       },
       "soundTheme": {
-        "label": "Sound Theme",
+        "label": "Sound theme",
         "description": "Choose a sound theme for recording start and stop feedback"
       },
       "clamshellMicrophone": {
-        "title": "Clamshell Microphone",
-        "description": "Microphone to use when laptop lid is closed"
-      },
-      "pasteDelay": {
-        "title": "Paste Delay (Before)",
-        "description": "Delay (in milliseconds) after copying text, before sending the paste keystroke. Increase if nothing gets pasted."
-      },
-      "pasteDelayAfter": {
-        "title": "Paste Delay (After)",
-        "description": "Delay (in milliseconds) after the paste keystroke, before restoring your previous clipboard. Increase if your old clipboard content is being pasted instead of the transcription."
+        "title": "Microphone with the lid closed",
+        "description": "The microphone to use when the laptop lid is closed"
       },
       "holdThreshold": {
-        "title": "Hold Threshold",
+        "title": "Hold threshold",
         "description": "Auto mode only: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
       },
       "reliablePaste": {
-        "title": "Reliable Paste (Beta)",
-        "description": "Restore the clipboard only after the target app actually reads the transcription, instead of after a fixed delay. Intended to fix old clipboard content being pasted under system load. Requires a clipboard paste method; macOS and Windows only."
+        "title": "Reliable paste (beta)",
+        "description": "Puts the clipboard back only once the app has read the dictation, instead of after a fixed delay. Fixes the old content being pasted when the computer is busy. Clipboard paste only, macOS and Windows."
       },
       "recordingBuffer": {
-        "title": "Extra Recording Buffer",
+        "title": "Extra recording buffer",
         "description": "Extra time (in milliseconds) to keep recording after you release the key, to capture trailing audio. 0 = no extra buffer."
       },
       "languageDetectionWindow": {
-        "title": "Language Detection Audio",
+        "title": "Language detection audio",
         "description": "Seconds of speech the language detector hears. Longer is more accurate but slower."
       },
       "keyboardDiagnostic": {
-        "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Klythi. Only event counts are recorded — never which keys you press.",
+        "title": "Keyboard diagnostic",
+        "description": "Checks whether keyboard events reach Klythi. Only event counts are recorded, never which keys you press.",
         "run": "Run 10s diagnostic",
         "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -88,55 +80,55 @@
         "keyUp": "Key up",
         "flagsChanged": "Modifiers",
         "mouse": "Mouse",
-        "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
-        "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
+        "verdictBlocked": "Secure Input is blocking key events: shortcuts with a key can't work until it's released.",
+        "verdictSuspicious": "Modifier events arrived but no key events: something suppresses keys although Secure Input reports off. Report it on GitHub.",
         "verdictOk": "Key events are reaching Klythi normally.",
-        "verdictNoEvents": "No events captured — did you press any keys during the test?",
+        "verdictNoEvents": "No events captured. Did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
       }
     }
   },
   "common": {
     "resetSetting": "Reset {{setting}} to default",
-    "loading": "Loading...",
+    "loading": "Loading…",
     "close": "Close",
     "copy": "Copy",
     "clear": "Clear",
     "noOptionsFound": "No options found"
   },
   "errors": {
-    "loadDirectory": "Error loading directory: {{error}}",
-    "micPermissionDeniedTitle": "Microphone Access Denied",
+    "loadDirectory": "Unreadable folder: {{error}}",
+    "micPermissionDeniedTitle": "Microphone access denied",
     "micPermissionDenied": {
-      "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
-      "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
-      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
-      "linux": "Grant microphone access in your system's sound or privacy settings."
+      "generic": "The system denies access to the microphone. Allow Klythi in the privacy settings.",
+      "windows": "Turn on microphone access in Windows Settings → Privacy & security → Microphone, desktop app access included.",
+      "macos": "Allow the microphone in System Settings → Privacy & Security → Microphone.",
+      "linux": "Allow the microphone in the system's sound or privacy settings."
     },
-    "noInputDeviceTitle": "No Microphone Found",
-    "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
-    "microphoneSilentTitle": "Microphone Is Silent",
+    "noInputDeviceTitle": "No microphone found",
+    "noInputDevice": "No microphone is connected. Connect a microphone or a headset, then try again.",
+    "microphoneSilentTitle": "The microphone is silent",
     "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
-    "recordingFailedTitle": "Failed to Start Recording",
+    "recordingFailedTitle": "Can't record",
     "modelLoadFailed": "Klythi couldn't load this model. Try again or choose a different one.",
-    "modelLoadFailedTitle": "Failed to Load Model",
-    "noModelSelected": "Download or select a model in the Models section.",
-    "noModelSelectedTitle": "No Model Selected",
+    "modelLoadFailedTitle": "Model not loaded",
+    "noModelSelected": "Download or choose a transcription model in Models.",
+    "noModelSelectedTitle": "No model chosen",
     "modelDownloadFailed": "Download failed",
-    "pasteFailedTitle": "Failed to Paste Text",
-    "pasteFailed": "Text could not be pasted into the active application.",
-    "pasteBlockedElevatedTitle": "Can't Paste into Admin Apps",
-    "pasteBlockedElevated": "The active application is running as administrator, so Klythi can't paste into it. You can copy the text from the Dictations section.",
-    "postProcessFailedTitle": "Pasted Without Mode",
+    "pasteFailedTitle": "Can't paste",
+    "pasteFailed": "The text could not be pasted into the app in front. It stays in Dictations.",
+    "pasteBlockedElevatedTitle": "Can't paste into an admin app",
+    "pasteBlockedElevated": "The app in front runs as administrator: Klythi can't paste into it. Copy the text from Dictations.",
+    "postProcessFailedTitle": "Pasted without the mode",
     "postProcessFailed": "The text model did not answer: the dictation was pasted as recognized. Check the text model in Models.",
-    "instructionNotAppliedTitle": "Instruction Not Applied",
+    "instructionNotAppliedTitle": "Instruction not applied",
     "instructionNotApplied": "The text model didn't answer: nothing was pasted and the selection was left as it was.",
-    "selectionTooLongTitle": "Selection Too Long",
+    "selectionTooLongTitle": "Selection too long",
     "selectionTooLong": "An instruction works on 2,000 characters at most: nothing was pasted and the selection was left as it was.",
-    "libraryUnreadableTitle": "Unreadable Transcriptions",
+    "libraryUnreadableTitle": "Unreadable transcriptions",
     "libraryUnreadable": "Klythi couldn't read these library files. They stay in place, untouched, and don't appear in the list.",
-    "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed",
+    "fileTranscriptionFailedTitle": "File not transcribed",
+    "transcriptionFailedTitle": "Transcription failed",
     "transcriptionFailed": "Nothing was pasted. Try again; if it fails again, choose another transcription model.",
     "recordingFailed": "Klythi could not open the microphone. Check that no other app holds it, or choose another one in Settings.",
     "fileTranscriptionFailed": "The file was not transcribed. Check that it holds readable sound, then start it again from Transcriptions.",
@@ -149,7 +141,7 @@
     "blockedNoCulprit_other": "macOS is temporarily blocking {{count}} shortcuts",
     "recorderBlockedWithCulprit": "{{name}} may be blocking shortcut changes",
     "recorderBlockedNoCulprit": "macOS is temporarily blocking shortcut changes",
-    "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
+    "recorderBlocked": "Can’t capture a shortcut right now: macOS Secure Input is blocking keys. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
   }
 }

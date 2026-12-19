@@ -171,7 +171,7 @@ test("modèles : une lecture qui échoue est dite, pas avalée", async ({
   await expect(
     page
       .getByRole("alert")
-      .filter({ hasText: "Lecture ou écriture impossible" })
+      .filter({ hasText: "Un fichier n’a pas pu être lu ou écrit" })
       .first(),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modeles-erreur.png` });

@@ -10,7 +10,7 @@
 //!   already speaks in the meeting merges the two: this is the "merge two
 //!   voices" of the screen. P adds the learning (`learn_from_project`).
 //! - `summarize_meeting(id, template)` queues the report (summary, actions).
-//! - `change_meeting_template_setting`, `change_meeting_auto_summary_setting`,
+//! - `change_meeting_template_setting` and
 //!   `change_meeting_notes_dir_setting` hold the report's settings.
 //!
 //! A meeting's processing after the stop (transcription, voices, report,

@@ -104,13 +104,7 @@
     "restaurerNom": "Restaurer «\u00a0{{titre}}\u00a0»"
   },
   "erreurs": {
-    "not_found": "Introuvable.",
     "busy": "Occupé\u00a0: l’élément est en cours de traitement.",
-    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
-    "missing_model": "Un modèle manque.",
-    "io": "Lecture ou écriture impossible.",
-    "unsupported": "Non pris en charge.",
-    "permission_denied": "Accès refusé.",
     "segmentVide": "Un segment ne peut pas être vide\u00a0: supprimez-le plutôt.",
     "invalid_input": "Impossible\u00a0: le fichier n’est pas lisible, ou il n’y a rien à modifier."
   },
@@ -171,17 +165,6 @@
   },
   "export": {
     "titre": "Exporter",
-    "format": {
-      "txt": "Texte .txt",
-      "md": "Markdown .md",
-      "srt": "Sous-titres .srt",
-      "vtt": "Sous-titres .vtt",
-      "docx": "Word .docx",
-      "json": "Segments .json",
-      "csv": "Tableur .csv",
-      "html": "Page web .html",
-      "perso": "Format personnalisé .txt"
-    },
     "apercu": "Aperçu du format personnalisé…",
     "apercuTitre": "Aperçu du format personnalisé",
     "apercuAide": "Format personnalisé réglé dans Réglages, Fichiers.",
