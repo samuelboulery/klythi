@@ -8,7 +8,14 @@ import {
   type SummaryTemplate,
 } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
-import { Bandeau, BarreDouce, Bouton, Groupe, Menu } from "@/ui";
+import {
+  Bandeau,
+  BarreDouce,
+  Bouton,
+  Groupe,
+  Menu,
+  useConfirmation,
+} from "@/ui";
 import { appeler } from "./appel";
 import { etapeDe } from "./Enregistrement";
 import { libelleErreur } from "./erreurs";
@@ -63,6 +70,7 @@ export const CompteRendu = ({
   const { t } = useTranslation("reunions");
   const aller = useNavigation((s) => s.aller);
   const [sansModele, setSansModele] = useState(false);
+  const { demander, dialogue } = useConfirmation();
 
   // A text model that is not ready is said before the user asks for a report.
   useEffect(() => {
@@ -176,7 +184,20 @@ export const CompteRendu = ({
               titre={resume ? t("fiche.refaire") : t("fiche.faire")}
               elements={modeles.map((m) => ({
                 libelle: nomGabarit(m),
-                action: () => void resumer(m.id),
+                // Redoing replaces the report and its ticked actions: asked
+                // first (audit U17).
+                action: () =>
+                  resume
+                    ? demander({
+                        titre: t("fiche.refaireTitre"),
+                        texte: t("fiche.refaireTexte", {
+                          nom: nomGabarit(m),
+                        }),
+                        libelle: t("fiche.refaireAction"),
+                        annuler: t("fiche.refaireAnnuler"),
+                        action: () => void resumer(m.id),
+                      })
+                    : void resumer(m.id),
                 desactive: enCours || sansModele,
               }))}
             />
@@ -188,6 +209,7 @@ export const CompteRendu = ({
           </div>
         </div>
       </Groupe>
+      {dialogue}
       {sansModele && (
         <Bandeau
           message={t("fiche.sansModele")}

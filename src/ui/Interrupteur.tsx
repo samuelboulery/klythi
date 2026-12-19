@@ -10,8 +10,10 @@ export interface InterrupteurProps extends Omit<
 }
 
 /**
- * Switch, 34 by 18 with a 24px click zone. Its name comes from the `Rangee`
- * that holds it, or from an `aria-label`.
+ * Switch, 34 by 18 with a 24px click zone. On, the track takes the solid
+ * accent, where the white thumb stays above 4.5:1 in every theme (audit
+ * U21). Its name comes from the `Rangee` that holds it, or from an
+ * `aria-label`.
  */
 export const Interrupteur = ({
   actif,
@@ -33,7 +35,7 @@ export const Interrupteur = ({
     <span
       className={cx(
         "mouvement-vif flex h-[18px] w-full items-center rounded-full px-fin transition-colors group-hover:brightness-110",
-        actif ? "bg-accent-obsidienne" : "bg-surface-piste",
+        actif ? "bg-accent-plein" : "bg-surface-piste",
       )}
     >
       <span

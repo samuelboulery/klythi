@@ -2,7 +2,7 @@
   "erreurs": {
     "not_implemented": "This feature is not available yet.",
     "not_found": "Item not found.",
-    "invalid_input": "Value refused.",
+    "invalid_input": "This value is not accepted: check the field, then try again.",
     "busy": "Another operation is running. Try again in a moment.",
     "no_text_model": "No text model is ready.",
     "no_transcription_model": "No transcription model is ready.",
@@ -37,7 +37,17 @@
     "apple": {
       "nom": "macOS speech recognition",
       "detail": "Built into macOS, on this Mac"
-    }
+    },
+    "langues_one": "{{count}} language",
+    "langues_other": "{{count}} languages",
+    "languesDont_one": "{{langue}}",
+    "languesDont_other": "{{count}} languages, {{langue}} included",
+    "tresRapide": "very fast",
+    "rapide": "fast",
+    "lent": "slower",
+    "tresPrecis": "very accurate",
+    "precis": "accurate",
+    "moinsPrecis": "less accurate"
   },
   "texte": {
     "titre": "Summary, title and question",

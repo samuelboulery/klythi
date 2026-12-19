@@ -9,7 +9,6 @@
   },
   "actions": "Plus d’actions",
   "voirCorbeille": "Voir la corbeille ({{count}})",
-  "voirDictees": "Voir les dictées",
   "viderCorbeille": "Vider la corbeille…",
   "exporter_one": "Exporter {{count}} dictée en .{{format}}…",
   "exporter_other": "Exporter {{count}} dictées en .{{format}}…",
@@ -27,14 +26,16 @@
     "mots_one": "{{count}} mot",
     "mots_other": "{{count}} mots",
     "copier": "Copier le texte",
-    "details": "Voir le détail"
+    "details": "Voir le détail",
+    "copie": "Copié"
   },
   "ligne": {
     "copier": "Copier",
     "copierAide": "Copier la dictée",
     "supprimer": "Supprimer",
     "supprimerAide": "Mettre la dictée à la corbeille",
-    "ouvrir": "Détails de la dictée de {{heure}}\u00a0: {{texte}}"
+    "ouvrir": "Détails de la dictée de {{heure}}\u00a0: {{texte}}",
+    "copiee": "Copié"
   },
   "corbeille": {
     "groupe": "Corbeille",
@@ -52,7 +53,9 @@
       "titre": "Supprimer cette dictée définitivement\u00a0?",
       "texte": "Son texte et son audio sont effacés de cet ordinateur. Cette action ne s’annule pas.",
       "annuler": "Annuler"
-    }
+    },
+    "sousTitre_one": "Les dictées s’y effacent au bout de {{count}} jour.",
+    "sousTitre_other": "Les dictées s’y effacent au bout de {{count}} jours."
   },
   "confirmer": {
     "toutTitre": "Mettre tout l’historique à la corbeille\u00a0?",
@@ -96,5 +99,6 @@
   },
   "echecModele": {
     "message": "Le modèle de transcription n’a pas pu se charger\u00a0: rien ne peut être dicté pour l’instant."
-  }
+  },
+  "annonceCopie": "Dictée copiée."
 }

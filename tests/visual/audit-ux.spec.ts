@@ -127,3 +127,86 @@ test("réunions : une réunion mise à la corbeille se restaure", async ({
     .click();
   await expect(ligne).toBeVisible();
 });
+
+// The second pass: U10, U11, U13, U17, U18, U19.
+
+test("dictées : Copier dit qu’il a copié", async ({ page }) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Dictées");
+  await page.getByRole("button", { name: "Copier le texte" }).click();
+  await expect(
+    page.getByRole("button", { name: "Copié" }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Dictée copiée." }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Copier le texte" }),
+  ).toBeVisible();
+});
+
+test("dictées : la corbeille est une vue avec retour", async ({ page }) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Dictées");
+  await page.getByRole("button", { name: "Plus d’actions" }).click();
+  await page.getByRole("menuitem", { name: /^Voir la corbeille/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Corbeille" }),
+  ).toBeVisible();
+  await expect(page.getByText("Dernière dictée")).toHaveCount(0);
+  await page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: "Dictées", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Dictées" }),
+  ).toBeVisible();
+});
+
+test("réunion : refaire le compte rendu demande, le résultat reste visible", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Réunions");
+  await page
+    .getByRole("button", { name: /Ouvrir la réunion Point hebdomadaire/ })
+    .click();
+  await page.getByRole("button", { name: "Refaire", exact: true }).click();
+  await page.getByRole("menuitem").first().click();
+  await expect(
+    page.getByRole("dialog", { name: "Refaire le compte rendu ?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Annuler" }).click();
+
+  // An export's result shows below the scrolled page.
+  await page.getByRole("button", { name: "Exporter" }).click();
+  await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
+  await expect(page.getByText(/^Exporté\s: /)).toBeInViewport();
+});
+
+test("réglages : un bouton de rangée ne s’active pas d’un clic sur le texte", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await page.getByRole("button", { name: "Réglages", exact: true }).click();
+  await page.getByRole("button", { name: "À propos" }).click();
+  await page.getByText("Prise en main", { exact: true }).click();
+  await expect(page.getByText("Une touche pour parler, partout")).toHaveCount(
+    0,
+  );
+});
+
+test("modèles : langues, vitesse et précision de chaque modèle", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Modèles");
+  await expect(
+    page
+      .getByText(/(rapide|plus lent) · (très précis|précis|moins précis)/)
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Choisissez un autre modèle avant de supprimer/),
+  ).toBeVisible();
+});

@@ -2,7 +2,7 @@
   "erreurs": {
     "not_implemented": "This feature is not available yet.",
     "not_found": "Item not found.",
-    "invalid_input": "Value refused.",
+    "invalid_input": "This value is not accepted: check the field, then try again.",
     "busy": "Another operation is running. Try again in a moment.",
     "no_text_model": "No text model is ready.",
     "no_transcription_model": "No transcription model is ready.",
@@ -353,7 +353,9 @@
       "revoirAide": "Puts them back at the top of the window.",
       "notes": "Open",
       "notesLibelle": "All the news",
-      "notesAide": "Every release, with its pictures, on klythi.app."
+      "notesAide": "Every release, with its pictures, on klythi.app.",
+      "store": "Through the Microsoft Store",
+      "storeAide": "The Store installs each new version of Klythi by itself. To install it now: Microsoft Store app, Library, Get updates."
     }
   },
   "accueil": {

@@ -604,6 +604,12 @@ test.describe("panneau", () => {
       .locator('[data-fenetre="panneau"]')
       .screenshot({ path: `${DOSSIER}/fenetre-panneau-reunion.png` });
     expect((await ambres(page)).length).toBeGreaterThan(0);
+
+    // Quitting during a recording asks first (audit U16).
+    await page.getByRole("button", { name: "Quitter Klythi" }).click();
+    await expect(page.getByText(/Une réunion s’enregistre/)).toBeVisible();
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(page.getByText(/Une réunion s’enregistre/)).toHaveCount(0);
   });
 
   test("erreur de la dictée", async ({ page }) => {

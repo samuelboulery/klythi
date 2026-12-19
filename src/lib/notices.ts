@@ -1,17 +1,22 @@
 import type { TFunction } from "i18next";
 import { platform } from "@tauri-apps/plugin-os";
 import type { NoticeCode } from "@/bindings";
+import type { Rubrique } from "@/app/navigation";
 
 interface NoticeDisplay {
   title: string;
   // Without one, the Live overlay shows the notice's detail instead.
   explanation?: (t: TFunction) => string;
+  /** The section where the user can fix it: the notice links to it. */
+  rubrique?: Rubrique;
 }
 
 // See "Error notices" in AGENTS.md for how to add a code.
 const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   TranscriptionFailed: {
     title: "errors.transcriptionFailedTitle",
+    explanation: (t) => t("errors.transcriptionFailed"),
+    rubrique: "modeles",
   },
   PasteFailed: {
     title: "errors.pasteFailedTitle",
@@ -20,6 +25,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   PasteBlockedElevated: {
     title: "errors.pasteBlockedElevatedTitle",
     explanation: (t) => t("errors.pasteBlockedElevated"),
+    rubrique: "dictees",
   },
   NoMicrophone: {
     title: "errors.noInputDeviceTitle",
@@ -28,6 +34,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   MicrophoneSilent: {
     title: "errors.microphoneSilentTitle",
     explanation: (t) => t("errors.microphoneSilent"),
+    rubrique: "reglages",
   },
   MicPermissionDenied: {
     title: "errors.micPermissionDeniedTitle",
@@ -38,22 +45,28 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   },
   RecordingFailed: {
     title: "errors.recordingFailedTitle",
+    explanation: (t) => t("errors.recordingFailed"),
+    rubrique: "reglages",
   },
   ModelLoadFailed: {
     title: "errors.modelLoadFailedTitle",
     explanation: (t) => t("errors.modelLoadFailed"),
+    rubrique: "modeles",
   },
   NoModelSelected: {
     title: "errors.noModelSelectedTitle",
     explanation: (t) => t("errors.noModelSelected"),
+    rubrique: "modeles",
   },
   PostProcessFailed: {
     title: "errors.postProcessFailedTitle",
     explanation: (t) => t("errors.postProcessFailed"),
+    rubrique: "modeles",
   },
   InstructionNotApplied: {
     title: "errors.instructionNotAppliedTitle",
     explanation: (t) => t("errors.instructionNotApplied"),
+    rubrique: "modeles",
   },
   SelectionTooLong: {
     title: "errors.selectionTooLongTitle",
@@ -61,6 +74,8 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   },
   FileTranscriptionFailed: {
     title: "errors.fileTranscriptionFailedTitle",
+    explanation: (t) => t("errors.fileTranscriptionFailed"),
+    rubrique: "transcriptions",
   },
   LibraryUnreadable: {
     title: "errors.libraryUnreadableTitle",

@@ -10,7 +10,7 @@ import {
   type SummaryTemplate,
 } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
-import { Bandeau, Bouton, Groupe, Menu, Page, Roue } from "@/ui";
+import { Bandeau, Bouton, cx, Groupe, Menu, Page, Roue } from "@/ui";
 import { appeler } from "./appel";
 import { CompteRendu } from "./CompteRendu";
 import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
@@ -34,6 +34,9 @@ const FORMATS: ExportFormat[] = [
   "html",
   "perso",
 ];
+/** How long a result such as "Copié" or "Exporté" stays in the footer. */
+const DUREE_STATUT_MS = 4000;
+
 const EXTENSION: Partial<Record<ExportFormat, string>> = { perso: "txt" };
 
 /** The contract's defaults: plain exports (docs/contrat.md, "Export"). */
@@ -62,6 +65,13 @@ export const Fiche = ({ id }: { id: string }) => {
   const [erreurLecture, setErreurLecture] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [statut, setStatut] = useState<string | null>(null);
+  const [titreEnCours, setTitreEnCours] = useState(false);
+  // A click's result fades; the title being written stays until it is done.
+  useEffect(() => {
+    if (!statut || titreEnCours) return;
+    const minuteur = setTimeout(() => setStatut(null), DUREE_STATUT_MS);
+    return () => clearTimeout(minuteur);
+  }, [statut, titreEnCours]);
   const [modeles, setModeles] = useState<SummaryTemplate[]>([]);
   const [actif, setActif] = useState<number | null>(null);
   const [renommer, setRenommer] = useState(false);
@@ -174,7 +184,9 @@ export const Fiche = ({ id }: { id: string }) => {
     // The model takes a while: say it is working.
     setErreur(null);
     setStatut(t("fiche.titreEnCours"));
+    setTitreEnCours(true);
     const r = await appeler(commands.titleMeeting(id));
+    setTitreEnCours(false);
     if (r.ok) {
       setStatut(null);
       void charger();
@@ -241,6 +253,31 @@ export const Fiche = ({ id }: { id: string }) => {
       titre={projet.title || t("sansTitre")}
       sousTitre={meta}
       retour={retour}
+      // Out of the scrolling content: a result or a failure shows wherever
+      // the page is scrolled to (audit U11).
+      pied={
+        <div
+          className={cx(
+            "flex flex-col gap-petit px-page",
+            (message || statut) && "py-moyen",
+          )}
+        >
+          {message && (
+            <Bandeau
+              message={message}
+              actions={
+                <Bouton onClick={() => setErreur(null)}>{t("fermer")}</Bouton>
+              }
+            />
+          )}
+          <p
+            role="status"
+            className="text-corps text-encre-second empty:hidden"
+          >
+            {statut ?? ""}
+          </p>
+        </div>
+      }
       actions={
         <>
           <Bouton onClick={() => aller("transcriptions", id)}>
@@ -288,20 +325,6 @@ export const Fiche = ({ id }: { id: string }) => {
         </>
       }
     >
-      {message && (
-        <Bandeau
-          message={message}
-          actions={
-            <Bouton onClick={() => setErreur(null)}>{t("fermer")}</Bouton>
-          }
-        />
-      )}
-      {statut && (
-        <p role="status" className="text-corps text-encre-second">
-          {statut}
-        </p>
-      )}
-
       <CompteRendu
         projet={projet}
         modeles={modeles}

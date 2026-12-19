@@ -15,6 +15,7 @@ import {
   type HudState,
   type MainRoute,
   type MeetingsState,
+  type MeetingStep,
   type Mode,
 } from "@/bindings";
 import {
@@ -38,6 +39,13 @@ import { nomMode } from "@/lib/nomsLivres";
 
 /** Width of the panel (PanneauMenu.swift, VueMenu.largeur). */
 export const LARGEUR_PANNEAU = 308;
+/** Steps of a meeting that quitting would cut short. */
+const EN_TRAITEMENT: MeetingStep["state"][] = [
+  "transcribing",
+  "separating_voices",
+  "summarizing",
+];
+
 /** How long "Copié" stays (PanneauMenu.swift, derniere). */
 const DUREE_COPIE_MS = 1500;
 
@@ -136,7 +144,15 @@ export const Panneau = () => {
     await lancer("close_window", commands.closeWindow("panneau"));
     await lancer("open_main_window", commands.openMainWindow(route));
   };
-  const quitter = async () => {
+  // Quitting stops a recording and cuts a meeting being processed: the
+  // panel asks first (audit U16). The recording is kept either way.
+  const [confirmerQuitter, setConfirmerQuitter] = useState(false);
+  const occupe =
+    (reunions?.recording ?? null) !== null ||
+    (reunions?.jobs ?? []).some((j) => EN_TRAITEMENT.includes(j.step.state));
+  const quitter = async (force = false) => {
+    if (occupe && !force) return setConfirmerQuitter(true);
+    setConfirmerQuitter(false);
     await lancer("close_window", commands.closeWindow("panneau"));
     await lancer("quit_app", commands.quitApp());
   };
@@ -416,6 +432,23 @@ export const Panneau = () => {
       {/* Footer */}
       <footer className="flex flex-col gap-moyen">
         <hr className="m-0 h-px border-0 bg-arete-filet" />
+        {confirmerQuitter && (
+          <div role="alert" className="flex flex-col gap-petit">
+            <p className="text-corps text-encre-titre">
+              {reunions?.recording
+                ? t("panneau.quitterEnregistrement")
+                : t("panneau.quitterTraitement")}
+            </p>
+            <div className="flex justify-end gap-petit">
+              <Bouton onClick={() => setConfirmerQuitter(false)}>
+                {t("panneau.annuler")}
+              </Bouton>
+              <Bouton onClick={() => void quitter(true)}>
+                {t("panneau.quitterQuandMeme")}
+              </Bouton>
+            </div>
+          </div>
+        )}
         <div className="flex items-center gap-petit">
           <Bouton onClick={() => void ouvrir(null)}>
             {t("panneau.ouvrirKlythi")}

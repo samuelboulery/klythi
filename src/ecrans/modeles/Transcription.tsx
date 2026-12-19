@@ -30,6 +30,44 @@ export const recommande = (info: ModelInfo, langue: string) =>
     (l) => l.split("-")[0].toLowerCase() === langue.split("-")[0].toLowerCase(),
   );
 
+/** Languages, speed and accuracy in words, to choose between models (audit
+ * U18). Scores go from 0 to 1. */
+export const apercuModele = (
+  info: ModelInfo,
+  langue: string,
+  t: (cle: string, options?: Record<string, unknown>) => string,
+) => {
+  const base = (l: string) => l.split("-")[0].toLowerCase();
+  const noms = new Intl.DisplayNames([langue], { type: "language" });
+  const langues = [...new Set(info.supported_languages.map(base))];
+  const la = base(langue);
+  const parle =
+    langues.length === 0
+      ? null
+      : langues.length <= 2
+        ? langues.map((l) => noms.of(l) ?? l).join(", ")
+        : langues.includes(la)
+          ? t("transcription.languesDont", {
+              count: langues.length,
+              langue: noms.of(la) ?? la,
+            })
+          : t("transcription.langues", { count: langues.length });
+  const vitesse =
+    info.speed_score >= 0.75
+      ? t("transcription.tresRapide")
+      : info.speed_score >= 0.5
+        ? t("transcription.rapide")
+        : t("transcription.lent");
+  const precision =
+    info.accuracy_score >= 0.8
+      ? t("transcription.tresPrecis")
+      : info.accuracy_score >= 0.6
+        ? t("transcription.precis")
+        : t("transcription.moinsPrecis");
+  const phrase = [parle, vitesse, precision].filter(Boolean).join(" · ");
+  return phrase.charAt(0).toLocaleUpperCase(langue) + phrase.slice(1);
+};
+
 export const Modele = ({
   info,
   courant,
@@ -95,21 +133,23 @@ export const Modele = ({
             {t("transcription.choisir")}
           </Bouton>
         )}
-        <Bouton
-          disabled={courant}
-          title={courant ? t("transcription.supprimerUtilise") : undefined}
-          onClick={() =>
-            demander({
-              titre: t("confirmer.titre", { nom: info.name }),
-              texte: t("confirmer.texte"),
-              libelle: t("transcription.supprimer"),
-              annuler: t("confirmer.annuler"),
-              action: () => void store().deleteModel(info.id),
-            })
-          }
-        >
-          {t("transcription.supprimer")}
-        </Bouton>
+        {/* The model in use can't go: the row says why instead of a
+            greyed-out button whose tooltip never shows (audit U18). */}
+        {!courant && (
+          <Bouton
+            onClick={() =>
+              demander({
+                titre: t("confirmer.titre", { nom: info.name }),
+                texte: t("confirmer.texte"),
+                libelle: t("transcription.supprimer"),
+                annuler: t("confirmer.annuler"),
+                action: () => void store().deleteModel(info.id),
+              })
+            }
+          >
+            {t("transcription.supprimer")}
+          </Bouton>
+        )}
       </>
     );
   } else {
@@ -128,6 +168,13 @@ export const Modele = ({
       <Ligne
         nom={systeme ? t("transcription.apple.nom") : info.name}
         detail={detail}
+        apercu={
+          systeme
+            ? undefined
+            : courant && etat.state === "ready"
+              ? `${apercuModele(info, i18n.language, t)}. ${t("transcription.supprimerUtilise")}`
+              : apercuModele(info, i18n.language, t)
+        }
         bas={bas}
       >
         {actions}

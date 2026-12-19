@@ -7,11 +7,14 @@ import type { ReactNode } from "react";
 export const Ligne = ({
   nom,
   detail,
+  apercu,
   children,
   bas,
 }: {
   nom: string;
   detail?: string;
+  /** What helps to choose, or why an action is missing: one more line. */
+  apercu?: string;
   /** The actions. */
   children?: ReactNode;
   /** Full-width content under the row (progress). */
@@ -23,6 +26,9 @@ export const Ligne = ({
         <span className="text-nom text-encre-titre">{nom}</span>
         {detail && (
           <span className="text-corps text-encre-second">{detail}</span>
+        )}
+        {apercu && (
+          <span className="text-corps text-encre-second">{apercu}</span>
         )}
       </span>
       {children && (
