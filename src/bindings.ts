@@ -3298,7 +3298,7 @@ export type ModelInfo = { id: string; name: string; description: string; filenam
  */
 export type ModelSource = 
 /**
- * Direct HTTP download from a URL (current blob.handy.computer hosting).
+ * Direct HTTP download from a URL.
  */
 { Url: { url: string; 
 /**

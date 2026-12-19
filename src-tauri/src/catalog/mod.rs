@@ -33,7 +33,12 @@ const SCHEMA: u32 = 2;
 /// file URL is `{mirror}/{repo_id}/{revision}/{filename}` — the same three
 /// values that form the HF resolve URL, so a mirror is a plain static host.
 /// `scripts/mirror_models.py` populates it from this catalog.
-const MIRRORS: &[&str] = &["https://blob.handy.computer"];
+///
+/// klythi: empty on purpose. The only mirror was Handy's own storage, and
+/// Klythi's users must not be served from a host its author pays for. A
+/// mirror of Klythi's own goes here; until then a failed Hugging Face
+/// download reports its error.
+const MIRRORS: &[&str] = &[];
 
 /// klythi's list order and onboarding set, keyed by catalog id. Kept from the
 /// previous generator until onboarding moves to the package's recommendations.
@@ -601,12 +606,12 @@ mod tests {
     }
 
     #[test]
-    fn every_offered_model_has_mirror_fallbacks_with_hashes() {
-        // The mirror fallback is the safety net for HF outages and blocked
-        // networks; an offered entry without one silently loses that net.
+    fn every_offered_model_has_one_fallback_per_mirror_with_hashes() {
+        // One entry per configured mirror, none while the list is empty: an
+        // offered model must not silently miss a mirror once one is added.
         for d in CATALOG.iter() {
             let mirrors = mirror_fallbacks(&d.id);
-            assert!(!mirrors.is_empty(), "{}: no mirror fallbacks", d.id);
+            assert_eq!(mirrors.len(), MIRRORS.len(), "{}: mirror count", d.id);
             for m in &mirrors {
                 assert_eq!(m.sha256.len(), 64, "{}: mirror entry lacks a sha256", d.id);
                 assert!(m.size_bytes > 0, "{}: mirror entry lacks a size", d.id);
