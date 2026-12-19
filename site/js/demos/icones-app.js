@@ -91,7 +91,7 @@ const chemin = (d, attrs = {}) => {
 /** Icône d’une rubrique de la barre latérale (dictees, modes, transcriptions,
     reunions, vocabulaire, reglages, modeles), cachée des lecteurs d’écran. */
 export function iconeRubrique(id, cote = 16) {
-  const t = RUBRIQUES[id];
+  const t = RUBRIQUES[id] ?? { traits: [] };
   const svg = document.createElementNS(NS, "svg");
   for (const [k, v] of Object.entries({
     viewBox: "0 0 24 24", width: String(cote), height: String(cote), fill: "none",

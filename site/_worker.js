@@ -550,6 +550,14 @@ export default {
     }
     const reponse = await env.ASSETS.fetch(request);
     const type = reponse.headers.get("Content-Type") || "";
+    // Scripts et styles se répondent entre eux (un module en importe un autre) :
+    // un ancien fichier gardé quatre heures à côté d’un nouveau casse les démos.
+    // Revalidation à chaque chargement, l’ETag évite de tout retélécharger.
+    if (/\.(js|css)$/.test(pathname)) {
+      const frais = new Response(reponse.body, reponse);
+      frais.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      return frais;
+    }
     if (request.method !== "GET" || !type.includes("text/html")) return reponse;
     if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
     let v = null;

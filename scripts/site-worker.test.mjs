@@ -233,6 +233,14 @@ test("un fichier qui n'est pas une page passe tel quel", async () => {
   assert.equal(requetes.length, 0);
 });
 
+test("scripts et styles sont revalidés à chaque chargement", async () => {
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/css/site.css"),
+    ENV,
+  );
+  assert.equal(rep.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+});
+
 /* ------------------------------------------------ Mesure d'audience */
 
 const NAVIGATEUR =
