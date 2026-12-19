@@ -2,7 +2,7 @@
 // transcrite, ses voix nommées, son compte rendu et des questions.
 // Tout est simulé : aucun son, aucun micro, aucune donnée réelle.
 // Textes repris de atelier/COPY.md.
-import { iconeRubrique } from "./icones-app.js";
+import { iconeRubrique } from "./icones-app.js?v=2";
 
 const NB = "\u00a0";
 /** Espaces insécables du français : avant ? ! : ; et dans les guillemets. */
