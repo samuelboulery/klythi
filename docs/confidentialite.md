@@ -42,9 +42,9 @@ désinstallation :
 
 ## Ce qui sort de votre ordinateur
 
-- **Le téléchargement des modèles**, depuis `huggingface.co` et
-  `blob.handy.computer`, quand vous le demandez. Ces serveurs voient votre
-  adresse IP et le nom du fichier demandé, rien d'autre.
+- **Le téléchargement des modèles**, depuis `huggingface.co`, quand vous
+  le demandez. Ce serveur voit votre adresse IP et le nom du fichier demandé,
+  rien d'autre.
 - **La liste des packs de vocabulaire**, demandée à `klythi.app` quand vous
   ouvrez l'onglet Packs, et le pack que vous choisissez de télécharger. Le
   site voit votre adresse IP et le fichier demandé ; vos propres termes ne
@@ -146,9 +146,8 @@ uninstall:
 
 ## What leaves your computer
 
-- **Model downloads**, from `huggingface.co` and `blob.handy.computer`, when
-  you ask for them. These servers see your IP address and the name of the
-  file, nothing else.
+- **Model downloads**, from `huggingface.co`, when you ask for them. This
+  server sees your IP address and the name of the file, nothing else.
 - **The list of vocabulary packs**, asked from `klythi.app` when you open the
   Packs tab, and the pack you choose to download. The site sees your IP
   address and the file requested; your own terms are never sent.

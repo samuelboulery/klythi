@@ -79,7 +79,7 @@ text model used by modes and summaries (2.8 GB by default).
 
 Audio, transcripts, summaries and voiceprints stay in the app's data folder.
 The network is used for four things: downloading a model when you ask
-(`huggingface.co`, `blob.handy.computer`), reading the list of vocabulary packs
+(`huggingface.co`), reading the list of vocabulary packs
 on `klythi.app` when you open the Packs tab, looking for an update on
 `github.com` (macOS, at launch then every 6 hours, can be turned off in About),
 and reaching an Ollama server if you point it at another machine. The technical
