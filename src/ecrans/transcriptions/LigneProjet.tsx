@@ -115,7 +115,7 @@ export const LigneProjet = ({
         </span>
         <span className="w-controle shrink-0" aria-hidden="true" />
       </button>
-      <div className="absolute inset-y-0 right-moyen flex items-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 mouvement-doux transition-opacity">
+      <div className="absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 mouvement-doux transition-opacity">
         <Menu
           titre={t("menu.actions", { titre: projet.title })}
           icone={<Icone symbole="ellipsis.circle" cote={14} />}
