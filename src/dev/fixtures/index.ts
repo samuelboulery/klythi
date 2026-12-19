@@ -79,6 +79,7 @@ export const commandFixtures: CommandFixtures = {
   getUpdateState: () => lireMiseAJour(),
   checkForUpdate: () => rechercherMiseAJour(),
   installUpdate: ok,
+  sendTestNotification: ok,
   initializeEnigo: ok,
   initializeShortcuts: ok,
   startHandyKeysRecording: ok,

@@ -123,5 +123,13 @@
     "csv": "Tableur (.csv)",
     "html": "Page web (.html)",
     "perso": "Format personnalisé (.txt)"
+  },
+  "majBarre": {
+    "detail": "Version {{version}}, installée en redémarrant Klythi.",
+    "installer": "Mettre à jour",
+    "telechargement": "Téléchargement… {{pourcent}}",
+    "preparation": "Téléchargement…",
+    "redemarrage": "Redémarrage…",
+    "occupe": "Un enregistrement est en cours\u00a0: réessayez à la fin."
   }
 }

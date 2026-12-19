@@ -980,6 +980,7 @@ impl MeetingManager {
                 Ok(done) => {
                     self.finish_job(&id);
                     if let Some(done) = done {
+                        crate::system_notifications::meeting_done(&self.app, &done);
                         live::on_job_done(&self.app, &id, done);
                     }
                 }
@@ -1001,7 +1002,9 @@ impl MeetingManager {
                             code,
                         },
                     );
-                    live::on_job_done(&self.app, &id, JobOutcome::Failed { message, code });
+                    let failed = JobOutcome::Failed { message, code };
+                    crate::system_notifications::meeting_done(&self.app, &failed);
+                    live::on_job_done(&self.app, &id, failed);
                 }
             }
         }

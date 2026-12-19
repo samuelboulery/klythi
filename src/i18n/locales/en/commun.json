@@ -123,5 +123,13 @@
     "csv": "Spreadsheet (.csv)",
     "html": "Web page (.html)",
     "perso": "Custom format (.txt)"
+  },
+  "majBarre": {
+    "detail": "Version {{version}}, installed when Klythi restarts.",
+    "installer": "Update now",
+    "telechargement": "Downloading… {{pourcent}}",
+    "preparation": "Downloading…",
+    "redemarrage": "Restarting…",
+    "occupe": "A recording is under way: try again when it ends."
   }
 }

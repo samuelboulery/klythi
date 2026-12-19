@@ -33,13 +33,20 @@ test("macOS : rechercher, puis à jour", async ({ page }) => {
   await page.screenshot({ path: `${DOSSIER}/maj-a-jour.png` });
 });
 
-test("macOS : une version attend, le pied de la barre y mène", async ({
+test("macOS : une version attend, la barre la propose en un clic", async ({
   page,
 }) => {
   await ouvrir(page, "plateforme=macos&maj=disponible");
-  const lien = page.getByRole("button", { name: "Mise à jour disponible" });
-  await expect(lien).toBeVisible();
-  await lien.click();
+  const bloc = page.getByRole("region", { name: "Mise à jour disponible" });
+  await expect(bloc).toBeVisible();
+  await expect(
+    bloc.getByText("Version 1.0.0-beta.13, installée en redémarrant Klythi."),
+  ).toBeVisible();
+  await page.screenshot({ path: `${DOSSIER}/maj-barre.png` });
+  await verifierDA(page, "main");
+  await bloc.getByRole("button", { name: "Mettre à jour" }).click();
+  // Settings, About, says it too.
+  await allerA(page, "Réglages");
   await expect(
     page.getByRole("button").filter({ hasText: "Installer et relancer" }),
   ).toBeVisible();
@@ -49,7 +56,36 @@ test("macOS : une version attend, le pied de la barre y mène", async ({
     }),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/maj-disponible.png` });
+});
+
+test("Windows : le Store se cherche depuis À propos", async ({ page }) => {
+  await ouvrir(page, "");
+  await allerA(page, "Réglages");
+  const store = page.getByRole("button", { name: "Ouvrir le Store" });
+  await store.scrollIntoViewIfNeeded();
+  await expect(store).toBeVisible();
+});
+
+test("notifications : trois réglages sur macOS, un essai", async ({ page }) => {
+  await ouvrir(page, "plateforme=macos");
+  await allerA(page, "Réglages");
+  const titre = page.getByText("Nouvelle version disponible");
+  await titre.scrollIntoViewIfNeeded();
+  await expect(titre).toBeVisible();
+  await expect(page.getByText("Compte rendu de réunion prêt")).toBeVisible();
+  await expect(
+    page.getByText("Transcription de fichier terminée"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Essayer" }).click();
+  await page.screenshot({ path: `${DOSSIER}/notifications.png` });
   await verifierDA(page, "main");
+});
+
+test("notifications : pas de version sur Windows", async ({ page }) => {
+  await ouvrir(page, "");
+  await allerA(page, "Réglages");
+  await expect(page.getByText("Compte rendu de réunion prêt")).toHaveCount(1);
+  await expect(page.getByText("Nouvelle version disponible")).toHaveCount(0);
 });
 
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {

@@ -11,6 +11,10 @@
     "core:window:allow-close",
     "core:window:allow-start-dragging",
     "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "ms-windows-store://downloadsandupdates" }]
+    },
     "dialog:default",
     "macos-permissions:default"
   ]

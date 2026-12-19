@@ -21,6 +21,7 @@ pub mod files;
 pub mod history;
 pub mod library;
 pub mod modes;
+pub mod notifications;
 pub mod packs;
 pub mod permissions;
 mod questions;

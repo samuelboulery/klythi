@@ -29,6 +29,10 @@
       "nom": "History",
       "detail": "Duration, trash"
     },
+    "notifications": {
+      "nom": "Notifications",
+      "detail": "Version, meetings, files"
+    },
     "apparence": {
       "nom": "Language and appearance",
       "detail": "Interface language, theme"
@@ -242,6 +246,19 @@
       "annuler": "Cancel"
     }
   },
+  "notifications": {
+    "aide": "When Klythi’s window is not in front. Clicking the notification opens Klythi at the right place.",
+    "majs": "New version available",
+    "majsAide": "Once per version, when the automatic check finds one.",
+    "reunions": "Meeting notes ready",
+    "reunionsAide": "Or a meeting that could not be processed.",
+    "fichiers": "File transcription done",
+    "fichiersAide": "Or a transcription that failed.",
+    "essai": "Try",
+    "essaiLibelle": "Send a test notification",
+    "essaiAideMac": "The first time, macOS asks for permission. If nothing shows: System Settings, Notifications, Klythi.",
+    "essaiAideWindows": "If nothing shows: Windows Settings, System, Notifications, Klythi."
+  },
   "apparence": {
     "langue": {
       "libelle": "Interface language",
@@ -328,7 +345,8 @@
       "notesLibelle": "All the news",
       "notesAide": "Every release, with its pictures, on klythi.app.",
       "store": "Through the Microsoft Store",
-      "storeAide": "The Store installs each new version of Klythi by itself. To install it now: Microsoft Store app, Library, Get updates."
+      "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",
+      "storeOuvrir": "Open the Store"
     }
   },
   "accueil": {
