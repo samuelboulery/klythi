@@ -39,16 +39,18 @@ jobs:
           printf '%s\n' "$fichiers"
           # Fichiers sans effet sur l'app : le site, les notes de version et
           # leur rendu généré (tsc le vérifie quand même dans interface si
-          # autre chose change), la documentation.
-          leger='^(site/|notes-version/|docs/|src/app/notesVersion\.gen\.ts$|[^/]*\.md$|LICENSE$)'
+          # autre chose change), les scripts qui ne servent qu'à eux (le
+          # générateur des notes, les tests du worker du site), la doc.
+          site='site/|notes-version/|src/app/notesVersion\.gen\.ts$|scripts/notes-version(\.mjs|-test\.md)$|scripts/site-worker\.test\.mjs$'
+          leger="^($site|docs/|[^/]*\.md$|LICENSE$)"
           if printf '%s\n' "$fichiers" | grep -qvE "$leger"; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
-          # site/nouveautes et notesVersion.gen.ts sont générés depuis
-          # notes-version/ : check:notes vérifie qu'ils sont à jour.
-          if printf '%s\n' "$fichiers" | grep -qE '^(site/|notes-version/|src/app/notesVersion\.gen\.ts$)'; then
+          # Site ou notes touchés : interface lance les vérifications rapides
+          # du site (notes générées à jour, lint, tests du worker).
+          if printf '%s\n' "$fichiers" | grep -qE "^($site)"; then
             echo "notes=true" >> "$GITHUB_OUTPUT"
           else
             echo "notes=false" >> "$GITHUB_OUTPUT"
