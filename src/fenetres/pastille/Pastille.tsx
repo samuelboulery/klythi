@@ -784,9 +784,11 @@ export const Pastille = () => {
             { coin: "100% 100%", style: { bottom: -JOINT, left: 0 } },
           ];
 
+  // "deep": the whole rail moves the window, the clock and the level
+  // meters too; only its buttons keep the click.
   const rail = (
     <div
-      data-tauri-drag-region
+      data-tauri-drag-region="deep"
       data-rail
       onMouseDown={appui}
       onMouseEnter={entrer}
@@ -814,7 +816,6 @@ export const Pastille = () => {
         <Joint key={j.coin} coin={j.coin} style={j.style} encoche={encoche} />
       ))}
       <div
-        data-tauri-drag-region
         className={cx(
           "flex items-center gap-demi",
           haut ? "flex-row" : "flex-col",
@@ -843,7 +844,6 @@ export const Pastille = () => {
         {largeurEncoche !== null && (
           <span
             aria-hidden
-            data-tauri-drag-region
             style={{ width: largeurEncoche }}
           />
         )}
