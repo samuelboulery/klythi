@@ -45,6 +45,7 @@ jobs:
       checks: read
     outputs:
       matrice: ${{ steps.m.outputs.matrice }}
+      numero: ${{ steps.numero.outputs.numero }}
     steps:
       # Une bêta publiée part chez les testeurs, et latest.json la pousse aux
       # Mac installés : elle ne sort que de main, sur un commit que
@@ -71,6 +72,26 @@ jobs:
             fi
           done
           echo "Commit ${GITHUB_SHA} de main, vérifié."
+
+      # Le numéro de la bêta suit la dernière publiée : le plus grand N des
+      # tags v<version>-beta.N, plus un. Le numéro du run servait avant, et
+      # chaque build sans publication laissait un trou (16 et 17 manquent
+      # entre la bêta 15 et la 18). Il ne fait que monter : l'updater macOS
+      # compare des versions semver et le Store veut un MSIX plus grand
+      # (a.b.<N>.0). Un run qui échoue avant de publier rend son numéro au
+      # suivant ; deux runs « toutes » ne se chevauchent pas (concurrency).
+      - name: Numéro de la bêta
+        id: numero
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name')
+          dernier=$(printf '%s\n' "$tags" | sed -nE 's/^v[0-9]+\.[0-9]+\.[0-9]+-beta\.([0-9]+)$/\1/p' | sort -n | tail -n1)
+          numero=$(( ${dernier:-0} + 1 ))
+          echo "Dernière bêta publiée : ${dernier:-aucune}. Celle-ci : ${numero}."
+          echo "numero=${numero}" >> "$GITHUB_OUTPUT"
 
       - id: m
         env:
@@ -287,7 +308,7 @@ jobs:
         shell: pwsh
         env:
           CIBLE: ${{ matrix.id }}
-          NUMERO: ${{ github.run_number }}
+          NUMERO: ${{ needs.plan.outputs.numero }}
           MSIX_NAME: ${{ vars.MSIX_NAME || 'app.klythi.desktop' }}
           MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=klythi' }}
           MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'klythi' }}
@@ -378,7 +399,7 @@ jobs:
       # qui pose le fond, la taille de la fenêtre et la place des icônes
       # (src-tauri/dmg/README.md) : le .dmg s'ouvrait en grande fenêtre nue.
       # Pour une version publiée, l'app porte la version de la release
-      # (<version>-beta.<numéro du run>), toujours plus grande que la
+      # (<version>-beta.<numéro de la bêta>), toujours plus grande que la
       # précédente : c'est elle que l'updater compare. Tauri fait alors aussi
       # l'archive de mise à jour (Klythi.app.tar.gz) et la signe avec la clé
       # TAURI_SIGNING_PRIVATE_KEY.
@@ -391,7 +412,7 @@ jobs:
         env:
           TAURI_BUNDLER_DMG_IGNORE_CI: "true"
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
-          NUMERO: ${{ github.run_number }}
+          NUMERO: ${{ needs.plan.outputs.numero }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           ACCES_APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -461,7 +482,7 @@ jobs:
   # latest.json dit à l'app macOS quelle version existe, où est son archive et
   # sa signature ; l'app le lit à .../releases/latest/download/latest.json.
   publier:
-    needs: construire
+    needs: [plan, construire]
     if: inputs.publier && inputs.cible == 'toutes'
     runs-on: ubuntu-26.04
     permissions:
@@ -477,7 +498,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMERO: ${{ github.run_number }}
+          NUMERO: ${{ needs.plan.outputs.numero }}
         run: |
           set -euo pipefail
           version=$(node -p 'require("./src-tauri/tauri.conf.json").version')

@@ -80,7 +80,7 @@ pwsh scripts/msix/empaqueter.ps1 -Arch x64 -Name <Name> -Publisher <CN=...> `
   Certification Kit.
 - La version vient de `tauri.conf.json` et devient `a.b.c.0`. Le Store refuse
   un premier segment à 0 et réserve le quatrième. En CI, le troisième segment
-  est le numéro du run (`-Numero`) : `1.0.15.0` pour la bêta 15, toujours plus
+  est le numéro de la bêta (`-Numero`) : `1.0.15.0` pour la bêta 15, toujours plus
   grand que la soumission précédente, comme le Store l'exige.
 - Dans un paquet, le lancement au démarrage passe par la tâche de démarrage du
   manifeste (`src-tauri/src/autostart.rs`), et désinstaller efface les données
@@ -99,11 +99,13 @@ bundle macOS s'appelle `Klythi.app` : il ne touche pas l'app Swift
 `murmur.app`.
 
 Avec « toutes » et la case « publier », un dernier job crée la version GitHub
-`v<version>-beta.<numéro du run>`, marquée « latest », avec les installeurs
+`v<version>-beta.<N>`, marquée « latest », avec les installeurs
 sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
 `Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
 `https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
-notes de la version viennent de `scripts/notes-version-test.md`.
+notes de la version viennent de `scripts/notes-version-test.md`. N suit la
+dernière bêta publiée (le plus grand N des versions GitHub, plus un) : un
+build sans « publier » ne consomme pas de numéro.
 
 « publier » ne part que de `main`, sur un commit dont les quatre checks de
 `verifier.yml` sont verts (noyau, interface, app macOS et Windows), et
@@ -141,7 +143,7 @@ même pas lié au build Windows.
 - La clé publique est dans `src-tauri/tauri.macos.conf.json`, avec l'adresse
   lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
 - Avec « publier », le job macOS donne à l'app la version de la release,
-  `<version>-beta.<numéro du run>` : l'updater compare des versions semver, et
+  `<version>-beta.<N>` : l'updater compare des versions semver, et
   `1.0.0-beta.12` passe après `1.0.0-beta.11` (et toute bêta après les anciennes versions `-test.`). Il fait aussi l'archive
   `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
   `latest.json`.

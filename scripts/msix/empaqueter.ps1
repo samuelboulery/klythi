@@ -22,7 +22,7 @@ Set-Location $racine
 
 # La version du Store : a.b.c.0, a >= 1, le quatrième segment reste à 0.
 # Le Store refuse une soumission dont la version n'est pas plus grande que la
-# précédente : en CI, le troisième segment est le numéro du run (a.b.<run>.0,
+# précédente : en CI, le troisième segment est le numéro de la bêta (a.b.<N>.0,
 # 1.0.15.0 pour la bêta 15), qui ne fait que croître.
 $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
 if ($version -notmatch '^([1-9]\d*)\.(\d+)\.(\d+)$') {
