@@ -52,12 +52,3 @@ body {
   background-color: var(--scrollbar-thumb-hover);
 }
 
-.logo-primary {
-  fill: var(--color-wordmark);
-}
-
-.logo-stroke {
-  fill: var(--color-wordmark-stroke);
-  stroke: var(--color-wordmark-stroke);
-  stroke-width: 1;
-}

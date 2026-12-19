@@ -15,7 +15,6 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Check } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   commands,
@@ -165,7 +164,7 @@ const Pastille0 = ({
       {forme === "paused" ? (
         <Icone symbole="pause" cote={16} />
       ) : forme === "ready" ? (
-        <Check size={18} strokeWidth={2.6} aria-hidden />
+        <Icone symbole="checkmark" cote={18} epaisseur={2.6} />
       ) : forme === "preparing" ? (
         <span className="text-mention font-semibold tabular-nums">
           {pourcent === null ? "…" : `${pourcent}`}

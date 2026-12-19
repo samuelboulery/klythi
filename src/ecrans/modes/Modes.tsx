@@ -1,4 +1,3 @@
-import { ChevronDown, ChevronUp, Copy, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, events, type Mode } from "@/bindings";
@@ -158,7 +157,7 @@ export const Modes = () => {
           variante="plein"
           disabled={plein}
           onClick={() => void ajouter()}
-          icone={<Plus size={14} aria-hidden="true" />}
+          icone={<Icone symbole="plus" cote={14} />}
         >
           {t("ajouter")}
         </Bouton>
@@ -261,7 +260,7 @@ export const Modes = () => {
                     title={t("actions.monter")}
                     disabled={ids[0] === mode.id}
                     onClick={() => void bouger(mode, -1)}
-                    icone={<ChevronUp size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="chevron.up" cote={14} />}
                   />
                   <Bouton
                     variante="icone"
@@ -269,7 +268,7 @@ export const Modes = () => {
                     title={t("actions.descendre")}
                     disabled={ids[ids.length - 1] === mode.id}
                     onClick={() => void bouger(mode, 1)}
-                    icone={<ChevronDown size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="chevron.down" cote={14} />}
                   />
                   <Bouton
                     variante="icone"
@@ -277,7 +276,7 @@ export const Modes = () => {
                     title={t("actions.dupliquer")}
                     disabled={plein}
                     onClick={() => void dupliquer(mode)}
-                    icone={<Copy size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="doc.on.doc" cote={14} />}
                   />
                   <span className="flex-1" />
                   <Bouton
@@ -286,7 +285,7 @@ export const Modes = () => {
                     title={t("actions.supprimer")}
                     disabled={modes.length <= 1}
                     onClick={() => setASupprimer(mode)}
-                    icone={<Trash2 size={14} aria-hidden="true" />}
+                    icone={<Icone symbole="trash" cote={14} />}
                   />
                 </div>
               )}

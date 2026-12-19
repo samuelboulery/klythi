@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { DebugSettings } from "@/components/settings/debug/DebugSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
@@ -15,6 +14,7 @@ import { Historique } from "./sections/Historique";
 import { Raccourcis } from "./sections/Raccourcis";
 import { Reunions } from "./sections/Reunions";
 import { Texte } from "./sections/Texte";
+import { Debogage } from "./sections/Debogage";
 
 const CORPS: Record<SectionReglages, () => ReactNode> = {
   dictee: () => <Dictee />,
@@ -204,7 +204,7 @@ export const EcranReglages = () => {
                   {t(`sections.${id}.nom`)}
                 </h2>
                 <div className="flex flex-col gap-large">
-                  {id === "debug" ? <DebugSettings /> : CORPS[id]()}
+                  {id === "debug" ? <Debogage /> : CORPS[id]()}
                 </div>
               </section>
             ))}

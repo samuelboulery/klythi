@@ -1,8 +1,8 @@
-import { Check, Copy, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Dictation } from "@/bindings";
 import { Bouton, cx } from "@/ui";
 import { motsDe } from "./liste";
+import { Icone } from "@/ui/icones/Icone";
 
 /**
  * One dictation of the history (Mac: LigneHistorique in VueHistorique.swift):
@@ -60,9 +60,9 @@ export const LigneDictee = ({
           onClick={surCopier}
           icone={
             copiee ? (
-              <Check size={14} aria-hidden="true" />
+              <Icone symbole="checkmark" cote={14} />
             ) : (
-              <Copy size={14} aria-hidden="true" />
+              <Icone symbole="doc.on.doc" cote={14} />
             )
           }
         />
@@ -71,7 +71,7 @@ export const LigneDictee = ({
           aria-label={t("ligne.supprimer")}
           title={t("ligne.supprimerAide")}
           onClick={surSupprimer}
-          icone={<Trash2 size={14} aria-hidden="true" />}
+          icone={<Icone symbole="trash" cote={14} />}
         />
       </div>
     </div>

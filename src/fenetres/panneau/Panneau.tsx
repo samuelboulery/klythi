@@ -4,7 +4,6 @@
 // and quick transcription are out of scope and not shown.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, CircleDot, Copy, FilePlus, Power, Square } from "lucide-react";
 import {
   commands,
   events,
@@ -279,9 +278,9 @@ export const Panneau = () => {
             )
           }
         >
-          <Square
-            size={12}
-            aria-hidden
+          <Icone
+            symbole="stop"
+            cote={12}
             className="shrink-0 fill-current text-ambre-repli"
           />
           <span className="flex-1 text-left text-corps">
@@ -296,7 +295,7 @@ export const Panneau = () => {
           variante="plein"
           className="w-full text-corps"
           title={t("panneau.enregistrerAide")}
-          icone={<CircleDot size={14} aria-hidden />}
+          icone={<Icone symbole="record.circle" cote={14} />}
           onClick={() =>
             void lancer(
               "start_meeting",
@@ -397,9 +396,9 @@ export const Panneau = () => {
               title={t("panneau.copierAide")}
               icone={
                 copie ? (
-                  <Check size={14} aria-hidden />
+                  <Icone symbole="checkmark" cote={14} />
                 ) : (
-                  <Copy size={14} aria-hidden />
+                  <Icone symbole="doc.on.doc" cote={14} />
                 )
               }
               onClick={() =>
@@ -423,7 +422,11 @@ export const Panneau = () => {
         }
         className="focus-contour mouvement-doux flex cursor-pointer flex-col items-center gap-serre rounded-controle border border-arete-controle bg-surface-repos py-petit transition-[filter] hover:brightness-125"
       >
-        <FilePlus size={15} aria-hidden className="text-encre-titre" />
+        <Icone
+          symbole="doc.badge.plus"
+          cote={15}
+          className="text-encre-titre"
+        />
         <span className="text-mention text-encre-second">
           {t("panneau.fichier")}
         </span>
@@ -472,7 +475,7 @@ export const Panneau = () => {
             title={t("panneau.quitterAide", {
               raccourci: mac ? "⌘Q" : "Ctrl+Q",
             })}
-            icone={<Power size={14} aria-hidden />}
+            icone={<Icone symbole="power" cote={14} />}
             onClick={() => void quitter()}
           />
         </div>

@@ -52,7 +52,25 @@ export default [
           ], // Ignore common non-translatable attributes
         },
       ],
+      // One drawn icon per meaning, in src/ui/icones/traces.ts (audit I16).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              message:
+                "Use <Icone symbole> (src/ui/icones/traces.ts); lucide is for the Windows title bar only.",
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    // The Windows caption buttons draw Windows' own glyphs.
+    files: ["src/app/BarreTitre.tsx"],
+    rules: { "no-restricted-imports": "off" },
   },
   // klythi.app (audit Q11): the page's scripts run in the browser, the
   // worker on Cloudflare (its tests: scripts/site-worker.test.mjs).

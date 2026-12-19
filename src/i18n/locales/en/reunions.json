@@ -26,7 +26,8 @@
   "ligne": {
     "ouvrir": "Open the meeting {{titre}} of {{heure}}",
     "renommer": "Rename…",
-    "supprimer": "Move to trash…"
+    "supprimer": "Move to trash…",
+    "actions": "Actions for {{titre}}"
   },
   "sous": {
     "actions_one": "{{count}} action",

@@ -115,7 +115,8 @@ test("réunions : une réunion mise à la corbeille se restaure", async ({
   await allerA(page, "Réunions");
   const ligne = page.locator(".group").filter({ hasText: "Revue de projet" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Mettre à la corbeille" }).click();
+  await ligne.getByRole("button", { name: /^Actions pour/ }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
   await page
     .getByRole("button", { name: "Mettre à la corbeille", exact: true })
     .last()

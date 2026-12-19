@@ -1,4 +1,3 @@
-import { Pencil, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -217,7 +216,7 @@ export const ListeReunions = () => {
         <EtatVide
           titre={t("aucunResultat.titre", { recherche })}
           texte={t("aucunResultat.texte")}
-          icone={<Search size={28} aria-hidden="true" />}
+          icone={<Icone symbole="magnifyingglass" cote={28} />}
         />
       ) : sansReunion && !peuplee ? (
         !erreur && (
@@ -274,19 +273,22 @@ export const ListeReunions = () => {
                   </span>
                 </button>
                 <div className="surface-taillee pointer-events-none absolute inset-y-0 right-0 flex items-center gap-petit rounded-r-carte border-0 pr-moyen pl-large opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
-                  <Bouton
-                    variante="icone"
-                    aria-label={t("ligne.renommer")}
-                    title={t("ligne.renommer")}
-                    onClick={() => setARenommer(r)}
-                    icone={<Pencil size={14} aria-hidden="true" />}
-                  />
-                  <Bouton
-                    variante="icone"
-                    aria-label={t("ligne.supprimer")}
-                    title={t("ligne.supprimer")}
-                    onClick={() => setASupprimer(r)}
-                    icone={<Trash2 size={14} aria-hidden="true" />}
+                  <Menu
+                    titre={t("ligne.actions", {
+                      titre: r.title || t("sansTitre"),
+                    })}
+                    icone={<Icone symbole="ellipsis.circle" cote={14} />}
+                    alignement="droite"
+                    elements={[
+                      {
+                        libelle: t("ligne.renommer"),
+                        action: () => setARenommer(r),
+                      },
+                      {
+                        libelle: t("ligne.supprimer"),
+                        action: () => setASupprimer(r),
+                      },
+                    ]}
                   />
                 </div>
               </div>
