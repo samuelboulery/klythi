@@ -131,5 +131,11 @@
     "preparation": "Downloading…",
     "redemarrage": "Restarting…",
     "occupe": "A recording is under way: try again when it ends."
-  }
+  },
+  "voixLivrees": {
+    "moi": "Me",
+    "autres": "Others",
+    "intervenant": "Speaker {{n}}"
+  },
+  "titreReunion": "Meeting on {{date}}"
 }

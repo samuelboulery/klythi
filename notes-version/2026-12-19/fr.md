@@ -14,3 +14,4 @@ Le panneau de l'icône, dans la barre des menus ou la zone de notification, est 
 - Une réunion supprimée passe par la corbeille et peut revenir.
 - Le bouton Arrêter coupe bien le modèle de texte.
 - Les modèles Whisper se téléchargent tous depuis Hugging Face.
+- Avec l'interface en anglais, les voix numérotées, les pistes Moi et Autres et le titre par défaut d'une réunion s'affichent en anglais, réunions anciennes comprises.

@@ -25,6 +25,7 @@ import { appeler } from "./appel";
 import { horloge } from "./liste";
 import { libelleErreur } from "./erreurs";
 import { Icone } from "@/ui/icones/Icone";
+import { titreProjet, nomVoix } from "@/lib/nomsLivres";
 
 const SYSTEME = "";
 
@@ -198,11 +199,14 @@ export const CarteEnregistrement = ({
             <p className="truncate text-corps font-medium text-encre-titre">
               {pause
                 ? t("enCours.pause")
-                : enregistrement.title || t("enCours.titreDefaut")}
+                : (enregistrement.title && titreProjet(enregistrement.title)) ||
+                  t("enCours.titreDefaut")}
             </p>
             <p className="text-corps text-encre-second">
               {t("enCours.pistes", {
-                pistes: enregistrement.tracks.map((p) => p.label).join(", "),
+                pistes: enregistrement.tracks
+                  .map((p) => nomVoix(p.label))
+                  .join(", "),
               })}
             </p>
           </div>
@@ -218,11 +222,13 @@ export const CarteEnregistrement = ({
           {enregistrement.tracks.map((piste) => (
             <div key={piste.label} className="flex items-center gap-moyen">
               <span className="w-[64px] text-corps text-encre-second">
-                {piste.label}
+                {nomVoix(piste.label)}
               </span>
               <div
                 role="meter"
-                aria-label={t("enCours.niveau", { piste: piste.label })}
+                aria-label={t("enCours.niveau", {
+                  piste: nomVoix(piste.label),
+                })}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(piste.level * 100)}
@@ -237,7 +243,10 @@ export const CarteEnregistrement = ({
           ))}
         </div>
         {problemes.map((p) => (
-          <Bandeau key={p.label} message={`${p.label} : ${p.problem}`} />
+          <Bandeau
+            key={p.label}
+            message={`${nomVoix(p.label)} : ${p.problem}`}
+          />
         ))}
         {enregistrement.missing.length > 0 && (
           <Bandeau
@@ -351,7 +360,7 @@ export const Traitements = ({
     else setJournal(r.data);
   };
   const message = (j: MeetingJob) => {
-    const titre = j.title || t("sansTitre");
+    const titre = (j.title && titreProjet(j.title)) || t("sansTitre");
     if (sansModele(j)) return t("traitement.sansModele", { titre });
     if (moteurTexte(j)) return t("traitement.moteurTexte", { titre });
     return t("traitement.echec", {
@@ -396,7 +405,7 @@ export const Traitements = ({
                 return (
                   <div key={j.id} className="flex flex-col gap-petit">
                     <p className="truncate text-corps text-encre-corps">
-                      {j.title || t("sansTitre")}
+                      {(j.title && titreProjet(j.title)) || t("sansTitre")}
                     </p>
                     {j.step.state === "pending" ? (
                       <div className="flex items-center gap-petit">
@@ -447,7 +456,9 @@ export const Traitements = ({
       <Dialogue
         ouvert={aAbandonner !== null}
         titre={t("traitement.abandon.titre", {
-          titre: aAbandonner?.title || t("sansTitre"),
+          titre:
+            (aAbandonner?.title && titreProjet(aAbandonner.title)) ||
+            t("sansTitre"),
         })}
         texte={t("traitement.abandon.texte")}
         annuler={t("annuler")}

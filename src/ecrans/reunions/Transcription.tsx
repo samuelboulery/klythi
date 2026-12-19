@@ -3,6 +3,7 @@ import type { SegmentView } from "@/bindings";
 import { Bouton, Groupe } from "@/ui";
 import { horloge, lignesNotes, rangVoix } from "./liste";
 import { Icone } from "@/ui/icones/Icone";
+import { nomVoix } from "@/lib/nomsLivres";
 
 const POINTS = [
   "bg-voix-1",
@@ -137,7 +138,7 @@ export const Transcription = ({
                         aria-hidden="true"
                         className={`size-2 rounded-full ${POINTS[rangVoix(voix, s.speaker) - 1]}`}
                       />
-                      {s.speaker}
+                      {nomVoix(s.speaker)}
                       {t("transcription.separateur")}
                     </span>
                   )}

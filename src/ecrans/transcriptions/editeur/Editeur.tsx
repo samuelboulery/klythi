@@ -36,6 +36,7 @@ import { useExports } from "./useExports";
 import { useFenetre } from "./useFenetre";
 import { useLecteur } from "./useLecteur";
 import { useProjet } from "./useProjet";
+import { titreProjet, nomVoix } from "@/lib/nomsLivres";
 
 const FORMATS: ExportFormat[] = [
   "txt",
@@ -258,12 +259,12 @@ export const Editeur = ({ id }: { id: string }) => {
             icone: <Coche vrai={personne === null} />,
           },
           ...detail.speakers.map((s) => ({
-            libelle: t("affichage.personne", { nom: s }),
+            libelle: t("affichage.personne", { nom: nomVoix(s) }),
             action: () => setPersonne(s),
             icone: <Coche vrai={personne === s} />,
           })),
           ...detail.speakers.map((s) => ({
-            libelle: t("affichage.renommer", { nom: s }),
+            libelle: t("affichage.renommer", { nom: nomVoix(s) }),
             action: () => setDialogue({ type: "locuteurRenommer", nom: s }),
             desactive: lectureSeule,
           })),
@@ -354,7 +355,7 @@ export const Editeur = ({ id }: { id: string }) => {
       <Page
         large
         fixe
-        titre={detail.title}
+        titre={titreProjet(detail.title)}
         sousTitre={sousTitre}
         retour={{
           libelle: reunion ? t("retour.reunions") : t("retour.transcriptions"),
@@ -637,7 +638,7 @@ export const Editeur = ({ id }: { id: string }) => {
 
       <DialogueRenommer
         ouvert={dialogue?.type === "titre"}
-        titre={detail.title}
+        titre={titreProjet(detail.title)}
         onFermer={() => setDialogue(null)}
         surRenommer={(titre) => {
           setDialogue(null);
@@ -659,15 +660,23 @@ export const Editeur = ({ id }: { id: string }) => {
       />
       <DialogueRenommer
         ouvert={dialogue?.type === "locuteurRenommer"}
-        titre={dialogue?.type === "locuteurRenommer" ? dialogue.nom : ""}
+        titre={
+          dialogue?.type === "locuteurRenommer" ? nomVoix(dialogue.nom) : ""
+        }
         libelle={t("affichage.renommerTitre", {
-          nom: dialogue?.type === "locuteurRenommer" ? dialogue.nom : "",
+          nom:
+            dialogue?.type === "locuteurRenommer" ? nomVoix(dialogue.nom) : "",
         })}
         onFermer={() => setDialogue(null)}
         surRenommer={(vers) => {
           const d = dialogue;
           setDialogue(null);
-          if (d?.type !== "locuteurRenommer" || vers === d.nom) return;
+          if (
+            d?.type !== "locuteurRenommer" ||
+            vers === d.nom ||
+            vers === nomVoix(d.nom)
+          )
+            return;
           void executer({ op: "rename_speaker", from: d.nom, to: vers });
           if (personne === d.nom) setPersonne(null);
         }}

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
 import { Icone, Menu, cx, type ElementMenu } from "@/ui";
+import { nomVoix } from "@/lib/nomsLivres";
 import {
   caracteresAvant,
   horodatage,
@@ -78,7 +79,7 @@ export const LigneSegment = ({
 
   const locuteurs: ElementMenu[] = [
     ...speakers.slice(0, 9).map((s) => ({
-      libelle: s,
+      libelle: nomVoix(s),
       action: () => actions.locuteur(s),
       icone: <span className={cx("size-[6px] rounded-full", teinteVoix(s))} />,
     })),
@@ -136,7 +137,7 @@ export const LigneSegment = ({
               )}
             />
             <span className="truncate text-corps font-medium text-encre-titre">
-              {segment.speaker}
+              {nomVoix(segment.speaker)}
             </span>
           </>
         )}

@@ -33,6 +33,7 @@ import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { useSettings } from "@/hooks/useSettings";
 import { useBibliotheque } from "./useBibliotheque";
 import { useFilesJobs } from "./useFilesJobs";
+import { titreProjet } from "@/lib/nomsLivres";
 
 type Type = "transcription" | "meeting" | "tout";
 type Tri = "modified" | "created" | "title";
@@ -255,13 +256,17 @@ export const ListeTranscriptions = () => {
               langueParDefaut={langueParDefaut}
               tagsConnus={tags}
               surOuvrir={() => ouvrir(p.id)}
-              surRenommer={() => setRenommage({ id: p.id, titre: p.title })}
+              surRenommer={() =>
+                setRenommage({ id: p.id, titre: titreProjet(p.title) })
+              }
               surNouvelleEtiquette={() => setEtiquetage(p.id)}
               surBasculerTag={(x) =>
                 void agir(etiqueter(p.id, basculerTag(p.tags, x)))
               }
               surReveler={() => void agir(reveler(p.id))}
-              surCorbeille={() => setCorbeille({ id: p.id, titre: p.title })}
+              surCorbeille={() =>
+                setCorbeille({ id: p.id, titre: titreProjet(p.title) })
+              }
             />
           ))}
         </Groupe>

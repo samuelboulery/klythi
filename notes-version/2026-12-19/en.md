@@ -14,3 +14,4 @@ The icon's panel, in the menu bar or the notification area, is redone: one statu
 - A deleted meeting goes to the trash and can come back.
 - The Stop button really stops the text model.
 - Whisper models all download from Hugging Face.
+- With the interface in English, numbered speakers, the Me and Others tracks and a meeting's default title show in English, older meetings included.
