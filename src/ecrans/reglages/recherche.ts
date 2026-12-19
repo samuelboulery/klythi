@@ -5,6 +5,7 @@ export const SECTIONS = [
   "fichiers",
   "reunions",
   "historique",
+  "notifications",
   "apparence",
   "avance",
   "apropos",
@@ -69,6 +70,12 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "historique.duree",
     "historique.corbeille",
     "historique.vider",
+  ],
+  notifications: [
+    "notifications.majs",
+    "notifications.reunions",
+    "notifications.fichiers",
+    "notifications.essaiLibelle",
   ],
   apparence: [
     "apparence.langue.libelle",

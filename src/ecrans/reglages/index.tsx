@@ -11,6 +11,7 @@ import { Avance } from "./sections/Avance";
 import { Dictee } from "./sections/Dictee";
 import { Fichiers } from "./sections/Fichiers";
 import { Historique } from "./sections/Historique";
+import { Notifications } from "./sections/Notifications";
 import { Raccourcis } from "./sections/Raccourcis";
 import { Reunions } from "./sections/Reunions";
 import { Texte } from "./sections/Texte";
@@ -23,6 +24,7 @@ const CORPS: Record<SectionReglages, () => ReactNode> = {
   fichiers: () => <Fichiers />,
   reunions: () => <Reunions />,
   historique: () => <Historique />,
+  notifications: () => <Notifications />,
   apparence: () => <Apparence />,
   avance: () => <Avance />,
   apropos: () => <APropos />,

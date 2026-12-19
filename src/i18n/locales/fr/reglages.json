@@ -29,6 +29,10 @@
       "nom": "Historique",
       "detail": "Durée, corbeille"
     },
+    "notifications": {
+      "nom": "Notifications",
+      "detail": "Version, réunions, fichiers"
+    },
     "apparence": {
       "nom": "Langue et apparence",
       "detail": "Langue de l’interface, thème"
@@ -242,6 +246,19 @@
       "annuler": "Annuler"
     }
   },
+  "notifications": {
+    "aide": "Quand la fenêtre de Klythi n’est pas au premier plan. Un clic sur la notification ouvre Klythi au bon endroit.",
+    "majs": "Nouvelle version disponible",
+    "majsAide": "Une fois par version, quand la recherche automatique en trouve une.",
+    "reunions": "Compte rendu de réunion prêt",
+    "reunionsAide": "Ou réunion qui n’a pas pu être traitée.",
+    "fichiers": "Transcription de fichier terminée",
+    "fichiersAide": "Ou transcription qui a échoué.",
+    "essai": "Essayer",
+    "essaiLibelle": "Envoyer une notification d’essai",
+    "essaiAideMac": "La première fois, macOS demande l’autorisation. Si rien n’apparaît : Réglages Système, Notifications, Klythi.",
+    "essaiAideWindows": "Si rien n’apparaît : Paramètres Windows, Système, Notifications, Klythi."
+  },
   "apparence": {
     "langue": {
       "libelle": "Langue de l’interface",
@@ -328,7 +345,8 @@
       "notesLibelle": "Toutes les nouveautés",
       "notesAide": "Chaque version, avec ses images, sur klythi.app.",
       "store": "Par le Microsoft Store",
-      "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour l’installer tout de suite\u00a0: app Microsoft Store, Bibliothèque, Obtenir les mises à jour."
+      "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour la chercher tout de suite : Ouvrir le Store, puis Obtenir les mises à jour.",
+      "storeOuvrir": "Ouvrir le Store"
     }
   },
   "accueil": {

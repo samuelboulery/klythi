@@ -10,7 +10,16 @@
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
     "language": "Langue",
     "autoLanguage": "Automatique",
-    "otherLanguages": "Autres langues"
+    "otherLanguages": "Autres langues",
+    "notificationUpdate": "Klythi {{version}} est disponible",
+    "notificationUpdateBody": "Ouvrez Klythi pour l’installer.",
+    "notificationMeetingReady": "Compte rendu prêt",
+    "notificationMeetingFailed": "Réunion non traitée",
+    "notificationMeetingFailedBody": "Ouvrez Klythi pour voir ce qui s’est passé.",
+    "notificationFileDone": "Transcription terminée",
+    "notificationFileFailed": "Transcription échouée",
+    "notificationTest": "Les notifications de Klythi fonctionnent",
+    "notificationTestBody": "Elles arrivent quand la fenêtre de Klythi n’est pas au premier plan."
   },
   "settings": {
     "general": {

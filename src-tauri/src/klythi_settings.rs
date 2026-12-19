@@ -31,6 +31,9 @@ pub struct KlythiSettings {
     /// The color theme of every window (`src/styles/tokens.css`).
     pub theme: ColorTheme,
     pub updates: UpdateSettings,
+    /// What Klythi announces in the system's notification centre
+    /// (`system_notifications.rs`).
+    pub notifications: NotificationSettings,
     /// How the terms of the vocabulary may be heard, and their kind, for the
     /// terms that have any (`api::vocabulary`). Written by `set_vocabulary`
     /// only; `set_klythi_settings` keeps what is stored.
@@ -72,6 +75,7 @@ impl Default for KlythiSettings {
             files: FileSettings::default(),
             theme: ColorTheme::default(),
             updates: UpdateSettings::default(),
+            notifications: NotificationSettings::default(),
             vocabulary: Vec::new(),
             vocabulary_packs: Vec::new(),
         }
@@ -190,6 +194,29 @@ pub struct UpdateSettings {
 impl Default for UpdateSettings {
     fn default() -> Self {
         Self { auto_check: true }
+    }
+}
+
+/// System notifications (`system_notifications.rs`), each shown only while
+/// Klythi's window is not in front: there the screen already says it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct NotificationSettings {
+    /// A newer version found by the automatic check (macOS), once per version.
+    pub updates: bool,
+    /// A meeting transcribed and summarized, or one that failed.
+    pub meetings: bool,
+    /// A file of Transcriptions done, or one that failed.
+    pub files: bool,
+}
+
+impl Default for NotificationSettings {
+    fn default() -> Self {
+        Self {
+            updates: true,
+            meetings: true,
+            files: true,
+        }
     }
 }
 

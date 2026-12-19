@@ -34,6 +34,7 @@ mod settings;
 mod shortcut;
 mod signal_handle;
 mod system_languages;
+mod system_notifications;
 mod transcription_coordinator;
 mod tray;
 mod tray_i18n;
@@ -342,7 +343,20 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "notice" => {
                 show_main_window(app);
             }
-            // klythi: Settings, About, where the result shows, and a check.
+            // klythi: Windows, the Store's page of updates, where its button
+            // checks; macOS, Settings, About, where the result shows, and a
+            // check.
+            #[cfg(windows)]
+            "check_updates" => {
+                use tauri_plugin_opener::OpenerExt;
+                if let Err(e) = app
+                    .opener()
+                    .open_url(api::updates::STORE_UPDATES_URL, None::<&str>)
+                {
+                    log::warn!("Failed to open the Store's updates: {e}");
+                }
+            }
+            #[cfg(not(windows))]
             "check_updates" => {
                 show_main_window(app);
                 let route = api::windows::MainRoute {
@@ -913,6 +927,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::updates::get_update_state,
             api::updates::check_for_update,
             api::updates::install_update,
+            api::notifications::send_test_notification,
         ])
         .events(collect_events![
             meetings::MeetingsState,
@@ -1279,7 +1294,9 @@ pub fn run(cli_args: CliArgs) {
             // the Carbon fallback. See secure_input.rs and issue #1578.
             secure_input::init(&app_handle);
 
-            // klythi: looks for a newer version now and then (macOS).
+            // klythi: notifications in the system's centre, then a look for
+            // a newer version now and then (macOS), which may send one.
+            system_notifications::init(&app_handle);
             api::updates::start_background_checks(&app_handle);
 
             // Populate the overlay-enabled cache from initial settings so the

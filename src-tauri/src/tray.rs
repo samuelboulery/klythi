@@ -786,11 +786,11 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     };
 
     // klythi: the item checks by hand, whatever the automatic check's
-    // setting. Off macOS (the Store updates Windows) or with
-    // KLYTHI_DISABLE_UPDATER, it is dropped rather than shown disabled: it
-    // could never do anything, and a disabled item still shifts every entry
-    // below it by one position.
-    if settings::update_checks_forced_disabled() {
+    // setting; on Windows it opens the Store's updates, which checks there.
+    // Elsewhere off macOS, or with KLYTHI_DISABLE_UPDATER, it is dropped
+    // rather than shown disabled: it could never do anything, and a
+    // disabled item still shifts every entry below it by one position.
+    if !cfg!(windows) && settings::update_checks_forced_disabled() {
         menu.remove(&check_updates_i)?;
     }
 

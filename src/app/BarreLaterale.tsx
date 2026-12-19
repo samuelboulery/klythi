@@ -6,7 +6,8 @@ import { libelleRaccourci } from "@/lib/utils/keyboard";
 import { decouperTouches } from "@/ui/Touche";
 import { useNoticeStore } from "@/stores/noticeStore";
 import { useMiseAJour } from "./useMiseAJour";
-import { cx, Icone, Touche } from "@/ui";
+import { commands, type UpdateState } from "@/bindings";
+import { BarreDouce, Bouton, cx, Icone, Touche } from "@/ui";
 import {
   RUBRIQUES,
   SYMBOLES_RUBRIQUES,
@@ -103,10 +104,7 @@ const Pied = () => {
   const ouvrirPanneau = useNoticeStore((s) => s.openPanel);
   const fermerPanneau = useNoticeStore((s) => s.hide);
   const setPiedAffiche = useNoticeStore((s) => s.setFooterShown);
-  const aller = useNavigation((s) => s.aller);
   const maj = useMiseAJour();
-  const majDisponible =
-    maj?.supported === true && maj.phase.phase === "available";
 
   // The notice card anchors to the bottom while the shell is on screen.
   useEffect(() => {
@@ -128,15 +126,7 @@ const Pied = () => {
           {t("alertes", { count: alertes })}
         </button>
       )}
-      {majDisponible && (
-        <button
-          type="button"
-          onClick={() => aller("reglages", "apropos")}
-          className="focus-contour flex h-6 cursor-pointer items-center rounded-controle text-corps text-encre-titre underline underline-offset-2"
-        >
-          {t("miseAJour")}
-        </button>
-      )}
+      {maj && majVisible(maj) && <MiseAJourBarre maj={maj} />}
       {raccourci && (
         <p className="flex items-center gap-petit text-corps text-encre-second">
           <span
@@ -152,5 +142,92 @@ const Pied = () => {
         </p>
       )}
     </div>
+  );
+};
+
+/** The sidebar speaks of an update from the moment one is found (macOS). */
+const majVisible = (maj: UpdateState) =>
+  maj.supported &&
+  (maj.phase.phase === "available" ||
+    maj.phase.phase === "downloading" ||
+    maj.phase.phase === "restarting");
+
+/**
+ * A newer version, in the sidebar's foot: one click downloads it, installs
+ * it and restarts Klythi; the progress takes the button's place.
+ */
+const MiseAJourBarre = ({ maj }: { maj: UpdateState }) => {
+  const { t, i18n } = useTranslation("commun");
+  const [occupe, setOccupe] = useState(false);
+  const phase = maj.phase;
+
+  const installer = async () => {
+    setOccupe(false);
+    try {
+      const r = await commands.installUpdate();
+      // A recording under way: the restart waits for its end.
+      if (r.status === "error" && r.error.code === "busy") setOccupe(true);
+    } catch (e) {
+      console.error("install_update failed:", e);
+    }
+  };
+
+  const corps = () => {
+    switch (phase.phase) {
+      case "downloading": {
+        const pourcent =
+          phase.progress === null
+            ? null
+            : new Intl.NumberFormat(i18n.language, {
+                style: "percent",
+              }).format(phase.progress);
+        return (
+          <BarreDouce
+            valeur={phase.progress ?? undefined}
+            libelle={
+              pourcent === null
+                ? t("majBarre.preparation")
+                : t("majBarre.telechargement", { pourcent })
+            }
+          />
+        );
+      }
+      case "restarting":
+        return <BarreDouce libelle={t("majBarre.redemarrage")} />;
+      case "available":
+        return (
+          <>
+            <p className="text-corps text-encre-second">
+              {t("majBarre.detail", { version: phase.version })}
+            </p>
+            <Bouton
+              className="w-full"
+              icone={<Icone symbole="square.and.arrow.down" cote={12} />}
+              onClick={() => void installer()}
+            >
+              {t("majBarre.installer")}
+            </Bouton>
+            {occupe && (
+              <p role="status" className="text-corps text-encre-second">
+                {t("majBarre.occupe")}
+              </p>
+            )}
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <section
+      aria-label={t("miseAJour")}
+      className="surface-taillee flex w-full flex-col gap-petit rounded-carte p-moyen"
+    >
+      <p className="text-corps font-medium text-encre-titre">
+        {t("miseAJour")}
+      </p>
+      {corps()}
+    </section>
   );
 };

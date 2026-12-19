@@ -119,6 +119,8 @@ trait Backend: Send + Sync {
     /// Saves the project to the library and tells the screens.
     fn save(&self, project: &Project) -> Result<()>;
     fn emit(&self, jobs: Vec<FileJob>);
+    /// A job ended (done, failed or cancelled), after the screens were told.
+    fn finished(&self, _names: &[String], _state: &FileJobState) {}
 }
 
 #[derive(Default)]
@@ -298,7 +300,15 @@ impl Queue {
         };
         // Kept for the next waiting job, freed when the queue runs dry.
         backend.hold_model(self.next_waiting().is_some());
-        self.set_state(backend, &id, state);
+        let names = self
+            .lock()
+            .entries
+            .iter()
+            .find(|e| e.job.id == id)
+            .map(|e| e.job.names.clone())
+            .unwrap_or_default();
+        self.set_state(backend, &id, state.clone());
+        backend.finished(&names, &state);
         true
     }
 
@@ -619,6 +629,10 @@ impl Backend for AppBackend {
         if let Err(e) = (FileJobsChanged { jobs }).emit(&self.app) {
             log::error!("Failed to emit the file jobs: {e}");
         }
+    }
+
+    fn finished(&self, names: &[String], state: &FileJobState) {
+        crate::system_notifications::file_done(&self.app, names, state);
     }
 }
 
