@@ -58,6 +58,7 @@ pub fn set_klythi_settings(app: AppHandle, settings: KlythiSettings) -> ApiResul
     validate(&settings, &bindings)?;
     settings.vocabulary = stored.klythi.vocabulary.clone();
     settings.vocabulary_packs = stored.klythi.vocabulary_packs.clone();
+    settings.close_explained = stored.klythi.close_explained;
     let modes_changed = stored.klythi.modes != settings.modes
         || stored.klythi.active_mode_id != settings.active_mode_id;
     stored.klythi = settings.clone();
@@ -96,6 +97,8 @@ fn normalized(mut s: KlythiSettings) -> KlythiSettings {
     s.meeting.notebook_shortcut = clean(s.meeting.notebook_shortcut.take());
     s.text_model.local_model = s.text_model.local_model.trim().to_string();
     s.text_model.ollama_url = s.text_model.ollama_url.trim().to_string();
+    // An app taken off both lists takes its name with it.
+    s.meeting.forget_unlisted_app_names();
     s
 }
 

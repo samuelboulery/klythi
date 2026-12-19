@@ -132,6 +132,15 @@
     "redemarrage": "Redémarrage…",
     "occupe": "Un enregistrement est en cours\u00a0: réessayez à la fin."
   },
+  "fermeture": {
+    "titre": "Klythi reste actif",
+    "barreMenus": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi ou le quitter, cliquez sur son icône dans la barre des menus.",
+    "zoneNotification": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi ou le quitter, cliquez sur son icône dans la zone de notification, près de l’horloge.",
+    "dock": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi, cliquez sur son icône dans le Dock\u00a0; pour le quitter, Cmd+Q.",
+    "pastille": "La fenêtre se ferme, mais l’enregistrement de la réunion continue\u00a0: arrêtez-le depuis la pastille.",
+    "fermer": "Fermer la fenêtre",
+    "annuler": "Annuler"
+  },
   "voixLivrees": {
     "moi": "Moi",
     "autres": "Autres",

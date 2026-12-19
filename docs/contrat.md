@@ -102,6 +102,8 @@ every struct, defaults from the Mac):
 | `meeting.recognize_voices`                                    | true                                                                                                                                                                                                                                                              |
 | `meeting.summary_instructions`                                | "" (max 1000, template `perso`)                                                                                                                                                                                                                                   |
 | `meeting.always_record_apps`, `never_record_apps`             | []                                                                                                                                                                                                                                                                |
+| `meeting.app_names`                                           | {} (displayed name by app id, for the two lists above; a rule from the pastille brings it)                                                                                                                                                                        |
+| `close_explained`                                             | false (the first close of the main window said Klythi keeps running; written by `close_main_window` only)                                                                                                                                                         |
 | `meeting.marker_shortcut`, `notebook_shortcut`                | `alt+m`, `alt+n` (`option+` on macOS)                                                                                                                                                                                                                             |
 | `text_model.source`                                           | `local` (the Mac app defaults to `apple`; klythi to the source every platform has)                                                                                                                                                                                |
 | `text_model.local_model`                                      | `gemma-4-E2B-it-Q4_0.gguf`, or an absolute `.gguf` path                                                                                                                                                                                                           |
@@ -369,6 +371,7 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `list_library_tags() -> string[]`                    |                                                                                                                                            |                                            | Transcriptions, Meetings |
 | `list_trashed_projects() -> TrashedItem[]`           | the `corbeille` folder; `TrashedItem { file, item: LibraryItem }`                                                                          | `io`                                       | Transcriptions, Meetings |
 | `restore_project(file) -> string`                    | back in the library, returns the id; `file` is a `TrashedItem`'s                                                                           | `not_found`, `invalid_input`, `io`         | Transcriptions, Meetings |
+| `purge_project(file)`                                | erased for good, with a meeting's recording in `enregistrements` unless another project points at it; a user's media is never touched      | `not_found`, `io`                          | Transcriptions, Meetings |
 | `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
 
 `EditOp` (tag `op`): `set_text { index, text }`, `merge_with_next { index }`,
@@ -542,21 +545,27 @@ content (`set_pastille_size`), so nothing transparent catches clicks. A drop
 docks on the nearest edge, or on top within 48 px of the top. Carnet: 372 x 480,
 fixed, opened against the pastille on its inner side (below it on top).
 
-| Command                                      | Does                                             | Errors                                     | Called from                          |
-| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------ | ------------------------------------ |
-| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                   |                                            | pastille ("Ouvrir"), panneau, carnet |
-| `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused | `invalid_input`                            | pastille, panneau                    |
-| `close_window(window)`                       | hides                                            | `invalid_input` (pastille while recording) | carnet, panneau                      |
-| `pastille_drag_ended() -> PastilleDock`      | docks on the nearest edge, saves the dock        |                                            | pastille                             |
-| `set_pastille_dragging(dragging)`            | stops placing the pastille while it moves        |                                            | pastille                             |
-| `set_pastille_size(width, height)`           | fits the window to the content (logical px)      | `invalid_input`                            | pastille                             |
-| `get_pastille_layout() -> PastilleLayout`    | edge and notch width, also as an event           |                                            | pastille                             |
-| `quit_app()`                                 | stops and keeps a recording, quits               |                                            | panneau                              |
+| Command                                      | Does                                                          | Errors                                     | Called from                          |
+| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                                |                                            | pastille ("Ouvrir"), panneau, carnet |
+| `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused              | `invalid_input`                            | pastille, panneau                    |
+| `close_window(window)`                       | hides                                                         | `invalid_input` (pastille while recording) | carnet, panneau                      |
+| `pastille_drag_ended() -> PastilleDock`      | docks on the nearest edge, saves the dock                     |                                            | pastille                             |
+| `set_pastille_dragging(dragging)`            | stops placing the pastille while it moves                     |                                            | pastille                             |
+| `set_pastille_size(width, height)`           | fits the window to the content (logical px)                   | `invalid_input`                            | pastille                             |
+| `get_pastille_layout() -> PastilleLayout`    | edge and notch width, also as an event                        |                                            | pastille                             |
+| `quit_app()`                                 | stops and keeps a recording, quits                            |                                            | panneau                              |
+| `close_main_window()`                        | marks `close_explained`, closes main as its close button does |                                            | main (`CloseExplanation`)            |
 
 Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.
 Event `PastilleLayout { edge, notch_width: number | null }`: after the
 pastille is placed on another edge or screen.
+Event `CloseExplanation { tray }`: the first close of the main window that
+leaves Klythi running (always on macOS; elsewhere with a tray icon or a
+recording) is held, and the window says where Klythi stays (`tray`: menu bar
+or notification area; otherwise the Dock, or the pastille) before
+`close_main_window`.
 
 Panneau, as on the Mac: a left click on the tray icon opens it against the
 icon (under the menu bar item on macOS, by the clock on Windows; on Linux the
@@ -615,7 +624,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-204 commands, 197 called by the interface. Generated from
+206 commands, 199 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -654,6 +663,7 @@ open) or is to retire.
 | `api::library`         | `list_library_tags`                          | yes                     |
 | `api::library`         | `list_trashed_projects`                      | yes                     |
 | `api::library`         | `open_project`                               | yes                     |
+| `api::library`         | `purge_project`                              | yes                     |
 | `api::library`         | `restore_project`                            | yes                     |
 | `api::library`         | `reveal_project_source`                      | yes                     |
 | `api::library`         | `set_project_tags`                           | yes                     |
@@ -721,6 +731,7 @@ open) or is to retire.
 | `api::voices`          | `rename_known_person`                        | no                      |
 | `api::voices`          | `separate_voices`                            | yes                     |
 | `api::voices`          | `title_meeting`                              | yes                     |
+| `api::windows`         | `close_main_window`                          | yes                     |
 | `api::windows`         | `close_window`                               | yes                     |
 | `api::windows`         | `get_pastille_layout`                        | yes                     |
 | `api::windows`         | `open_main_window`                           | yes                     |

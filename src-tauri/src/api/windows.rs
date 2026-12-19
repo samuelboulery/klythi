@@ -81,6 +81,57 @@ pub struct NavigateTo {
     pub route: MainRoute,
 }
 
+/// Sent to the main window instead of closing it, the first time its close
+/// would leave Klythi running: the window says so before it goes
+/// (`close_main_window`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
+pub struct CloseExplanation {
+    /// The tray (macOS menu bar, Windows notification area) holds Klythi's
+    /// icon; otherwise the Dock (macOS) or the pastille of a recording.
+    pub tray: bool,
+}
+
+/// True when closing the main window leaves Klythi running: always on
+/// macOS (menu bar or Dock), elsewhere with a tray icon or a recording.
+pub fn close_keeps_running(app: &AppHandle) -> bool {
+    if cfg!(target_os = "macos") {
+        return true;
+    }
+    tray_visible(app)
+        || app
+            .try_state::<Arc<MeetingManager>>()
+            .is_some_and(|meetings| meetings.is_recording())
+}
+
+/// Klythi's icon shows in the tray (macOS menu bar, Windows notification
+/// area).
+pub fn tray_visible(app: &AppHandle) -> bool {
+    crate::settings::get_settings(app).show_tray_icon
+        && !app
+            .try_state::<crate::CliArgs>()
+            .is_some_and(|args| args.no_tray)
+}
+
+/// Closes the main window as its close button does, once the window has
+/// said that Klythi keeps running: that is not said again.
+#[tauri::command]
+#[specta::specta]
+pub fn close_main_window(app: AppHandle) -> ApiResult<()> {
+    {
+        let _write = crate::settings::write_lock();
+        let mut settings = crate::settings::get_settings(&app);
+        if !settings.klythi.close_explained {
+            settings.klythi.close_explained = true;
+            crate::settings::write_settings(&app, settings);
+        }
+    }
+    let main = app
+        .get_webview_window(MAIN_LABEL)
+        .ok_or_else(|| ApiError::new(ApiErrorCode::Internal, "No main window"))?;
+    main.close()
+        .map_err(|e| ApiError::new(ApiErrorCode::Internal, e.to_string()))
+}
+
 /// The pastille's window before its page has measured itself. The page then
 /// sets the size of what it draws (`set_pastille_size`): the window is
 /// exactly that, so it never catches the clicks around it.

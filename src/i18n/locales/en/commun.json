@@ -132,6 +132,15 @@
     "redemarrage": "Restarting…",
     "occupe": "A recording is under way: try again when it ends."
   },
+  "fermeture": {
+    "titre": "Klythi keeps running",
+    "barreMenus": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the menu bar.",
+    "zoneNotification": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the notification area, next to the clock.",
+    "dock": "The window closes, but dictation and meeting detection go on. To open Klythi again, click its icon in the Dock; to quit it, press Cmd+Q.",
+    "pastille": "The window closes, but the meeting recording goes on: stop it from the pill.",
+    "fermer": "Close the window",
+    "annuler": "Cancel"
+  },
   "voixLivrees": {
     "moi": "Me",
     "autres": "Others",

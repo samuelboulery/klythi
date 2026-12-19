@@ -204,11 +204,14 @@ export const Reunions = () => {
             reunion[liste].map((app) => (
               <Rangee
                 key={`${liste}:${app}`}
-                libelle={app}
+                // The name the proposal gave; an older rule has only its id.
+                libelle={reunion.app_names[app] ?? app}
                 aide={t(`reunions.apps.${choix}`)}
               >
                 <Bouton
-                  aria-label={t("reunions.apps.retirerNom", { app })}
+                  aria-label={t("reunions.apps.retirerNom", {
+                    app: reunion.app_names[app] ?? app,
+                  })}
                   onClick={() =>
                     void modifier((s) => {
                       s.meeting[liste] = s.meeting[liste].filter(

@@ -1133,11 +1133,19 @@ pub fn dismiss_pastille(app: AppHandle) -> ApiResult<()> {
 #[specta::specta]
 pub async fn answer_meeting_proposal(app: AppHandle, answer: ProposalAnswer) -> ApiResult<()> {
     let manager = manager(&app)?;
-    let (start, rules) = watch().answer(answer, Instant::now())?;
+    let (start, rules, proposed) = {
+        let mut watch = watch();
+        let proposed = watch.proposal.as_ref().map(|p| p.app.clone());
+        let (start, rules) = watch.answer(answer, Instant::now())?;
+        (start, rules, proposed)
+    };
     if let Some((always, never)) = rules {
         update_meeting_settings(&app, |meeting| {
             meeting.always_record_apps = always;
             meeting.never_record_apps = never;
+            if let Some(app) = proposed {
+                meeting.remember_app_name(&app.id, &app.name);
+            }
         });
     }
     refresh(&app);

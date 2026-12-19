@@ -484,6 +484,14 @@ export const restoreProject = (file: string) => {
   return p.item.id;
 };
 
+/** Erases a file of the trash; undefined when it isn't ours. */
+export const purgeProject = (file: string) => {
+  const p = corbeille.find((x) => `${x.item.id}.json` === file);
+  if (!p) return undefined;
+  corbeille = corbeille.filter((x) => x !== p);
+  return null;
+};
+
 export const revealProjectSource = (id: string) => {
   if (!trouve(id).detail.source) throw erreur("io", "Le média n'est plus là.");
   return null;
