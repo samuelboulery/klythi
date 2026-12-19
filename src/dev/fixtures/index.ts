@@ -84,6 +84,7 @@ export const commandFixtures: CommandFixtures = {
   startHandyKeysRecording: ok,
   checkCustomSounds: () => ({ start: false, stop: false }),
   getActiveNotices: () => [],
+  dismissNotice: () => undefined,
   getSecureInputStatus: () => ({
     enabled: false,
     sustained: false,

@@ -1,10 +1,12 @@
 // Tray panel, the `panneau` window (Mac: PanneauMenu.swift, VueMenu): what
-// one comes to the tray icon for. One status line (the dictation, else the
+// one comes to the tray icon for. The alerts first (notices, Secure Input:
+// the Mac has no tray menu left to carry them), then one status line (the dictation, else the
 // meeting, else the engine: never two dots at once), the main action (record
 // a meeting, or stop it), the active mode, the last dictations, then open,
 // more, settings, quit. Both clicks on the tray icon open it.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { listen } from "@tauri-apps/api/event";
 import {
   Check,
   CircleDot,
@@ -15,6 +17,7 @@ import {
   NotebookPen,
   Power,
   Square,
+  X,
 } from "lucide-react";
 import {
   commands,
@@ -27,8 +30,11 @@ import {
   type MainRoute,
   type MeetingsState,
   type MeetingStep,
+  type MainScreen,
   type Mode,
+  type Notice,
   type PastilleState,
+  type SecureInputStatus,
 } from "@/bindings";
 import {
   Bandeau,
@@ -50,6 +56,18 @@ import {
 } from "../commun";
 import { aPlat, horloge, libelleRaccourci, phraseErreur } from "../regles";
 import { nomMode } from "@/lib/nomsLivres";
+import { noticeDisplay } from "@/lib/notices";
+import type { Rubrique } from "@/app/navigation";
+
+/** The main window's screen for a notice's section (Shell.tsx, the other way). */
+const ECRAN_DE: Partial<Record<Rubrique, MainScreen>> = {
+  dictees: "dictations",
+  modes: "modes",
+  transcriptions: "transcriptions",
+  reunions: "meetings",
+  modeles: "models",
+  reglages: "settings",
+};
 
 /** Width of the panel (PanneauMenu.swift, VueMenu.largeur). */
 export const LARGEUR_PANNEAU = 308;
@@ -91,6 +109,8 @@ const PREMIERE_PAGE = {
 
 export const Panneau = () => {
   const { t, i18n } = useTranslation("fenetres");
+  // Notice titles and the Secure Input line live with the main window's.
+  const { t: tCommun } = useTranslation();
   const [hud, setHud] = useState<HudState | null>(null);
   const [moteur, setMoteur] = useState<EngineState | null>(null);
   const [reunions, setReunions] = useState<MeetingsState | null>(null);
@@ -161,6 +181,35 @@ export const Panneau = () => {
   });
   useEvenement(events.dictationHistoryChanged, () => void lireDerniere());
   useEvenement(events.pastilleState, setNiveaux);
+
+  // The alerts: the active notices, and Secure Input on the Mac
+  // (SecureInputWarning.tsx says when it matters).
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [secureInput, setSecureInput] = useState<SecureInputStatus | null>(
+    null,
+  );
+  useEffect(() => {
+    commands
+      .getActiveNotices()
+      .then(setNotices)
+      .catch((e: unknown) => {
+        console.error("fenetres: get_active_notices threw", e);
+        surEchec(String(e));
+      });
+    if (!mac) return;
+    commands
+      .getSecureInputStatus()
+      .then(setSecureInput)
+      .catch((e: unknown) =>
+        console.error("fenetres: get_secure_input_status threw", e),
+      );
+    const arret = listen<SecureInputStatus>("secure-input-changed", (e) =>
+      setSecureInput(e.payload),
+    );
+    return () => void arret.then((f) => f());
+    // Read once at mount; events keep it current.
+  }, []);
+  useEvenement(events.noticesChanged, (n) => setNotices(n.notices));
 
   useEffect(() => {
     if (copie === null) return;
@@ -259,6 +308,38 @@ export const Panneau = () => {
           : t("panneau.pret");
     }
   })();
+  // Secure Input: only when a shortcut is actually blocked (SecureInputWarning.tsx).
+  const bloques = secureInput
+    ? new Set([
+        ...secureInput.uncovered_bindings,
+        ...secureInput.degraded_bindings,
+      ]).size
+    : 0;
+  const alerteSecureInput = (() => {
+    if (!secureInput) return null;
+    const nom = secureInput.culprit_name;
+    if (secureInput.sustained && bloques > 0)
+      return nom !== null
+        ? tCommun("secureInput.blockedWithCulprit", {
+            name: nom,
+            count: bloques,
+          })
+        : tCommun("secureInput.blockedNoCulprit", { count: bloques });
+    if (secureInput.recorder_blocked)
+      return nom !== null
+        ? tCommun("secureInput.recorderBlockedWithCulprit", { name: nom })
+        : tCommun("secureInput.recorderBlockedNoCulprit");
+    return null;
+  })();
+  const ecarter = (n: Notice) => {
+    setNotices((liste) =>
+      liste.filter((m) => m.source !== n.source || m.code !== n.code),
+    );
+    commands.dismissNotice(n.source, n.code).catch((e: unknown) => {
+      console.error("fenetres: dismiss_notice threw", e);
+      surEchec(String(e));
+    });
+  };
   const touche =
     libelleRaccourci(
       reglages?.bindings?.transcribe?.current_binding,
@@ -324,6 +405,52 @@ export const Panneau = () => {
       className="surface-taillee flex max-h-screen w-full flex-col gap-large rounded-carte p-large text-corps text-encre-corps"
       style={{ maxWidth: LARGEUR_PANNEAU }}
     >
+      {/* The alerts, before anything else: they stay until settled */}
+      {(alerteSecureInput !== null || notices.length > 0) && (
+        <section
+          aria-label={t("panneau.alertes")}
+          className="flex flex-col gap-petit"
+        >
+          {alerteSecureInput !== null && (
+            <Bandeau message={alerteSecureInput} />
+          )}
+          {notices.map((n) => {
+            const affichage = noticeDisplay(n.code);
+            const ecran = affichage.rubrique
+              ? ECRAN_DE[affichage.rubrique]
+              : undefined;
+            return (
+              <Bandeau
+                key={`${n.source}-${n.code}`}
+                message={tCommun(affichage.title)}
+                actions={
+                  <>
+                    {ecran && (
+                      <Bouton
+                        variante="fantome"
+                        className="px-petit"
+                        onClick={() =>
+                          void ouvrir({ screen: ecran, project_id: null })
+                        }
+                      >
+                        {t("panneau.voir")}
+                      </Bouton>
+                    )}
+                    <Bouton
+                      variante="icone"
+                      aria-label={t("panneau.ecarter")}
+                      title={t("panneau.ecarter")}
+                      icone={<X size={14} aria-hidden />}
+                      onClick={() => ecarter(n)}
+                    />
+                  </>
+                }
+              />
+            );
+          })}
+        </section>
+      )}
+
       {/* The one status line */}
       <section className="flex flex-col gap-petit">
         <div className="flex items-start gap-petit">

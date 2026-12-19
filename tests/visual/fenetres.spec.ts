@@ -686,4 +686,49 @@ test.describe("panneau", () => {
     );
     await expect(page.getByText("Écoute…")).toBeVisible();
   });
+
+  test("alertes en tête : notices et Secure Input", async ({ page }) => {
+    await page.setViewportSize(TAILLES.panneau);
+    await page.goto("/?fenetre=panneau&plateforme=macos");
+    await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await emettre(page, "notices-changed", {
+      notices: [
+        {
+          code: "TranscriptionFailed",
+          level: "error",
+          source: "dictation",
+          detail: null,
+        },
+      ],
+      raised: null,
+    });
+    await emettre(page, "secure-input-changed", {
+      enabled: true,
+      sustained: true,
+      culprit_pid: 42,
+      culprit_name: "Terminal",
+      fallback_active: true,
+      covered_bindings: [],
+      degraded_bindings: [],
+      uncovered_bindings: ["transcribe"],
+      recorder_blocked: false,
+    });
+    const alertes = page.getByRole("region", { name: "Alertes" });
+    await expect(alertes.getByRole("alert")).toHaveCount(2);
+    await expect(
+      alertes.getByText("Terminal bloque peut-être 1 raccourci"),
+    ).toBeVisible();
+    await expect(alertes.getByText("Transcription impossible")).toBeVisible();
+    await expect(alertes.getByRole("button", { name: "Voir" })).toBeVisible();
+    // Still one status dot: the alerts carry a glyph, not a dot.
+    await expect(page.locator("[data-point]")).toHaveCount(1);
+    await page
+      .locator('[data-fenetre="panneau"]')
+      .screenshot({ path: `${DOSSIER}/fenetre-panneau-alertes.png` });
+    await alertes.getByRole("button", { name: "Écarter l’alerte" }).click();
+    await expect(page.getByText("Transcription impossible")).toHaveCount(0);
+    await expect(alertes.getByRole("alert")).toHaveCount(1);
+  });
 });

@@ -40,7 +40,6 @@ changeTypingToolSetting
 changeVadBackendSetting
 changeVadEnabledSetting
 changeWordCorrectionThresholdSetting
-dismissNotice
 isLaptop
 openMicrophonePrivacySettings
 openRecordingsFolder
