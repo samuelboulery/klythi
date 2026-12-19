@@ -24,6 +24,10 @@ export interface MenuProps {
   elements: ElementMenu[];
   /** Side of the button the list is aligned on. */
   alignement?: "gauche" | "droite";
+  /** What the button shows instead of `titre`, before its chevron. */
+  declencheur?: ReactNode;
+  /** The button and its list take the width of their parent. */
+  pleineLargeur?: boolean;
 }
 
 /** Where the list opens, and how tall it may be before it scrolls. */
@@ -76,6 +80,8 @@ export const Menu = ({
   icone,
   elements,
   alignement = "gauche",
+  declencheur,
+  pleineLargeur = false,
 }: MenuProps) => {
   const [ouvert, setOuvert] = useState(false);
   const [pose, setPose] = useState<Pose>({ versLeHaut: false, hauteur: 0 });
@@ -123,7 +129,13 @@ export const Menu = ({
   };
 
   return (
-    <div ref={racine} className="relative inline-flex shrink-0">
+    <div
+      ref={racine}
+      className={cx(
+        "relative inline-flex",
+        pleineLargeur ? "w-full" : "shrink-0",
+      )}
+    >
       <button
         ref={bouton}
         type="button"
@@ -143,11 +155,12 @@ export const Menu = ({
           icone
             ? "w-controle justify-center text-encre-second"
             : "gap-petit pr-petit pl-moyen text-encre-corps",
+          pleineLargeur && "w-full",
         )}
       >
         {icone ?? (
           <>
-            {titre}
+            {declencheur ?? titre}
             <Icone
               symbole="chevron.down"
               cote={12}
@@ -167,7 +180,11 @@ export const Menu = ({
             pose.versLeHaut
               ? "bottom-[calc(100%+var(--spacing-serre))]"
               : "top-[calc(100%+var(--spacing-serre))]",
-            alignement === "droite" ? "right-0" : "left-0",
+            pleineLargeur
+              ? "inset-x-0"
+              : alignement === "droite"
+                ? "right-0"
+                : "left-0",
             ORIGINES[pose.versLeHaut ? "haut" : "bas"][alignement],
           )}
           style={{ maxHeight: pose.hauteur }}

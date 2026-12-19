@@ -37,6 +37,9 @@ export const monter = (fenetre: Fenetre) => {
     el.style.background = "transparent";
     el.style.overflow = "hidden";
   }
+  // The panneau's lists (the mode, More) open past its bottom edge: its
+  // root takes the whole window, not just the panel.
+  if (fenetre === "panneau") racine.style.height = "100vh";
   // A floating window over other apps: no webview menu on a stray right-click.
   if (import.meta.env.PROD) {
     window.addEventListener("contextmenu", (e) => e.preventDefault());
