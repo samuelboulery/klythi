@@ -890,6 +890,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::library::list_library_tags,
             api::library::list_trashed_projects,
             api::library::restore_project,
+            api::library::purge_project,
             api::library::reveal_project_source,
             api::files::queue_files,
             api::files::list_file_jobs,
@@ -928,6 +929,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::updates::check_for_update,
             api::updates::install_update,
             api::notifications::send_test_notification,
+            api::windows::close_main_window,
         ])
         .events(collect_events![
             meetings::MeetingsState,
@@ -951,6 +953,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::files::FileJobsChanged,
             api::windows::NavigateTo,
             api::windows::PastilleLayout,
+            api::windows::CloseExplanation,
             api::updates::UpdateState,
         ])
 }
@@ -1347,6 +1350,23 @@ pub fn run(cli_args: CliArgs) {
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
+
+                // The first close that leaves Klythi running says so: the
+                // window shows it and closes through `close_main_window`.
+                if window.label() == api::windows::MAIN_LABEL {
+                    let app = window.app_handle();
+                    if !get_settings(app).klythi.close_explained
+                        && api::windows::close_keeps_running(app)
+                    {
+                        let tray = api::windows::tray_visible(app);
+                        let explanation = api::windows::CloseExplanation { tray };
+                        if let Err(e) = tauri_specta::Event::emit(&explanation, app) {
+                            log::warn!("Failed to emit CloseExplanation: {e}");
+                        } else {
+                            return;
+                        }
+                    }
+                }
                 let _res = window.hide();
 
                 // Without the notification area icon nothing brings the
@@ -1354,16 +1374,10 @@ pub fn run(cli_args: CliArgs) {
                 // setting says. A meeting being recorded keeps the app (and
                 // its pastille) until it is stopped.
                 #[cfg(not(target_os = "macos"))]
-                if window.label() == "main" {
-                    let app = window.app_handle();
-                    let tray_visible =
-                        get_settings(app).show_tray_icon && !app.state::<CliArgs>().no_tray;
-                    let recording = app
-                        .try_state::<Arc<meetings::MeetingManager>>()
-                        .is_some_and(|meetings| meetings.is_recording());
-                    if !tray_visible && !recording {
-                        app.exit(0);
-                    }
+                if window.label() == api::windows::MAIN_LABEL
+                    && !api::windows::close_keeps_running(window.app_handle())
+                {
+                    window.app_handle().exit(0);
                 }
 
                 #[cfg(target_os = "macos")]

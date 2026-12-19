@@ -11,6 +11,7 @@ The icon's panel, in the menu bar or the notification area, is redone: one statu
 **Fixed**
 
 - Redoing the summary no longer erases your edits without warning.
-- A deleted meeting goes to the trash and can come back.
+- A deleted meeting goes to the trash: it can come back, or go for good.
+- The first time you close the window, Klythi says it keeps running and where to find it.
 - The Stop button really stops the text model.
 - Whisper models all download from Hugging Face.

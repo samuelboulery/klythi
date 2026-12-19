@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type ProjectKind, type TrashedItem } from "@/bindings";
-import { Bandeau, Bouton, Groupe } from "@/ui";
+import { Bandeau, Bouton, Groupe, useConfirmation } from "@/ui";
 import { appeler } from "./appel";
 import { Icone } from "@/ui/icones/Icone";
 
 /**
  * The trash of the library, for one kind of project: what was deleted is
- * listed under the list it left, and comes back in one click. Closed until
- * asked for, absent while empty. `signal` changes when the list above does.
+ * listed under the list it left, and comes back in one click, or goes for
+ * good after a confirmation. Closed until asked for, absent while empty. `signal` changes when the list above does.
  */
 export const Corbeille = ({
   genre,
@@ -24,6 +24,7 @@ export const Corbeille = ({
   const [elements, setElements] = useState<TrashedItem[]>([]);
   const [ouverte, setOuverte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const { demander, dialogue } = useConfirmation();
 
   const lire = useCallback(async () => {
     const r = await appeler(commands.listTrashedProjects());
@@ -43,7 +44,14 @@ export const Corbeille = ({
     void lire();
   };
 
-  if (elements.length === 0 && !erreur) return null;
+  const supprimer = async (fichier: string) => {
+    const r = await appeler(commands.purgeProject(fichier));
+    if (r.ok) setErreur(null);
+    else setErreur(r.message);
+    void lire();
+  };
+
+  if (elements.length === 0 && !erreur) return dialogue;
   return (
     <div className="flex flex-col items-start gap-petit">
       {erreur && <Bandeau message={erreur} />}
@@ -77,10 +85,30 @@ export const Corbeille = ({
               >
                 {t("corbeille.restaurer")}
               </Bouton>
+              <Bouton
+                variante="icone"
+                aria-label={t("corbeille.supprimerNom", {
+                  titre: e.item.title,
+                })}
+                title={t("corbeille.supprimer")}
+                onClick={() =>
+                  demander({
+                    titre: t("corbeille.confirmer.titre", {
+                      titre: e.item.title,
+                    }),
+                    texte: t("corbeille.confirmer.texte"),
+                    libelle: t("corbeille.supprimer"),
+                    annuler: t("corbeille.confirmer.annuler"),
+                    action: () => void supprimer(e.file),
+                  })
+                }
+                icone={<Icone symbole="trash" cote={14} />}
+              />
             </div>
           ))}
         </Groupe>
       )}
+      {dialogue}
     </div>
   );
 };

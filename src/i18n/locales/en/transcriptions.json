@@ -99,9 +99,16 @@
     "afficher_other": "Show the trash ({{count}} items)",
     "masquer": "Hide the trash",
     "groupe": "Trash",
-    "note": "Nothing is erased from here: the files stay in the library's “corbeille” folder.",
+    "note": "What is here can be restored, or deleted for good.",
     "restaurer": "Restore",
-    "restaurerNom": "Restore “{{titre}}”"
+    "restaurerNom": "Restore “{{titre}}”",
+    "supprimer": "Delete permanently",
+    "supprimerNom": "Delete “{{titre}}” permanently",
+    "confirmer": {
+      "titre": "Delete “{{titre}}” permanently?",
+      "texte": "Its text is erased from this computer, with the recording if it is a meeting. A transcribed media file is not touched. This can't be undone.",
+      "annuler": "Cancel"
+    }
   },
   "erreurs": {
     "busy": "Busy: the item is being processed.",

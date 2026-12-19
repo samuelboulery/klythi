@@ -75,6 +75,7 @@ export const klythiSettings: KlythiSettings = {
     summary_instructions: "",
     always_record_apps: [],
     never_record_apps: [],
+    app_names: {},
     marker_shortcut: "alt+m",
     notebook_shortcut: "alt+n",
   },
@@ -109,6 +110,7 @@ export const klythiSettings: KlythiSettings = {
   notifications: { updates: true, meetings: true, files: true },
   vocabulary: [],
   vocabulary_packs: [],
+  close_explained: false,
 };
 
 export const summaryTemplates: SummaryTemplate[] = [

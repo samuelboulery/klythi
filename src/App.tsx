@@ -16,12 +16,15 @@ import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
 import { NoticePanel } from "@/app/Notices";
+import { useAvisFermeture } from "@/app/AvisFermeture";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
 function App() {
   const { i18n } = useTranslation();
   const { settings, updateSetting } = useSettings();
   const direction = getLanguageDirection(i18n.language);
+  // Listens from the first render: a close is held until it answers.
+  const avisFermeture = useAvisFermeture();
   const refreshAudioDevices = useSettingsStore(
     (state) => state.refreshAudioDevices,
   );
@@ -126,7 +129,8 @@ function App() {
     };
   }, [settings?.debug_mode, updateSetting]);
 
-  if (ecran === "verification" || ecran === "verificationModele") return null;
+  if (ecran === "verification" || ecran === "verificationModele")
+    return avisFermeture;
 
   return (
     <>
@@ -144,6 +148,7 @@ function App() {
         )}
       </div>
       <NoticePanel />
+      {avisFermeture}
     </>
   );
 }

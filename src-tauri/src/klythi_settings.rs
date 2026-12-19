@@ -7,6 +7,8 @@
 //! position, history limit, audio retention, meeting template, notes folder,
 //! auto summary) stays in `AppSettings` with its commands.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -41,6 +43,10 @@ pub struct KlythiSettings {
     /// Ids of the vocabulary packs turned on (`api::packs`). Written by
     /// `set_pack_active` and `import_pack` only.
     pub vocabulary_packs: Vec<String>,
+    /// The user was told, at their first close of the main window, that
+    /// Klythi keeps running. Written by `api::windows::close_main_window`
+    /// only; `set_klythi_settings` keeps what is stored.
+    pub close_explained: bool,
 }
 
 /// A color theme: only the color tokens change, never the interface.
@@ -78,6 +84,7 @@ impl Default for KlythiSettings {
             notifications: NotificationSettings::default(),
             vocabulary: Vec::new(),
             vocabulary_packs: Vec::new(),
+            close_explained: false,
         }
     }
 }
@@ -130,10 +137,32 @@ pub struct MeetingSettings {
     pub always_record_apps: Vec<String>,
     /// `AppRef::id` of the apps never proposed.
     pub never_record_apps: Vec<String>,
+    /// Displayed name of each app of the two lists above, by `AppRef::id`
+    /// ("teams.exe" → "Microsoft Teams"), for the settings. Kept as the
+    /// proposal named it; an id without a name shows as it is.
+    pub app_names: BTreeMap<String, String>,
     /// Shortcuts active while recording only. The Mac's defaults: Option+M
     /// and Option+N (Alt on Windows).
     pub marker_shortcut: Option<String>,
     pub notebook_shortcut: Option<String>,
+}
+
+impl MeetingSettings {
+    /// Keeps the name of an app of the lists.
+    pub fn remember_app_name(&mut self, id: &str, name: &str) {
+        let name = name.trim();
+        if !name.is_empty() && name != id {
+            self.app_names.insert(id.to_string(), name.to_string());
+        }
+        self.forget_unlisted_app_names();
+    }
+
+    /// Forgets the names of the apps no list holds any more.
+    pub fn forget_unlisted_app_names(&mut self) {
+        let (always, never) = (&self.always_record_apps, &self.never_record_apps);
+        self.app_names
+            .retain(|id, _| always.contains(id) || never.contains(id));
+    }
 }
 
 /// The Alt key in Handy's binding format.
@@ -152,6 +181,7 @@ impl Default for MeetingSettings {
             summary_instructions: String::new(),
             always_record_apps: Vec::new(),
             never_record_apps: Vec::new(),
+            app_names: BTreeMap::new(),
             marker_shortcut: Some(format!("{ALT}+m")),
             notebook_shortcut: Some(format!("{ALT}+n")),
         }
@@ -265,6 +295,22 @@ mod tests {
         assert_eq!(settings.text_model.ollama_url, "http://127.0.0.1:11434");
         assert_eq!(settings.files.auto_export_formats, vec![ExportFormat::Txt]);
         assert_eq!(settings.theme, ColorTheme::Obsidienne);
+    }
+
+    #[test]
+    fn an_app_name_is_kept_while_a_list_holds_it() {
+        let mut meeting = MeetingSettings {
+            always_record_apps: vec!["teams.exe".into()],
+            ..MeetingSettings::default()
+        };
+        meeting.remember_app_name("teams.exe", " Microsoft Teams ");
+        meeting.remember_app_name("teams.exe", "teams.exe");
+        assert_eq!(meeting.app_names["teams.exe"], "Microsoft Teams");
+        meeting.always_record_apps.clear();
+        meeting.never_record_apps = vec!["zoom.exe".into()];
+        meeting.remember_app_name("zoom.exe", "Zoom");
+        assert_eq!(meeting.app_names.len(), 1);
+        assert_eq!(meeting.app_names["zoom.exe"], "Zoom");
     }
 
     #[test]

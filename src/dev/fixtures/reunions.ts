@@ -320,6 +320,15 @@ export const restaurer = (file: string) => {
   return p.id;
 };
 
+/** Erases a meeting of the trash; undefined when the file isn't ours. */
+export const supprimerDeLaCorbeille = (file: string) => {
+  const p = projets.find((x) => `${x.id}.json` === file && retirees.has(x.id));
+  if (!p) return undefined;
+  retirees.delete(p.id);
+  projets.splice(projets.indexOf(p), 1);
+  return null;
+};
+
 const detailDe = (p: ProjectDetail): MeetingDetail => ({
   id: p.id,
   title: p.title,

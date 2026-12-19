@@ -908,6 +908,46 @@ pub fn restore_project(meetings: Meetings<'_>, file: String) -> ApiResult<String
     Ok(id.to_string().to_uppercase())
 }
 
+/// Erases a project of the trash for good. A meeting's recording, in
+/// Klythi's own `enregistrements` folder, goes with it unless another
+/// project still points at it; a transcribed media of the user's is never
+/// touched. `NotFound` when `file` is not in the trash; `Io`.
+#[tauri::command(async)]
+#[specta::specta]
+pub fn purge_project(meetings: Meetings<'_>, file: String) -> ApiResult<()> {
+    let recording = {
+        let mut library = meetings.library();
+        let project = library.purge(&file).map_err(|error| match error {
+            LibraryError::NotInTrash => ApiError::new(ApiErrorCode::NotFound, error.to_string()),
+            other => io_error(other),
+        })?;
+        project
+            .source
+            .filter(|source| !library.uses_source(source))
+            .and_then(|source| recording_folder(meetings.recordings_dir(), Path::new(&source)))
+    };
+    meetings.touch_library();
+    if let Some(folder) = recording {
+        if let Err(e) = std::fs::remove_dir_all(&folder) {
+            // Not the path: a folder's name is a date, but keep the habit.
+            log::warn!("recording of a purged project not erased: {e}");
+        }
+    }
+    Ok(())
+}
+
+/// The folder of a meeting's recording (`<recordings>/<stamp>/<track>/x.wav`)
+/// when `source` lies there; `None` for any other file.
+fn recording_folder(recordings: &Path, source: &Path) -> Option<PathBuf> {
+    let folder = source.parent()?.parent()?;
+    let inside = folder.parent()?;
+    let same = match (inside.canonicalize(), recordings.canonicalize()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => inside == recordings,
+    };
+    (same && folder.is_dir()).then(|| folder.to_path_buf())
+}
+
 /// Shows the project's media (a meeting's first track) in the file manager.
 /// `NotFound`; `Io` when the file is gone.
 #[tauri::command]
@@ -943,6 +983,23 @@ pub fn replace_segments(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_recording_of_klythi_is_erased_with_its_project() {
+        let dir = tempfile::tempdir().unwrap();
+        let recordings = dir.path().join("enregistrements");
+        let stamp = recordings.join("2026-12-19_10-00-00");
+        std::fs::create_dir_all(stamp.join("autres")).unwrap();
+        let wav = stamp.join("autres").join("2026-12-19_10-00-00.wav");
+        std::fs::write(&wav, b"x").unwrap();
+        assert_eq!(recording_folder(&recordings, &wav), Some(stamp));
+
+        let media = dir.path().join("Documents").join("cours").join("cours.mp3");
+        std::fs::create_dir_all(media.parent().unwrap()).unwrap();
+        std::fs::write(&media, b"x").unwrap();
+        assert_eq!(recording_folder(&recordings, &media), None);
+        assert_eq!(recording_folder(&recordings, Path::new("x.wav")), None);
+    }
 
     #[test]
     fn an_edit_reaches_rust_as_a_tagged_object() {

@@ -80,6 +80,7 @@ export const commandFixtures: CommandFixtures = {
   checkForUpdate: () => rechercherMiseAJour(),
   installUpdate: ok,
   sendTestNotification: ok,
+  closeMainWindow: ok,
   initializeEnigo: ok,
   initializeShortcuts: ok,
   startHandyKeysRecording: ok,
@@ -235,6 +236,14 @@ export const commandFixtures: CommandFixtures = {
     if (id === undefined)
       throw { code: "not_found", message: "Not in the trash" };
     return id;
+  },
+  purgeProject: (a) => {
+    const fait =
+      reunions.supprimerDeLaCorbeille(a.file as string) ??
+      transcriptions.purgeProject(a.file as string);
+    if (fait === undefined)
+      throw { code: "not_found", message: "Not in the trash" };
+    return null;
   },
   // A project of the Meetings fixtures answers from them, any other from the
   // Transcriptions fixtures: one entry per command, two sets of data.

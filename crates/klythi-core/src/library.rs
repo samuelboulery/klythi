@@ -285,6 +285,8 @@ pub enum LibraryError {
     Restore(#[source] io::Error),
     #[error("Fichier absent de la corbeille")]
     NotInTrash,
+    #[error("Transcription non supprimée : {0}")]
+    Purge(#[source] io::Error),
 }
 
 /// A project of the trash: the name of its file there, which is what
@@ -581,13 +583,7 @@ impl Library {
     /// id. `file` is a name `trashed` gave, never a path. A project of the
     /// same id already in the library is not replaced. Returns the id.
     pub fn restore(&mut self, file: &str) -> Result<Uuid, LibraryError> {
-        let plain = Path::new(file)
-            .file_name()
-            .is_some_and(|name| name == std::ffi::OsStr::new(file));
-        let source = self.dir.join(TRASH_DIR).join(file);
-        if !plain || !file.ends_with(".json") || !source.is_file() {
-            return Err(LibraryError::NotInTrash);
-        }
+        let source = self.trash_file(file)?;
         let project = read_project(&source)
             .map_err(|e| LibraryError::Restore(io::Error::new(io::ErrorKind::InvalidData, e)))?;
         let target = self.file(project.id);
@@ -600,6 +596,42 @@ impl Library {
         self.projects.push(project);
         self.projects.sort_by_key(|p| std::cmp::Reverse(p.modified));
         Ok(id)
+    }
+
+    /// Erases a file of the trash for good and returns the project it held,
+    /// so the caller can tell whether its audio is still wanted. `file` is a
+    /// name `trashed` gave, never a path.
+    pub fn purge(&mut self, file: &str) -> Result<Project, LibraryError> {
+        let source = self.trash_file(file)?;
+        let project = read_project(&source)
+            .map_err(|e| LibraryError::Purge(io::Error::new(io::ErrorKind::InvalidData, e)))?;
+        fs::remove_file(&source).map_err(LibraryError::Purge)?;
+        Ok(project)
+    }
+
+    /// True when a project of the library, or another file of the trash,
+    /// still points at `source`: its audio is not to be erased.
+    pub fn uses_source(&self, source: &str) -> bool {
+        self.projects
+            .iter()
+            .any(|p| p.source.as_deref() == Some(source))
+            || self
+                .trashed()
+                .unwrap_or_default()
+                .iter()
+                .any(|t| t.project.source.as_deref() == Some(source))
+    }
+
+    /// The path of a file of the trash, from a name `trashed` gave.
+    fn trash_file(&self, file: &str) -> Result<PathBuf, LibraryError> {
+        let plain = Path::new(file)
+            .file_name()
+            .is_some_and(|name| name == std::ffi::OsStr::new(file));
+        let source = self.dir.join(TRASH_DIR).join(file);
+        if !plain || !file.ends_with(".json") || !source.is_file() {
+            return Err(LibraryError::NotInTrash);
+        }
+        Ok(source)
     }
 
     /// Search without case or accents in the title, the name, the tags and
@@ -1144,6 +1176,33 @@ mod tests {
         // A name is never a path out of the trash.
         assert!(matches!(
             library.restore(&format!("../{file}")),
+            Err(LibraryError::NotInTrash)
+        ));
+    }
+
+    #[test]
+    fn a_purged_file_leaves_the_trash_and_nothing_else() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut library = Library::open(dir.path()).unwrap();
+        let mut p = project("Point", date(20, 10));
+        p.source = Some("enregistrements/x/autres/x.wav".into());
+        let kept = project("Reste", date(21, 10));
+        library.save(p.clone()).unwrap();
+        library.save(kept.clone()).unwrap();
+        library.delete(p.id).unwrap();
+        assert!(library.uses_source("enregistrements/x/autres/x.wav"));
+        let file = library.trashed().unwrap()[0].file.clone();
+
+        assert!(matches!(
+            library.purge(&format!("../{file}")),
+            Err(LibraryError::NotInTrash)
+        ));
+        assert_eq!(library.purge(&file).unwrap().id, p.id);
+        assert!(library.trashed().unwrap().is_empty());
+        assert!(library.get(kept.id).is_some());
+        assert!(!library.uses_source("enregistrements/x/autres/x.wav"));
+        assert!(matches!(
+            library.purge(&file),
             Err(LibraryError::NotInTrash)
         ));
     }

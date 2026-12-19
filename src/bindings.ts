@@ -1652,6 +1652,20 @@ async restoreProject(file: string) : Promise<Result<string, ApiError>> {
 }
 },
 /**
+ * Erases a project of the trash for good. A meeting's recording, in
+ * Klythi's own `enregistrements` folder, goes with it unless another
+ * project still points at it; a transcribed media of the user's is never
+ * touched. `NotFound` when `file` is not in the trash; `Io`.
+ */
+async purgeProject(file: string) : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("purge_project", { file }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Shows the project's media (a meeting's first track) in the file manager.
  * `NotFound`; `Io` when the file is gone.
  */
@@ -2124,6 +2138,18 @@ async sendTestNotification() : Promise<Result<null, ApiError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Closes the main window as its close button does, once the window has
+ * said that Klythi keeps running: that is not said again.
+ */
+async closeMainWindow() : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("close_main_window") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -2131,6 +2157,7 @@ async sendTestNotification() : Promise<Result<null, ApiError>> {
 
 
 export const events = __makeEvents__<{
+closeExplanation: CloseExplanation,
 dictationHistoryChanged: DictationHistoryChanged,
 engineState: EngineState,
 fileJobsChanged: FileJobsChanged,
@@ -2153,6 +2180,7 @@ textServerState: TextServerState,
 transcriptionCompleteEvent: TranscriptionCompleteEvent,
 updateState: UpdateState
 }>({
+closeExplanation: "close-explanation",
 dictationHistoryChanged: "dictation-history-changed",
 engineState: "engine-state",
 fileJobsChanged: "file-jobs-changed",
@@ -2457,6 +2485,17 @@ export type ChineseScript =
  */
 "traditional_hk"
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
+/**
+ * Sent to the main window instead of closing it, the first time its close
+ * would leave Klythi running: the window says so before it goes
+ * (`close_main_window`).
+ */
+export type CloseExplanation = { 
+/**
+ * The tray (macOS menu bar, Windows notification area) holds Klythi's
+ * icon; otherwise the Dock (macOS) or the pastille of a recording.
+ */
+tray: boolean }
 /**
  * A color theme: only the color tokens change, never the interface.
  * `Systeme` follows the OS, Obsidienne when dark and Porcelaine when light.
@@ -2925,7 +2964,13 @@ vocabulary: VocabularyTerm[];
  * Ids of the vocabulary packs turned on (`api::packs`). Written by
  * `set_pack_active` and `import_pack` only.
  */
-vocabulary_packs: string[] }
+vocabulary_packs: string[]; 
+/**
+ * The user was told, at their first close of the main window, that
+ * Klythi keeps running. Written by `api::windows::close_main_window`
+ * only; `set_klythi_settings` keeps what is stored.
+ */
+close_explained: boolean }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -3151,6 +3196,12 @@ always_record_apps: string[];
  * `AppRef::id` of the apps never proposed.
  */
 never_record_apps: string[]; 
+/**
+ * Displayed name of each app of the two lists above, by `AppRef::id`
+ * ("teams.exe" → "Microsoft Teams"), for the settings. Kept as the
+ * proposal named it; an id without a name shows as it is.
+ */
+app_names: Partial<{ [key in string]: string }>; 
 /**
  * Shortcuts active while recording only. The Mac's defaults: Option+M
  * and Option+N (Alt on Windows).
