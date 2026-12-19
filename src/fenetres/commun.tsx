@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { platform } from "@tauri-apps/plugin-os";
 import type { TFunction } from "i18next";
-import type { ApiError, ApiErrorCode } from "@/bindings";
+import type { ApiError } from "@/bindings";
+import { phraseErreur } from "@/lib/erreurs";
 
 /** A typed event of `@/bindings` (`events.hudState`). */
 interface Evenement<T> {
@@ -40,34 +41,15 @@ export const useEvenement = <T,>(
 export type Resultat<T> =
   { status: "ok"; data: T } | { status: "error"; error: ApiError | string };
 
-const CODES: readonly ApiErrorCode[] = [
-  "not_implemented",
-  "not_found",
-  "invalid_input",
-  "busy",
-  "no_text_model",
-  "no_transcription_model",
-  "missing_model",
-  "missing_tool",
-  "text_engine_failed",
-  "permission_denied",
-  "unsupported",
-  "cancelled",
-  "io",
-  "network",
-  "internal",
-];
-
 /** The sentence a failed command shows: its code translated, never swallowed. */
 export const phraseEchec = (
   t: TFunction<"fenetres">,
   erreur: ApiError | string,
 ): string => {
   // Rust's own words are English and for the log: never shown.
-  if (typeof erreur === "string") return t("erreurs.internal");
-  return CODES.includes(erreur.code)
-    ? t(`erreurs.${erreur.code}`)
-    : t("erreurs.internal");
+  const commune = phraseErreur(erreur);
+  if (typeof erreur === "string") return commune;
+  return t(`erreurs.${erreur.code}`, { defaultValue: commune });
 };
 
 /**

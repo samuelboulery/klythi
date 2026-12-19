@@ -30,7 +30,7 @@ export const Raccourcis = () => {
         >
           <Selecteur
             largeur={300}
-            valeur={settings.shortcut_activation ?? "push_to_talk"}
+            valeur={settings.shortcut_activation ?? "hold_or_toggle"}
             onChange={(v) => void updateSetting("shortcut_activation", v)}
             options={(
               ["push_to_talk", "toggle", "hold_or_toggle"] as const

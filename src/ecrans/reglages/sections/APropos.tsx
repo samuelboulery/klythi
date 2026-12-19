@@ -16,6 +16,7 @@ import {
   Interrupteur,
   Rangee,
 } from "@/ui";
+import { phraseErreur } from "@/lib/erreurs";
 import { libelleErreur } from "../erreur";
 import { useKlythi } from "../useKlythi";
 
@@ -145,7 +146,7 @@ const MisesAJour = ({
       else signaler(libelleErreur(t, r.error));
     } catch (e) {
       console.error("check_for_update failed:", e);
-      signaler(t("erreurs.internal"));
+      signaler(phraseErreur(null));
     }
   };
 
@@ -158,7 +159,7 @@ const MisesAJour = ({
         signaler(t("apropos.maj.occupe"));
     } catch (e) {
       console.error("install_update failed:", e);
-      signaler(t("erreurs.internal"));
+      signaler(phraseErreur(null));
     }
   };
 

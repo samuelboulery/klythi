@@ -35,7 +35,7 @@
     "sonAide": "During a recorded meeting, to hear the other people.",
     "garde": "What it keeps",
     "local": "Everything stays on this computer",
-    "localAide": "Transcription, modes and meeting notes run here. Nothing you say is sent."
+    "localAide": "Transcription, modes and meeting summaries run here. Nothing you say is sent."
   },
   "autorisations": {
     "legende": "macOS permissions",
@@ -140,20 +140,20 @@
   "reunions": {
     "legende": "Meetings",
     "titre": "Your video calls, as notes",
-    "texte": "When a video call takes the microphone, a pill on the edge of the screen offers to record. Afterwards, the transcript by speaker and the summary.",
+    "texte": "When a video call takes the microphone, the meeting pill offers to record from the edge of the screen. Afterwards, the transcript by person and the summary.",
     "detectee": "Meeting detected",
     "enregistrer": "Record",
     "ignorer": "Ignore",
     "detecter": "Offer to record when a meeting starts",
-    "detecterAide": "Nothing is recorded until you click. The pill moves to any edge.",
+    "detecterAide": "Nothing is recorded until you click. The meeting pill moves to any edge.",
     "notes": "Markers and notes during the call",
-    "notesAide": "Open the pill to mark a moment or jot an idea without leaving the call."
+    "notesAide": "Open the meeting pill to mark a moment or jot an idea without leaving the call."
   },
   "pret": {
     "legende": "All set",
     "titre": "Klythi is ready",
     "texte": "Close the window whenever you like: Klythi stays in the menu bar and the shortcut works everywhere.",
-    "texteWindows": "Close the window whenever you like: Klythi stays by the clock and the shortcut works everywhere.",
+    "texteWindows": "Close the window whenever you like: Klythi stays in the notification area and the shortcut works everywhere.",
     "modele": "Model",
     "raccourci": "Shortcut",
     "dictee": "First dictation",

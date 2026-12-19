@@ -35,7 +35,7 @@
     "seDit": "heard as {{alias}}",
     "vide": {
       "titre": "No terms",
-      "texte": "Add the names, acronyms and trade words the engine gets wrong. Klythi fixes them after every dictation."
+      "texte": "Add the names, acronyms and trade words the transcription model gets wrong. Klythi fixes them after every dictation."
     },
     "aucunResultat": "No term matches “{{q}}”.",
     "ouvrir": "Edit {{forme}}",
@@ -52,7 +52,7 @@
     "formeExemple": "Villeurbanne",
     "alias": "Also heard as (optional)",
     "aliasExemple": "ville urbaine, ville hurbane",
-    "aliasAide": "What the engine writes instead, separated by commas. Fixed as is.",
+    "aliasAide": "What the transcription model writes instead, separated by commas. Fixed as is.",
     "type": "Kind",
     "annuler": "Cancel",
     "ajouter": "Add",
@@ -62,7 +62,7 @@
   },
   "essai": {
     "titre": "Try a sentence",
-    "entendu": "As the engine heard it",
+    "entendu": "As the transcription model heard it",
     "exemple": "j'ai fait l'audit R G A A de clitie avec madame lefebvre",
     "ecrit": "What Klythi writes",
     "aucun": "No term found.",

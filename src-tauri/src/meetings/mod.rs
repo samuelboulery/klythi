@@ -1132,7 +1132,7 @@ impl MeetingManager {
         let named = !found.note.title.trim().is_empty();
         let can_summarize = crate::api::text_model::usable(&self.app);
         if full && is_meeting {
-            if settings.meeting_auto_summary && can_summarize {
+            if can_summarize {
                 let template =
                     Template::parse(&settings.meeting_template).unwrap_or(Template::Decisions);
                 self.summarize(job, id, template, !named)?;

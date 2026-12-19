@@ -32,7 +32,7 @@
     "micro": "Votre micro",
     "microAide": "Seulement pendant une dictée ou une réunion, jamais en continu.",
     "son": "Le son des autres apps",
-    "sonAide": "Pendant une réunion enregistrée, pour entendre vos interlocuteurs.",
+    "sonAide": "Pendant une réunion enregistrée, pour entendre les autres personnes.",
     "garde": "Ce qu’il garde",
     "local": "Tout reste sur cet ordinateur",
     "localAide": "Transcription, modes et comptes rendus tournent ici. Rien de ce que vous dites n’est envoyé."
@@ -140,7 +140,7 @@
   "reunions": {
     "legende": "Les réunions",
     "titre": "Vos visios, prises en notes",
-    "texte": "Quand une visio prend le micro, une pastille sur le bord de l’écran propose d’enregistrer. Après, la transcription par voix et le compte rendu.",
+    "texte": "Quand une visio prend le micro, la pastille de réunion propose d’enregistrer depuis le bord de l’écran. Après, la transcription par personne et le compte rendu.",
     "detectee": "Réunion détectée",
     "enregistrer": "Enregistrer",
     "ignorer": "Ignorer",
@@ -153,7 +153,7 @@
     "legende": "C’est prêt",
     "titre": "Klythi est réglé",
     "texte": "Fermez la fenêtre quand vous voulez : Klythi reste dans la barre des menus et le raccourci marche partout.",
-    "texteWindows": "Fermez la fenêtre quand vous voulez : Klythi reste près de l’horloge et le raccourci marche partout.",
+    "texteWindows": "Fermez la fenêtre quand vous voulez\u00a0: Klythi reste dans la zone de notification et le raccourci marche partout.",
     "modele": "Modèle",
     "raccourci": "Raccourci",
     "dictee": "Première dictée",

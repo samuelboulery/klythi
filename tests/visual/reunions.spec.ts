@@ -122,7 +122,7 @@ test("état vide", async ({ page }) => {
 test("erreur de lecture : le message, et Réessayer", async ({ page }) => {
   await ouvrir(page, "erreur");
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue.",
+    "Une erreur est survenue dans Klythi.",
   );
   await page.screenshot({ path: `${DOSSIER}/reunions-erreur.png` });
   await reglesDA(page);

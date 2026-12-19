@@ -1,20 +1,8 @@
 {
   "erreurs": {
-    "not_implemented": "Not available in this version yet.",
-    "not_found": "Not found: it may have been deleted.",
     "invalid_input": "Not possible right now: the recording is not in that state.",
-    "busy": "Busy: another task is running.",
-    "no_text_model": "No text model is ready. Choose one in Models.",
-    "no_transcription_model": "No transcription model is ready. Choose one in Models.",
     "missing_model": "A voice model is missing. Download it in Models.",
-    "missing_tool": "A Klythi tool is missing from the installation.",
-    "permission_denied": "The system denied access to the microphone or the files.",
-    "unsupported": "Not supported on this system.",
-    "cancelled": "Cancelled.",
-    "io": "A file could not be read or written.",
-    "network": "The service did not answer.",
-    "internal": "Internal Klythi error.",
-    "text_engine_failed": "The text engine did not start. Try again, or restart Klythi."
+    "permission_denied": "The system denied access to the microphone or the files."
   },
   "hud": {
     "laTouche": "the key",
@@ -33,7 +21,7 @@
     "mots_other": "{{count}} words"
   },
   "pastille": {
-    "nom": "Meeting bar",
+    "nom": "Meeting pill",
     "duree": "Recorded time",
     "niveau": "Level, {{nom}}",
     "aucunSon": "no sound",
@@ -45,7 +33,7 @@
     "jamais": "Never",
     "jamaisAide": "Never offer to record this app",
     "ignorer": "Ignore",
-    "prevenez": "Tell the participants",
+    "prevenez": "Tell the people in the call",
     "aLacheLeMicro": "{{nom}} released the microphone",
     "arretDans": "stopping in {{secondes}} s",
     "continuer": "Continue",
@@ -54,7 +42,7 @@
     "repereA": "Marker at {{position}}",
     "aucunSonRecu": "{{piste}}: no sound received",
     "transcription": "Transcription {{pourcent}}%",
-    "compteRendu": "Report…",
+    "compteRendu": "Summary…",
     "ouvrir": "Open",
     "plusTard": "Later",
     "plusTardAide": "Put away: the meeting stays in Meetings",

@@ -5,17 +5,18 @@ import i18n from "@/i18n";
  * message is English and written for the log (`ApiError::message`); the
  * callers print it to the console and never show it.
  *
- * `espace` is a namespace whose `erreurs` block words some codes for its
- * screen; the codes it leaves out read as in the settings, which word all
- * of them. An error that is a bare string (Handy's older commands) or
- * anything else reads as an internal error.
+ * Every code has its sentence in `commun:erreurs`. `espace` is a namespace
+ * whose `erreurs` block words a code again only where its screen adds
+ * something (the meeting is gone, the field is a mode's name). An error that
+ * is a bare string (Handy's older commands) or anything else reads as an
+ * internal error.
  */
 export const phraseErreur = (erreur: unknown, espace?: string): string => {
-  const generale = i18n.t("reglages:erreurs.internal");
+  const generale = i18n.t("commun:erreurs.internal");
   if (!erreur || typeof erreur !== "object" || !("code" in erreur))
     return generale;
   const code = String((erreur as { code: unknown }).code);
-  const commune = i18n.t(`reglages:erreurs.${code}`, {
+  const commune = i18n.t(`commun:erreurs.${code}`, {
     defaultValue: generale,
   });
   return espace

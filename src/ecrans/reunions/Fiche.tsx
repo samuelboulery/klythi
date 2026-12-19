@@ -58,6 +58,7 @@ const OPTIONS: ExportOptions = {
  */
 export const Fiche = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation("reunions");
+  const { t: tc } = useTranslation("commun");
   const fermer = useNavigation((s) => s.fermer);
   const aller = useNavigation((s) => s.aller);
   const { etat } = useEtatReunions();
@@ -288,13 +289,15 @@ export const Fiche = ({ id }: { id: string }) => {
             alignement="droite"
             elements={[
               ...FORMATS.map((f) => ({
-                libelle: t(`fiche.formats.${f}`),
+                // A meeting's Markdown holds its summary too: said here.
+                libelle:
+                  f === "md" ? t("fiche.formats.md") : tc(`formats.${f}`),
                 action: () => void exporter(f),
               })),
               ...(projet.words_exportable
                 ? [
                     {
-                      libelle: t("fiche.formats.jsonMots"),
+                      libelle: tc("formats.jsonMots"),
                       action: () => void exporter("json", true),
                     },
                   ]

@@ -1,20 +1,8 @@
 {
   "erreurs": {
-    "not_implemented": "Pas encore disponible dans cette version.",
-    "not_found": "Introuvable\u00a0: il a peut-être été supprimé.",
     "invalid_input": "Impossible pour l’instant\u00a0: l’enregistrement n’est pas dans cet état.",
-    "busy": "Occupé\u00a0: une autre tâche est en cours.",
-    "no_text_model": "Aucun modèle de texte prêt. Choisissez-en un dans Modèles.",
-    "no_transcription_model": "Aucun modèle de transcription prêt. Choisissez-en un dans Modèles.",
     "missing_model": "Un modèle de voix manque. Téléchargez-le dans Modèles.",
-    "missing_tool": "Un outil de Klythi manque à l’installation.",
-    "permission_denied": "Le système a refusé l’accès au micro ou aux fichiers.",
-    "unsupported": "Pas pris en charge sur ce système.",
-    "cancelled": "Annulé.",
-    "io": "Un fichier n’a pas pu être lu ou écrit.",
-    "network": "Le service n’a pas répondu.",
-    "internal": "Erreur interne de Klythi.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré. Réessayez, ou redémarrez Klythi."
+    "permission_denied": "Le système a refusé l’accès au micro ou aux fichiers."
   },
   "hud": {
     "laTouche": "la touche",
@@ -45,7 +33,7 @@
     "jamais": "Jamais",
     "jamaisAide": "Ne plus proposer pour cette app",
     "ignorer": "Ignorer",
-    "prevenez": "Prévenez les participants",
+    "prevenez": "Prévenez les personnes présentes",
     "aLacheLeMicro": "{{nom}} a lâché le micro",
     "arretDans": "arrêt dans {{secondes}} s",
     "continuer": "Continuer",

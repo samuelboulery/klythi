@@ -11,15 +11,15 @@ test("modes : le brouillon survit à un changement de mode et de rubrique", asyn
   await page.getByRole("button", { name: "Mode Message" }).click();
   const nom = page.getByRole("textbox", { name: "Nom" });
   await nom.fill("Message bref");
-  await expect(page.getByText("Modifications non enregistrées.")).toBeVisible();
+  await expect(page.getByText("Modifications non validées.")).toBeVisible();
 
   await page.getByRole("button", { name: "Mode Note" }).click();
-  await expect(page.getByText("non enregistré", { exact: true })).toBeVisible();
+  await expect(page.getByText("non validé", { exact: true })).toBeVisible();
   await allerA(page, "Dictées");
   await allerA(page, "Modes");
   await page.getByRole("button", { name: "Mode Message" }).click();
   await expect(nom).toHaveValue("Message bref");
-  await expect(page.getByText("Modifications non enregistrées.")).toBeVisible();
+  await expect(page.getByText("Modifications non validées.")).toBeVisible();
 });
 
 test("modes : une touche seule est refusée, un clic ailleurs arrête l'écoute", async ({

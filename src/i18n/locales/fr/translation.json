@@ -1,10 +1,10 @@
 {
   "tray": {
     "settings": "Réglages…",
-    "checkUpdates": "Rechercher des mises à jour...",
-    "copyLastTranscript": "Copier la dernière transcription",
-    "unloadModel": "Décharger le modèle",
-    "model": "Modèle",
+    "checkUpdates": "Rechercher des mises à jour…",
+    "copyLastTranscript": "Copier la dernière dictée",
+    "unloadModel": "Libérer le modèle de transcription",
+    "model": "Modèle de transcription",
     "quit": "Quitter",
     "cancel": "Annuler",
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
@@ -22,7 +22,7 @@
     },
     "sound": {
       "microphone": {
-        "placeholder": "Sélectionner un microphone..."
+        "placeholder": "Choisir un micro…"
       }
     },
     "debug": {
@@ -33,30 +33,22 @@
       },
       "liveLogs": {
         "title": "Journaux en direct",
-        "description": "Affichez les journaux de l’application en temps réel pour diagnostiquer les problèmes sans ouvrir le fichier journal. Seuls les journaux émis pendant que ce panneau est ouvert sont affichés\u00a0; respecte le réglage Niveau de journalisation ci-dessus.",
+        "description": "Les journaux de Klythi en direct, pour diagnostiquer sans ouvrir le fichier. Seuls les journaux émis panneau ouvert s’affichent, au niveau choisi plus haut.",
         "live": "En direct",
         "paused": "En pause",
         "pause": "Pause",
         "resume": "Reprendre",
         "copied": "Copié",
         "lineCount": "{{count}} lignes",
-        "empty": "En attente de journaux… Les entrées apparaîtront ici au fur et à mesure que l’application les émet."
+        "empty": "En attente de journaux… Ils s’affichent ici au fil de l’eau."
       },
       "soundTheme": {
         "label": "Thème sonore",
         "description": "Choisir un thème sonore pour les retours de début et de fin d’enregistrement"
       },
       "clamshellMicrophone": {
-        "title": "Microphone en mode fermé",
-        "description": "Microphone à utiliser lorsque le couvercle du portable est fermé"
-      },
-      "pasteDelay": {
-        "title": "Délai de collage (avant)",
-        "description": "Délai (en millisecondes) après la copie du texte, avant l’envoi de la touche de collage. Augmentez si rien n’est collé."
-      },
-      "pasteDelayAfter": {
-        "title": "Délai de collage (après)",
-        "description": "Délai (en millisecondes) après la touche de collage, avant la restauration de votre presse-papiers précédent. Augmentez si l’ancien contenu du presse-papiers est collé à la place de la transcription."
+        "title": "Micro capot fermé",
+        "description": "Le micro à utiliser quand le capot du portable est fermé"
       },
       "holdThreshold": {
         "title": "Seuil de maintien",
@@ -64,7 +56,7 @@
       },
       "reliablePaste": {
         "title": "Collage fiable (Beta)",
-        "description": "Restaure le presse-papiers uniquement après que l’application cible a réellement lu la transcription, au lieu d’attendre un délai fixe. Vise à corriger le collage de l’ancien contenu du presse-papiers lorsque le système est chargé. Nécessite une méthode de collage par presse-papiers\u00a0; macOS et Windows uniquement."
+        "description": "Remet le presse-papiers seulement quand l’app a lu la dictée, au lieu d’attendre un délai fixe. Corrige le collage de l’ancien contenu quand l’ordinateur est chargé. Collage par presse-papiers seulement, macOS et Windows."
       },
       "recordingBuffer": {
         "title": "Tampon d’enregistrement supplémentaire",
@@ -76,7 +68,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Diagnostic du clavier",
-        "description": "Vérifie si les événements clavier atteignent Klythi. Seul le nombre d’événements est enregistré, jamais les touches sur lesquelles vous appuyez.",
+        "description": "Vérifie si les touches atteignent Klythi. Seul leur nombre est compté, jamais les touches elles-mêmes.",
         "run": "Lancer un diagnostic de 10 s",
         "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -98,35 +90,35 @@
   },
   "common": {
     "resetSetting": "Rétablir la valeur par défaut de {{setting}}",
-    "loading": "Chargement...",
+    "loading": "Chargement…",
     "close": "Fermer",
     "copy": "Copier",
     "clear": "Effacer",
     "noOptionsFound": "Aucune option trouvée"
   },
   "errors": {
-    "loadDirectory": "Erreur lors du chargement du répertoire\u00a0: {{error}}",
-    "micPermissionDeniedTitle": "Accès au microphone refusé",
+    "loadDirectory": "Dossier illisible\u00a0: {{error}}",
+    "micPermissionDeniedTitle": "Accès au micro refusé",
     "micPermissionDenied": {
-      "generic": "L’accès au microphone a été refusé par le système d’exploitation. Veuillez accorder l’autorisation du microphone dans les paramètres système.",
-      "windows": "Activez l’accès au microphone dans les Paramètres de Windows → Confidentialité et sécurité → Microphone (y compris l’accès des applications de bureau).",
-      "macos": "Accordez l’accès au microphone dans Réglages du système → Confidentialité et sécurité → Microphone.",
-      "linux": "Accordez l’accès au microphone dans les paramètres de son ou de confidentialité de votre système."
+      "generic": "Le système refuse l’accès au micro. Autorisez Klythi dans les réglages de confidentialité.",
+      "windows": "Activez l’accès au micro dans Paramètres de Windows → Confidentialité et sécurité → Microphone, accès des apps de bureau compris.",
+      "macos": "Autorisez le micro dans Réglages Système → Confidentialité et sécurité → Microphone.",
+      "linux": "Autorisez le micro dans les réglages de son ou de confidentialité du système."
     },
-    "noInputDeviceTitle": "Aucun microphone trouvé",
-    "noInputDevice": "Aucun périphérique d’entrée audio n’a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
-    "microphoneSilentTitle": "Le microphone est muet",
-    "microphoneSilent": "Votre microphone n’envoie que du silence. Vérifiez qu’il n’est pas coupé, ou choisissez un autre microphone dans Réglages.",
-    "recordingFailedTitle": "Échec de l’enregistrement",
+    "noInputDeviceTitle": "Aucun micro trouvé",
+    "noInputDevice": "Aucun micro n’est branché. Branchez un micro ou un casque, puis réessayez.",
+    "microphoneSilentTitle": "Le micro est muet",
+    "microphoneSilent": "Votre micro n’envoie que du silence. Vérifiez qu’il n’est pas coupé, ou choisissez-en un autre dans Réglages.",
+    "recordingFailedTitle": "Enregistrement impossible",
     "modelLoadFailed": "Klythi n’a pas pu charger ce modèle. Réessayez ou choisissez-en un autre.",
-    "modelLoadFailedTitle": "Échec du chargement du modèle",
-    "noModelSelected": "Téléchargez ou choisissez un modèle dans la rubrique Modèles.",
-    "noModelSelectedTitle": "Aucun modèle sélectionné",
-    "modelDownloadFailed": "Échec du téléchargement",
-    "pasteFailedTitle": "Échec du collage du texte",
-    "pasteFailed": "Le texte n’a pas pu être collé dans l’application active.",
+    "modelLoadFailedTitle": "Modèle non chargé",
+    "noModelSelected": "Téléchargez ou choisissez un modèle de transcription dans Modèles.",
+    "noModelSelectedTitle": "Aucun modèle choisi",
+    "modelDownloadFailed": "Téléchargement impossible",
+    "pasteFailedTitle": "Collage impossible",
+    "pasteFailed": "Le texte n’a pas pu être collé dans l’app au premier plan. Il reste dans Dictées.",
     "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
-    "pasteBlockedElevated": "L’application active s’exécute en tant qu’administrateur, Klythi ne peut donc pas y coller de texte. Vous pouvez copier le texte depuis la rubrique Dictées.",
+    "pasteBlockedElevated": "L’app au premier plan tourne en administrateur\u00a0: Klythi ne peut pas y coller. Copiez le texte depuis Dictées.",
     "postProcessFailedTitle": "Collé sans le mode",
     "postProcessFailed": "Le modèle de texte n’a pas répondu\u00a0: la dictée a été collée telle que reconnue. Vérifiez le modèle de texte dans Modèles.",
     "instructionNotAppliedTitle": "Consigne non appliquée",
@@ -135,10 +127,10 @@
     "selectionTooLong": "Une consigne travaille sur 2 000 caractères au plus : rien n’a été collé, la sélection est restée telle quelle.",
     "libraryUnreadableTitle": "Transcriptions illisibles",
     "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de la bibliothèque. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
-    "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
-    "transcriptionFailedTitle": "Échec de la transcription",
+    "fileTranscriptionFailedTitle": "Fichier non transcrit",
+    "transcriptionFailedTitle": "Transcription impossible",
     "transcriptionFailed": "Rien n’a été collé. Réessayez\u00a0; si l’échec revient, choisissez un autre modèle de transcription.",
-    "recordingFailed": "Klythi n’a pas pu ouvrir le microphone. Vérifiez qu’aucune autre app ne l’occupe, ou choisissez-en un autre dans Réglages.",
+    "recordingFailed": "Klythi n’a pas pu ouvrir le micro. Vérifiez qu’aucune autre app ne l’occupe, ou choisissez-en un autre dans Réglages.",
     "fileTranscriptionFailed": "Le fichier n’a pas été transcrit. Vérifiez qu’il contient du son lisible, puis relancez-le depuis Transcriptions.",
     "ouvrirRubrique": "Ouvrir {{rubrique}}"
   },
@@ -149,7 +141,7 @@
     "blockedNoCulprit_other": "macOS bloque temporairement {{count}} raccourcis",
     "recorderBlockedWithCulprit": "{{name}} bloque peut-être la modification des raccourcis",
     "recorderBlockedNoCulprit": "macOS bloque temporairement la modification des raccourcis",
-    "recorderBlocked": "Impossible d’enregistrer un raccourci pour le moment\u00a0: Secure Input de macOS bloque les événements clavier. Résolvez d’abord l’avertissement Secure Input.",
+    "recorderBlocked": "Impossible de capter un raccourci pour l’instant\u00a0: Secure Input de macOS bloque les touches. Réglez d’abord l’avertissement Secure Input.",
     "dismiss": "Ignorer"
   }
 }

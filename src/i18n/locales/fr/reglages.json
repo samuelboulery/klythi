@@ -1,21 +1,4 @@
 {
-  "erreurs": {
-    "not_implemented": "Cette fonction n’est pas encore disponible.",
-    "not_found": "Élément introuvable.",
-    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
-    "busy": "Une autre opération est en cours. Réessayez dans un instant.",
-    "no_text_model": "Aucun modèle de texte n’est prêt.",
-    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
-    "missing_model": "Un modèle manque. Téléchargez-le dans la rubrique Modèles.",
-    "missing_tool": "Un outil du moteur est absent de l’installation.",
-    "permission_denied": "Permission refusée.",
-    "unsupported": "Non disponible sur ce système.",
-    "cancelled": "Opération annulée.",
-    "io": "Lecture ou écriture impossible.",
-    "network": "Le réseau ne répond pas.",
-    "internal": "Une erreur est survenue.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré."
-  },
   "sommaire": {
     "nom": "Sections des réglages",
     "chercher": "Chercher un réglage",
@@ -120,7 +103,7 @@
     "audio": {
       "titre": "Audio des dictées",
       "garder": "Garder l’audio de chaque dictée collée",
-      "efface": "Effacé au bout de",
+      "efface": "Supprimé au bout de",
       "durees": {
         "preserve_limit": "Selon la limite de l’historique",
         "days_3": "3 jours",
@@ -206,16 +189,6 @@
       "choisir": "Choisir…",
       "retirer": "Retirer",
       "dossierEchec": "Le sélecteur de dossier n’a pas pu s’ouvrir."
-    },
-    "formats": {
-      "txt": "Texte (txt)",
-      "md": "Markdown (md)",
-      "srt": "Sous-titres (srt)",
-      "vtt": "Sous-titres web (vtt)",
-      "docx": "Word (docx)",
-      "json": "JSON",
-      "csv": "CSV",
-      "html": "HTML"
     }
   },
   "reunions": {
@@ -272,7 +245,7 @@
   "apparence": {
     "langue": {
       "libelle": "Langue de l’interface",
-      "aide": "Fenêtres, menus et icône de la barre. La langue que vous dictez se règle dans Dictée."
+      "aide": "Fenêtres, menus et icône de la zone de notification ou de la barre des menus. La langue que vous dictez se règle dans Dictée."
     },
     "theme": "Thème",
     "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
@@ -300,7 +273,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "La façon de coller, l’accélération du moteur, l’icône de la zone de notification.",
+    "note": "La façon de coller, l’accélération de la transcription, l’icône de la zone de notification.",
     "collage": "Méthode de collage",
     "collageAide": "Ctrl+V convient presque partout. Changez-la si une app ne reçoit pas le texte.",
     "methodes": {
@@ -315,7 +288,7 @@
       "auto": "Automatique",
       "cpu": "Processeur"
     },
-    "icone": "Icône dans la barre système",
+    "icone": "Icône dans la zone de notification",
     "iconeAide": "Sans elle, fermer la fenêtre quitte Klythi."
   },
   "apropos": {
@@ -372,7 +345,7 @@
       "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
       "accessibiliteAttente": "Activez Klythi dans Réglages Système, Confidentialité et sécurité, Accessibilité.",
       "sonSysteme": "Son des autres apps",
-      "sonSystemeAide": "Pour enregistrer vos interlocuteurs. macOS le demandera au premier enregistrement.",
+      "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
       "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Enregistrement audio du système.",
       "autoriser": "Autoriser…",
       "ouvrir": "Ouvrir les Réglages",

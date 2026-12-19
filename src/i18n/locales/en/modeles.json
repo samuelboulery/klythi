@@ -1,20 +1,8 @@
 {
   "erreurs": {
-    "not_implemented": "This feature is not available yet.",
-    "not_found": "Item not found.",
-    "invalid_input": "This value is not accepted: check the field, then try again.",
-    "busy": "Another operation is running. Try again in a moment.",
-    "no_text_model": "No text model is ready.",
-    "no_transcription_model": "No transcription model is ready.",
     "missing_model": "A model is missing. Download it here.",
-    "missing_tool": "The bundled engine is missing from the installation.",
-    "permission_denied": "Permission denied.",
-    "unsupported": "Not available on this system.",
-    "cancelled": "Operation cancelled.",
-    "io": "Could not read or write.",
-    "network": "The server does not answer. Check that it runs and that the address is right.",
-    "internal": "Something went wrong.",
-    "text_engine_failed": "The text engine did not start."
+    "missing_tool": "The bundled text engine is missing from the installation.",
+    "network": "The server does not answer. Check that it runs and that the address is right."
   },
   "transcription": {
     "titre": "Voice transcription",
@@ -50,8 +38,8 @@
     "moinsPrecis": "less accurate"
   },
   "texte": {
-    "titre": "Summary, title and question",
-    "note": "This setting only changes the summary, the automatic title, the questions and the dictation modes. The bundled engine runs inside Klythi, on this computer: nothing to install, the model downloads once here and the server stops after five minutes of no use. Ollama has to run alongside with its model installed.",
+    "titre": "Text model",
+    "note": "This setting only changes the summary, the automatic title, the questions and the dictation modes. The bundled text engine runs inside Klythi, on this computer: nothing to install, the model downloads once here and the server stops after five minutes of no use. Ollama has to run alongside with its model installed.",
     "source": "Text model",
     "sources": {
       "local": "Bundled model (Gemma, Qwen…)",
@@ -97,7 +85,7 @@
       "reponse": "{{reponse}} ({{ms}} ms)"
     },
     "problemes": {
-      "tool_missing": "The bundled engine is missing from the Klythi installation.",
+      "tool_missing": "The bundled text engine is missing from the Klythi installation.",
       "no_local_model": "No bundled model chosen: pick one above.",
       "not_downloaded": "Bundled model not downloaded yet: download it above.",
       "no_ollama_model": "No Ollama model chosen: pick one above.",
@@ -127,10 +115,10 @@
     "reconnaitre": "Recognize voices already named",
     "reconnaitreAide": "A voice renamed once keeps its name in later transcripts.",
     "connue": "Voice known to this computer",
-    "oublier": "Forget",
-    "oublierNom": "Forget the voice of {{nom}}",
-    "oublierTitre": "Forget {{nom}}'s voice?",
-    "oublierTexte": "Their voiceprint is erased. Klythi will no longer recognize this voice until you name it again in a meeting."
+    "oublier": "Delete",
+    "oublierNom": "Delete the voiceprint of {{nom}}",
+    "oublierTitre": "Delete {{nom}}'s voiceprint?",
+    "oublierTexte": "Klythi will no longer recognize this voice until you name it again in a meeting."
   },
   "confirmer": {
     "titre": "Delete {{nom}}?",

@@ -1,20 +1,8 @@
 {
   "erreurs": {
-    "not_implemented": "Cette fonction n’est pas encore disponible.",
-    "not_found": "Élément introuvable.",
-    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
-    "busy": "Une autre opération est en cours. Réessayez dans un instant.",
-    "no_text_model": "Aucun modèle de texte n’est prêt.",
-    "no_transcription_model": "Aucun modèle de transcription n’est prêt.",
     "missing_model": "Un modèle manque. Téléchargez-le ici.",
-    "missing_tool": "Le moteur embarqué est absent de l’installation.",
-    "permission_denied": "Permission refusée.",
-    "unsupported": "Non disponible sur ce système.",
-    "cancelled": "Opération annulée.",
-    "io": "Lecture ou écriture impossible.",
-    "network": "Le serveur ne répond pas. Vérifiez qu’il tourne et que l’adresse est la bonne.",
-    "internal": "Une erreur est survenue.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré."
+    "missing_tool": "Le moteur de texte embarqué est absent de l’installation.",
+    "network": "Le serveur ne répond pas. Vérifiez qu’il tourne et que l’adresse est la bonne."
   },
   "transcription": {
     "titre": "Transcription de la voix",
@@ -50,8 +38,8 @@
     "moinsPrecis": "moins précis"
   },
   "texte": {
-    "titre": "Résumé, titre et question",
-    "note": "Ce réglage ne change que le résumé, le titre automatique, les questions et les modes de dictée. Le moteur embarqué tourne dans Klythi, sur cet ordinateur\u00a0: rien à installer, le modèle se télécharge une fois ici et le serveur s’arrête après cinq minutes sans usage. Ollama, lui, doit tourner à côté avec son modèle installé.",
+    "titre": "Modèle de texte",
+    "note": "Ce réglage ne change que le compte rendu, le titre automatique, les questions et les modes de dictée. Le moteur de texte embarqué tourne dans Klythi, sur cet ordinateur\u00a0: rien à installer, le modèle se télécharge une fois ici et le serveur s’arrête après cinq minutes sans usage. Ollama, lui, doit tourner à côté avec son modèle installé.",
     "source": "Modèle de texte",
     "sources": {
       "local": "Modèle embarqué (Gemma, Qwen…)",
@@ -97,7 +85,7 @@
       "reponse": "{{reponse}} ({{ms}} ms)"
     },
     "problemes": {
-      "tool_missing": "Le moteur embarqué est absent de l’installation de Klythi.",
+      "tool_missing": "Le moteur de texte embarqué est absent de l’installation de Klythi.",
       "no_local_model": "Aucun modèle embarqué choisi\u00a0: prenez-en un ci-dessus.",
       "not_downloaded": "Modèle embarqué pas encore téléchargé\u00a0: téléchargez-le ci-dessus.",
       "no_ollama_model": "Aucun modèle Ollama choisi\u00a0: prenez-en un ci-dessus.",
@@ -127,10 +115,10 @@
     "reconnaitre": "Reconnaître les voix déjà nommées",
     "reconnaitreAide": "Une voix renommée une fois garde son nom dans les transcriptions suivantes.",
     "connue": "Voix connue de cet ordinateur",
-    "oublier": "Oublier",
-    "oublierNom": "Oublier la voix de {{nom}}",
-    "oublierTitre": "Oublier la voix de {{nom}}\u00a0?",
-    "oublierTexte": "Son empreinte vocale est effacée. Klythi ne reconnaîtra plus cette voix tant que vous ne l’aurez pas renommée dans une réunion."
+    "oublier": "Supprimer",
+    "oublierNom": "Supprimer l’empreinte vocale de {{nom}}",
+    "oublierTitre": "Supprimer l’empreinte vocale de {{nom}}\u00a0?",
+    "oublierTexte": "Klythi ne reconnaîtra plus cette voix tant que vous ne l’aurez pas renommée dans une réunion."
   },
   "confirmer": {
     "titre": "Supprimer {{nom}}\u00a0?",

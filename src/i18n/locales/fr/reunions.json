@@ -25,8 +25,8 @@
   },
   "ligne": {
     "ouvrir": "Ouvrir la réunion {{titre}} de {{heure}}",
-    "renommer": "Renommer",
-    "supprimer": "Mettre à la corbeille"
+    "renommer": "Renommer…",
+    "supprimer": "Mettre à la corbeille…"
   },
   "sous": {
     "actions_one": "{{count}} action",
@@ -88,7 +88,7 @@
       "titre": "Journal du moteur de texte",
       "texte": "Ses dernières lignes disent pourquoi il s’est arrêté. Copiez-les pour les envoyer avec votre retour.",
       "copier": "Copier",
-      "vide": "Le moteur n’a rien écrit avant de s’arrêter.",
+      "vide": "Le moteur de texte n’a rien écrit avant de s’arrêter.",
       "copieImpossible": "Le journal n’a pas pu être copié."
     },
     "abandon": {
@@ -119,16 +119,7 @@
     "afficherSource": "Afficher les enregistrements",
     "supprimer": "Mettre à la corbeille…",
     "formats": {
-      "md": "Compte rendu complet (.md)",
-      "txt": "Texte (.txt)",
-      "srt": "Sous-titres (.srt)",
-      "vtt": "Sous-titres (.vtt)",
-      "docx": "Word (.docx)",
-      "json": "JSON (.json)",
-      "jsonMots": "JSON avec les mots (.json)",
-      "csv": "Tableur (.csv)",
-      "html": "Page web (.html)",
-      "perso": "Format perso (.txt)"
+      "md": "Compte rendu complet (.md)"
     },
     "copie": "Copié",
     "exporte": "Exporté\u00a0: {{chemin}}",
@@ -198,16 +189,8 @@
     "favori": "Favori"
   },
   "erreurs": {
-    "no_text_model": "Aucun modèle de texte n’est prêt\u00a0: choisissez-en un dans la rubrique Modèles.",
-    "missing_model": "Un modèle de voix manque\u00a0: téléchargez-le dans la rubrique Modèles.",
-    "missing_tool": "Un programme de Klythi manque dans l’installation\u00a0: réinstallez Klythi.",
+    "missing_model": "Un modèle de voix manque\u00a0: téléchargez-le dans Modèles.",
     "busy": "Une autre opération est en cours sur cette réunion\u00a0: réessayez quand elle est finie.",
-    "not_found": "Cette réunion n’est plus dans la bibliothèque.",
-    "permission_denied": "Le système a refusé l’accès\u00a0: autorisez Klythi dans les réglages de confidentialité, puis réessayez.",
-    "unsupported": "Pas disponible sur ce système.",
-    "io": "Klythi n’a pas pu lire ou écrire le fichier\u00a0: vérifiez que le dossier existe et que vous pouvez y écrire.",
-    "invalid_input": "Cette valeur n’est pas acceptée\u00a0: vérifiez le champ, puis réessayez.",
-    "no_transcription_model": "Aucun modèle de transcription n’est installé\u00a0: téléchargez-en un dans la rubrique Modèles.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré\u00a0: réessayez, ou choisissez un autre modèle de texte dans la rubrique Modèles."
+    "not_found": "Cette réunion n’est plus dans la bibliothèque."
   }
 }

@@ -12,7 +12,7 @@
   "viderCorbeille": "Empty trash…",
   "exporter_one": "Export {{count}} dictation as .{{format}}…",
   "exporter_other": "Export {{count}} dictations as .{{format}}…",
-  "toutMettreCorbeille": "Move everything to the trash…",
+  "toutMettreCorbeille": "Move everything to trash…",
   "vide": {
     "titre": "No dictations",
     "texte": "Dictated text will appear here."
@@ -32,7 +32,7 @@
   "ligne": {
     "copier": "Copy",
     "copierAide": "Copy the dictation",
-    "supprimer": "Delete",
+    "supprimer": "Move to trash",
     "supprimerAide": "Move the dictation to the trash",
     "ouvrir": "Details of the {{heure}} dictation: {{texte}}",
     "copiee": "Copied"
@@ -41,11 +41,11 @@
     "groupe": "Trash",
     "vide": {
       "titre": "Trash is empty",
-      "texte_one": "A deleted dictation stays here for {{count}} day.",
-      "texte_other": "A deleted dictation stays here for {{count}} days."
+      "texte_one": "A dictation moved to the trash stays here for {{count}} day.",
+      "texte_other": "A dictation moved to the trash stays here for {{count}} days."
     },
-    "efface_one": "Erased in {{count}} day",
-    "efface_other": "Erased in {{count}} days",
+    "efface_one": "Deleted in {{count}} day",
+    "efface_other": "Deleted in {{count}} days",
     "restaurer": "Restore",
     "restaurerAide": "Put back in the history",
     "supprimerDefinitivement": "Delete permanently",
@@ -54,8 +54,8 @@
       "texte": "Its text and audio are erased from this computer. This cannot be undone.",
       "annuler": "Cancel"
     },
-    "sousTitre_one": "Dictations are erased from it after {{count}} day.",
-    "sousTitre_other": "Dictations are erased from it after {{count}} days."
+    "sousTitre_one": "Dictations are deleted from it after {{count}} day.",
+    "sousTitre_other": "Dictations are deleted from it after {{count}} days."
   },
   "confirmer": {
     "toutTitre": "Move the whole history to the trash?",
@@ -63,10 +63,10 @@
     "toutTexte_other": "They stay in the trash for {{count}} days.",
     "toutAction_one": "Move {{count}} dictation to the trash",
     "toutAction_other": "Move {{count}} dictations to the trash",
-    "viderTitre": "Empty the trash permanently?",
+    "viderTitre": "Empty the trash?",
     "viderTexte": "These dictations can no longer be recovered.",
-    "viderAction_one": "Erase {{count}} dictation",
-    "viderAction_other": "Erase {{count}} dictations",
+    "viderAction_one": "Delete {{count}} dictation",
+    "viderAction_other": "Delete {{count}} dictations",
     "annuler": "Cancel"
   },
   "detail": {
@@ -81,7 +81,7 @@
     "audio": "{{count}} s of audio",
     "debit": "{{count}} words per minute",
     "audioGarde": "Kept audio: {{fichier}}",
-    "supprimer": "Delete",
+    "supprimer": "Move to trash",
     "copier": "Copy",
     "copierBrut": "Copy raw",
     "copierBrutAide": "The text as recognized, before replacements and translation",

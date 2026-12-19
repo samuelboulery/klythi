@@ -111,8 +111,8 @@ test("détail : mesures, texte brut, retraitement, remplacement", async ({
   // A refusal from Rust is shown as it is worded.
   await detail.getByRole("button", { name: "Retraiter avec…" }).click();
   await page.getByRole("menuitem", { name: "Courriel" }).click();
-  await expect(detail.getByRole("alert")).toHaveText(
-    "Aucun modèle de texte n’est prêt.",
+  await expect(detail.getByRole("alert")).toContainText(
+    "Aucun modèle de texte n’est prêt",
   );
   await page.screenshot({ path: `${DOSSIER}/dictees-retraitement-erreur.png` });
 
@@ -124,12 +124,12 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ouvrir(page);
   const ligne = page.locator(".group").filter({ hasText: "Réserver la salle" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await ligne.getByRole("button", { name: "Mettre à la corbeille", exact: true }).click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Voir la corbeille (3)" }).click();
-  await expect(page.getByText("Effacée dans 27 jours")).toBeVisible();
+  await expect(page.getByText("Supprimée dans 27 jours")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille.png` });
   await reglesDA(page);
 
@@ -137,10 +137,10 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Vider la corbeille…" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Effacer définitivement la corbeille ?" }),
+    page.getByRole("dialog", { name: "Vider la corbeille ?" }),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-confirmer-vider.png` });
-  await page.getByRole("button", { name: "Effacer 2 dictées" }).click();
+  await page.getByRole("button", { name: "Supprimer 2 dictées" }).click();
   await expect(page.getByText("Corbeille vide")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille-vide.png` });
 });
@@ -180,7 +180,7 @@ test("erreur de lecture : la phrase du code, jamais le message de Rust", async (
 }) => {
   await ouvrir(page, "erreur");
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue.",
+    "Une erreur est survenue dans Klythi.",
   );
   await page.screenshot({ path: `${DOSSIER}/dictees-erreur.png` });
   await reglesDA(page);

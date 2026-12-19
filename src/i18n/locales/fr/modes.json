@@ -10,7 +10,7 @@
     "vide": "Aucun mode. Sans mode, la dictée est collée telle qu’elle est reconnue.",
     "choisir": "Choisissez un mode à gauche pour le modifier.",
     "parDefaut": "par défaut",
-    "nonEnregistre": "non enregistré",
+    "nonEnregistre": "non validé",
     "ariaMode": "Mode {{nom}}",
     "ariaModeDefaut": "Mode {{nom}}, par défaut",
     "apps_one": "{{count}} app",
@@ -88,8 +88,8 @@
   },
   "pied": {
     "langue": "Traitement en {{langue}}, par le modèle de texte local.",
-    "nonEnregistre": "Modifications non enregistrées.",
-    "enregistrer": "Enregistrer",
+    "nonEnregistre": "Modifications non validées.",
+    "enregistrer": "Valider",
     "activer": "Activer",
     "actif": "Mode actif"
   },
@@ -117,7 +117,6 @@
     "globe": "Globe"
   },
   "erreurs": {
-    "invalid_input": "Mode refusé\u00a0: son nom est vide, ou son raccourci est déjà pris.",
-    "unsupported": "Pas encore disponible sur ce système."
+    "invalid_input": "Mode refusé\u00a0: son nom est vide, ou son raccourci est déjà pris."
   }
 }

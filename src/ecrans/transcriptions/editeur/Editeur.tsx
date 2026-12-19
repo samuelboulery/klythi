@@ -289,7 +289,7 @@ export const Editeur = ({ id }: { id: string }) => {
 
   const menuExport: ElementMenu[] = [
     ...FORMATS.map((f) => ({
-      libelle: t(`export.format.${f}`),
+      libelle: tc(`formats.${f}`),
       action: () => void exports.exporter(f),
     })),
     { libelle: t("export.apercu"), action: () => void exports.apercuPerso() },

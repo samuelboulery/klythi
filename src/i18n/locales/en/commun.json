@@ -20,7 +20,7 @@
     },
     "reunions": {
       "titre": "Meetings",
-      "sousTitre": "Every recording made with the microphone, its summary, its notes and its guests."
+      "sousTitre": "Every recording made with the microphone, its summary, its notes and the people there."
     },
     "vocabulaire": {
       "titre": "Vocabulary",
@@ -32,7 +32,7 @@
     },
     "modeles": {
       "titre": "Models",
-      "sousTitre": "Two different models. One listens, the other one writes. Both run on this computer."
+      "sousTitre": "Three families of models: transcription listens, text writes, voices tell who speaks. All run on this computer."
     }
   },
   "aVenir": {
@@ -68,7 +68,22 @@
     "debug": "Debug"
   },
   "erreurs": {
-    "reglageRefuse": "Setting refused"
+    "reglageRefuse": "Setting refused",
+    "not_implemented": "Not available in this version yet.",
+    "not_found": "Not found: it may have been deleted.",
+    "invalid_input": "This value is not accepted: check the field, then try again.",
+    "busy": "Another operation is running. Try again in a moment.",
+    "no_text_model": "No text model is ready: choose one in Models.",
+    "no_transcription_model": "No transcription model is ready: choose one in Models.",
+    "missing_model": "A model is missing: download it in Models.",
+    "missing_tool": "A Klythi program is missing from the installation: reinstall Klythi.",
+    "text_engine_failed": "The text engine did not start. Try again, or choose another text model in Models.",
+    "permission_denied": "The system denied access: allow Klythi in the privacy settings, then try again.",
+    "unsupported": "Not available on this system.",
+    "cancelled": "Cancelled.",
+    "io": "A file could not be read or written: check that the folder exists and that you can write to it.",
+    "network": "The network does not answer.",
+    "internal": "Something went wrong in Klythi."
   },
   "nouveautes": {
     "titre": "What's new",
@@ -96,5 +111,17 @@
     "entretien": "Interview",
     "cours": "Lecture",
     "perso": "My own instructions"
+  },
+  "formats": {
+    "txt": "Text (.txt)",
+    "md": "Markdown (.md)",
+    "srt": "Subtitles (.srt)",
+    "vtt": "Web subtitles (.vtt)",
+    "docx": "Word (.docx)",
+    "json": "JSON (.json)",
+    "jsonMots": "JSON with words (.json)",
+    "csv": "Spreadsheet (.csv)",
+    "html": "Web page (.html)",
+    "perso": "Custom format (.txt)"
   }
 }

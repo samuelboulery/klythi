@@ -14,8 +14,8 @@
   },
   "vide": {
     "titre": "No meetings",
-    "texte": "A recording with the microphone is kept here, with its report. Klythi can offer to record as soon as a video call app takes the microphone.",
-    "texteDetecte": "A recording with the microphone is kept here, with its report. Klythi will offer to record as soon as a video call app takes the microphone.",
+    "texte": "A recording with the microphone is kept here, with its summary. Klythi can offer to record as soon as a video call app takes the microphone.",
+    "texteDetecte": "A recording with the microphone is kept here, with its summary. Klythi will offer to record as soon as a video call app takes the microphone.",
     "enregistrer": "Record a meeting…",
     "proposer": "Offer to record when a meeting starts"
   },
@@ -25,13 +25,13 @@
   },
   "ligne": {
     "ouvrir": "Open the meeting {{titre}} of {{heure}}",
-    "renommer": "Rename",
-    "supprimer": "Move to the trash"
+    "renommer": "Rename…",
+    "supprimer": "Move to trash…"
   },
   "sous": {
     "actions_one": "{{count}} action",
     "actions_other": "{{count}} actions",
-    "sansCompteRendu": "no report"
+    "sansCompteRendu": "no summary"
   },
   "question": {
     "libelle": "Ask a question to all your meetings",
@@ -41,7 +41,7 @@
     "aide": "By the local model, from the passages that hold the words of the question",
     "enCours": "Answer by the local model…",
     "ouvrir": "Open the meeting",
-    "compteRendu": "Report",
+    "compteRendu": "Summary",
     "effacer": "Clear the answer"
   },
   "demarrer": {
@@ -67,7 +67,7 @@
     "duree": "Duration",
     "niveau": "Level of the {{piste}} track",
     "manquantes": "Track not recorded: {{pistes}}",
-    "noteAuto": "When you stop, transcription and report happen by themselves, on this computer.",
+    "noteAuto": "When you stop, transcription and summary happen by themselves, on this computer.",
     "noteManuelle": "The sound is not transcribed while recording: “Transcribe” does it at the end, on this computer."
   },
   "traitement": {
@@ -78,7 +78,7 @@
     "abandonner": "Give up",
     "transcription": "Transcribing the {{piste}} track",
     "voix": "Telling the voices apart",
-    "compteRendu": "Writing the report ({{etape}} of {{total}})",
+    "compteRendu": "Writing the summary ({{etape}} of {{total}})",
     "echec": "{{titre}}: {{message}}",
     "sansModele": "{{titre}} is waiting for a transcription model. The audio is kept: install a model, then try again.",
     "ouvrirModeles": "Open Models",
@@ -88,7 +88,7 @@
       "titre": "Text engine log",
       "texte": "Its last lines say why it stopped. Copy them to send with your feedback.",
       "copier": "Copy",
-      "vide": "The engine wrote nothing before it stopped.",
+      "vide": "The text engine wrote nothing before it stopped.",
       "copieImpossible": "The log could not be copied."
     },
     "abandon": {
@@ -117,29 +117,20 @@
     "renommer": "Rename…",
     "titreAuto": "Automatic title",
     "afficherSource": "Show the recordings",
-    "supprimer": "Move to the trash…",
+    "supprimer": "Move to trash…",
     "formats": {
-      "md": "Full report (.md)",
-      "txt": "Text (.txt)",
-      "srt": "Subtitles (.srt)",
-      "vtt": "Subtitles (.vtt)",
-      "docx": "Word (.docx)",
-      "json": "JSON (.json)",
-      "jsonMots": "JSON with words (.json)",
-      "csv": "Spreadsheet (.csv)",
-      "html": "Web page (.html)",
-      "perso": "Custom format (.txt)"
+      "md": "Full summary (.md)"
     },
     "copie": "Copied",
     "exporte": "Exported: {{chemin}}",
-    "compteRendu": "Report",
+    "compteRendu": "Summary",
     "gabarit": "Template: {{nom}}",
-    "sansCompteRendu": "No report yet.",
-    "faire": "Write the report",
+    "sansCompteRendu": "No summary yet.",
+    "faire": "Write the summary",
     "refaire": "Redo",
     "copier": "Copy",
     "actions": "More actions",
-    "sansModele": "No text model is ready: the report and the questions need one.",
+    "sansModele": "No text model is ready: the summary and the questions need one.",
     "ouvrirModeles": "Open Models",
     "question": {
       "libelle": "Ask a question about this meeting",
@@ -148,14 +139,14 @@
       "enCours": "Answer by the local model…",
       "effacer": "Clear the answer"
     },
-    "refaireTitre": "Redo the report?",
-    "refaireTexte": "The current report and its ticked actions are replaced by a new one, with the {{nom}} template.",
+    "refaireTitre": "Redo the summary?",
+    "refaireTexte": "The current summary and its ticked actions are replaced by a new one, with the {{nom}} template.",
     "refaireAction": "Redo",
     "refaireAnnuler": "Cancel"
   },
   "voix": {
     "titre": "Who was talking?",
-    "aide": "Give a voice a name: it applies everywhere, in the transcript, the report and the actions.",
+    "aide": "Give a voice a name: it applies everywhere, in the transcript, the summary and the actions.",
     "parole": "{{duree}} of speech",
     "ecouter": "Listen to {{voix}}",
     "ecouterCourt": "Listen",
@@ -198,16 +189,8 @@
     "favori": "Favorite"
   },
   "erreurs": {
-    "no_text_model": "No text model is ready: choose one in Models.",
     "missing_model": "A voice model is missing: download it in Models.",
-    "missing_tool": "A Klythi program is missing from the installation: reinstall Klythi.",
     "busy": "Something else is running on this meeting: try again when it is done.",
-    "not_found": "This meeting is no longer in the library.",
-    "permission_denied": "The system refused access: allow Klythi in the privacy settings, then try again.",
-    "unsupported": "Not available on this system.",
-    "io": "Klythi could not read or write the file: check that the folder exists and that you can write to it.",
-    "invalid_input": "This value is not accepted: check the field, then try again.",
-    "no_transcription_model": "No transcription model is installed: download one in Models.",
-    "text_engine_failed": "The text engine did not start: try again, or choose another text model in Models."
+    "not_found": "This meeting is no longer in the library."
   }
 }
