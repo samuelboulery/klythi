@@ -4,6 +4,7 @@ import { commands, type ProjectKind, type TrashedItem } from "@/bindings";
 import { Bandeau, Bouton, Groupe, useConfirmation } from "@/ui";
 import { appeler } from "./appel";
 import { Icone } from "@/ui/icones/Icone";
+import { titreProjet } from "@/lib/nomsLivres";
 
 /**
  * The trash of the library, for one kind of project: what was deleted is
@@ -74,11 +75,11 @@ export const Corbeille = ({
               className="flex items-center gap-moyen px-large py-moyen"
             >
               <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
-                {e.item.title}
+                {titreProjet(e.item.title)}
               </span>
               <Bouton
                 aria-label={t("corbeille.restaurerNom", {
-                  titre: e.item.title,
+                  titre: titreProjet(e.item.title),
                 })}
                 onClick={() => void restaurer(e.file)}
                 icone={<Icone symbole="arrow.counterclockwise" cote={14} />}

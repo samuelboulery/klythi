@@ -14,6 +14,7 @@ import { DialogueRenommer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
 import { duree, rangVoix } from "./liste";
 import { Icone } from "@/ui/icones/Icone";
+import { nomVoix } from "@/lib/nomsLivres";
 
 /** Voices shown at once, the most talkative first (Mac: four). */
 const VISIBLES = 4;
@@ -120,13 +121,13 @@ export const QuiParlait = ({
             >
               <div className="flex items-center gap-moyen">
                 <span className="flex-1 text-corps text-encre-corps">
-                  {v.label}
+                  {nomVoix(v.label)}
                 </span>
                 <span className="text-corps tabular-nums text-encre-second">
                   {t("voix.parole", { duree: duree(v.speaking_ms / 1000) })}
                 </span>
                 <Bouton
-                  aria-label={t("voix.ecouter", { voix: v.label })}
+                  aria-label={t("voix.ecouter", { voix: nomVoix(v.label) })}
                   icone={<Icone symbole="play" cote={12} />}
                   onClick={() => ecouter(v)}
                 >
@@ -143,7 +144,7 @@ export const QuiParlait = ({
               >
                 <ChampTexte
                   className="min-w-0 flex-1"
-                  aria-label={t("voix.nommer", { voix: v.label })}
+                  aria-label={t("voix.nommer", { voix: nomVoix(v.label) })}
                   placeholder={t("voix.nom")}
                   value={noms[v.label] ?? ""}
                   onChange={(e) =>
@@ -190,7 +191,7 @@ export const QuiParlait = ({
                 {projet.speakers.map((nom) => (
                   <Bouton
                     key={nom}
-                    aria-label={t("voix.renommer", { nom })}
+                    aria-label={t("voix.renommer", { nom: nomVoix(nom) })}
                     onClick={() => setARenommer(nom)}
                     icone={
                       <span
@@ -199,7 +200,7 @@ export const QuiParlait = ({
                       />
                     }
                   >
-                    {nom}
+                    {nomVoix(nom)}
                   </Bouton>
                 ))}
               </div>
@@ -233,7 +234,7 @@ export const QuiParlait = ({
       )}
 
       <DialogueRenommer
-        titre={aRenommer ?? ""}
+        titre={nomVoix(aRenommer ?? "")}
         ouvert={aRenommer !== null}
         surFermer={() => setARenommer(null)}
         surRenommer={(nom) => aRenommer && void renommer(aRenommer, nom)}

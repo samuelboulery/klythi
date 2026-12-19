@@ -84,7 +84,8 @@ pub fn meeting_done(app: &AppHandle, outcome: &JobOutcome) {
     if !get_settings(app).klythi.notifications.meetings {
         return;
     }
-    send(app, meeting_note(&strings(app), outcome));
+    let language = get_settings(app).app_language;
+    send(app, meeting_note(&strings(app), outcome, &language));
 }
 
 /// A file job ended (`api::files`). `Cancelled` and the states on the way
@@ -128,11 +129,18 @@ fn update_note(s: &TrayStrings, version: &str) -> Note {
     }
 }
 
-fn meeting_note(s: &TrayStrings, outcome: &JobOutcome) -> Note {
+/// `language`: the interface's. The library keeps a meeting's default title
+/// in French; the notification says it as the interface does.
+fn meeting_note(s: &TrayStrings, outcome: &JobOutcome, language: &str) -> Note {
     match outcome {
         JobOutcome::Ready { meeting_id, title } => Note {
             title: s.notification_meeting_ready.clone(),
-            body: title.clone(),
+            body: if language.starts_with("fr") {
+                None
+            } else {
+                klythi_core::export::english_default_title(title)
+            }
+            .unwrap_or_else(|| title.clone()),
             route: MainRoute {
                 screen: MainScreen::Meetings,
                 project_id: Some(meeting_id.clone()),
@@ -493,10 +501,27 @@ mod tests {
                 meeting_id: "m1".to_string(),
                 title: "Point d'équipe".to_string(),
             },
+            "en",
         );
         assert_eq!(note.body, "Point d'équipe");
         assert_eq!(note.route.screen, MainScreen::Meetings);
         assert_eq!(note.route.project_id.as_deref(), Some("m1"));
+    }
+
+    #[test]
+    fn a_default_title_follows_the_interface() {
+        let ready = JobOutcome::Ready {
+            meeting_id: "m1".to_string(),
+            title: "Réunion du 21 novembre 2026 à 10:02".to_string(),
+        };
+        assert_eq!(
+            meeting_note(&strings(), &ready, "en").body,
+            "Meeting on November 21, 2026 at 10:02 AM"
+        );
+        assert_eq!(
+            meeting_note(&strings(), &ready, "fr").body,
+            "Réunion du 21 novembre 2026 à 10:02"
+        );
     }
 
     #[test]

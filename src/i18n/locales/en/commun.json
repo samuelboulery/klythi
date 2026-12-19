@@ -140,5 +140,11 @@
     "pastille": "The window closes, but the meeting recording goes on: stop it from the pill.",
     "fermer": "Close the window",
     "annuler": "Cancel"
-  }
+  },
+  "voixLivrees": {
+    "moi": "Me",
+    "autres": "Others",
+    "intervenant": "Speaker {{n}}"
+  },
+  "titreReunion": "Meeting on {{date}}"
 }

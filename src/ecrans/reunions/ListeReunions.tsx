@@ -30,6 +30,7 @@ import { duree, parJour, titreJour } from "./liste";
 import { Corbeille } from "@/ecrans/transcriptions/Corbeille";
 import { QuestionATous } from "./QuestionATous";
 import { useEtatReunions } from "./useEtat";
+import { titreProjet } from "@/lib/nomsLivres";
 
 const ATTENTE_RECHERCHE_MS = 250;
 
@@ -255,7 +256,7 @@ export const ListeReunions = () => {
                   type="button"
                   onClick={() => ouvrir(r.id)}
                   aria-label={t("ligne.ouvrir", {
-                    titre: r.title || t("sansTitre"),
+                    titre: (r.title && titreProjet(r.title)) || t("sansTitre"),
                     heure: heure(r.started_at),
                   })}
                   className="focus-contour mouvement-doux flex min-h-[48px] w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
@@ -265,7 +266,7 @@ export const ListeReunions = () => {
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">
                     <span className="truncate text-nom text-encre-titre">
-                      {r.title || t("sansTitre")}
+                      {(r.title && titreProjet(r.title)) || t("sansTitre")}
                     </span>
                     <span className="truncate text-corps text-encre-second">
                       {sousTitre(r)}
@@ -276,7 +277,8 @@ export const ListeReunions = () => {
                 <div className="pointer-events-none absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
                   <Menu
                     titre={t("ligne.actions", {
-                      titre: r.title || t("sansTitre"),
+                      titre:
+                        (r.title && titreProjet(r.title)) || t("sansTitre"),
                     })}
                     icone={<Icone symbole="ellipsis.circle" cote={14} />}
                     alignement="droite"
@@ -310,13 +312,13 @@ export const ListeReunions = () => {
         surDemarre={() => setEnregistrer(false)}
       />
       <DialogueRenommer
-        titre={aRenommer?.title ?? ""}
+        titre={titreProjet(aRenommer?.title ?? "")}
         ouvert={aRenommer !== null}
         surFermer={() => setARenommer(null)}
         surRenommer={(titre) => aRenommer && void renommer(aRenommer, titre)}
       />
       <DialogueSupprimer
-        titre={aSupprimer?.title ?? ""}
+        titre={titreProjet(aSupprimer?.title ?? "")}
         ouvert={aSupprimer !== null}
         surFermer={() => setASupprimer(null)}
         surSupprimer={() => aSupprimer && void supprimer(aSupprimer)}

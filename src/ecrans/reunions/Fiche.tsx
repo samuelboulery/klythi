@@ -21,6 +21,7 @@ import { QuiParlait } from "./QuiParlait";
 import { idSegment, NotesEtReperes, Transcription } from "./Transcription";
 import { useEtatReunions } from "./useEtat";
 import { Icone } from "@/ui/icones/Icone";
+import { titreProjet, nomVoix } from "@/lib/nomsLivres";
 
 /** Formats of the contract, in the menu's order. `perso` is written as .txt. */
 const FORMATS: ExportFormat[] = [
@@ -251,7 +252,7 @@ export const Fiche = ({ id }: { id: string }) => {
 
   return (
     <Page
-      titre={projet.title || t("sansTitre")}
+      titre={(projet.title && titreProjet(projet.title)) || t("sansTitre")}
       sousTitre={meta}
       retour={retour}
       // Out of the scrolling content: a result or a failure shows wherever
@@ -353,7 +354,7 @@ export const Fiche = ({ id }: { id: string }) => {
           {projet.tracks.map((p) => (
             <LecteurPiste
               key={p.path}
-              piste={p.label || t("audio.piste")}
+              piste={(p.label && nomVoix(p.label)) || t("audio.piste")}
               chemin={p.path}
               dureeSecs={projet.duration_secs}
             />
@@ -368,13 +369,13 @@ export const Fiche = ({ id }: { id: string }) => {
       />
 
       <DialogueRenommer
-        titre={projet.title}
+        titre={titreProjet(projet.title)}
         ouvert={renommer}
         surFermer={() => setRenommer(false)}
         surRenommer={(titre) => void renommerReunion(titre)}
       />
       <DialogueSupprimer
-        titre={projet.title}
+        titre={titreProjet(projet.title)}
         ouvert={supprimer}
         surFermer={() => setSupprimer(false)}
         surSupprimer={() => void supprimerReunion()}

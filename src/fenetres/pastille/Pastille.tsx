@@ -26,6 +26,7 @@ import {
   type PastilleState,
 } from "@/bindings";
 import { Icone, cx } from "@/ui";
+import { nomVoix, titreProjet } from "@/lib/nomsLivres";
 import { BoutonPastille } from "../BoutonPastille";
 import {
   estMac,
@@ -448,9 +449,9 @@ export const Pastille = () => {
       )}
     >
       {etat.mic_level !== null && (
-        <Piste nom={MOI} valeur={etat.mic_level} ton="accent" />
+        <Piste nom={nomVoix(MOI)} valeur={etat.mic_level} ton="accent" />
       )}
-      <Piste nom={AUTRES} valeur={etat.others_level} ton="voix" />
+      <Piste nom={nomVoix(AUTRES)} valeur={etat.others_level} ton="voix" />
       <Filet haut={haut} />
       <BoutonPastille
         symbole="flag"
@@ -626,7 +627,7 @@ export const Pastille = () => {
         return (
           <Carte libelle={t("pastille.nom")}>
             <span className="truncate font-semibold text-encre-titre">
-              {forme.title}
+              {titreProjet(forme.title)}
             </span>
             <Ligne>
               <BoutonPastille
@@ -842,10 +843,7 @@ export const Pastille = () => {
           }
         />
         {largeurEncoche !== null && (
-          <span
-            aria-hidden
-            style={{ width: largeurEncoche }}
-          />
+          <span aria-hidden style={{ width: largeurEncoche }} />
         )}
         {horlogeVue}
       </div>

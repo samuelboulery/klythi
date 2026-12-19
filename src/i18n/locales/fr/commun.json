@@ -140,5 +140,11 @@
     "pastille": "La fenêtre se ferme, mais l’enregistrement de la réunion continue\u00a0: arrêtez-le depuis la pastille.",
     "fermer": "Fermer la fenêtre",
     "annuler": "Annuler"
-  }
+  },
+  "voixLivrees": {
+    "moi": "Moi",
+    "autres": "Autres",
+    "intervenant": "Intervenant {{n}}"
+  },
+  "titreReunion": "Réunion du {{date}}"
 }

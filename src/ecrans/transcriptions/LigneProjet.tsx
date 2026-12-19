@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, cx, type ElementMenu } from "@/ui";
 import { duree, motsDe, pastilles } from "./logique";
+import { titreProjet } from "@/lib/nomsLivres";
 
 /**
  * Subtitle of a row: date and duration. Source name, words and favorites
@@ -92,7 +93,7 @@ export const LigneProjet = ({
         />
         <span className="flex min-w-0 flex-1 flex-col gap-fin">
           <span className="truncate text-nom text-encre-titre">
-            {projet.title}
+            {titreProjet(projet.title)}
           </span>
           <span className="truncate text-corps text-encre-second">
             {sousTitre(projet, i18n.language)}
@@ -117,7 +118,7 @@ export const LigneProjet = ({
       </button>
       <div className="absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 mouvement-doux transition-opacity">
         <Menu
-          titre={t("menu.actions", { titre: projet.title })}
+          titre={t("menu.actions", { titre: titreProjet(projet.title) })}
           icone={<Icone symbole="ellipsis.circle" cote={14} />}
           elements={elements}
           alignement="droite"
