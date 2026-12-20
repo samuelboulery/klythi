@@ -124,7 +124,9 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ouvrir(page);
   const ligne = page.locator(".group").filter({ hasText: "Réserver la salle" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Mettre à la corbeille", exact: true }).click();
+  await ligne
+    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Plus d’actions" }).click();
@@ -186,12 +188,17 @@ test("erreur de lecture : la phrase du code, jamais le message de Rust", async (
   await reglesDA(page);
 });
 
-test("beaucoup de dictées : afficher plus", async ({ page }) => {
+test("beaucoup de dictées : la suite au défilement, ou par le bouton", async ({
+  page,
+}) => {
   await ouvrir(page, "beaucoup");
   await expect(
     page.getByRole("button", { name: /Détails de la dictée/ }),
   ).toHaveCount(50);
-  await page.getByRole("button", { name: "Afficher plus" }).click();
+  // Reaching the end of the list loads the next page, without a click.
+  await page
+    .getByRole("button", { name: "Afficher plus" })
+    .scrollIntoViewIfNeeded();
   await expect(
     page.getByRole("button", { name: /Détails de la dictée/ }),
   ).toHaveCount(100);

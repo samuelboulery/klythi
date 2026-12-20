@@ -23,7 +23,7 @@ use tauri_specta::Event;
 
 use super::modes::{ModeList, ModeProcessing};
 use super::{ApiError, ApiErrorCode, ApiResult};
-use crate::managers::history::HistoryManager;
+use crate::managers::history::{DictationFilter, HistoryManager};
 
 /// Entries per page when the query gives no limit.
 pub const DEFAULT_PAGE: u32 = 50;
@@ -106,10 +106,11 @@ pub fn list_dictations(app: AppHandle, query: DictationQuery) -> ApiResult<Dicta
         error!("History retention failed: {e:#}");
     }
     let conn = connect(&hm)?;
-    let all = HistoryManager::dictations(&conn, query.trashed).map_err(db)?;
-    let mut page = page(all, &query);
-    page.entries = page.entries.into_iter().map(|d| hm.with_audio(d)).collect();
-    Ok(page)
+    let page = page(&conn, &query).map_err(db)?;
+    Ok(DictationPage {
+        entries: page.entries.into_iter().map(|d| hm.with_audio(d)).collect(),
+        ..page
+    })
 }
 
 /// One dictation. `NotFound`.
@@ -304,8 +305,8 @@ pub fn export_dictations(
         return Err(invalid("no file to write"));
     }
     let conn = connect(&manager(&app))?;
-    let all = HistoryManager::dictations(&conn, query.trashed).map_err(db)?;
-    let entries: Vec<Dictation> = all.into_iter().filter(|d| matches(d, &query)).collect();
+    let (entries, _, _) =
+        HistoryManager::dictation_page(&conn, &filter(&query), None, None).map_err(db)?;
     let body = export(&entries, format)?;
     std::fs::write(&path, body).map_err(|e| {
         error!(
@@ -383,40 +384,27 @@ fn announce_each(hm: &HistoryManager, conn: &Connection, ids: &[i64]) {
     }
 }
 
-/// Whether a dictation holds every word of the search in its text or its
-/// app's name, without case or accents (`Historique.filtrees`,
-/// `localizedStandardContains`).
-fn matches(dictation: &Dictation, query: &DictationQuery) -> bool {
-    let search = klythi_core::fold(query.search.as_deref().unwrap_or_default().trim());
-    if search.is_empty() {
-        return true;
+/// What `query` looks for: the search folded and trimmed
+/// (`Historique.filtrees`, `localizedStandardContains`).
+fn filter(query: &DictationQuery) -> DictationFilter {
+    DictationFilter {
+        trashed: query.trashed,
+        search: klythi_core::fold(query.search.as_deref().unwrap_or_default().trim()),
     }
-    let found = |field: Option<&str>| field.is_some_and(|f| klythi_core::fold(f).contains(&search));
-    found(Some(&dictation.text)) || found(dictation.app_name.as_deref())
 }
 
-/// The page of `entries` (in order) that `query` asks for: filtered by the
-/// search, after the entry `cursor`, at most `limit`.
-// ponytail: the whole history is read and filtered in memory, as the Mac
-// does; move the search to SQL (a folding function) if it grows past
-// tens of thousands of entries.
-fn page(entries: Vec<Dictation>, query: &DictationQuery) -> DictationPage {
-    let found: Vec<Dictation> = entries.into_iter().filter(|d| matches(d, query)).collect();
-    let limit = query.limit.unwrap_or(DEFAULT_PAGE).clamp(1, MAX_PAGE) as usize;
-    let start = query
-        .cursor
-        .and_then(|cursor| found.iter().position(|d| d.id == cursor))
-        .map_or(0, |i| i + 1);
-    let total = found.len() as u32;
-    let entries: Vec<Dictation> = found.into_iter().skip(start).take(limit).collect();
-    let next_cursor = (start + entries.len() < total as usize)
-        .then(|| entries.last().map(|d| d.id))
-        .flatten();
-    DictationPage {
+/// The page `query` asks for: matching the search, after the entry
+/// `cursor`, at most `limit`. Read in SQL, the history stays on disk.
+fn page(conn: &Connection, query: &DictationQuery) -> rusqlite::Result<DictationPage> {
+    let limit = query.limit.unwrap_or(DEFAULT_PAGE).clamp(1, MAX_PAGE);
+    let (entries, total, more) =
+        HistoryManager::dictation_page(conn, &filter(query), query.cursor, Some(limit))?;
+    let next_cursor = more.then(|| entries.last().map(|d| d.id)).flatten();
+    Ok(DictationPage {
         entries,
         next_cursor,
         total,
-    }
+    })
 }
 
 #[cfg(test)]
@@ -482,15 +470,54 @@ mod tests {
         for t in 20..25 {
             add(&conn, t, &format!("entry {t}"), None);
         }
-        let all = HistoryManager::dictations(&conn, false).unwrap();
-        let first = page(all.clone(), &query(None, None, Some(2)));
+        let first = page(&conn, &query(None, None, Some(2))).unwrap();
         assert_eq!(first.total, 6);
         assert_eq!(first.entries[0].text, "entry 24");
-        let second = page(all.clone(), &query(None, first.next_cursor, Some(2)));
+        let second = page(&conn, &query(None, first.next_cursor, Some(2))).unwrap();
         assert_eq!(second.entries[0].text, "entry 22");
-        let last = page(all, &query(None, Some(second.entries[1].id), Some(10)));
+        let last = page(&conn, &query(None, Some(second.entries[1].id), Some(10))).unwrap();
         assert_eq!(last.entries.len(), 2);
         assert_eq!(last.next_cursor, None);
+        // A page that ends on the last entry has no next one.
+        let exact = page(&conn, &query(None, Some(second.entries[1].id), Some(2))).unwrap();
+        assert_eq!((exact.entries.len(), exact.next_cursor), (2, None));
+    }
+
+    #[test]
+    fn a_cursor_trashed_meanwhile_still_places_the_next_page() {
+        let conn = old_database();
+        let ids: Vec<i64> = (20..25)
+            .map(|t| add(&conn, t, &format!("entry {t}"), None))
+            .collect();
+        let first = page(&conn, &query(None, None, Some(2))).unwrap();
+        assert_eq!(first.next_cursor, Some(ids[3]));
+        HistoryManager::set_trashed(&conn, &[ids[3]], Some(100)).unwrap();
+        let second = page(&conn, &query(None, first.next_cursor, Some(2))).unwrap();
+        assert_eq!(second.entries[0].text, "entry 22");
+        assert_eq!(second.total, 5);
+    }
+
+    #[test]
+    fn the_trash_pages_by_date_of_deletion() {
+        let conn = old_database();
+        let ids: Vec<i64> = (20..24)
+            .map(|t| add(&conn, t, &format!("entry {t}"), None))
+            .collect();
+        HistoryManager::set_trashed(&conn, &[ids[0]], Some(300)).unwrap();
+        HistoryManager::set_trashed(&conn, &[ids[3], ids[1]], Some(200)).unwrap();
+        let mut q = query(None, None, Some(2));
+        q.trashed = true;
+        let first = page(&conn, &q).unwrap();
+        assert_eq!(first.total, 3);
+        assert_eq!(first.entries[0].id, ids[0]);
+        assert_eq!(first.entries[1].id, ids[3]);
+        q.cursor = first.next_cursor;
+        let second = page(&conn, &q).unwrap();
+        assert_eq!(
+            second.entries.iter().map(|d| d.id).collect::<Vec<_>>(),
+            vec![ids[1]]
+        );
+        assert_eq!(second.next_cursor, None);
     }
 
     #[test]
@@ -498,16 +525,15 @@ mod tests {
         let conn = old_database();
         add(&conn, 20, "Réunion d'équipe", None);
         add(&conn, 21, "rien", Some("Éditeur"));
-        let all = HistoryManager::dictations(&conn, false).unwrap();
-        assert_eq!(
-            page(all.clone(), &query(Some(" REUNION "), None, None)).total,
-            1
-        );
-        assert_eq!(
-            page(all.clone(), &query(Some("editeur"), None, None)).total,
-            1
-        );
-        assert_eq!(page(all, &query(Some("absent"), None, None)).total, 0);
+        let total = |search| page(&conn, &query(Some(search), None, None)).unwrap().total;
+        assert_eq!(total(" REUNION "), 1);
+        assert_eq!(total("editeur"), 1);
+        assert_eq!(total("absent"), 0);
+        // A text changed by a mode is searched as pasted.
+        let id = add(&conn, 22, "brut", None);
+        HistoryManager::set_text(&conn, id, "Équipe revue").unwrap();
+        assert_eq!(total("equipe revue"), 1);
+        assert_eq!(total("brut"), 0);
     }
 
     #[test]
