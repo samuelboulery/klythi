@@ -16,7 +16,6 @@ await i18n.init({
   lng: "en",
   fallbackLng: "fr",
   interpolation: { escapeValue: false },
-  showSupportNotice: false,
   resources: { fr: { commun: commun("fr") }, en: { commun: commun("en") } },
 });
 
