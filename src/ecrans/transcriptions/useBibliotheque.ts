@@ -41,8 +41,24 @@ export const useBibliotheque = (requete: LibraryQuery) => {
   }, [cle, recharger]);
 
   useEffect(() => {
+    // The baselines are read at mount, next to the first `recharger`, so the
+    // first change after mount reloads too instead of only setting them.
     let revision: number | null = null;
     let termines = -1;
+    let actif = true;
+    void commands.getMeetingsState().then(
+      (etat) => {
+        if (actif && revision === null) revision = etat.revision;
+      },
+      () => undefined,
+    );
+    void commands.listFileJobs().then(
+      (r) => {
+        if (actif && r.status === "ok" && termines < 0)
+          termines = r.data.filter((j) => j.state.state === "done").length;
+      },
+      () => undefined,
+    );
     const a = events.meetingsState.listen(({ payload }) => {
       if (revision !== null && payload.revision !== revision) void recharger();
       revision = payload.revision;
@@ -53,6 +69,7 @@ export const useBibliotheque = (requete: LibraryQuery) => {
       termines = n;
     });
     return () => {
+      actif = false;
       void a.then((f) => f());
       void b.then((f) => f());
     };

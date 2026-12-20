@@ -540,3 +540,40 @@ test("clavier : tout s'atteint à Tab, focus visible", async ({ page }) => {
       attendu,
     ).toBe(true);
 });
+
+test("liste : relue dès le premier changement de la bibliothèque après l’ouverture", async ({
+  page,
+}) => {
+  await ouvrir(page);
+  await expect(
+    page.getByRole("button", { name: /Entretien de saison/ }).first(),
+  ).toBeVisible();
+  // Counts the reads of the list from here on.
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (cmd: string, ...r: unknown[]) => unknown;
+      };
+      lectures: number;
+    };
+    const invoke = w.__TAURI_INTERNALS__.invoke;
+    w.lectures = 0;
+    w.__TAURI_INTERNALS__.invoke = (cmd, ...r) => {
+      if (cmd === "list_library") w.lectures += 1;
+      return invoke(cmd, ...r);
+    };
+  });
+  // The fixture's revision is 1: the first state sent after mount moved it.
+  await page.evaluate(() => {
+    window.klythiMock?.emit("meetings-state", {
+      recording: null,
+      jobs: [],
+      revision: 2,
+    });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { lectures: number }).lectures),
+    )
+    .toBeGreaterThan(0);
+});
