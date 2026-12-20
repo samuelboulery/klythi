@@ -208,6 +208,6 @@ test("modèles : langues, vitesse et précision de chaque modèle", async ({
       .first(),
   ).toBeVisible();
   await expect(
-    page.getByText(/Choisissez un autre modèle avant de supprimer/),
+    page.getByText("Pour le supprimer, utilisez d’abord un autre modèle."),
   ).toBeVisible();
 });

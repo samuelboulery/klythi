@@ -11,9 +11,14 @@
     "aucun": "No model on this computer. Download one below.",
     "utilise": "In use",
     "recommande": "Recommended",
+    "usages": {
+      "precis": "Accurate and fast",
+      "leger": "Light",
+      "langues": "Every language"
+    },
     "choisir": "Use",
     "supprimer": "Delete",
-    "supprimerUtilise": "Pick another model before deleting this one.",
+    "supprimerUtilise": "To delete it, use another model first.",
     "telecharger": "Download",
     "telechargerNom": "Download {{nom}}",
     "annuler": "Cancel",

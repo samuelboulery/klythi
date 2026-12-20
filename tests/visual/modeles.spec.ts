@@ -26,10 +26,12 @@ test("modèles : un modèle anglais seul n'est pas recommandé quand la langue e
   await page.getByRole("button", { name: /^Afficher les \d+ autres/ }).click();
   const anglais = page.getByText("Parakeet Unified English 0.6B");
   await expect(anglais).toBeVisible();
-  await expect(anglais.locator("..")).not.toContainText("Recommandé");
-  // The French one is, and says its measurements in French.
+  await expect(anglais.locator("..")).not.toContainText("Conseillé");
+  // The French one is, alone, with its use, and says its measurements in
+  // French.
   const ultra = page.getByText("Parakeet Ultra", { exact: true }).locator("..");
-  await expect(ultra).toContainText("Recommandé");
+  await expect(ultra).toContainText("Conseillé · Précis et rapide");
+  await expect(page.getByText(/^Conseillé/)).toHaveCount(1);
   await expect(ultra).toContainText("1 mot sur 21 à reprendre");
 });
 
