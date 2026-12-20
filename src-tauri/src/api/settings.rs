@@ -220,8 +220,10 @@ mod tests {
         let mut s = KlythiSettings::default();
         s.modes.clear();
         refused(&s, "modes");
-        let mut s = KlythiSettings::default();
-        s.active_mode_id = Some("99999999-0000-4000-8000-000000000000".into());
+        let s = KlythiSettings {
+            active_mode_id: Some("99999999-0000-4000-8000-000000000000".into()),
+            ..Default::default()
+        };
         refused(&s, "modes");
         let mut s = KlythiSettings::default();
         s.modes[1].name = " ".into();

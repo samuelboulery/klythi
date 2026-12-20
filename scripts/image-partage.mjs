@@ -39,7 +39,10 @@ p { margin-top: 32px; font-size: 32px; line-height: 1.35; color: rgb(255 255 255
 </body></html>`;
 
 const navigateur = await chromium.launch();
-const onglet = await navigateur.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+const onglet = await navigateur.newPage({
+  viewport: { width: 1200, height: 630 },
+  deviceScaleFactor: 1,
+});
 await onglet.setContent(html);
 await onglet.evaluate(() => document.fonts.ready);
 await onglet.screenshot({ path: path.join(site, "assets/partage.png") });

@@ -24,12 +24,18 @@ const SITE = "https://klythi.app";
 
 const LANGUES = ["fr", "en"];
 const MOIS = {
-  fr: "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" "),
-  en: "January February March April May June July August September October November December".split(" "),
+  fr: "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(
+    " ",
+  ),
+  en: "January February March April May June July August September October November December".split(
+    " ",
+  ),
 };
 const dateLisible = (date, langue) => {
   const [a, m, j] = date.split("-").map(Number);
-  return langue === "fr" ? `${j} ${MOIS.fr[m - 1]} ${a}` : `${MOIS.en[m - 1]} ${j}, ${a}`;
+  return langue === "fr"
+    ? `${j} ${MOIS.fr[m - 1]} ${a}`
+    : `${MOIS.en[m - 1]} ${j}, ${a}`;
 };
 
 /** Paragraphs, "- " lists, **bold** and `code`: all a note needs. */
@@ -40,7 +46,10 @@ const blocs = (md) =>
     .map((bloc) => {
       const lignes = bloc.split("\n");
       if (lignes.every((l) => l.startsWith("- ")))
-        return { type: "liste", elements: lignes.map((l) => enLigne(l.slice(2))) };
+        return {
+          type: "liste",
+          elements: lignes.map((l) => enLigne(l.slice(2))),
+        };
       const seul = bloc.match(/^\*\*(.+)\*\*$/);
       if (seul) return { type: "intertitre", texte: seul[1] };
       return { type: "paragraphe", texte: enLigne(lignes.join(" ")) };
@@ -50,16 +59,24 @@ const enLigne = (texte) =>
     .split(/(\*\*[^*]+\*\*|`[^`]+`)/)
     .filter(Boolean)
     .map((m) =>
-      m.startsWith("**") ? { gras: m.slice(2, -2) } : m.startsWith("`") ? { code: m.slice(1, -1) } : m,
+      m.startsWith("**")
+        ? { gras: m.slice(2, -2) }
+        : m.startsWith("`")
+          ? { code: m.slice(1, -1) }
+          : m,
     );
 
 /** Width and height of a .webp, from its header. */
 const tailleWebp = (fichier) => {
   const b = fs.readFileSync(fichier);
-  if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP")
+  if (
+    b.toString("ascii", 0, 4) !== "RIFF" ||
+    b.toString("ascii", 8, 12) !== "WEBP"
+  )
     throw new Error(`${fichier} : pas un .webp`);
   const type = b.toString("ascii", 12, 16);
-  if (type === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (type === "VP8X")
+    return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
   if (type === "VP8L") {
     const v = b.readUInt32LE(21);
     return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)];
@@ -74,32 +91,58 @@ const lire = () =>
     .sort()
     .map((date, i) => {
       const dossier = path.join(dossierNotes, date);
-      const note = JSON.parse(fs.readFileSync(path.join(dossier, "note.json"), "utf8"));
+      const note = JSON.parse(
+        fs.readFileSync(path.join(dossier, "note.json"), "utf8"),
+      );
       const images = note.images ?? [];
       if (images.length > 2) throw new Error(`${date} : deux images au plus`);
       for (const im of images) {
         const fichier = path.join(dossier, im.fichier);
-        if (!fs.existsSync(fichier)) throw new Error(`${date} : ${im.fichier} manque`);
+        if (!fs.existsSync(fichier))
+          throw new Error(`${date} : ${im.fichier} manque`);
         const [l, h] = tailleWebp(fichier);
-        if (Math.abs(l / h - 16 / 9) > 0.02) throw new Error(`${date} : ${im.fichier} n'est pas en 16:9 (${l}×${h})`);
-        if (l < 1120) throw new Error(`${date} : ${im.fichier} fait moins de 1120 px de large`);
-        if (!im.fr || !im.en) throw new Error(`${date} : texte alternatif de ${im.fichier} manquant`);
+        if (Math.abs(l / h - 16 / 9) > 0.02)
+          throw new Error(
+            `${date} : ${im.fichier} n'est pas en 16:9 (${l}×${h})`,
+          );
+        if (l < 1120)
+          throw new Error(
+            `${date} : ${im.fichier} fait moins de 1120 px de large`,
+          );
+        if (!im.fr || !im.en)
+          throw new Error(
+            `${date} : texte alternatif de ${im.fichier} manquant`,
+          );
         Object.assign(im, { largeur: l, hauteur: h });
       }
       const textes = {};
       for (const l of LANGUES) {
-        if (!note[l]?.titre || !note[l]?.resume) throw new Error(`${date} : titre ou résumé ${l} manque`);
-        textes[l] = { ...note[l], article: blocs(fs.readFileSync(path.join(dossier, `${l}.md`), "utf8")) };
+        if (!note[l]?.titre || !note[l]?.resume)
+          throw new Error(`${date} : titre ou résumé ${l} manque`);
+        textes[l] = {
+          ...note[l],
+          article: blocs(
+            fs.readFileSync(path.join(dossier, `${l}.md`), "utf8"),
+          ),
+        };
       }
       return { id: i + 1, date, systemes: note.systemes, images, textes };
     });
 
 const echapper = (s) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 const htmlEnLigne = (segments) =>
   segments
     .map((s) =>
-      typeof s === "string" ? echapper(s) : s.gras ? `<strong>${echapper(s.gras)}</strong>` : `<code>${echapper(s.code)}</code>`,
+      typeof s === "string"
+        ? echapper(s)
+        : s.gras
+          ? `<strong>${echapper(s.gras)}</strong>`
+          : `<code>${echapper(s.code)}</code>`,
     )
     .join("");
 const htmlArticle = (article) =>
@@ -119,7 +162,9 @@ const ecrireApp = (notes) => {
   const corps = notes.map((n) => {
     const images = n.images.map((im) => {
       const nom = `image${imports.length}`;
-      imports.push(`import ${nom} from "../../notes-version/${n.date}/${im.fichier}";`);
+      imports.push(
+        `import ${nom} from "../../notes-version/${n.date}/${im.fichier}";`,
+      );
       return `{ src: ${nom}, alt: ${JSON.stringify({ fr: im.fr, en: im.en })} }`;
     });
     return `  {
@@ -145,29 +190,36 @@ const PAGE = {
   fr: {
     titre: "Nouveautés de Klythi",
     description: "Ce qui change dans Klythi, version après version.",
-    chapeau: "Ce qui change dans Klythi, version après version. Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
+    chapeau:
+      "Ce qui change dans Klythi, version après version. Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
     accueil: "Retour à l'accueil",
     accueilLien: "/",
-    image: "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
+    image:
+      "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
     autre: "English",
     autreLien: "/nouveautes/en/",
     lien: "/nouveautes/",
-    mention: "Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.",
+    mention:
+      "Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.",
     evitement: "Aller au contenu",
     agrandir: "(taille réelle)",
   },
   en: {
     titre: "What's new in Klythi",
     description: "What changes in Klythi, release after release.",
-    chapeau: "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
+    chapeau:
+      "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
     // The home page is French only: English readers go to the English README.
     accueil: "Klythi on GitHub",
-    accueilLien: "https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md",
-    image: "Klythi: you speak, the text writes itself. Dictation and meeting notes, on your computer.",
+    accueilLien:
+      "https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md",
+    image:
+      "Klythi: you speak, the text writes itself. Dictation and meeting notes, on your computer.",
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
-    mention: "This page loads nothing from elsewhere and sets no cookie. The server counts visits without tracking you.",
+    mention:
+      "This page loads nothing from elsewhere and sets no cookie. The server counts visits without tracking you.",
     evitement: "Skip to content",
     agrandir: "(full size)",
   },
@@ -215,11 +267,17 @@ const ecrireSite = (notes) => {
     for (const im of n.images) {
       const cible = path.join(dossierSite, "images", n.date);
       fs.mkdirSync(cible, { recursive: true });
-      fs.copyFileSync(path.join(dossierNotes, n.date, im.fichier), path.join(cible, im.fichier));
+      fs.copyFileSync(
+        path.join(dossierNotes, n.date, im.fichier),
+        path.join(cible, im.fichier),
+      );
     }
   for (const l of LANGUES) {
     const p = PAGE[l];
-    const articles = [...notes].reverse().map((n) => htmlNote(n, l)).join("\n\n      ");
+    const articles = [...notes]
+      .reverse()
+      .map((n) => htmlNote(n, l))
+      .join("\n\n      ");
     const page = `<!doctype html>
 <html lang="${l}">
 <head>
@@ -283,7 +341,10 @@ const ecrireSite = (notes) => {
 </body>
 </html>
 `;
-    const fichier = path.join(dossierSite, l === "fr" ? "index.html" : "en/index.html");
+    const fichier = path.join(
+      dossierSite,
+      l === "fr" ? "index.html" : "en/index.html",
+    );
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
     // Apostrophes et espaces insécables, dans le texte seulement (audit L10).
     fs.writeFileSync(fichier, typographier(page, l));
@@ -302,7 +363,10 @@ const ecrirePlan = (notes) => {
     ["/confidentialite/en/"],
   ];
   const urls = pages
-    .map(([lien, date]) => `  <url><loc>${SITE}${lien}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`)
+    .map(
+      ([lien, date]) =>
+        `  <url><loc>${SITE}${lien}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`,
+    )
     .join("\n");
   fs.writeFileSync(
     path.join(racine, "site/sitemap.xml"),
@@ -325,7 +389,12 @@ const texteGitHub = (notes, deja, depuis) => {
     .reverse();
   const md = (n, l) => {
     const t = n.textes[l];
-    const images = n.images.map((im) => `![${im[l]}](${SITE}/nouveautes/images/${n.date}/${im.fichier})`).join("\n");
+    const images = n.images
+      .map(
+        (im) =>
+          `![${im[l]}](${SITE}/nouveautes/images/${n.date}/${im.fichier})`,
+      )
+      .join("\n");
     const article = t.article
       .map((b) =>
         b.type === "liste"
@@ -342,7 +411,11 @@ const texteGitHub = (notes, deja, depuis) => {
   return `${langue("fr")}\n\n<details lang="en"><summary>English</summary>\n\n${langue("en")}\n\n</details>\n\n[klythi.app/nouveautes](${SITE}/nouveautes/)\n`;
 };
 const mdEnLigne = (segments) =>
-  segments.map((s) => (typeof s === "string" ? s : s.gras ? `**${s.gras}**` : `\`${s.code}\``)).join("");
+  segments
+    .map((s) =>
+      typeof s === "string" ? s : s.gras ? `**${s.gras}**` : `\`${s.code}\``,
+    )
+    .join("");
 
 const notes = lire();
 const argument = (nom) => {
@@ -351,7 +424,11 @@ const argument = (nom) => {
 };
 if (process.argv.includes("--github"))
   process.stdout.write(
-    texteGitHub(notes, (argument("--deja") ?? "").split(",").filter(Boolean), argument("--depuis")),
+    texteGitHub(
+      notes,
+      (argument("--deja") ?? "").split(",").filter(Boolean),
+      argument("--depuis"),
+    ),
   );
 else {
   ecrireApp(notes);

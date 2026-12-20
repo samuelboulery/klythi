@@ -313,10 +313,27 @@ jobs:
       - name: Installeur NSIS (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
+          NUMERO: ${{ needs.plan.outputs.numero }}
         run: |
           # --locked : Cargo.lock tel quel, comme klythi-voix (audit S14). '--'
           # entre guillemets : nu, PowerShell le garde pour lui.
-          pnpm tauri build --bundles nsis '--' --locked
+          # Comme le dmg : une bêta publiée porte <version>-beta.<numéro>,
+          # affiché par l'installeur et dans « Applications installées ».
+          if ($env:PUBLIER -eq 'true') {
+            $base = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            if (-not $base) { throw "version de tauri.conf.json illisible" }
+            $version = "$base-beta.$env:NUMERO"
+            # Un fichier plutôt que du JSON en argument : pwsh retire les
+            # guillemets passés à pnpm.cmd.
+            $config = Join-Path $env:RUNNER_TEMP 'version.json'
+            ConvertTo-Json -Compress @{ version = $version } | Set-Content -Encoding utf8NoBOM $config
+            Write-Host "Version de l'app : $version"
+            pnpm tauri build --bundles nsis --config $config '--' --locked
+          } else {
+            pnpm tauri build --bundles nsis '--' --locked
+          }
           if ($LASTEXITCODE -ne 0) { throw "tauri build a échoué" }
 
       # Le paquet du Microsoft Store, non signé : Microsoft le signe après la
@@ -538,12 +555,26 @@ jobs:
           # précédente n'avait pas, puis l'installation pour les testeurs.
           deja=""
           depuis=""
-          precedente=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name + " " + .published_at' 2>/dev/null || true)
+          # Seul un 404 (aucune release encore) donne des notes complètes :
+          # toute autre erreur de l'API arrête la publication, sinon la bêta
+          # sortirait avec toutes les notes depuis le début.
+          erreur="$RUNNER_TEMP/release-precedente.err"
+          if precedente=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name + " " + .published_at' 2>"$erreur"); then
+            :
+          elif grep -q 'HTTP 404' "$erreur"; then
+            precedente=""
+          else
+            cat "$erreur" >&2
+            echo "::error::Release précédente illisible (API GitHub) : rien n'est publié."
+            exit 1
+          fi
           if [ -n "$precedente" ]; then
             tag_prec=${precedente%% *}
-            if git fetch --depth=1 origin tag "$tag_prec" 2>/dev/null; then
-              deja=$(git ls-tree --name-only "$tag_prec" notes-version/ | xargs -r -n1 basename | paste -sd, -)
+            if ! git fetch --depth=1 origin tag "$tag_prec"; then
+              echo "::error::Tag ${tag_prec} introuvable : rien n'est publié."
+              exit 1
             fi
+            deja=$(git ls-tree --name-only "$tag_prec" notes-version/ | xargs -r -n1 basename | paste -sd, -)
             # Une release d'avant notes-version/ : rien jusqu'à sa date.
             if [ -z "$deja" ]; then depuis=$(echo "${precedente##* }" | cut -c1-10); fi
           fi

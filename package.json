@@ -15,6 +15,7 @@
     "lint:fix": "eslint src --fix",
     "format": "prettier --write . && cd src-tauri && cargo fmt",
     "format:check": "prettier --check . && cd src-tauri && cargo fmt -- --check",
+    "check:format": "prettier --check .",
     "format:frontend": "prettier --write .",
     "format:backend": "cd src-tauri && cargo fmt",
     "test:keyboard": "node src/lib/utils/keyboard.test.ts",
@@ -32,7 +33,8 @@
     "check:packs": "node scripts/packs-catalogue.mjs --check",
     "check:notes": "node scripts/notes-version.mjs && git diff --exit-code -- src/app/notesVersion.gen.ts site/nouveautes site/sitemap.xml && test -z \"$(git status --porcelain -- site/nouveautes site/sitemap.xml)\"",
     "test:ui": "playwright test",
-    "test:ui:references": "sh scripts/references.sh"
+    "test:ui:references": "sh scripts/references.sh",
+    "verifier": "tsc --noEmit && pnpm lint && pnpm check:format && pnpm check:da && pnpm check:translations && pnpm check:notes && pnpm check:packs && pnpm check:catalog && pnpm check:model-languages && node scripts/fetch-sidecars.mjs --self-test && node scripts/fetch-sherpa.mjs --self-test && pnpm check:fixtures && pnpm check:contrat && pnpm test:unit"
   },
   "dependencies": {
     "@handy-computer/models": "0.2.3",

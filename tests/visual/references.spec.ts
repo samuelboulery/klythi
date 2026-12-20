@@ -8,9 +8,6 @@ import { allerA, figerRendu, ouvrirCoquille, RUBRIQUES } from "./outils";
 // in the diff before committing. The captures of ecrans.spec.ts stay for the
 // eye, next to the Mac app.
 
-// The hours shown depend on the zone: the same everywhere, the CI's included.
-test.use({ timezoneId: "Europe/Paris" });
-
 for (const plateforme of ["windows", "macos"] as const) {
   for (const { id, nom } of RUBRIQUES) {
     test(`référence ${id} (${plateforme})`, async ({ page }) => {

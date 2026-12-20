@@ -112,9 +112,14 @@ Avec « toutes » et la case « publier », un dernier job crée la version GitH
 sous des noms fixes : `Klythi-Windows-x64.exe`, `Klythi-Windows-ARM64.exe`,
 `Klythi-macOS.dmg`. Les liens à donner aux testeurs ne changent donc pas :
 `https://github.com/samuelboulery/klythi/releases/latest/download/<nom>`. Les
-notes de la version viennent de `scripts/notes-version-test.md`. N suit la
-dernière bêta publiée (le plus grand N des versions GitHub, plus un) : un
-build sans « publier » ne consomme pas de numéro.
+notes de la version sont les dossiers de `notes-version/` que la version
+« latest » précédente n'avait pas (`scripts/notes-version.mjs --github`, voir
+`notes-version/README.md`), suivies de l'installation pour les testeurs
+(`scripts/notes-version-test.md`) ; une erreur de l'API GitHub en lisant la
+version précédente arrête la publication. N suit la dernière bêta publiée (le
+plus grand N des versions GitHub, plus un) : un build sans « publier » ne
+consomme pas de numéro. Les installeurs Windows et l'app macOS d'une version
+publiée portent `<version>-beta.<N>`.
 
 « publier » ne part que de `main`, sur un commit dont les quatre checks de
 `verifier.yml` sont verts (noyau, interface, app macOS et Windows), et
@@ -183,6 +188,14 @@ même pas lié au build Windows.
 - Tant que l'app n'est pas signée Developer ID, chaque mise à jour fait
   perdre les autorisations macOS (micro, accessibilité), comme une
   réinstallation.
+
+## Icônes de la barre des menus
+
+Les icônes de la barre des menus et de la zone de notification
+(`src-tauri/resources/tray_*.png`, `klythi*.png`, `recording.png`,
+`transcribing.png`) sont dessinées par `python3 scripts/klythi-tray-icons.py`
+(bibliothèque standard seule) : le modifier et le relancer plutôt que de
+retoucher les images.
 
 ## Dépannage
 

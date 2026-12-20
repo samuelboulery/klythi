@@ -29,8 +29,43 @@ export const allerA = async (page: Page, nom: string) => {
   ).toBeVisible();
   // Let fetched data land and the screen settle.
   await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(300);
+  await attendreStable(page);
 };
+
+/**
+ * Waits for the screen to settle instead of for a set time: the mock's
+ * answers rendered (no DOM change over a few frames) and every transition or
+ * finite animation ended. Endless ones (a spinner, a pulse) are not waited
+ * for.
+ */
+export const attendreStable = (page: Page) =>
+  page.evaluate(async () => {
+    let change = false;
+    const observateur = new MutationObserver(() => {
+      change = true;
+    });
+    observateur.observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      characterData: true,
+    });
+    const image = () =>
+      new Promise<void>((fin) => requestAnimationFrame(() => fin()));
+    const limite = performance.now() + 5_000;
+    for (let calmes = 0; calmes < 3 && performance.now() < limite;) {
+      change = false;
+      await image();
+      calmes = change ? 0 : calmes + 1;
+    }
+    observateur.disconnect();
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
 
 export const ouvrirGalerie = async (page: Page) => {
   await page.goto("/?galerie");
@@ -42,6 +77,14 @@ export const ouvrirGalerie = async (page: Page) => {
 /** Commands the screens called without a fixture (src/dev/fixtures). */
 export const commandesSansFixture = (page: Page) =>
   page.evaluate(() => window.klythiMock?.missing() ?? ["mock absent"]);
+
+/**
+ * The fixtures date dictations and meetings from now: frozen at mid-morning,
+ * Paris time (playwright.config.ts), "Today" and "Yesterday" hold whatever
+ * the hour of the run. Timers keep running. Call it before `page.goto`.
+ */
+export const figerHorloge = (page: Page) =>
+  page.clock.setFixedTime(new Date("2026-12-18T10:00:00+01:00"));
 
 const POLICE = (poids: number) =>
   readFileSync(
@@ -58,7 +101,7 @@ const POLICE = (poids: number) =>
  * date the fixtures count from. Call it before `ouvrirCoquille`.
  */
 export const figerRendu = async (page: Page) => {
-  await page.clock.setFixedTime(new Date("2026-12-18T10:00:00+01:00"));
+  await figerHorloge(page);
   await page.addInitScript(
     (polices: [number, string][]) => {
       const style = document.createElement("style");

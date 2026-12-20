@@ -29,6 +29,9 @@ export default defineConfig({
     viewport: { width: 1040, height: 700 },
     colorScheme: "dark",
     locale: "fr-FR",
+    // Days and hours shown depend on the zone: the same here, in the CI and
+    // in the references' container (outils.ts freezes the clock).
+    timezoneId: "Europe/Paris",
     trace: "off",
   },
   projects: [
