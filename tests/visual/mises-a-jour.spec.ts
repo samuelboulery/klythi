@@ -91,7 +91,7 @@ test("notifications : pas de version sur Windows", async ({ page }) => {
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {
   await ouvrir(page, "plateforme=macos&nouveautes");
   const bloc = page.getByRole("region", {
-    name: "Notifications et mise à jour en un clic",
+    name: "Choisir son modèle en connaissance de cause",
   });
   await expect(bloc).toBeVisible();
   await expect(bloc.getByText("et 2 autres")).toBeVisible();
@@ -109,12 +109,21 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   await ouvrir(page, "plateforme=macos&nouveautes");
   await page.getByRole("button", { name: "Voir", exact: true }).click();
   const derniere = page.getByRole("dialog", {
+    name: "Choisir son modèle en connaissance de cause",
+  });
+  await expect(
+    derniere.getByRole("img", { name: /L’étape Modèle de la prise en main/ }),
+  ).toBeVisible();
+  await derniere.getByRole("button", { name: "Nouveauté suivante" }).click();
+  const notifications = page.getByRole("dialog", {
     name: "Notifications et mise à jour en un clic",
   });
   await expect(
-    derniere.getByRole("img", { name: /Réglages, Notifications/ }),
+    notifications.getByRole("img", { name: /Réglages, Notifications/ }),
   ).toBeVisible();
-  await derniere.getByRole("button", { name: "Nouveauté suivante" }).click();
+  await notifications
+    .getByRole("button", { name: "Nouveauté suivante" })
+    .click();
   const fenetre = page.getByRole("dialog", {
     name: "Vos mots, et une vraie prise en main",
   });
@@ -133,22 +142,15 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   ).toBeVisible();
   await expect(fenetre.getByRole("heading", { name: "Corrigé" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes-fenetre.png` });
-  await fenetre.getByRole("button", { name: "Nouveauté suivante" }).click();
-  const precedente = page.getByRole("dialog", {
-    name: "Votre langue, vos couleurs",
-  });
-  await expect(
-    precedente.getByRole("img", { name: /thèmes sombres et clairs/ }),
-  ).toBeVisible();
   // The window holds the last three versions.
   await expect(
-    precedente.getByRole("button", { name: "Nouveauté suivante" }),
+    fenetre.getByRole("button", { name: "Nouveauté suivante" }),
   ).toBeDisabled();
-  await precedente.getByRole("button", { name: "Compris" }).click();
+  await fenetre.getByRole("button", { name: "Compris" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page.getByRole("region", {
-      name: "Notifications et mise à jour en un clic",
+      name: "Choisir son modèle en connaissance de cause",
     }),
   ).toHaveCount(0);
 });
@@ -158,7 +160,7 @@ test("nouveautés : sur Windows, pas celles qui ne parlent que du Mac", async ({
 }) => {
   await ouvrir(page, "nouveautes");
   const bloc = page.getByRole("region", {
-    name: "Notifications et mise à jour en un clic",
+    name: "Choisir son modèle en connaissance de cause",
   });
   await expect(bloc).toBeVisible();
   // The macOS-only note of 2026-12-14 is left out.
