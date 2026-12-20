@@ -98,6 +98,9 @@ mod macos {
     /// the service is already in the requested state (unregistering a
     /// never-registered service returns an error on every launch otherwise).
     pub fn set_login_item(enabled: bool) {
+        // SAFETY: `mainAppService` and `status` take no pointer and only read
+        // the app bundle's login-item state; `login_item_api_available` was
+        // checked first, so the class exists (macOS 13+).
         let service = unsafe { SMAppService::mainAppService() };
         let status = unsafe { service.status() };
 
@@ -105,6 +108,8 @@ mod macos {
             if status == SMAppServiceStatus::Enabled {
                 return;
             }
+            // SAFETY: a valid `SMAppService` from `mainAppService`; failures come
+            // back as an `NSError`, not as undefined behaviour.
             match unsafe { service.registerAndReturnError() } {
                 Ok(()) => log::info!("Registered login item via SMAppService"),
                 // Fails in dev (no signed app bundle) and when the user has
@@ -117,6 +122,7 @@ mod macos {
             {
                 return;
             }
+            // SAFETY: as for `registerAndReturnError` above.
             match unsafe { service.unregisterAndReturnError() } {
                 Ok(()) => log::info!("Unregistered login item via SMAppService"),
                 Err(e) => log::warn!("Failed to unregister login item: {}", e),

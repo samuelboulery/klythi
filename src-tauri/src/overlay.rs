@@ -184,6 +184,8 @@ fn force_overlay_topmost(overlay_window: &tauri::webview::WebviewWindow) {
     // Make sure the Win32 call happens on the UI thread
     let _ = overlay_clone.clone().run_on_main_thread(move || {
         if let Ok(hwnd) = overlay_clone.hwnd() {
+            // SAFETY: `hwnd` is the overlay's live window handle, used on the UI
+            // thread that owns it; SetWindowPos reads no memory from us.
             unsafe {
                 // Force Z-order: make this window topmost without changing size/pos or stealing focus
                 let _ = SetWindowPos(
@@ -385,6 +387,8 @@ fn place_windows_overlay(
         .hwnd()
         .map_err(|error| format!("failed to get overlay window handle: {error}"))?;
 
+    // SAFETY: `hwnd` is the overlay's live window handle; SetWindowPos
+    // reads no memory from us and its failure is returned below.
     unsafe {
         SetWindowPos(
             hwnd,

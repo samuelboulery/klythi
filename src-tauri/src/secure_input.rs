@@ -143,6 +143,7 @@ mod imp {
     }
 
     pub fn is_enabled() -> bool {
+        // SAFETY: takes no argument and only reads a system flag.
         unsafe { IsSecureEventInputEnabled() != 0 }
     }
 

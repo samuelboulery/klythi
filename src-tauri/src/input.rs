@@ -24,6 +24,8 @@ mod macos {
     const COMMAND_MODIFIER_STATE: u32 = 1;
 
     #[link(name = "Carbon", kind = "framework")]
+    // SAFETY: these declarations match the Carbon headers (TextInputSources.h,
+    // UnicodeUtilities.h); each call site states why its arguments are valid.
     unsafe extern "C" {
         fn TISCopyCurrentKeyboardLayoutInputSource() -> TisInputSourceRef;
         fn TISGetInputSourceProperty(
@@ -47,6 +49,7 @@ mod macos {
     }
 
     #[link(name = "CoreFoundation", kind = "framework")]
+    // SAFETY: these declarations match CoreFoundation's CFData.h and CFBase.h.
     unsafe extern "C" {
         fn CFDataGetBytePtr(data: CfDataRef) -> *const u8;
         fn CFRelease(value: *const c_void);

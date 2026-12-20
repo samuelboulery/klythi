@@ -293,6 +293,8 @@ struct TopWindow {
     pid: u32,
 }
 
+/// # Safety
+/// Only as EnumWindows' callback, with `lparam` from `top_windows`.
 unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
     // SAFETY: `lparam` is the `Vec` that `top_windows` lends for the length
     // of the EnumWindows call, on this thread.

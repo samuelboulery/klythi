@@ -1,5 +1,5 @@
 use crate::utils;
-use log::{debug, warn};
+use log::{debug, error, warn};
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
@@ -835,10 +835,37 @@ pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     settings
 }
 
+/// The settings store, opened (and read from disk) on first use.
+fn settings_store(
+    app: &AppHandle,
+) -> Result<std::sync::Arc<tauri_plugin_store::Store<tauri::Wry>>, tauri_plugin_store::Error> {
+    app.store(crate::portable::store_path(SETTINGS_STORE_PATH))
+}
+
+/// Writes `settings` into the store, or logs why it couldn't.
+fn put_settings(store: &tauri_plugin_store::Store<tauri::Wry>, settings: &AppSettings) {
+    match serde_json::to_value(settings) {
+        Ok(value) => store.set("settings", value),
+        Err(e) => error!("The settings could not be serialized: {e}"),
+    }
+}
+
+/// The settings, read from the store (migrations included, see
+/// `try_get_settings`). When the store can't be opened, which a read that
+/// can't fail can't report, the defaults are returned and the error is
+/// logged: the app keeps running on them instead of panicking, and nothing
+/// is written over the user's file, since `write_settings` needs the same
+/// store.
 pub fn get_settings(app: &AppHandle) -> AppSettings {
-    let store = app
-        .store(crate::portable::store_path(SETTINGS_STORE_PATH))
-        .expect("Failed to initialize store");
+    try_get_settings(app).unwrap_or_else(|e| {
+        error!("The settings store could not be opened ({e}); using the defaults");
+        get_default_settings()
+    })
+}
+
+/// `get_settings`, with the store's error for a caller that can report it.
+pub fn try_get_settings(app: &AppHandle) -> Result<AppSettings, tauri_plugin_store::Error> {
+    let store = settings_store(app)?;
 
     // Settings reads also persist one-time migrations. Migration helpers are
     // idempotent, so this converges after the first read of an older store.
@@ -866,13 +893,13 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         }
 
         if updated {
-            store.set("settings", serde_json::to_value(&settings).unwrap());
+            put_settings(&store, &settings);
         }
 
         settings
     } else {
         let default_settings = get_default_settings();
-        store.set("settings", serde_json::to_value(&default_settings).unwrap());
+        put_settings(&store, &default_settings);
         default_settings
     };
 
@@ -891,7 +918,7 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         }
     }
 
-    settings
+    Ok(settings)
 }
 
 /// Rebuilds settings from a store value that failed to deserialize as a whole.
@@ -905,28 +932,28 @@ fn salvage_settings(stored: &serde_json::Value) -> AppSettings {
         return get_default_settings();
     };
 
-    let mut merged = serde_json::to_value(get_default_settings())
-        .expect("default settings serialize to a JSON object");
+    let mut merged = match serde_json::to_value(get_default_settings()) {
+        Ok(serde_json::Value::Object(map)) => map,
+        Ok(_) | Err(_) => {
+            error!("The default settings are not a JSON object; nothing salvaged");
+            return get_default_settings();
+        }
+    };
 
     for (key, value) in stored_map {
-        let previous = merged
-            .as_object_mut()
-            .expect("merged settings stay an object")
-            .insert(key.clone(), value.clone());
-        if serde_json::from_value::<AppSettings>(merged.clone()).is_err() {
+        let previous = merged.insert(key.clone(), value.clone());
+        let candidate = serde_json::Value::Object(merged.clone());
+        if serde_json::from_value::<AppSettings>(candidate).is_err() {
             // Log only the key: values may hold secrets (e.g. API keys).
             warn!("Dropping invalid settings field '{key}', keeping its default");
-            let map = merged
-                .as_object_mut()
-                .expect("merged settings stay an object");
             match previous {
-                Some(previous) => map.insert(key.clone(), previous),
-                None => map.remove(key),
+                Some(previous) => merged.insert(key.clone(), previous),
+                None => merged.remove(key),
             };
         }
     }
 
-    serde_json::from_value(merged).unwrap_or_else(|e| {
+    serde_json::from_value(serde_json::Value::Object(merged)).unwrap_or_else(|e| {
         warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
         get_default_settings()
     })
@@ -1266,12 +1293,20 @@ impl Drop for SettingsWrite {
     }
 }
 
+/// Writes the settings, or logs why it couldn't (see `get_settings`): a
+/// store that can't be opened leaves the file on disk as it was.
 pub fn write_settings(app: &AppHandle, settings: AppSettings) {
-    let store = app
-        .store(crate::portable::store_path(SETTINGS_STORE_PATH))
-        .expect("Failed to initialize store");
+    if let Err(e) = try_write_settings(app, &settings) {
+        error!("The settings could not be written: {e}");
+    }
+}
 
-    store.set("settings", serde_json::to_value(&settings).unwrap());
+/// `write_settings`, with the error for a caller that can report it.
+pub fn try_write_settings(app: &AppHandle, settings: &AppSettings) -> Result<(), String> {
+    let store = settings_store(app).map_err(|e| e.to_string())?;
+    let value = serde_json::to_value(settings).map_err(|e| e.to_string())?;
+    store.set("settings", value);
+    Ok(())
 }
 
 pub fn get_bindings(app: &AppHandle) -> HashMap<String, ShortcutBinding> {

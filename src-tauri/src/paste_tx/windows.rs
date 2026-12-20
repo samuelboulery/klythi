@@ -86,6 +86,9 @@ fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
+/// # Safety
+/// `hwnd` must be a window of this module's class: its `GWLP_USERDATA` is
+/// null or the `Arc<WinTxShared>` pointer `pump_thread` stored there.
 unsafe fn shared_ptr(hwnd: HWND) -> *const WinTxShared {
     GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const WinTxShared
 }
@@ -116,6 +119,10 @@ fn send_auto_submit(shared: &WinTxShared) {
 /// Renders the promised transcript into the clipboard, which must already be
 /// open: the system opens it on our behalf for WM_RENDERFORMAT; every other
 /// caller has to wrap this in OpenClipboard/CloseClipboard itself.
+///
+/// # Safety
+/// The clipboard must be open by this thread; the global memory allocated
+/// here is written within its size and handed to the clipboard, or freed.
 unsafe fn render_text(shared: &WinTxShared) {
     let wide_text: Vec<u16> = shared
         .text
@@ -137,6 +144,12 @@ unsafe fn render_text(shared: &WinTxShared) {
     }
 }
 
+/// The window procedure of this module's class.
+///
+/// # Safety
+/// Called by Windows only, for windows of the class `ensure_window_class`
+/// registers, on the thread that created them: `shared_ptr` then holds a
+/// live `WinTxShared` until `destroy_window_and_shared`.
 unsafe extern "system" fn paste_wnd_proc(
     hwnd: HWND,
     msg: u32,
@@ -203,6 +216,8 @@ fn ensure_window_class(hinstance: HINSTANCE) {
             lpszClassName: CLASS_NAME,
             ..Default::default()
         };
+        // SAFETY: `wc` lives across the call and names a static class name
+        // and a window procedure with the right signature.
         unsafe {
             RegisterClassW(&wc);
         }
@@ -232,9 +247,13 @@ fn flush_pending() {
     if previous.auto_submit && receipt {
         send_auto_submit(&previous);
     }
-    let sequence = *previous.sequence.lock().unwrap();
+    let sequence = *previous.sequence.lock().unwrap_or_else(|e| e.into_inner());
+    // SAFETY: GetClipboardSequenceNumber takes no argument and reads no
+    // memory of ours.
     let still_ours = unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
+        // SAFETY: `previous` is a live transaction; settle_clipboard opens
+        // and closes the clipboard itself.
         unsafe { settle_clipboard(&previous) };
     }
 }
@@ -243,6 +262,10 @@ fn flush_pending() {
 /// restore the snapshot, or — for ClipboardHandling::CopyToClipboard — replace
 /// the concealed promise with plain transcript text, so clipboard history and
 /// managers record it and it survives this transaction's window going away.
+///
+/// # Safety
+/// The clipboard must not be open by this thread: it is opened and closed
+/// here.
 unsafe fn settle_clipboard(shared: &WinTxShared) {
     if !shared.preserve_transcript {
         restore_snapshot(shared);
@@ -259,6 +282,10 @@ unsafe fn settle_clipboard(shared: &WinTxShared) {
 }
 
 /// Restores the snapshotted clipboard contents. Safe to call from any thread.
+///
+/// # Safety
+/// As `settle_clipboard`: the clipboard is opened and closed here, and each
+/// global memory block is written within the size it was allocated with.
 unsafe fn restore_snapshot(shared: &WinTxShared) {
     if OpenClipboard(None).is_err() {
         warn!("[reliable-paste] could not open clipboard to restore");
@@ -295,6 +322,11 @@ unsafe fn restore_snapshot(shared: &WinTxShared) {
     info!("[reliable-paste] restored previous clipboard");
 }
 
+/// Copies every byte-copyable clipboard format into `shared.snapshot`.
+///
+/// # Safety
+/// `hwnd` must be a live window of this thread. Each handle is read within
+/// `GlobalSize` bytes while locked, and the clipboard is closed on return.
 unsafe fn snapshot_clipboard(hwnd: HWND, shared: &WinTxShared) -> Result<(), String> {
     OpenClipboard(Some(hwnd)).map_err(|e| format!("OpenClipboard failed: {e}"))?;
     let mut formats = Vec::new();
@@ -354,6 +386,10 @@ unsafe fn snapshot_clipboard(hwnd: HWND, shared: &WinTxShared) -> Result<(), Str
 /// Publishes the transcript as a delayed-render promise plus clipboard
 /// history / cloud / monitoring opt-out markers (the same formats Chrome uses
 /// for Incognito copies). Returns the new clipboard sequence number.
+///
+/// # Safety
+/// `hwnd` must be a live window of this thread, the owner the system will
+/// ask to render the promise (`paste_wnd_proc`).
 unsafe fn publish(hwnd: HWND) -> Result<u32, String> {
     OpenClipboard(Some(hwnd)).map_err(|e| format!("OpenClipboard failed: {e}"))?;
     let published = publish_formats();
@@ -367,6 +403,9 @@ unsafe fn publish(hwnd: HWND) -> Result<u32, String> {
 /// `publish` closes the clipboard on every path — bailing out while holding it
 /// open (and possibly already emptied) would strand the clipboard and leave
 /// the legacy fallback snapshotting nothing.
+///
+/// # Safety
+/// The clipboard must be open by this thread (`publish`).
 unsafe fn publish_formats() -> Result<(), String> {
     EmptyClipboard().map_err(|e| format!("EmptyClipboard failed: {e}"))?;
 
@@ -460,9 +499,13 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
         send_auto_submit(shared);
     }
 
-    let sequence = *shared.sequence.lock().unwrap();
+    let sequence = *shared.sequence.lock().unwrap_or_else(|e| e.into_inner());
+    // SAFETY: GetClipboardSequenceNumber takes no argument and reads no
+    // memory of ours.
     let still_ours = !ownership_lost && unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
+        // SAFETY: `shared` is this live transaction; the clipboard is not
+        // open on this thread (the timer runs outside any clipboard call).
         unsafe { settle_clipboard(shared) };
     } else {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
@@ -478,11 +521,15 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
         }
     }
 
+    // SAFETY: ends this thread's message loop; no argument but an exit code.
     unsafe {
         PostQuitMessage(0);
     }
 }
 
+/// # Safety
+/// `hwnd` must be a window of this module's class whose `GWLP_USERDATA`
+/// holds the pointer of an `Arc::into_raw`, released here exactly once.
 unsafe fn destroy_window_and_shared(hwnd: HWND) {
     let ptr = shared_ptr(hwnd);
     let _ = DestroyWindow(hwnd);
@@ -492,6 +539,9 @@ unsafe fn destroy_window_and_shared(hwnd: HWND) {
 }
 
 fn pump_thread(shared: Arc<WinTxShared>, ready: Sender<Result<(), String>>) {
+    // SAFETY: the window, its user data and the message loop all live and
+    // die on this thread; the `Arc` given to the window is taken back once,
+    // by `destroy_window_and_shared`, after the loop ends.
     unsafe {
         // Settle any previous transaction first so the snapshot captures the
         // user's original clipboard, not the previous transcript.
@@ -553,8 +603,12 @@ fn pump_thread(shared: Arc<WinTxShared>, ready: Sender<Result<(), String>>) {
                 return;
             }
         };
-        *shared.sequence.lock().unwrap() = sequence;
-        shared.state.lock().unwrap().published_at = Instant::now();
+        *shared.sequence.lock().unwrap_or_else(|e| e.into_inner()) = sequence;
+        shared
+            .state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .published_at = Instant::now();
         if let Ok(mut slot) = PENDING.lock() {
             *slot = Some(shared.clone());
         }
@@ -607,7 +661,11 @@ pub(super) fn run(
 
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
-    shared.state.lock().unwrap().injected_at = Some(Instant::now());
+    shared
+        .state
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .injected_at = Some(Instant::now());
     match send_chord(enigo, paste_method) {
         Ok(()) => {
             info!("[reliable-paste] paste chord sent ({paste_method:?})");
@@ -615,7 +673,11 @@ pub(super) fn run(
         Err(e) => {
             // Keep the transaction alive: the worker restores the clipboard
             // after the short failed-injection timeout.
-            shared.state.lock().unwrap().injection_failed = true;
+            shared
+                .state
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .injection_failed = true;
             error!("[reliable-paste] failed to send paste chord: {e}");
         }
     }

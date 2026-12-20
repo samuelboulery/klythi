@@ -31,6 +31,9 @@ fn set_mute(mute: bool) {
 
     #[cfg(target_os = "windows")]
     {
+        // SAFETY: COM calls on this thread only, after CoInitializeEx; every
+        // HRESULT is checked (`unwrap_or_return`) and the interfaces are
+        // released by their `Drop` when the block ends.
         unsafe {
             use windows::Win32::{
                 Media::Audio::{
@@ -118,6 +121,8 @@ fn set_mute(mute: bool) {
 /// so we never strand the user's audio muted.
 #[cfg(target_os = "windows")]
 fn get_mute() -> Option<bool> {
+    // SAFETY: as in `set_mute`: COM initialised on this thread, every
+    // HRESULT checked, interfaces released by `Drop`.
     unsafe {
         use windows::Win32::{
             Media::Audio::{

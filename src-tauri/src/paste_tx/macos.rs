@@ -89,6 +89,8 @@ define_class!(
 impl KlythiPasteProvider {
     fn new(state: Arc<Mutex<TxState>>, text: String) -> Retained<Self> {
         let this = Self::alloc().set_ivars(ProviderIvars { state, text });
+        // SAFETY: `init` is NSObject's, the superclass, called once on a
+        // freshly allocated object whose ivars are set.
         unsafe { msg_send![super(this), init] }
     }
 }
@@ -289,6 +291,8 @@ pub(super) fn run(
 
     // declareTypes:owner: clears the pasteboard and puts our promise on it;
     // the return value is the new changeCount.
+    // SAFETY: `pasteboard`, `types` and `provider` are retained for the
+    // call; declareTypes:owner: returns an NSInteger.
     let change_count: NSInteger =
         unsafe { msg_send![&*pasteboard, declareTypes: &*types, owner: &*provider] };
     if change_count <= 0 {

@@ -456,7 +456,7 @@ impl ShortcutAction for TranscribeAction {
                         / u64::from(crate::audio_toolkit::constants::WHISPER_SAMPLE_RATE))
                         as i64;
                     crate::api::dictation::hud_audio_ms(&ah, audio_ms);
-                    let file_name = format!("klythi-{}.wav", chrono::Utc::now().timestamp());
+                    let file_name = crate::managers::history::new_recording_name();
                     let wav_path = hm.recordings_dir().join(&file_name);
                     // Every way out of this dictation that leaves no history
                     // entry (cancel, failure, history off) removes the audio.
