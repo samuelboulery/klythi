@@ -5,6 +5,8 @@
 //! `supported: false`: their microphone has its own check
 //! (`get_windows_microphone_permission_status`).
 
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -71,9 +73,29 @@ pub fn open_macos_privacy_settings(permission: MacPermission) -> ApiResult<()> {
     imp::open_settings(permission)
 }
 
+/// Whether the other apps' sound may be recorded now, read without
+/// prompting. `Granted` off macOS, where nothing has to allow it.
+pub fn system_audio_access() -> Access {
+    imp::system_audio_access()
+}
+
+/// Before a meeting records the other apps' sound: while macOS never asked,
+/// shows its prompt and waits up to `wait` for the answer, so that the
+/// process tap opens with the permission already given. Without it, macOS
+/// prompts when the tap opens and the tap delivers silence until it is
+/// reopened. Returns the access the tap will meet; `Granted` off macOS.
+pub fn ask_system_audio(wait: Duration) -> Access {
+    imp::ask_system_audio(wait)
+}
+
 #[cfg(target_os = "macos")]
 mod imp {
     use std::ffi::{c_char, c_int, c_void};
+    use std::sync::{mpsc, OnceLock};
+    use std::time::Duration;
+
+    use block2::{DynBlock, RcBlock};
+    use objc2::runtime::Bool;
 
     use log::warn;
     use objc2::msg_send;
@@ -129,33 +151,97 @@ mod imp {
         }
     }
 
-    /// `TCCAccessPreflight(kTCCServiceAudioCapture)`, as Apple's own sample
-    /// for process taps reads it: the framework has no public call. 0
-    /// granted, 1 denied, anything else not asked yet.
+    /// A function of the private TCC framework, the only way to read or ask
+    /// for the system audio permission (Apple's own sample for process taps
+    /// does the same). None when the framework or the symbol is missing.
+    fn tcc(symbol: &std::ffi::CStr) -> Option<*mut c_void> {
+        // The handle as an address: raw pointers are not `Sync`.
+        static HANDLE: OnceLock<usize> = OnceLock::new();
+        let handle = *HANDLE.get_or_init(|| {
+            // SAFETY: dlopen takes a NUL-terminated path; a null answer is
+            // kept as 0 and handled below.
+            unsafe {
+                dlopen(
+                    c"/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC".as_ptr(),
+                    RTLD_LAZY,
+                ) as usize
+            }
+        });
+        if handle == 0 {
+            return None;
+        }
+        // SAFETY: the handle came from dlopen and is never closed; the symbol
+        // name is NUL-terminated.
+        let symbol = unsafe { dlsym(handle as *mut c_void, symbol.as_ptr()) };
+        (!symbol.is_null()).then_some(symbol)
+    }
+
+    /// `kTCCServiceAudioCapture`, the service of the other apps' sound.
+    fn audio_capture() -> objc2::rc::Retained<NSString> {
+        NSString::from_str("kTCCServiceAudioCapture")
+    }
+
+    /// `TCCAccessPreflight(kTCCServiceAudioCapture)`: 0 granted, 1 denied,
+    /// anything else not asked yet.
     fn system_audio() -> Access {
         type Preflight = unsafe extern "C" fn(*const c_void, *const c_void) -> c_int;
-        // SAFETY: dlopen and dlsym take NUL-terminated strings; a null
-        // answer is handled. The symbol has the C signature `Preflight`
-        // (CFStringRef service, CFDictionaryRef options) -> int.
-        unsafe {
-            let handle = dlopen(
-                c"/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC".as_ptr(),
-                RTLD_LAZY,
-            );
-            if handle.is_null() {
-                return Access::Unknown;
-            }
-            let symbol = dlsym(handle, c"TCCAccessPreflight".as_ptr());
-            if symbol.is_null() {
-                return Access::Unknown;
-            }
+        let Some(symbol) = tcc(c"TCCAccessPreflight") else {
+            return Access::Unknown;
+        };
+        let service = audio_capture();
+        let service: *const c_void = (&*service as *const NSString).cast();
+        // SAFETY: the symbol has the C signature `Preflight` (CFStringRef
+        // service, CFDictionaryRef options) -> int; an NSString is a
+        // CFString (toll-free bridged) and stays alive for the call.
+        let answer = unsafe {
             let preflight: Preflight = std::mem::transmute(symbol);
-            let service = NSString::from_str("kTCCServiceAudioCapture");
-            let service: *const c_void = (&*service as *const NSString).cast();
-            match preflight(service, std::ptr::null()) {
-                0 => Access::Granted,
-                1 => Access::Denied,
-                _ => Access::NotAsked,
+            preflight(service, std::ptr::null())
+        };
+        match answer {
+            0 => Access::Granted,
+            1 => Access::Denied,
+            _ => Access::NotAsked,
+        }
+    }
+
+    pub fn system_audio_access() -> Access {
+        system_audio()
+    }
+
+    /// `TCCAccessRequest(kTCCServiceAudioCapture, nil, completion)`: shows
+    /// the prompt while never asked, and answers in the completion block,
+    /// on a queue of its own.
+    pub fn ask_system_audio(wait: Duration) -> Access {
+        let now = system_audio();
+        if now != Access::NotAsked {
+            return now;
+        }
+        type Request = unsafe extern "C" fn(*const c_void, *const c_void, *const c_void);
+        let Some(symbol) = tcc(c"TCCAccessRequest") else {
+            return now;
+        };
+        let (answer, answered) = mpsc::channel();
+        let block = RcBlock::new(move |granted: Bool| {
+            // The receiver is gone when the answer came after `wait`.
+            let _ = answer.send(granted.as_bool());
+        });
+        let completion: *const c_void = (&*block as *const DynBlock<dyn Fn(Bool)>).cast();
+        let service = audio_capture();
+        let service: *const c_void = (&*service as *const NSString).cast();
+        // SAFETY: the symbol has the C signature `Request` (CFStringRef
+        // service, CFDictionaryRef options, void (^)(BOOL) completion); the
+        // framework copies the block, which `block` keeps alive for the
+        // call, and the NSString is a CFString alive for the call.
+        unsafe {
+            let request: Request = std::mem::transmute(symbol);
+            request(service, std::ptr::null(), completion);
+        }
+        match answered.recv_timeout(wait) {
+            Ok(true) => Access::Granted,
+            Ok(false) => Access::Denied,
+            Err(_) => {
+                warn!("The system audio prompt got no answer in {wait:?}");
+                system_audio()
             }
         }
     }
@@ -209,8 +295,18 @@ mod imp {
 
 #[cfg(not(target_os = "macos"))]
 mod imp {
+    use std::time::Duration;
+
     use super::{Access, MacPermission, MacPermissions};
     use crate::api::{ApiError, ApiErrorCode, ApiResult};
+
+    pub fn system_audio_access() -> Access {
+        Access::Granted
+    }
+
+    pub fn ask_system_audio(_wait: Duration) -> Access {
+        Access::Granted
+    }
 
     fn unsupported() -> ApiError {
         ApiError::new(
@@ -248,6 +344,8 @@ mod tests {
         assert_eq!(read.microphone, Access::Granted);
         assert_eq!(read.accessibility, Access::Granted);
         assert_eq!(read.system_audio, Access::Granted);
+        assert_eq!(system_audio_access(), Access::Granted);
+        assert_eq!(ask_system_audio(std::time::Duration::ZERO), Access::Granted);
         let error = imp::open_settings(MacPermission::Microphone).unwrap_err();
         assert_eq!(error.code, crate::api::ApiErrorCode::Unsupported);
     }
