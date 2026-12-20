@@ -280,7 +280,13 @@ impl TrackMeter {
         *self.problem.lock().unwrap_or_else(|e| e.into_inner()) = problem;
     }
 
-    /// The loudest sample since the last call, 0 to 1.
+    /// The loudest sample since the last `take_peak`, 0 to 1, without
+    /// resetting it.
+    pub fn peak(&self) -> f32 {
+        f32::from_bits(self.peak.load(Ordering::Relaxed)).min(1.0)
+    }
+
+    /// The loudest sample since the last call, 0 to 1, then reset.
     pub fn take_peak(&self) -> f32 {
         f32::from_bits(self.peak.swap(0, Ordering::Relaxed)).min(1.0)
     }
@@ -657,10 +663,26 @@ impl Recording {
         let stop = Arc::new(AtomicBool::new(false));
         let mut tracks = Vec::new();
         let mut missing = Vec::new();
-        let mut pending = Vec::new();
+        let mut pending: Vec<(LiveTrack, mpsc::Receiver<Result<()>>, Arc<AtomicBool>)> = Vec::new();
+        // A track that fails to start after another one has: the ones already
+        // running are told to let go of their device, then joined, so that no
+        // stream stays open behind an error.
+        let abandon = |pending: Vec<(LiveTrack, mpsc::Receiver<Result<()>>, Arc<AtomicBool>)>| {
+            stop.store(true, Ordering::Release);
+            for (track, _, left_out) in pending {
+                left_out.store(true, Ordering::Release);
+                if track.thread.join().is_err() {
+                    warn!("Meeting track {} panicked", track.label);
+                }
+            }
+        };
         for &label in labels {
             let path = track_path(root, &stamp, label);
-            std::fs::create_dir_all(path.parent().expect("a track path has a parent"))?;
+            let folder = path.parent().unwrap_or(root);
+            if let Err(e) = std::fs::create_dir_all(folder) {
+                abandon(pending);
+                return Err(e.into());
+            }
             let meter = Arc::new(TrackMeter::default());
             let left_out = Arc::new(AtomicBool::new(false));
             let (opened, is_open) = mpsc::channel();
@@ -675,7 +697,14 @@ impl Recording {
                             label, path, microphone, clock, stop, left_out, meter, opened,
                         )
                     }
-                })?;
+                });
+            let thread = match thread {
+                Ok(thread) => thread,
+                Err(e) => {
+                    abandon(pending);
+                    return Err(e.into());
+                }
+            };
             pending.push((
                 LiveTrack {
                     label,
@@ -987,6 +1016,16 @@ mod tests {
         assert_eq!(marker, Duration::from_millis(3_500));
         assert!(others_meter.heard() && mic_meter.heard());
         assert!(others_meter.last_sound_ms() >= 6_000 - 100);
+    }
+
+    #[test]
+    fn reading_the_peak_leaves_it_to_the_clock() {
+        let meter = TrackMeter::default();
+        meter.note(&[0.25, -0.5, 0.1], Duration::from_millis(10));
+        assert_eq!(meter.peak(), 0.5);
+        assert_eq!(meter.peak(), 0.5, "a plain read resets nothing");
+        assert_eq!(meter.take_peak(), 0.5);
+        assert_eq!(meter.peak(), 0.0, "the clock's read resets it");
     }
 
     #[test]

@@ -840,8 +840,31 @@ impl HistoryManager {
     }
 }
 
+/// The name of a new dictation's audio, `klythi-<milliseconds>.wav`: never
+/// the same twice in a run, even for two dictations stopped in the same
+/// millisecond. Older dictations kept `klythi-<seconds>.wav`; the history
+/// names each entry's file, so both read the same.
+pub fn new_recording_name() -> String {
+    static LAST: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+    unique_stamp(&LAST, chrono::Utc::now().timestamp_millis())
+}
+
+/// `now`, or one more than the last stamp handed out when `now` isn't past it.
+fn unique_stamp(last: &std::sync::atomic::AtomicI64, now: i64) -> String {
+    use std::sync::atomic::Ordering;
+    let mut previous = last.load(Ordering::Relaxed);
+    loop {
+        let stamp = now.max(previous + 1);
+        match last.compare_exchange_weak(previous, stamp, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) => return format!("klythi-{stamp}.wav"),
+            Err(seen) => previous = seen,
+        }
+    }
+}
+
 /// The files of the recordings folder that are a dictation's audio
-/// (`klythi-<seconds>.wav`, as `actions.rs` names them) and that no entry
+/// (`klythi-<digits>.wav`: seconds in older versions, milliseconds
+/// since `new_recording_name`) and that no entry
 /// of the history names. Anything else in the folder is left alone.
 fn orphan_recordings(on_disk: &[String], named: &std::collections::HashSet<String>) -> Vec<String> {
     on_disk
@@ -859,6 +882,23 @@ fn orphan_recordings(on_disk: &[String], named: &std::collections::HashSet<Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_dictations_in_the_same_millisecond_get_two_files() {
+        let last = std::sync::atomic::AtomicI64::new(0);
+        let first = unique_stamp(&last, 1_765_000_000_123);
+        let second = unique_stamp(&last, 1_765_000_000_123);
+        assert_eq!(first, "klythi-1765000000123.wav");
+        assert_eq!(second, "klythi-1765000000124.wav");
+        // A clock set back never hands out a name already used.
+        assert_eq!(unique_stamp(&last, 1_000), "klythi-1765000000125.wav");
+        let named = std::collections::HashSet::new();
+        assert_eq!(
+            orphan_recordings(&[first.clone()], &named),
+            vec![first],
+            "the new names are still recognized as dictation audio"
+        );
+    }
 
     #[test]
     fn only_unnamed_dictation_recordings_are_orphans() {

@@ -270,7 +270,15 @@ impl MeetingManager {
         self.emit();
     }
 
+    /// The state as it is, without side effect: any reader may call it.
     pub fn state(&self) -> MeetingsState {
+        self.snapshot(false)
+    }
+
+    /// `take_peak`: the meters' peaks are read and reset, which only the
+    /// meeting's clock does, so that each tick shows the loudest sample
+    /// since the previous one, whoever else reads the state in between.
+    fn snapshot(&self, take_peak: bool) -> MeetingsState {
         let inner = self.lock();
         let recording = inner.recording.as_ref().map(|active| RecordingStatus {
             title: active.title.clone(),
@@ -280,7 +288,11 @@ impl MeetingManager {
                 .meters()
                 .map(|(label, meter)| TrackStatus {
                     label: label.to_string(),
-                    level: meter.take_peak(),
+                    level: if take_peak {
+                        meter.take_peak()
+                    } else {
+                        meter.peak()
+                    },
                     heard: meter.heard(),
                     problem: meter.problem(),
                 })
@@ -296,7 +308,16 @@ impl MeetingManager {
     }
 
     fn emit(&self) {
-        if let Err(e) = self.state().emit(&self.app) {
+        self.send(self.state());
+    }
+
+    /// The clock's tick, the only emit that resets the meters' peaks.
+    fn emit_ticking(&self) {
+        self.send(self.snapshot(true));
+    }
+
+    fn send(&self, state: MeetingsState) {
+        if let Err(e) = state.emit(&self.app) {
             error!("Failed to emit the meetings' state: {e}");
         }
     }
@@ -432,15 +453,32 @@ impl MeetingManager {
             inner.recording = Some(active);
         }
         let ticker = Arc::clone(self);
-        thread::Builder::new()
+        let clock = thread::Builder::new()
             .name("meeting-clock".into())
             .spawn(move || {
                 while ticker.lock().recording.is_some() {
-                    ticker.emit();
+                    ticker.emit_ticking();
                     thread::sleep(TICK);
                 }
-            })
-            .map_err(|e| ApiError::new(ApiErrorCode::Internal, e.to_string()))?;
+            });
+        if let Err(e) = clock {
+            // Without its clock the meeting can't be shown: the tracks
+            // already recording are stopped and joined, not left open.
+            error!("The meeting's clock could not start: {e}");
+            let active = self.lock().recording.take();
+            if let Some(active) = active {
+                let dir = active.recording.dir().to_path_buf();
+                if let Err(e) = active.recording.stop() {
+                    warn!("The meeting's tracks did not stop cleanly: {e:#}");
+                }
+                // Refused, the meeting is not picked up at the next launch.
+                if let Err(e) = recovery::remove(&dir) {
+                    warn!("The refused meeting's recovery note stays: {e}");
+                }
+            }
+            self.emit();
+            return Err(ApiError::new(ApiErrorCode::Internal, e.to_string()));
+        }
         self.emit();
         live::on_started(&self.app);
         Ok(())
