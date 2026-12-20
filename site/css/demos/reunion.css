@@ -564,7 +564,7 @@
 }
 .d-reunion-traitement-ligne {
   display: grid;
-  grid-template-columns: minmax(8em, 11em) 1fr 3.2em 16px;
+  grid-template-columns: minmax(8em, 14em) 1fr 3.2em 16px;
   align-items: center;
   gap: var(--espace-moyen);
   font-size: var(--app-corps);

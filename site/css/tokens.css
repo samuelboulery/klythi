@@ -137,7 +137,6 @@
   --texte-mention--interligne: 1.4;
   --texte-legende: 0.75rem; /* 12, capitales espacées */
   --texte-legende--approche: 0.14em;
-  --texte-geant: clamp(4.5rem, 2.5rem + 10vw, 11rem); /* 72 à 176, κλῦθι */
 
   /* Échelle de l'app dans les fausses fenêtres (légèrement agrandie). */
   --app-titre-page: 22px; /* poids 400, approche -0.4px */
