@@ -24,8 +24,13 @@ test("modèles : un modèle anglais seul n'est pas recommandé quand la langue e
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
   await page.getByRole("button", { name: /^Afficher les \d+ autres/ }).click();
-  await expect(page.getByText("Parakeet Unified English 0.6B")).toBeVisible();
-  await expect(page.getByText(/Recommandé/)).toHaveCount(1);
+  const anglais = page.getByText("Parakeet Unified English 0.6B");
+  await expect(anglais).toBeVisible();
+  await expect(anglais.locator("..")).not.toContainText("Recommandé");
+  // The French one is, and says its measurements in French.
+  const ultra = page.getByText("Parakeet Ultra", { exact: true }).locator("..");
+  await expect(ultra).toContainText("Recommandé");
+  await expect(ultra).toContainText("1 mot sur 21 à reprendre");
 });
 
 test("modèles : téléchargement d'un modèle de transcription, de la progression à la fin", async ({

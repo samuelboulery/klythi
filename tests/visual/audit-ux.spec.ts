@@ -204,7 +204,7 @@ test("modèles : langues, vitesse et précision de chaque modèle", async ({
   await allerA(page, "Modèles");
   await expect(
     page
-      .getByText(/(rapide|plus lent) · (très précis|précis|moins précis)/)
+      .getByText(/30 s prêtes en [\d,]+ s · 1 mot sur \d+ à reprendre/)
       .first(),
   ).toBeVisible();
   await expect(
