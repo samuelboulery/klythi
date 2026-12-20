@@ -52,7 +52,11 @@ test("liste et éditeur du mode actif", async ({ page }) => {
   await expect(
     page.getByText("Dans l’ordre de « mode suivant »"),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mode actif" })).toBeDisabled();
+  // The active mode says so in words, never with a greyed-out button.
+  await expect(page.getByText("Mode actif", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Activer", exact: true }),
+  ).toHaveCount(0);
   await page.screenshot({ path: `${DOSSIER}/modes-liste.png` });
   await page.screenshot({
     path: `${DOSSIER}/modes-liste-entiere.png`,

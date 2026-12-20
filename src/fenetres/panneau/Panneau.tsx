@@ -620,7 +620,7 @@ export const Panneau = () => {
               onClick={() =>
                 void ouvrir({ screen: "dictations", project_id: null })
               }
-              className="focus-contour cursor-pointer rounded-touche text-mention text-accent-obsidienne hover:text-eclat-comete"
+              className="focus-contour -my-serre inline-flex min-h-6 cursor-pointer items-center rounded-touche text-second text-accent-obsidienne hover:text-eclat-comete"
             >
               {t("panneau.toutVoir")}
             </button>
@@ -637,11 +637,11 @@ export const Panneau = () => {
                   onClick={() =>
                     void ouvrir({ screen: "dictations", project_id: null })
                   }
-                  className="focus-contour min-w-0 flex-1 cursor-pointer truncate rounded-touche text-left text-encre-titre"
+                  className="focus-contour min-w-0 flex-1 cursor-pointer self-stretch truncate rounded-touche text-left text-encre-titre"
                 >
                   {aPlat(d.text)}
                 </button>
-                <span className="shrink-0 text-mention tabular-nums text-encre-second group-hover:hidden group-focus-within:hidden">
+                <span className="shrink-0 text-second tabular-nums text-encre-second group-hover:hidden group-focus-within:hidden">
                   {quand(d)}
                 </span>
                 <button

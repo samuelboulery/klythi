@@ -358,9 +358,16 @@ export const EditeurMode = ({
             {t("pied.enregistrer")}
           </Bouton>
         )}
-        <Bouton disabled={actif} onClick={surActiver}>
-          {actif ? t("pied.actif") : t("pied.activer")}
-        </Bouton>
+        {/* The active mode says so in words, not with a greyed-out button
+            (BTN-09). */}
+        {actif ? (
+          <span className="flex h-controle shrink-0 items-center gap-demi text-corps text-encre-second">
+            <Icone symbole="checkmark" cote={14} />
+            {t("pied.actif")}
+          </span>
+        ) : (
+          <Bouton onClick={surActiver}>{t("pied.activer")}</Bouton>
+        )}
       </div>
     </div>
   );

@@ -216,7 +216,9 @@ export const PriseEnMain = ({
               {cle === "pret" && <EtapePret dicteeReussie={dicteeReussie} />}
             </div>
           </div>
-          <footer className="mx-auto flex w-full max-w-150 items-center gap-moyen pt-moyen">
+          {/* A hairline parts the scrolling step from its buttons: a card cut
+              by the footer no longer reads as stuck to it (ESP-06). */}
+          <footer className="mx-auto flex w-full max-w-150 items-center gap-moyen border-t border-arete-filet pt-moyen">
             {i > 0 && cle !== "pret" && (
               <Bouton variante="fantome" onClick={() => setI(i - 1)}>
                 {t("pied.retour")}

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
-import { Icone, Menu, cx, type ElementMenu } from "@/ui";
+import { Icone, Menu, type ElementMenu } from "@/ui";
 import { motsDe, pastilles } from "./logique";
 import { duree } from "@/lib/duree";
 import { titreProjet } from "@/lib/nomsLivres";
@@ -82,16 +82,24 @@ export const LigneProjet = ({
         onClick={surOuvrir}
         className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
-        <Icone
-          symbole="doc.text"
-          cote={14}
-          className={cx(
-            "shrink-0 translate-y-fin",
-            projet.favorites > 0
-              ? "text-accent-obsidienne"
-              : "text-encre-second",
-          )}
-        />
+        {/* A favorite reads by its shape, not by its color alone (COU-03). */}
+        {projet.favorites > 0 ? (
+          <>
+            <Icone
+              symbole="star"
+              plein
+              cote={14}
+              className="shrink-0 translate-y-fin text-accent-obsidienne"
+            />
+            <span className="sr-only">{t("filtres.favoris")}</span>
+          </>
+        ) : (
+          <Icone
+            symbole="doc.text"
+            cote={14}
+            className="shrink-0 translate-y-fin text-encre-second"
+          />
+        )}
         <span className="flex min-w-0 flex-1 flex-col gap-fin">
           <span className="truncate text-nom text-encre-titre">
             {titreProjet(projet.title)}
