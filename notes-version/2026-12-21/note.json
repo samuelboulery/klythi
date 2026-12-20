@@ -1,0 +1,17 @@
+{
+  "images": [
+    {
+      "fichier": "choix-modele.webp",
+      "fr": "L’étape Modèle de la prise en main : une carte par usage, Précis et rapide, Léger, Toutes les langues, avec les erreurs, l’attente et la taille de chacun.",
+      "en": "The Model step of getting started: one card per use, Accurate and fast, Light, Every language, with each one's errors, wait and size."
+    }
+  ],
+  "fr": {
+    "titre": "Choisir son modèle en connaissance de cause",
+    "resume": "La prise en main propose un modèle par usage et dit ce qui les sépare : les erreurs dans votre langue, l’attente et la taille. Parakeet Ultra devient le modèle conseillé en français."
+  },
+  "en": {
+    "titre": "Choosing a model, with the facts",
+    "resume": "Getting started offers one model per use and says what sets them apart: errors in your language, the wait and the size. Parakeet Ultra becomes the recommended model for French."
+  }
+}

@@ -8,7 +8,7 @@ use hf_hub::{Cache, Repo, RepoType};
 use log::{debug, error, info, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -65,6 +65,20 @@ pub struct ModelInfo {
     pub is_custom: bool,            // Whether this is a user-provided custom model
     pub supports_streaming: bool, // Whether this model supports live streaming preview (transcribe-cpp)
     pub supports_language_detection: bool, // Whether the model can auto-detect language (gates the "Auto" option)
+    /// klythi: what the catalog measured, to explain a choice in words
+    /// ("1 word in 21 to fix", "ready in 2 s"). None outside the catalog.
+    pub benchmark: Option<ModelBenchmark>,
+}
+
+/// klythi: the catalog's measurements of one model, at its default quant.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, Type)]
+pub struct ModelBenchmark {
+    /// Word error percent per base language (`fr`, `en`), on FLEURS.
+    pub error_by_language: BTreeMap<String, f32>,
+    /// Seconds of speech transcribed per second, processor only.
+    pub realtime_cpu: Option<f32>,
+    /// The same with a graphics card (Vulkan).
+    pub realtime_accelerated: Option<f32>,
 }
 
 /// klythi: the registry entry of the speech recognition of macOS, when this
@@ -99,6 +113,7 @@ fn apple_speech_model(engine: crate::native_models::SpeechEngine) -> Option<Mode
         is_custom: false,
         supports_streaming: false,
         supports_language_detection: false,
+        benchmark: None,
     })
 }
 
@@ -193,6 +208,8 @@ pub struct ModelDescriptor {
     pub default_quant: Option<String>,
     pub speed_score: f32,
     pub accuracy_score: f32,
+    /// klythi: the catalog's measurements, copied into [`ModelInfo`].
+    pub benchmark: Option<ModelBenchmark>,
     /// Editorial sort priority across the whole catalog (lower = higher). Drives
     /// list ordering; independent of `recommended`.
     pub recommended_rank: Option<u32>,
@@ -262,6 +279,12 @@ impl ModelDescriptor {
             speed_score: self.speed_score,
             supports_translation: self.caps.supports_translation.unwrap_or(false),
             is_recommended: self.recommended && is_default,
+            // Measured at the default quant only.
+            benchmark: if is_default {
+                self.benchmark.clone()
+            } else {
+                None
+            },
             supports_language_selection: languages.len() > 1,
             supported_languages: languages,
             // Catalog models are always HF-sourced downloads, never user-dropped
@@ -939,6 +962,7 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -970,6 +994,7 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -1000,6 +1025,7 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -1030,6 +1056,7 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -1061,6 +1088,7 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -1655,6 +1683,7 @@ impl ModelManager {
                     is_custom: true,
                     supports_streaming: caps.supports_streaming,
                     supports_language_detection: caps.supports_language_detection,
+                    benchmark: None,
                 },
             );
         }
@@ -1796,6 +1825,7 @@ impl ModelManager {
                             is_custom: false,
                             supports_streaming: caps.supports_streaming,
                             supports_language_detection: caps.supports_language_detection,
+                            benchmark: None,
                         },
                     );
                 }
@@ -3054,6 +3084,7 @@ mod tests {
                 // Legacy entry: preserve the historical "Auto offered" behavior.
                 // (Catalog GGUFs and on-disk probes derive this from metadata.)
                 supports_language_detection: true,
+                benchmark: None,
             },
         );
 
@@ -3158,6 +3189,7 @@ mod tests {
             default_quant: Some("Q8_0".to_string()),
             speed_score: 0.5,
             accuracy_score: 0.5,
+            benchmark: None,
             recommended_rank: None,
             recommended: true,
         };

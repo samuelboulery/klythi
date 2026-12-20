@@ -11,8 +11,8 @@ import { Ligne } from "@/ecrans/modeles/Ligne";
 import { useTelechargements } from "@/ecrans/modeles/telechargements";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { Bandeau, BarreDouce, Bouton, Groupe } from "@/ui";
-import { ModelesConseilles } from "../PremierModele";
 import { EnteteEtape } from "./Cadre";
+import { ChoixModele } from "./ChoixModele";
 
 /** The text model as the modes see it: usable (`problem` null) or not. */
 export const useModeleTexte = () => {
@@ -150,7 +150,10 @@ const ModeleTexteFacultatif = () => {
   );
 };
 
-/** The transcription model, required, and the text model, optional. */
+/**
+ * The transcription model, required, chosen by use with the measurements
+ * that tell them apart, and the text model, optional.
+ */
 export const EtapeModele = () => {
   const { t } = useTranslation("accueil");
   return (
@@ -160,10 +163,7 @@ export const EtapeModele = () => {
         titre={t("modele.titre")}
         texte={t("modele.texte")}
       />
-      <ModelesConseilles
-        titre={t("modele.conseilles")}
-        note={t("modele.note")}
-      />
+      <ChoixModele />
       <ModeleTexteFacultatif />
     </>
   );

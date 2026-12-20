@@ -22,7 +22,9 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use once_cell::sync::Lazy;
 use serde::Deserialize;
 
-use crate::managers::model::{default_quant_file, ModelDescriptor, ModelSource, QuantFile};
+use crate::managers::model::{
+    default_quant_file, ModelBenchmark, ModelDescriptor, ModelSource, QuantFile,
+};
 use crate::managers::model_capabilities::{CapabilityProbe, Compatibility};
 
 /// Catalog schema this loader understands. The package bumps it on any
@@ -45,16 +47,24 @@ const MIRRORS: &[&str] = &[];
 /// `(id, rank, recommended)`: rank is the editorial sort position (lower =
 /// higher); recommended is the small badged onboarding subset.
 const KLYTHI_RANKING: &[(&str, u32, bool)] = &[
+    // English alone: the fewest errors in English.
     ("parakeet-unified-en-0.6b", 1, true),
-    ("nemotron-3.5-asr-streaming-0.6b", 2, true),
+    // 25 European languages, the fewest errors in French among the fast ones.
+    ("parakeet-ultra", 2, true),
+    // The lightest: 220 MB, fast on any processor.
     ("canary-180m-flash", 3, true),
-    ("cohere-transcribe-03-2026", 4, true),
-    ("whisper-medium", 5, true),
-    ("Voxtral-Mini-4B-Realtime-2602", 6, false),
-    ("parakeet-tdt-0.6b-v3", 7, false),
-    ("parakeet-tdt-0.6b-v2", 8, false),
-    ("Qwen3-ASR-0.6B", 9, false),
-    ("Fun-ASR-MLT-Nano-2512", 10, false),
+    ("nemotron-3.5-asr-streaming-0.6b", 4, true),
+    ("cohere-transcribe-03-2026", 5, true),
+    // 100 languages, for those the others don't know. Slow without a GPU.
+    ("whisper-large-v3-turbo", 6, true),
+    // Slower and less accurate in French than Parakeet Ultra: no longer offered
+    // first, still listed.
+    ("whisper-medium", 7, false),
+    ("Voxtral-Mini-4B-Realtime-2602", 8, false),
+    ("parakeet-tdt-0.6b-v3", 9, false),
+    ("parakeet-tdt-0.6b-v2", 10, false),
+    ("Qwen3-ASR-0.6B", 11, false),
+    ("Fun-ASR-MLT-Nano-2512", 12, false),
 ];
 
 #[derive(Deserialize)]
@@ -206,6 +216,20 @@ fn accuracy_score(model: &CatalogModel, results: Option<&ModelResults>) -> f32 {
         .unwrap_or(0.0)
 }
 
+/// The measurements as the interface words them: error per language, speed
+/// as seconds of speech per second.
+fn benchmark(results: &ModelResults) -> ModelBenchmark {
+    ModelBenchmark {
+        error_by_language: results
+            .accuracy
+            .iter()
+            .map(|(language, cell)| (language.clone(), cell.error as f32))
+            .collect(),
+        realtime_cpu: results.performance.cpu.map(|v| v as f32),
+        realtime_accelerated: results.performance.accelerated.map(|v| v as f32),
+    }
+}
+
 /// The package's language identity (its `languageIdentity`): base code, with
 /// the aliases its benchmark keys use.
 pub(crate) fn language_identity(language: &str) -> String {
@@ -300,6 +324,7 @@ impl From<&CatalogModel> for ModelDescriptor {
             // ModelInfo / the UI bars use 0.0–1.0.
             speed_score: speed_score(results) / 100.0,
             accuracy_score: accuracy_score(m, results) / 100.0,
+            benchmark: results.map(benchmark),
             recommended_rank: ranking.map(|(_, rank, _)| *rank),
             recommended: ranking.is_some_and(|(_, _, recommended)| *recommended),
         }
@@ -582,6 +607,31 @@ mod tests {
             assert!((0.0..=1.0).contains(&d.speed_score), "{} speed", d.id);
             assert!((0.0..=1.0).contains(&d.accuracy_score), "{} acc", d.id);
         }
+    }
+
+    #[test]
+    fn recommended_models_carry_their_measurements() {
+        // The getting-started explains a choice with these numbers.
+        for d in CATALOG.iter().filter(|d| d.recommended) {
+            let b = d
+                .benchmark
+                .as_ref()
+                .unwrap_or_else(|| panic!("{}: no measurements", d.id));
+            assert!(b.realtime_cpu.is_some_and(|v| v > 0.0), "{}: cpu", d.id);
+            assert!(!b.error_by_language.is_empty(), "{}: errors", d.id);
+        }
+        let ultra = CATALOG
+            .iter()
+            .find(|d| d.id.starts_with("handy-computer/parakeet-ultra-gguf/"))
+            .expect("Parakeet Ultra is in the catalog");
+        let fr = ultra
+            .benchmark
+            .as_ref()
+            .and_then(|b| b.error_by_language.get("fr"));
+        assert!(
+            fr.is_some_and(|e| *e > 0.0 && *e < 10.0),
+            "French error: {fr:?}"
+        );
     }
 
     #[test]

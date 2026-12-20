@@ -32,11 +32,22 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await expect(page.getByText("Terminer plus tard")).toHaveCount(0);
+  // One card per use, the measurements that tell them apart.
+  const precis = page.getByRole("radio", { name: /Précis et rapide/ });
+  await expect(precis).not.toBeChecked();
+  await expect(page.getByText("Parakeet Ultra", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 mot sur 21")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Léger/ })).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: /Toutes les langues/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Comment choisir ?" }).click();
+  await expect(
+    page.getByText(/environ 5 min avec Parakeet Ultra/),
+  ).toBeVisible();
   await capturer(page, "2-modele");
-  await page
-    .getByRole("button", { name: /^Télécharger/ })
-    .first()
-    .click();
+  await precis.check();
+  await expect(precis).toBeChecked();
   await expect(continuer).toBeEnabled();
   await continuer.click();
 
@@ -128,6 +139,10 @@ test("premier lancement, macOS : les autorisations après la bienvenue", async (
   await capturer(page, "macos-autorisations");
   await continuer.click();
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  // The macOS recognition is offered last: nothing to download.
+  await expect(
+    page.getByRole("radio", { name: /Intégré à macOS/ }),
+  ).toBeVisible();
   await capturer(page, "macos-modele");
 });
 

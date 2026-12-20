@@ -106,15 +106,12 @@ test("sans modèle de transcription : l'étape qui en propose un", async ({
   await expect(
     page.getByRole("heading", { name: "Un modèle pour transcrire" }),
   ).toBeVisible();
-  await expect(page.getByText("Recommandé").first()).toBeVisible();
+  await expect(page.getByText("Conseillé")).toBeVisible();
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await expect(page.getByRole("button", { name: "Passer" })).toBeVisible();
   await page.screenshot({ path: "test-results/captures/premier-modele.png" });
-  await page
-    .getByRole("button", { name: /^Télécharger/ })
-    .first()
-    .click();
+  await page.getByRole("radio", { name: /Précis et rapide/ }).check();
   await expect(continuer).toBeEnabled();
   await continuer.click();
   await expect(page.getByRole("navigation").first()).toBeVisible();

@@ -1,15 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { useSettings } from "@/hooks/useSettings";
-import { Modele, recommande, SYSTEME } from "@/ecrans/modeles/Transcription";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, Bouton, Groupe } from "@/ui";
+import { Bouton } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
 import { ChoixLangue } from "./ChoixLangue";
 import { useNavigation } from "./navigation";
+import { ChoixModele } from "./priseEnMain/ChoixModele";
 import { Fond } from "./Shell";
-
-/** Models offered at once; the others are in Models. */
-const PROPOSES = 3;
 
 /**
  * Under the simulated backend this step only shows when asked for
@@ -23,50 +19,6 @@ export const useModeleEnRoute = () => {
   const courant = useModelStore((s) => s.currentModel);
   const telechargements = useModelStore((s) => s.downloadingModels);
   return courant !== "" || Object.keys(telechargements).length > 0;
-};
-
-/**
- * The models recommended for the spoken language, the macOS one first where
- * it exists (nothing to download), then the rest of the catalog. Shared by
- * this step and the getting-started.
- */
-export const ModelesConseilles = ({
-  titre,
-  note,
-}: {
-  titre: string;
-  note: string;
-}) => {
-  const { i18n } = useTranslation("reglages");
-  const { settings } = useSettings();
-  const choisie = settings?.selected_language;
-  const langue = !choisie || choisie === "auto" ? i18n.language : choisie;
-  const models = useModelStore((s) => s.models);
-  const courant = useModelStore((s) => s.currentModel);
-  const erreur = useModelStore((s) => s.error);
-
-  const rang = (m: (typeof models)[number]) =>
-    m.id === SYSTEME ? 2 : recommande(m, langue) ? 1 : 0;
-  const proposes = [...models]
-    .filter((m) => !m.is_custom)
-    .sort((a, b) => rang(b) - rang(a))
-    .slice(0, PROPOSES);
-
-  return (
-    <>
-      {erreur && <Bandeau message={erreur} />}
-      <Groupe titre={titre} note={note}>
-        {proposes.map((m) => (
-          <Modele
-            key={m.id}
-            info={m}
-            courant={m.id === courant}
-            conseille={recommande(m, langue)}
-          />
-        ))}
-      </Groupe>
-    </>
-  );
 };
 
 /**
@@ -100,10 +52,10 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
               {t("relanceModele.texte")}
             </p>
           </header>
-          <ModelesConseilles
-            titre={t("modele.conseilles")}
-            note={t("relanceModele.note")}
-          />
+          <ChoixModele />
+          <p className="text-corps text-encre-second">
+            {t("relanceModele.note")}
+          </p>
           <div className="flex items-center justify-between gap-moyen">
             <Bouton
               variante="fantome"

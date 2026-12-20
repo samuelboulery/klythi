@@ -35,7 +35,9 @@
     "lent": "plus lent",
     "tresPrecis": "très précis",
     "precis": "précis",
-    "moinsPrecis": "moins précis"
+    "moinsPrecis": "moins précis",
+    "pretEn": "30 s prêtes en {{duree}}",
+    "motsSur": "1 mot sur {{n}} à reprendre"
   },
   "texte": {
     "titre": "Modèle de texte",
