@@ -105,7 +105,9 @@ export const Hud = () => {
   const [choix, setChoix] = useState(false);
   const [echec, setEchec] = useState<string | null>(null);
   const [fixe, setFixe] = useState(reduireAnimations);
-  const minuteurChoix = useRef<ReturnType<typeof setTimeout>>();
+  const minuteurChoix = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   const mac = estMac();
 
   const phaseRecue = useRef<string | null>(null);

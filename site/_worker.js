@@ -170,7 +170,7 @@ async function demandeBeta(request, env) {
   if (!sousLaLimite("demande", ipDe(request), DEMANDES_MAX)) {
     return reponseDemande(request, false, 429);
   }
-  let champs = null;
+  let champs;
   try {
     champs = await champsDe(request);
   } catch {
@@ -608,7 +608,7 @@ async function repondre(request, env, ctx) {
   }
   if (request.method !== "GET" || !type.includes("text/html")) return reponse;
   if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
-  let v = null;
+  let v;
   try {
     v = await derniereVersion(ctx);
   } catch {
