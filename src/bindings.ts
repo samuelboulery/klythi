@@ -3368,6 +3368,22 @@ export type ModeProcessing =
  */
 "instruction"
 /**
+ * klythi: the catalog's measurements of one model, at its default quant.
+ */
+export type ModelBenchmark = { 
+/**
+ * Word error percent per base language (`fr`, `en`), on FLEURS.
+ */
+error_by_language: Partial<{ [key in string]: number }>; 
+/**
+ * Seconds of speech transcribed per second, processor only.
+ */
+realtime_cpu: number | null; 
+/**
+ * The same with a graphics card (Vulkan).
+ */
+realtime_accelerated: number | null }
+/**
  * The one progress event of the downloads of this contract, text and voice
  * models alike. At most ten a second per model while downloading. Handy's
  * transcription models keep their own `model-download-*` events.
@@ -3389,7 +3405,12 @@ export type ModelFamily =
  * One of the two voice models (`api::aux_models`).
  */
 "voice"
-export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
+export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean; 
+/**
+ * klythi: what the catalog measured, to explain a choice in words
+ * ("1 word in 21 to fix", "ready in 2 s"). None outside the catalog.
+ */
+benchmark: ModelBenchmark | null }
 /**
  * Where a model comes from and how klythi obtains it: the routing discriminant
  * for downloading and on-disk resolution.

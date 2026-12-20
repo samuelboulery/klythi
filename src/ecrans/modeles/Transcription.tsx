@@ -14,11 +14,11 @@ import {
 } from "@/ui";
 import { formatOctets } from "./format";
 import { Ligne } from "./Ligne";
+import { attente, erreurDans, motsSur, secondes, SYSTEME } from "./profils";
 
 const VISIBLES = 4;
 
-/** The speech recognition of macOS: built in, nothing to download or delete. */
-export const SYSTEME = "apple-speech";
+export { SYSTEME };
 
 /**
  * A model is recommended only when it understands the language of Réglages
@@ -31,7 +31,8 @@ export const recommande = (info: ModelInfo, langue: string) =>
   );
 
 /** Languages, speed and accuracy in words, to choose between models (audit
- * U18). Scores go from 0 to 1. */
+ * U18): the catalog's measurements in the spoken language where it has them
+ * (as the getting-started says them), else the 0 to 1 scores. */
 export const apercuModele = (
   info: ModelInfo,
   langue: string,
@@ -52,18 +53,24 @@ export const apercuModele = (
               langue: noms.of(la) ?? la,
             })
           : t("transcription.langues", { count: langues.length });
+  const cpu = attente(info);
+  const erreur = erreurDans(info, langue);
   const vitesse =
-    info.speed_score >= 0.75
-      ? t("transcription.tresRapide")
-      : info.speed_score >= 0.5
-        ? t("transcription.rapide")
-        : t("transcription.lent");
+    cpu !== null
+      ? t("transcription.pretEn", { duree: secondes(cpu, langue) })
+      : info.speed_score >= 0.75
+        ? t("transcription.tresRapide")
+        : info.speed_score >= 0.5
+          ? t("transcription.rapide")
+          : t("transcription.lent");
   const precision =
-    info.accuracy_score >= 0.8
-      ? t("transcription.tresPrecis")
-      : info.accuracy_score >= 0.6
-        ? t("transcription.precis")
-        : t("transcription.moinsPrecis");
+    erreur !== null
+      ? t("transcription.motsSur", { n: motsSur(erreur) })
+      : info.accuracy_score >= 0.8
+        ? t("transcription.tresPrecis")
+        : info.accuracy_score >= 0.6
+          ? t("transcription.precis")
+          : t("transcription.moinsPrecis");
   const phrase = [parle, vitesse, precision].filter(Boolean).join(" · ");
   return phrase.charAt(0).toLocaleUpperCase(langue) + phrase.slice(1);
 };

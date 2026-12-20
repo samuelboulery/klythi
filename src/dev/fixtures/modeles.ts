@@ -3,9 +3,32 @@ import type {
   EngineState,
   KnownPerson,
   LocalTextModel,
+  ModelBenchmark,
   ModelInfo,
   TextModelStatus,
 } from "@/bindings";
+
+/** Language lists of the real catalog, for the counts the cards say. */
+const EUROPE =
+  "en de fr es it pt ru uk hr sl lv lt et fi sv da nl pl cs sk hu ro bg el mt".split(
+    " ",
+  );
+const CENT =
+  "af am ar as az ba be bg bn bo br bs ca cs cy da de el en es et eu fa fi fo fr gl gu haw ha he hi hr ht hu hy id is it ja jw ka kk km kn ko la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt uk ur uz vi yi yo yue zh".split(
+    " ",
+  );
+
+/** The catalog's measurements: errors in fr and en, speeds cpu and GPU. */
+const mesures = (
+  fr: number | null,
+  en: number,
+  cpu: number,
+  carte: number,
+): ModelBenchmark => ({
+  error_by_language: fr === null ? { en } : { fr, en },
+  realtime_cpu: cpu,
+  realtime_accelerated: carte,
+});
 
 const model = (
   id: string,
@@ -14,6 +37,7 @@ const model = (
   downloaded: boolean,
   recommended = false,
   languages = ["fr", "en"],
+  benchmark: ModelBenchmark | null = null,
 ): ModelInfo => ({
   id,
   name,
@@ -36,21 +60,88 @@ const model = (
   is_custom: false,
   supports_streaming: false,
   supports_language_detection: true,
+  benchmark,
 });
 
-/** Ids from the real catalog, sizes invented. */
-const catalogue = [
-  ["canary-1b-v2", "Canary 1B v2", 1400, true],
-  ["canary-180m-flash", "Canary 180M Flash", 300, false],
-  ["whisper-medium", "Whisper Medium", 1500, false],
-  ["cohere-transcribe-03-2026", "Cohere Transcribe", 2100, false],
+type Entree = readonly [
+  id: string,
+  nom: string,
+  taille: number,
+  telecharge: boolean,
+  langues?: string[],
+  benchmark?: ModelBenchmark,
+];
+
+/** Ids, sizes and measurements of the real catalog. */
+const catalogue: readonly Entree[] = [
+  [
+    "canary-1b-v2",
+    "Canary 1B v2",
+    1091,
+    true,
+    EUROPE,
+    mesures(5.09, 4.47, 8.33, 14.13),
+  ],
+  [
+    "parakeet-ultra",
+    "Parakeet Ultra",
+    706,
+    false,
+    EUROPE,
+    mesures(4.66, 4.26, 13.29, 23),
+  ],
+  [
+    "canary-180m-flash",
+    "Canary 180M Flash",
+    208,
+    false,
+    ["en", "de", "es", "fr"],
+    mesures(8.53, 5.98, 21.73, 33.09),
+  ],
+  [
+    "whisper-large-v3-turbo",
+    "Whisper Large v3 Turbo",
+    845,
+    false,
+    CENT,
+    mesures(5.51, 4.38, 1.43, 3.1),
+  ],
+  [
+    "cohere-transcribe-03-2026",
+    "Cohere Transcribe",
+    2298,
+    false,
+    "en fr de es it pt nl pl el ar ja zh vi ko".split(" "),
+    mesures(5.23, 5.08, 4.31, 8.1),
+  ],
+  [
+    "whisper-medium",
+    "Whisper Medium",
+    793,
+    false,
+    CENT.slice(0, 99),
+    mesures(8.07, 4.64, 1.93, 4.09),
+  ],
   ["Voxtral-Mini-4B-Realtime-2602", "Voxtral Mini 4B Realtime", 4300, false],
   ["whisper-small", "Whisper Small", 480, false],
-  ["parakeet-unified-en-0.6b", "Parakeet Unified English 0.6B", 700, false],
-] as const;
+  [
+    "parakeet-unified-en-0.6b",
+    "Parakeet Unified English 0.6B",
+    697,
+    false,
+    ["en"],
+    mesures(null, 3.99, 13.96, 25.28),
+  ],
+];
 
-/** Recommended by the catalog; the second one hears English only. */
-const RECOMMANDES: string[] = ["canary-1b-v2", "parakeet-unified-en-0.6b"];
+/** Recommended by the catalog (`KLYTHI_RANKING`); the last hears English only. */
+const RECOMMANDES: string[] = [
+  "parakeet-ultra",
+  "canary-180m-flash",
+  "whisper-large-v3-turbo",
+  "cohere-transcribe-03-2026",
+  "parakeet-unified-en-0.6b",
+];
 
 /**
  * `?accueil`: a first launch, nothing on disk yet. `?premiermodele` too, and
@@ -85,14 +176,15 @@ const reconnaissanceMacos = (): ModelInfo[] =>
     : [];
 
 export const modelesSimules = (): ModelInfo[] => [
-  ...catalogue.map(([id, nom, taille, base]) =>
+  ...catalogue.map(([id, nom, taille, base, langues, mesure]) =>
     model(
       id,
       nom,
       taille,
       (base && !premierLancement()) || telecharges.has(id),
       RECOMMANDES.includes(id),
-      id === "parakeet-unified-en-0.6b" ? ["en"] : undefined,
+      langues,
+      mesure ?? null,
     ),
   ),
   ...reconnaissanceMacos(),

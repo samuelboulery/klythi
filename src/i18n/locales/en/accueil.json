@@ -69,18 +69,63 @@
   "modele": {
     "legende": "Transcription model",
     "titre": "Choose who listens to you",
-    "texte": "The model transcribes your voice on this computer. It downloads while you go on.",
-    "conseilles": "Recommended",
-    "note": "You can change it any time, in Models.",
+    "texte": "The model turns your voice into text, here, even offline. Models differ in the space they take, their speed and their errors. The top one is the best trade-off for your language.",
     "texteTitre": "For modes, optional",
     "texteNom": "Text model",
-    "texteAide": "Rewrites your dictations to suit the mode. Raw voice works without it.",
+    "texteAide": "Rewrites your dictations for the mode: “uh yeah Thursday works let’s say 10” becomes “Thursday works for me, let’s meet at 10.” Raw voice works without it.",
     "textePret": "Ready: {{nom}}",
     "texteTelecharger": "Download {{taille}}",
     "texteTelechargement": "Downloading {{nom}}",
     "texteApple": "Apple Intelligence",
     "texteAppleAide": "Already on your Mac, nothing to download.",
-    "texteChoisir": "Use"
+    "texteChoisir": "Use",
+    "conseille": "Recommended",
+    "actuel": "You already use {{nom}}. Keeping it needs nothing.",
+    "telechargement": "Downloading {{nom}}…",
+    "verification": "Checking the file…",
+    "profils": {
+      "precis": {
+        "nom": "Accurate and fast",
+        "pour": "Most computers: the fewest errors in {{langue}} among the fast models."
+      },
+      "leger": {
+        "nom": "Light",
+        "pour": "Older computer, little space or a slow connection."
+      },
+      "langues": {
+        "nom": "Every language",
+        "pour_one": "To dictate in a language the others don’t know.",
+        "pour_other": "To dictate in a language the others don’t know: {{count}} languages."
+      },
+      "systeme": {
+        "nom": "Built into macOS",
+        "pour": "Nothing to download, to dictate right away. You can switch to another later."
+      }
+    },
+    "faits": {
+      "erreurs": "Errors",
+      "motsSur": "1 word in {{n}}",
+      "dictee": "30 s of dictation",
+      "pret": "ready in {{duree}}",
+      "pretCarte": "ready in {{duree}}, {{carte}} with a graphics card",
+      "taille": "Download",
+      "rien": "nothing",
+      "deja": "already here",
+      "nonMesure": "not measured"
+    },
+    "aide": {
+      "titre": "How to choose?",
+      "lourdTitre": "Heavier isn’t more accurate.",
+      "lourd": "Size is the space on disk and the memory taken during a dictation. Compare the errors instead.",
+      "reunionsTitre": "Meetings count too.",
+      "reunions": "The same model transcribes them. One hour of meeting takes about {{liste}}.",
+      "reunionModele": "{{minutes}} min with {{nom}}",
+      "erreursTitre": "Errors are what you’ll fix.",
+      "erreurs": "Mostly names and rare words. Vocabulary reduces them, whatever the model.",
+      "changerTitre": "Nothing is final.",
+      "changer": "You can change models in Models at any time. Your past dictations and transcripts stay as they are.",
+      "source": "Errors measured in {{langue}} on the FLEURS test set, speed on a 2020 laptop without a graphics card. Faster on a recent computer."
+    }
   },
   "relanceModele": {
     "legende": "Before you start",
