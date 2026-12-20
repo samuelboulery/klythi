@@ -13,7 +13,7 @@ import {
   trierCarnet,
 } from "../../src/fenetres/regles";
 import { horloge } from "../../src/lib/duree";
-import { commandesSansFixture } from "./outils";
+import { attendreStable, commandesSansFixture } from "./outils";
 
 // The four small windows at their real size, in each of their states, on the
 // simulated backend; their other states arrive as events, as Rust sends them.
@@ -114,7 +114,7 @@ const rouges = (page: Page) =>
   });
 
 const capturer = async (page: Page, nom: string, ambreAttendu: boolean) => {
-  await page.waitForTimeout(150);
+  await attendreStable(page);
   await page.screenshot({ path: `${DOSSIER}/fenetre-${nom}.png` });
   expect(await rouges(page)).toEqual([]);
   const ambre = await ambres(page);
@@ -317,7 +317,7 @@ test.describe("HUD", () => {
       await ouvrir(page, "hud");
       for (const level of [0.2, 0.9, 0.5, 1, 0.3])
         await emettre(page, "hud-level", { level });
-      await page.waitForTimeout(800);
+      // capturer waits for the gauge's transitions to end.
       await capturer(page, "hud-onde", true);
     });
   });

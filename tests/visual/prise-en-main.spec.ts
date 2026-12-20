@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { commandesSansFixture } from "./outils";
+import { attendreStable, commandesSansFixture } from "./outils";
 
 const DOSSIER = "test-results/captures/prise-en-main";
 
@@ -7,7 +7,7 @@ const titre = (page: Page, nom: string) =>
   page.getByRole("heading", { level: 1, name: nom });
 
 const capturer = async (page: Page, nom: string) => {
-  await page.waitForTimeout(300);
+  await attendreStable(page);
   await page.screenshot({ path: `${DOSSIER}/${nom}.png` });
 };
 

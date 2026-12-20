@@ -13,7 +13,11 @@ const N = "\u00a0";
 test("les pages écrites à la main sont typographiées", () => {
   for (const [page, langue] of PAGES) {
     const html = fs.readFileSync(path.join(racine, page), "utf8");
-    assert.equal(typographier(html, langue), html, `${page} : node scripts/typographie.mjs --ecrire`);
+    assert.equal(
+      typographier(html, langue),
+      html,
+      `${page} : node scripts/typographie.mjs --ecrire`,
+    );
   }
 });
 
@@ -33,5 +37,8 @@ test("les entités, les scripts et le code ne bougent pas", () => {
 });
 
 test("anglais : apostrophes seulement", () => {
-  assert.equal(typographier("<p>It's here: yes?</p>", "en"), "<p>It’s here: yes?</p>");
+  assert.equal(
+    typographier("<p>It's here: yes?</p>", "en"),
+    "<p>It’s here: yes?</p>",
+  );
 });

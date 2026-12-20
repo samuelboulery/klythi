@@ -12,3 +12,21 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+
+  # Les paquets npm de l'interface, une PR groupée par semaine pour les
+  # versions mineures et correctives, une par paquet pour une majeure (React,
+  # Vite, TypeScript, zod : chacune demande sa migration).
+  # @handy-computer/models suit transcribe-cpp (src-tauri/Cargo.toml) : son
+  # catalogue ne monte qu'avec le moteur, à la main (pnpm sync:catalog).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "@handy-computer/models"
+    groups:
+      interface:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore"

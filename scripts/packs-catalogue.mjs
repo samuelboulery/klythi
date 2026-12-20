@@ -6,11 +6,21 @@
 // (crates/klythi-core/packs/en-ligne/). `--check` fails when site/packs/
 // is out of date.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+  existsSync,
+} from "node:fs";
 import { join } from "node:path";
 
 const racine = new URL("..", import.meta.url).pathname;
-const sources = ["crates/klythi-core/packs", "crates/klythi-core/packs/en-ligne"];
+const sources = [
+  "crates/klythi-core/packs",
+  "crates/klythi-core/packs/en-ligne",
+];
 const sortie = join(racine, "site/packs");
 const verifier = process.argv.includes("--check");
 
@@ -42,10 +52,15 @@ for (const dossier of sources) {
 const catalogue = `${JSON.stringify({ format: 1, packs: entrees }, null, 2)}\n`;
 
 if (verifier) {
-  const attendus = new Map([...fichiers, ["catalogue.json", Buffer.from(catalogue)]]);
+  const attendus = new Map([
+    ...fichiers,
+    ["catalogue.json", Buffer.from(catalogue)],
+  ]);
   const presents = existsSync(sortie) ? readdirSync(sortie) : [];
   const ecarts = [...attendus].filter(
-    ([nom, octets]) => !presents.includes(nom) || !readFileSync(join(sortie, nom)).equals(octets),
+    ([nom, octets]) =>
+      !presents.includes(nom) ||
+      !readFileSync(join(sortie, nom)).equals(octets),
   );
   const en_trop = presents.filter((nom) => !attendus.has(nom));
   if (ecarts.length || en_trop.length) {
@@ -56,7 +71,8 @@ if (verifier) {
 } else {
   rmSync(sortie, { recursive: true, force: true });
   mkdirSync(sortie, { recursive: true });
-  for (const [nom, octets] of fichiers) writeFileSync(join(sortie, nom), octets);
+  for (const [nom, octets] of fichiers)
+    writeFileSync(join(sortie, nom), octets);
   writeFileSync(join(sortie, "catalogue.json"), catalogue);
   console.log(`${entrees.length} packs écrits dans site/packs/`);
 }
