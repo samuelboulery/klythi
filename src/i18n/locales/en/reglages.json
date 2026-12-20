@@ -43,7 +43,7 @@
     },
     "apropos": {
       "nom": "About",
-      "detail": "Version, what's new, licenses"
+      "detail": "Version, what's new, license"
     },
     "debug": {
       "nom": "Debug",
@@ -206,7 +206,8 @@
     "consigne": "Summary instructions",
     "consigneExemple": "For example: three parts, Context, Open points, Next steps; short sentences",
     "consigneVide": "Without instructions, the summary is a short recap.",
-    "consigneCompte": "{{n}} characters of {{max}} at most",
+    "consigneCompte_one": "{{count}} character of {{max}} at most",
+    "consigneCompte_other": "{{count}} characters of {{max}} at most",
     "markdown": "Write the summary as Markdown",
     "markdownAide": "In a chosen folder, for example an Obsidian vault",
     "choisir": "Choose…",
@@ -303,7 +304,8 @@
       "titre": "Transcription acceleration",
       "aide": "Graphics card or processor. Automatic picks the fastest.",
       "auto": "Automatic",
-      "cpu": "Processor"
+      "cpu": "Processor",
+      "gpu": "{{nom}} ({{taille}} GB)"
     },
     "icone": "Icon in the notification area",
     "iconeAide": "Without it, closing the window quits Klythi."
@@ -318,8 +320,8 @@
     "credit": "Built from Handy",
     "creditAide": "Klythi is an adaptation of Handy, a free local dictation project.",
     "projet": "View the project",
-    "licences": "Licenses",
-    "licencesAide": "Handy is under the MIT license. Models keep their own license.",
+    "licences": "License",
+    "licencesAide": "Klythi is under the MIT license, as Handy is. Models keep their own license.",
     "voir": "View the license",
     "lienEchec": "The link could not open: {{url}}",
     "maj": {
@@ -348,58 +350,5 @@
       "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",
       "storeOuvrir": "Open the Store"
     }
-  },
-  "accueil": {
-    "permissions": {
-      "legende": "First launch",
-      "titre": "Allow Klythi",
-      "texte": "macOS asks for your consent before Klythi listens and types. Nothing leaves this Mac.",
-      "necessaires": "To dictate",
-      "facultatives": "For meetings",
-      "micro": "Microphone",
-      "microAide": "To hear your voice.",
-      "microRefuse": "Denied. Turn Klythi on in System Settings, Privacy & Security, Microphone.",
-      "accessibilite": "Accessibility",
-      "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
-      "accessibiliteAttente": "Turn Klythi on in System Settings, Privacy & Security, Accessibility.",
-      "sonSysteme": "Other apps' sound",
-      "sonSystemeAide": "To record the other people. macOS asks the first time you record.",
-      "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings, Privacy & Security, System Audio Recording.",
-      "autoriser": "Allow…",
-      "ouvrir": "Open Settings",
-      "accordee": "Allowed",
-      "facultatif": "Optional",
-      "bilan": "The microphone and Accessibility are needed to dictate.",
-      "pret": "Everything is ready to dictate.",
-      "passer": "Later",
-      "continuer": "Continue",
-      "echec": "The permissions could not be read.",
-      "demandeEchec": "The request did not go through: {{message}}"
-    },
-    "modele": {
-      "legende": "Before you start",
-      "titre": "A model to transcribe",
-      "texte": "Klythi transcribes your voice on this computer, with a model downloaded once. Without a model, neither dictations nor meetings can be transcribed.",
-      "conseilles": "Suggested models",
-      "note": "The download goes on once Klythi is open. You can change it in Models.",
-      "tous": "See all models",
-      "plusTard": "Later",
-      "continuer": "Continue"
-    },
-    "retour": "Back",
-    "plusTard": "Later",
-    "ouvrir": "Open Klythi",
-    "remplacer": {
-      "titre": "Choose another model",
-      "texte": "The model in use is no longer supported. Pick one: it will be downloaded, then used."
-    },
-    "etape": {
-      "permissions": "Permissions",
-      "model": "Model",
-      "shortcut": "Shortcut"
-    },
-    "bienvenue": "Welcome to Klythi",
-    "etapeSur": "Step {{n}} of {{total}}: {{nom}}",
-    "terminerEchec": "The first launch could not finish: {{message}}"
   }
 }

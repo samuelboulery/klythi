@@ -159,7 +159,7 @@ export const EditeurMode = ({
       <Groupe titre={t("editeur.mode")}>
         <Rangee libelle={t("editeur.nom")}>
           <ChampTexte
-            className="w-[220px]"
+            className="w-55"
             value={brouillon.name}
             onChange={(e) => modifier({ name: e.target.value })}
           />
@@ -306,7 +306,7 @@ export const EditeurMode = ({
             ) : (
               <ul
                 aria-label={t("editeur.appsOuvertes")}
-                className="flex max-h-[180px] flex-col overflow-y-auto rounded-controle border border-arete-controle bg-surface-repos p-serre"
+                className="flex max-h-45 flex-col overflow-y-auto rounded-controle border border-arete-controle bg-surface-repos p-serre"
               >
                 {proposees.map((a) => (
                   <li key={a.id}>

@@ -137,12 +137,12 @@ export const DetailDictee = ({
           ref={zoneTexte}
           onMouseUp={lireSelection}
           onKeyUp={lireSelection}
-          className="max-h-[260px] min-h-[80px] overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
+          className="max-h-65 min-h-20 overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
         >
           {entree.text}
         </div>
 
-        {entendu ? (
+        {entendu !== null ? (
           <Capture
             key={entendu}
             entendu={entendu}
@@ -153,7 +153,16 @@ export const DetailDictee = ({
             onFermer={() => setEntendu(null)}
           />
         ) : (
-          <p className="text-corps text-encre-second">{tv("capture.astuce")}</p>
+          // Selecting needs a mouse: the button opens the same form from
+          // the keyboard, the misspelt word typed in.
+          <div className="flex flex-wrap items-center gap-petit">
+            <p className="min-w-0 flex-1 text-corps text-encre-second">
+              {tv("capture.astuce")}
+            </p>
+            <Bouton onClick={() => setEntendu("")}>
+              {tv("capture.corrigerMot")}
+            </Bouton>
+          </div>
         )}
 
         {entree.raw_text && (
@@ -217,7 +226,7 @@ export const DetailDictee = ({
                 </Bouton>
               </div>
             </div>
-            <div className="max-h-[160px] min-h-[60px] overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps">
+            <div className="max-h-40 min-h-15 overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps">
               {retraite.texte}
             </div>
           </div>

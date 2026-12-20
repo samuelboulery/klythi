@@ -25,7 +25,7 @@ interface LigneProps {
  * state is a live region, so a grant made in System Settings is announced.
  */
 const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
-  const { t } = useTranslation("reglages");
+  const { t } = useTranslation("accueil");
   const id = useId();
   return (
     <div
@@ -52,7 +52,7 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
         {acces === "granted" ? (
           <span className="flex h-controle items-center gap-serre text-corps text-encre-second">
             <Icone symbole="checkmark" cote={14} />
-            {t("accueil.permissions.accordee")}
+            {t("permissions.accordee")}
           </span>
         ) : (
           action
@@ -73,7 +73,7 @@ export const ListeAutorisations = ({
   autorisations: AutorisationsMac;
   onErreur: (message: string | null) => void;
 }) => {
-  const { t } = useTranslation("reglages");
+  const { t } = useTranslation("accueil");
   const { etat, accessibiliteDemandee, demander } = autorisations;
   // Asked one after the other: the microphone's prompt first.
   const suivante: MacPermission | null = !etat
@@ -108,57 +108,57 @@ export const ListeAutorisations = ({
 
   return (
     <>
-      <Groupe titre={t("accueil.permissions.necessaires")}>
+      <Groupe titre={t("permissions.necessaires")}>
         <Ligne
           icone={<Icone symbole="mic" cote={16} />}
-          titre={t("accueil.permissions.micro")}
+          titre={t("permissions.micro")}
           aide={
             micro === "denied"
-              ? t("accueil.permissions.microRefuse")
-              : t("accueil.permissions.microAide")
+              ? t("permissions.microRefuse")
+              : t("permissions.microAide")
           }
           acces={micro}
           action={bouton(
             "microphone",
             micro === "not_asked"
-              ? t("accueil.permissions.autoriser")
-              : t("accueil.permissions.ouvrir"),
+              ? t("permissions.autoriser")
+              : t("permissions.ouvrir"),
           )}
         />
         <Ligne
           icone={<Icone symbole="accessibility" cote={16} epaisseur={1.5} />}
-          titre={t("accueil.permissions.accessibilite")}
+          titre={t("permissions.accessibilite")}
           aide={
             accessibiliteDemandee
-              ? t("accueil.permissions.accessibiliteAttente")
-              : t("accueil.permissions.accessibiliteAide")
+              ? t("permissions.accessibiliteAttente")
+              : t("permissions.accessibiliteAide")
           }
           acces={accessibilite}
           action={bouton(
             "accessibility",
             accessibiliteDemandee
-              ? t("accueil.permissions.ouvrir")
-              : t("accueil.permissions.autoriser"),
+              ? t("permissions.ouvrir")
+              : t("permissions.autoriser"),
           )}
         />
       </Groupe>
 
-      <Groupe titre={t("accueil.permissions.facultatives")}>
+      <Groupe titre={t("permissions.facultatives")}>
         <Ligne
           icone={<Icone symbole="waveform" cote={16} epaisseur={1.5} />}
-          titre={t("accueil.permissions.sonSysteme")}
+          titre={t("permissions.sonSysteme")}
           aide={
             sonSysteme === "denied"
-              ? t("accueil.permissions.sonSystemeRefuse")
-              : t("accueil.permissions.sonSystemeAide")
+              ? t("permissions.sonSystemeRefuse")
+              : t("permissions.sonSystemeAide")
           }
           acces={sonSysteme}
           action={
             sonSysteme === "denied" ? (
-              bouton("system_audio", t("accueil.permissions.ouvrir"))
+              bouton("system_audio", t("permissions.ouvrir"))
             ) : (
               <span className="flex h-controle items-center text-corps text-encre-second">
-                {t("accueil.permissions.facultatif")}
+                {t("permissions.facultatif")}
               </span>
             )
           }
@@ -180,10 +180,10 @@ export const Autorisations = ({
   /** `pret`: the microphone and Accessibility are granted. */
   onTerminer: (pret: boolean) => void;
 }) => {
-  const { t } = useTranslation("reglages");
+  const { t } = useTranslation("accueil");
   const [erreur, setErreur] = useState<string | null>(null);
   const autorisations = useAutorisationsMac(true, (message) =>
-    setErreur(t("accueil.permissions.demandeEchec", { message })),
+    setErreur(t("permissions.demandeEchec", { message })),
   );
   const { etat, echec } = autorisations;
   const indicationId = useId();
@@ -195,23 +195,23 @@ export const Autorisations = ({
       <Fond />
       <BarreTitre />
       <main className="relative flex min-w-0 flex-1 overflow-y-auto pt-titre">
-        <div className="m-auto flex w-full max-w-[560px] flex-col gap-page px-page py-bloc animate-ecran">
+        <div className="m-auto flex w-full max-w-140 flex-col gap-page px-page py-bloc animate-ecran">
           <header className="flex flex-col gap-serre">
             <div className="flex items-center justify-between gap-moyen">
               <p className="text-legende uppercase text-encre-second">
-                {t("accueil.permissions.legende")}
+                {t("permissions.legende")}
               </p>
               <ChoixLangue largeur={120} />
             </div>
             <h1 className="text-titre-page text-encre-titre">
-              {t("accueil.permissions.titre")}
+              {t("permissions.titre")}
             </h1>
             <p className="text-corps leading-[19px] text-encre-second">
-              {t("accueil.permissions.texte")}
+              {t("permissions.texte")}
             </p>
           </header>
 
-          {echec && <Bandeau message={t("accueil.permissions.echec")} />}
+          {echec && <Bandeau message={t("permissions.echec")} />}
           {erreur && <Bandeau message={erreur} />}
 
           <ListeAutorisations
@@ -225,13 +225,11 @@ export const Autorisations = ({
               aria-live="polite"
               className="min-w-0 flex-1 text-corps text-encre-second"
             >
-              {pret
-                ? t("accueil.permissions.pret")
-                : t("accueil.permissions.bilan")}
+              {pret ? t("permissions.pret") : t("permissions.bilan")}
             </p>
             {!pret && (
               <Bouton variante="fantome" onClick={() => onTerminer(false)}>
-                {t("accueil.permissions.passer")}
+                {t("pied.passer")}
               </Bouton>
             )}
             <Bouton
@@ -240,7 +238,7 @@ export const Autorisations = ({
               aria-describedby={indicationId}
               onClick={() => onTerminer(true)}
             >
-              {t("accueil.permissions.continuer")}
+              {t("pied.continuer")}
             </Bouton>
           </footer>
         </div>

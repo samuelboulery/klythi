@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bouton } from "@/ui";
 import { urlFichier } from "./appel";
-import { horloge } from "./liste";
+import { horloge } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
 
 /**
@@ -39,9 +39,7 @@ export const LecteurPiste = ({
 
   return (
     <div className="flex items-center gap-moyen px-large py-petit">
-      <span className="w-[64px] shrink-0 text-corps text-encre-corps">
-        {piste}
-      </span>
+      <span className="w-16 shrink-0 text-corps text-encre-corps">{piste}</span>
       <Bouton
         variante="icone"
         aria-label={t(joue ? "audio.pause" : "audio.lire", { piste })}
@@ -68,7 +66,7 @@ export const LecteurPiste = ({
         }}
         className="focus-contour min-w-0 flex-1 cursor-pointer accent-accent-obsidienne"
       />
-      <span className="w-[88px] shrink-0 text-right text-corps tabular-nums text-encre-second">
+      <span className="w-22 shrink-0 text-right text-corps tabular-nums text-encre-second">
         {horloge(temps)} / {horloge(duree)}
       </span>
       {erreur && (

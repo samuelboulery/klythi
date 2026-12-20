@@ -86,7 +86,7 @@ export const EnregistreurRaccourci = ({
         aria-label={`${nom}${valeur ? ` : ${libelleRaccourci(valeur, os === "macos", i18n.language)}` : ""}`}
         aria-pressed={ecoute}
         onClick={() => setEcoute((e) => !e)}
-        className="min-w-[96px]"
+        className="min-w-24"
         {...{ [CAPTURE_ATTRIBUTE]: ecoute ? "" : undefined }}
       >
         {ecoute ? (

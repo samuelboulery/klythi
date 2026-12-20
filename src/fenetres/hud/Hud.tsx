@@ -23,12 +23,12 @@ import {
   CLOCHE,
   barresAllumees,
   hauteurBarre,
-  horloge,
   libelleRaccourci,
   mots,
   pousser,
   scinder,
 } from "../regles";
+import { horloge } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
 
 /** Width of the bubble (Fenetre.swift, ApparenceFenetre.largeurClassique, largeurMini). */

@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
 import { Bouton, Groupe } from "@/ui";
-import { horloge, lignesNotes, rangVoix } from "./liste";
+import { lignesNotes, rangVoix } from "./liste";
+import { horloge } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
 import { nomVoix } from "@/lib/nomsLivres";
 
@@ -43,7 +44,7 @@ export const NotesEtReperes = ({
   ) => {
     const contenu = (
       <>
-        <span className="w-[56px] shrink-0 text-corps tabular-nums text-encre-second">
+        <span className="w-14 shrink-0 text-corps tabular-nums text-encre-second">
           {temps ?? ""}
         </span>
         <span className="min-w-0 flex-1 text-corps text-encre-corps">
@@ -128,7 +129,7 @@ export const Transcription = ({
                     : "flex gap-moyen px-large py-demi"
                 }
               >
-                <span className="w-[56px] shrink-0 pt-fin text-corps tabular-nums text-encre-second">
+                <span className="w-14 shrink-0 pt-fin text-corps tabular-nums text-encre-second">
                   {horloge(s.start_ms / 1000)}
                 </span>
                 <p className="min-w-0 flex-1 text-corps text-encre-corps">

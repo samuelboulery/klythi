@@ -22,7 +22,7 @@ import {
   Selecteur,
 } from "@/ui";
 import { appeler } from "./appel";
-import { horloge } from "./liste";
+import { horloge } from "@/lib/duree";
 import { libelleErreur } from "./erreurs";
 import { Icone } from "@/ui/icones/Icone";
 import { titreProjet, nomVoix } from "@/lib/nomsLivres";
@@ -123,7 +123,7 @@ export const DialogueEnregistrer = ({
         <Groupe titre={t("demarrer.reunion")}>
           <Rangee libelle={t("demarrer.titreChamp")}>
             <ChampTexte
-              className="w-[200px]"
+              className="w-50"
               value={titre}
               placeholder={t("demarrer.facultatif")}
               onChange={(e) => setTitre(e.target.value)}
@@ -221,7 +221,7 @@ export const CarteEnregistrement = ({
         <div className="flex flex-col gap-serre">
           {enregistrement.tracks.map((piste) => (
             <div key={piste.label} className="flex items-center gap-moyen">
-              <span className="w-[64px] text-corps text-encre-second">
+              <span className="w-16 text-corps text-encre-second">
                 {nomVoix(piste.label)}
               </span>
               <div
@@ -449,7 +449,7 @@ export const Traitements = ({
           },
         }}
       >
-        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
+        <pre className="max-h-55 select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
           {journal || t("traitement.journal.vide")}
         </pre>
       </Dialogue>

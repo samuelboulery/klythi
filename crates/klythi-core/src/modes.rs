@@ -76,7 +76,9 @@ impl Processing {
         }
     }
 
-    /// Displayed name (`libelle`).
+    /// Displayed name (`libelle`), as the interface shows it (`modes`
+    /// namespace, `traitements.*.libelle`). Never written to a file: the raw
+    /// value is `as_str`.
     pub fn label(self) -> &'static str {
         match self {
             Processing::Raw => "Texte brut",
@@ -84,7 +86,7 @@ impl Processing {
             Processing::Message => "Message",
             Processing::Email => "Courriel",
             Processing::Note => "Note",
-            Processing::Custom => "Instructions à moi",
+            Processing::Custom => "Mes instructions",
             Processing::Instruction => "Consigne sur la sélection",
         }
     }
@@ -316,9 +318,13 @@ impl Mode {
         }
     }
 
-    /// Modes provided at the first launch (`Mode.defauts`). The first one,
-    /// "Voix brute", pastes exactly what was recognised. Their identifiers
-    /// are fixed, the same as on the Mac: a kept active mode stays valid.
+    /// Modes the Swift app provides at its first launch (`Mode.defauts`),
+    /// which a Mac settings file without modes takes (`ModeSettings`): the
+    /// Mac's four, kept on purpose so that this format reads as the Mac
+    /// does. Klythi's own first launch ships six modes,
+    /// `api::modes::default_modes` in src-tauri, with the same fixed ids for
+    /// these four. The first one, "Voix brute", pastes exactly what was
+    /// recognised.
     pub fn defaults() -> Vec<Mode> {
         [
             ("Voix brute", "mic", "gris", Processing::Raw),
@@ -758,7 +764,7 @@ mod tests {
             );
             assert!(!p.label().is_empty() && !p.explanation().is_empty());
         }
-        assert_eq!(Processing::Custom.label(), "Instructions à moi");
+        assert_eq!(Processing::Custom.label(), "Mes instructions");
         assert_eq!(Processing::Instruction.label(), "Consigne sur la sélection");
     }
 

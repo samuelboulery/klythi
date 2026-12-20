@@ -12,7 +12,8 @@ import { Bouton, ChampTexte, Groupe, Menu, Rangee } from "@/ui";
 import { appeler, urlFichier } from "./appel";
 import { DialogueRenommer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
-import { duree, rangVoix } from "./liste";
+import { rangVoix } from "./liste";
+import { duree } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
 import { nomVoix } from "@/lib/nomsLivres";
 

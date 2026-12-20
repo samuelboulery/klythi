@@ -42,7 +42,8 @@ import {
   useEvenement,
   type Resultat,
 } from "../commun";
-import { aPlat, horloge, libelleRaccourci, phraseErreur } from "../regles";
+import { aPlat, libelleRaccourci, phraseErreur } from "../regles";
+import { horloge } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
 import { noticeDisplay } from "@/lib/notices";
 import type { Rubrique } from "@/app/navigation";
@@ -750,7 +751,7 @@ const Niveau = ({
   return (
     <span className="flex items-center gap-demi">
       {libelle}
-      <span aria-hidden className="flex h-[18px] items-center gap-[2px]">
+      <span aria-hidden className="flex h-[18px] items-center gap-fin">
         {BARRES.map((h, i) => (
           <span
             key={i}

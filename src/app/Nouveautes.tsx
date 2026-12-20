@@ -86,7 +86,9 @@ const Fenetre = ({
             className="block aspect-[16/9] w-full rounded-controle border border-arete-filet object-cover object-left-top"
           />
           {note.images.length > 1 && (
-            <div className="flex gap-serre">
+            // An 8px dot in a 24px target (docs/interface.md); the margin
+            // keeps the row as tall as the dots.
+            <div className="-my-petit flex">
               {note.images.map((im, i) => (
                 <button
                   key={im.src}
@@ -94,8 +96,10 @@ const Fenetre = ({
                   aria-label={t("nouveautes.image", { n: i + 1 })}
                   aria-current={i === image}
                   onClick={() => setImage(i)}
-                  className="focus-contour size-2 cursor-pointer rounded-full bg-arete-survol aria-[current=true]:bg-encre-second"
-                />
+                  className="group focus-contour grid size-6 cursor-pointer place-items-center rounded-full"
+                >
+                  <span className="size-2 rounded-full bg-arete-survol group-aria-[current=true]:bg-encre-second" />
+                </button>
               ))}
             </div>
           )}
@@ -188,7 +192,7 @@ export const Nouveautes = () => {
           <img
             src={vignette.src}
             alt=""
-            className="block h-[54px] w-[80px] object-cover object-left-top"
+            className="block h-[54px] w-20 object-cover object-left-top"
           />
         </button>
       )}

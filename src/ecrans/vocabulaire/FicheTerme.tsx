@@ -46,7 +46,7 @@ export const FicheTerme = ({
       onKeyDown={(e) => e.key === "Escape" && onAnnuler()}
     >
       <div className="flex flex-wrap gap-petit">
-        <label className="flex min-w-[160px] flex-1 flex-col gap-serre text-corps text-encre-second">
+        <label className="flex min-w-40 flex-1 flex-col gap-serre text-corps text-encre-second">
           {t("fiche.forme")}
           <ChampTexte
             autoFocus
@@ -56,7 +56,7 @@ export const FicheTerme = ({
             onChange={(e) => setForme(e.target.value)}
           />
         </label>
-        <label className="flex min-w-[200px] flex-[2] flex-col gap-serre text-corps text-encre-second">
+        <label className="flex min-w-50 flex-[2] flex-col gap-serre text-corps text-encre-second">
           {t("fiche.alias")}
           <ChampTexte
             value={alias}

@@ -28,8 +28,8 @@ export const settings: AppSettings = {
   // `?langue=en` shows the interface in English, as on a Mac set to English.
   app_language: new URLSearchParams(location.search).get("langue") ?? "fr",
   bindings: {
-    transcribe: binding("transcribe", "Transcribe", "ctrl+space"),
-    cancel: binding("cancel", "Cancel", "escape"),
+    transcribe: binding("transcribe", "Dictée", "ctrl+space"),
+    cancel: binding("cancel", "Annuler", "escape"),
   },
   shortcut_activation: "hold_or_toggle",
   audio_feedback: true,

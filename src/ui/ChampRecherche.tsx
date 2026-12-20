@@ -10,7 +10,11 @@ export interface ChampRechercheProps {
   largeur?: number;
 }
 
-/** Search field of a screen. It sits in the page, never in the title bar. */
+/**
+ * Search field of a screen. It sits in the page, never in the title bar.
+ * Its edge is a field's (3:1), and the typing field draws the focus ring of
+ * every control around the whole box.
+ */
 export const ChampRecherche = ({
   valeur,
   onChange,
@@ -22,7 +26,7 @@ export const ChampRecherche = ({
   return (
     <div
       style={{ width: largeur }}
-      className="mouvement-doux flex h-controle shrink-0 items-center gap-petit rounded-controle border border-arete-filet bg-surface-repos pl-petit transition-colors focus-within:border-surface-contour focus-within:bg-surface-survol"
+      className="mouvement-doux flex h-controle shrink-0 items-center gap-petit rounded-controle border border-arete-champ bg-surface-repos pl-petit transition-colors has-[input:focus]:bg-surface-survol has-[input:focus]:outline-2 has-[input:focus]:outline-offset-1 has-[input:focus]:outline-accent-obsidienne has-[input:focus]:outline-solid"
     >
       <Icone
         symbole="magnifyingglass"

@@ -20,6 +20,7 @@ export const Invitation = () => {
   return (
     <div className="px-page pt-moyen">
       <Bandeau
+        ton="info"
         icone={<Icone symbole="waveform" cote={14} />}
         message={`${t("invitation.titre")}. ${t("invitation.texte")}`}
         actions={

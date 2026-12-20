@@ -17,7 +17,7 @@ const encoder = (a: TranscribeAcceleratorSetting, gpu: string | null) =>
  * transcription's accelerator, the tray icon. Kept small on purpose.
  */
 export const Avance = () => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const { settings, updateSetting } = useSettings();
   const [choix, setChoix] = useState<ChoixAcceleration[]>([]);
 
@@ -35,14 +35,19 @@ export const Avance = () => {
           for (const g of a.gpu_devices)
             liste.push({
               valeur: `gpu:${g.id}`,
-              libelle: `${g.name} (${Math.round(g.total_vram_mb / 102.4) / 10} Go)`,
+              libelle: t("avance.acceleration.gpu", {
+                nom: g.name,
+                taille: new Intl.NumberFormat(i18n.language, {
+                  maximumFractionDigits: 1,
+                }).format(g.total_vram_mb / 1024),
+              }),
             });
         if (a.transcribe.includes("cpu"))
           liste.push({ valeur: "cpu", libelle: t("avance.acceleration.cpu") });
         setChoix(liste);
       })
       .catch((e) => console.error("get_available_accelerators failed:", e));
-  }, [t]);
+  }, [t, i18n.language]);
 
   if (!settings) return null;
   const courant = encoder(

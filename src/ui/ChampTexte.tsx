@@ -13,7 +13,7 @@ export interface ChampTexteProps extends InputHTMLAttributes<HTMLInputElement> {
   invalide?: boolean;
 }
 
-/** Single-line field on the control surface. Give it a width (`className="w-[220px]"`). */
+/** Single-line field on the control surface. Give it a width (`className="w-55"`). */
 export const ChampTexte = forwardRef<HTMLInputElement, ChampTexteProps>(
   ({ invalide = false, className, type = "text", ...rest }, ref) => (
     <input

@@ -114,25 +114,6 @@ export const nomVitesse = (v: number, langue: string) =>
 export const nomDecalage = (ms: number, langue: string) =>
   `${ms < 0 ? "−" : "+"}${new Intl.NumberFormat(langue, { maximumFractionDigits: 1 }).format(Math.abs(ms) / 1000)} s`;
 
-/** "1 h 2 min 5 s" (Mac: `Duration.UnitsFormatStyle` abbreviated). */
-export const duree = (secondes: number) => {
-  const s = Math.max(1, Math.round(secondes));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor(s / 60) % 60;
-  const r = s % 60;
-  return [h > 0 && `${h} h`, m > 0 && `${m} min`, r > 0 && `${r} s`]
-    .filter(Boolean)
-    .join(" ");
-};
-
-/** Hours and minutes only, for the count of a library: "11 h 42". */
-export const dureeTotale = (secondes: number) => {
-  const m = Math.round(secondes / 60);
-  return m >= 60
-    ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`
-    : `${m} min`;
-};
-
 /** Words of the transcript, as the Mac counts them. */
 export const motsDe = (texte: string) =>
   texte.split(/\s+/).filter(Boolean).length;

@@ -1,8 +1,8 @@
 # Writing a screen
 
-Klythi looks and behaves like the macOS app (`../klythi`, read only). Its art
-direction, "Obsidienne organique", lives in `Sources/Klythi/Theme.swift`; this
-repo mirrors it in `src/styles/tokens.css` (tokens) and `src/ui/` (primitives).
+Klythi looks and behaves like murmur, the macOS Swift app (another
+repository, read only). Its art direction, "Obsidienne organique", lives in
+that app's `Theme.swift`; this repo mirrors it in `src/styles/tokens.css` (tokens) and `src/ui/` (primitives).
 Twelve color themes (Settings, Appearance), Obsidienne by default: each one
 only re-sets the color tokens under `[data-theme]` at the end of
 `tokens.css`. One accent per theme (blue in most). No red. A screen never
@@ -10,14 +10,14 @@ names a theme: it uses tokens, and stays right in all of them.
 
 ## Where things go
 
-| Path                                        | What                                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/app/`                                  | Shell: `Shell`, `BarreLaterale`, `BarreTitre`, `navigation.ts`                       |
-| `src/app/ecrans.tsx`                        | Section to screen map. Replace your section's entry with your screen                 |
-| `src/ecrans/<rubrique>/`                    | Your screen: `dictees`, `modes`, `transcriptions`, `reunions`, `reglages`, `modeles` |
-| `src/fenetres/<fenetre>/`                   | Other windows: `hud`, `pastille`, `carnet`, `panneau`                                |
-| `src/i18n/locales/{fr,en}/<namespace>.json` | Your texts, in your section's namespace                                              |
-| `src/dev/fixtures/`                         | Simulated backend answers                                                            |
+| Path                                        | What                                                                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                                  | Shell: `Shell`, `BarreLaterale`, `BarreTitre`, `navigation.ts`                                                    |
+| `src/app/ecrans.tsx`                        | Section to screen map. Replace your section's entry with your screen                                              |
+| `src/ecrans/<rubrique>/`                    | Your screen, one of seven: `dictees`, `modes`, `transcriptions`, `reunions`, `vocabulaire`, `reglages`, `modeles` |
+| `src/fenetres/<fenetre>/`                   | The four other windows: `hud` (dictation, entry in `src/overlay/`), `pastille`, `carnet`, `panneau`               |
+| `src/i18n/locales/{fr,en}/<namespace>.json` | Your texts, in your section's namespace                                                                           |
+| `src/dev/fixtures/`                         | Simulated backend answers                                                                                         |
 
 Navigation: `useNavigation()` gives `rubrique`, `element` (the open item, or
 null for the list), `aller(rubrique, element?)`, `ouvrir(element)`, `fermer()`.
@@ -45,9 +45,9 @@ focus ring, works with the keyboard and respects reduced motion.
 | `Dialogue`                 | `ouvert, titre, texte?, confirmer: { libelle, action, desactive? }, annuler, onFermer, children?`. Native `<dialog>`                                                                                                                                                                                                                                                                                               |
 | `Feuille`                  | `idTitre, onFermer, large?, children`. A sheet on the native `<dialog>`, mounted while open: the detail of a dictation, the news. Its "Fermer" is a soft button                                                                                                                                                                                                                                                    |
 | `EtatVide`                 | `titre, icone, texte?, actions?`. Centred empty state                                                                                                                                                                                                                                                                                                                                                              |
-| `Bandeau`                  | `message, icone?, actions?`. `role="alert"`: a failed command is shown here, never swallowed                                                                                                                                                                                                                                                                                                                       |
+| `Bandeau`                  | `message, ton? = "alerte", icone?, actions?`. `alerte`: `role="alert"` and the triangle, a failed command is shown here, never swallowed; `info`: `role="status"`, no triangle, for an invitation or a proposal                                                                                                                                                                                                    |
 | `Touche` / `Touches`       | `libelle, compacte?`. One drawn key / a shortcut split into keys (`compacte`: 11px, small windows only) (`"Ctrl+Maj+Espace"`, `"⇧⌘Espace"`)                                                                                                                                                                                                                                                                        |
-| `Roue`                     | `cote? = 14, libelle?`. Waiting, unknown duration                                                                                                                                                                                                                                                                                                                                                                  |
+| `Roue`                     | `cote? = 14, libelle?`. Waiting, unknown duration. Under reduced motion it stops turning and fades slowly in and out                                                                                                                                                                                                                                                                                               |
 | `BarreDouce`               | `libelle, valeur?` (0 to 1; without it, a `Roue`), `detail?`                                                                                                                                                                                                                                                                                                                                                       |
 | `Icone`                    | `symbole: Symbole, cote? = 16, epaisseur? = 1.6, plein?, comete?, className?`. One drawn icon per meaning (`SYMBOLES` lists them); takes the text color. `lucide-react` is for the Windows title bar only (ESLint enforces it)                                                                                                                                                                                     |
 | `cx`                       | `cx("a", cond && "b")`: joins class names                                                                                                                                                                                                                                                                                                                                                                          |
@@ -61,14 +61,22 @@ removed: only these exist.
   progress), `accent-plein` (filled button), `ambre-repli` (listening and
   recording only), `voix-1` to `voix-6` (speaker dots). Ink, three for text:
   `encre-titre` (titles, names), `encre-corps` (body), `encre-second`
-  (metadata, help, placeholders); `encre-eteinte` is for disabled only. Fills: `surface-repos`, `surface-survol`,
-  `surface-selection`, `surface-choisie`. Edges: `arete-filet`,
-  `arete-controle`, `arete-survol`. Example: `text-encre-second bg-surface-repos`.
+  (metadata, help, placeholders); `encre-eteinte` is for disabled only.
+  Fills, lightest first: `surface-effleuree` (a list row under the pointer),
+  `surface-onglet` (idle tab), `surface-repos` (a control at rest),
+  `surface-bouton` (idle soft button), `surface-choisie` (selected row),
+  `surface-survol` (a control under the pointer), `surface-selection`,
+  `surface-piste` (switch track, off). Edges: `arete-filet`,
+  `arete-controle`, `arete-bandeau`, `arete-survol`, and `arete-champ`, the
+  3:1 edge of what is typed in or ticked. Example:
+  `text-encre-second bg-surface-repos`.
 - Spacing: `fin` 2, `serre` 4, `demi` 6, `petit` 8, `moyen` 12, `large` 16,
   `page` 24, `bloc` 32, `chapitre` 48; `controle` 28 is the height of every
   control. Numeric utilities walk the same 4px grid (`p-2` = 8px).
-- Radii: `rounded-icone` 7, `rounded-controle` 8, `rounded-ligne` 12,
-  `rounded-carte` 16.
+- Radii: `rounded-touche` 5 (a drawn key), `rounded-icone` 7,
+  `rounded-controle` 8, `rounded-ligne` 12, `rounded-carte` 16. A value in
+  brackets (`px-[10px]`) is for what the grid has no step for, never for one
+  it has.
 - Text roles, never a bare size: `text-titre-page` (26 light),
   `text-titre-section` (17 semibold), `text-nom` (15, a row's name: meeting,
   transcription, mode, model), `text-corps` (13, body and metadata, told

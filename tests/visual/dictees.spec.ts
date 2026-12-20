@@ -309,3 +309,26 @@ test("détail : un mot sélectionné rejoint le vocabulaire", async ({ page }) =
   ).toBeVisible();
   expect(await commandesSansFixture(page)).toEqual([]);
 });
+
+test("détail : « Corriger un mot » ouvre la fiche au clavier", async ({
+  page,
+}) => {
+  await ouvrir(page);
+  await page
+    .getByRole("button", {
+      name: /Détails de la dictée .* La réunion de suivi/,
+    })
+    .click();
+  const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
+  await detail.getByRole("button", { name: "Corriger un mot" }).focus();
+  await page.keyboard.press("Enter");
+  await detail.getByRole("textbox", { name: "S’écrit" }).fill("Salle Bleue");
+  await detail
+    .getByRole("textbox", { name: "Se dit aussi (facultatif)" })
+    .fill("salle bleue");
+  await detail.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(
+    detail.getByText(/quatorze heures, Salle Bleue\./),
+  ).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});

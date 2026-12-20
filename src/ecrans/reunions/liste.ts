@@ -57,26 +57,6 @@ export const titreJour = (
   return titre.charAt(0).toUpperCase() + titre.slice(1);
 };
 
-/** "47 min", "1 h 05", "45 s": the Mac's abbreviated duration, at least 1 s. */
-export const duree = (secondes: number): string => {
-  const total = Math.max(1, Math.round(secondes));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor(total / 60) % 60;
-  if (h > 0) return m > 0 ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
-  if (total >= 60) return `${m} min`;
-  return `${total} s`;
-};
-
-/** `m:ss`, or `h:mm:ss` from one hour on. */
-export const horloge = (secondes: number): string => {
-  const total = Math.max(0, Math.floor(secondes));
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const h = Math.floor(total / 3600);
-  const m = Math.floor(total / 60) % 60;
-  const s = total % 60;
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-};
-
 /** Lowercase, no accents: the form searches compare on. */
 export const sansAccent = (texte: string): string =>
   texte.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

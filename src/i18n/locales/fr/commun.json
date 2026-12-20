@@ -35,10 +35,6 @@
       "sousTitre": "Trois familles de modèles\u00a0: la transcription entend, le texte met en forme, les voix disent qui parle. Tous tournent sur cet ordinateur."
     }
   },
-  "aVenir": {
-    "titre": "Bientôt ici",
-    "texte": "Cet écran arrive dans une prochaine version."
-  },
   "ecran": {
     "erreur": "Cet écran n’a pas pu s’afficher. Changez de rubrique, puis revenez."
   },
@@ -60,13 +56,6 @@
     "effacer": "Effacer la recherche"
   },
   "enCours": "En cours",
-  "sectionsReglages": {
-    "general": "Général",
-    "advanced": "Avancé",
-    "postprocessing": "Post-traitement",
-    "about": "À propos",
-    "debug": "Débogage"
-  },
   "erreurs": {
     "reglageRefuse": "Réglage refusé",
     "not_implemented": "Pas encore disponible dans cette version.",
