@@ -153,6 +153,23 @@ jobs:
           # ARM64 : l'app se replie sur le x64 émulé quand le llama ARM64 plante
           if [ "$CIBLE" = win-arm64 ]; then node scripts/fetch-sidecars.mjs --target win-x64; fi
 
+      # Les bibliothèques natives que klythi-voix lie, vérifiées par leur
+      # SHA-256 (scripts/sidecars.lock.json, audit S14) : le script de build de
+      # sherpa-onnx-sys les prend dans SHERPA_ONNX_ARCHIVE_DIR au lieu de les
+      # télécharger sans rien vérifier. Windows ARM64 lie klythi-voix en x64.
+      - name: Bibliothèques sherpa-onnx vérifiées
+        shell: bash
+        env:
+          CIBLE: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          case "$CIBLE" in
+            win-*) sherpa=win-x64 ;;
+            *) sherpa="$CIBLE" ;;
+          esac
+          node scripts/fetch-sherpa.mjs --target "$sherpa" --dest "$RUNNER_TEMP/sherpa"
+          echo "SHERPA_ONNX_ARCHIVE_DIR=$RUNNER_TEMP/sherpa" >> "$GITHUB_ENV"
+
       # ---------- Windows ----------
       - name: Redistribuable VC++ (Windows)
         if: runner.os == 'Windows'
@@ -297,7 +314,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          pnpm tauri build --bundles nsis
+          # --locked : Cargo.lock tel quel, comme klythi-voix (audit S14). '--'
+          # entre guillemets : nu, PowerShell le garde pour lui.
+          pnpm tauri build --bundles nsis '--' --locked
           if ($LASTEXITCODE -ne 0) { throw "tauri build a échoué" }
 
       # Le paquet du Microsoft Store, non signé : Microsoft le signe après la
@@ -426,7 +445,7 @@ jobs:
             export APPLE_TEAM_ID="$ACCES_APPLE_TEAM_ID"
           fi
           if [ "$PUBLIER" != true ]; then
-            pnpm tauri build --bundles dmg
+            pnpm tauri build --bundles dmg -- --locked
             exit 0
           fi
           if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
@@ -436,7 +455,7 @@ jobs:
           version="$(node -p 'require("./src-tauri/tauri.conf.json").version')-beta.${NUMERO}"
           config=$(node -e 'console.log(JSON.stringify({ version: process.argv[1], bundle: { createUpdaterArtifacts: true } }))' "$version")
           echo "Version de l'app : $version"
-          pnpm tauri build --bundles app,dmg --config "$config"
+          pnpm tauri build --bundles app,dmg --config "$config" -- --locked
 
       # ---------- Artefacts ----------
       - name: Artefact (Windows)

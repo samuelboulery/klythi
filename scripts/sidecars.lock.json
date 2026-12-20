@@ -17,5 +17,24 @@
         "sha256": "6224f8d19d2bb49d99eeeb16d1b9b76b9b2f4c11c9d2f188dba4f8086e589404"
       }
     }
+  },
+  "sherpa-onnx": {
+    "repo": "k2-fsa/sherpa-onnx",
+    "version": "2.0.3",
+    "license": "Apache-2.0",
+    "targets": {
+      "linux-x64": {
+        "file": "sherpa-onnx-v2.0.3-linux-x64-static-lib.tar.bz2",
+        "sha256": "f927e695d29b8c7ea3fda97eed215204b210fd57f9faf990a93377bac098ad57"
+      },
+      "win-x64": {
+        "file": "sherpa-onnx-v2.0.3-win-x64-static-MT-Release-lib.tar.bz2",
+        "sha256": "2dfaeacf899e8d21584caab54a55933b481b5dccbb3615e92daecc6f0618e781"
+      },
+      "macos-arm64": {
+        "file": "sherpa-onnx-v2.0.3-osx-arm64-static-lib.tar.bz2",
+        "sha256": "c86468ad8f79b679550f0865cc1a67747f58b8cc8780623ed7d8367fd4b541a3"
+      }
+    }
   }
 }

@@ -449,10 +449,28 @@ fn check_download(entry: &CatalogueEntry, bytes: &[u8]) -> Result<Pack, String> 
     Ok(pack)
 }
 
+/// Most redirects followed when fetching from the catalogue.
+const MAX_REDIRECTS: usize = 3;
+
+/// Whether a redirect may be followed: few of them, and only to klythi.app
+/// over HTTPS, so the files and their checksums keep coming from one place.
+fn may_follow(url: &reqwest::Url, previous: usize) -> bool {
+    previous < MAX_REDIRECTS
+        && url.scheme() == "https"
+        && matches!(url.host_str(), Some("klythi.app" | "www.klythi.app"))
+}
+
 fn client() -> ApiResult<reqwest::Client> {
     reqwest::Client::builder()
         .connect_timeout(HTTP_TIMEOUT)
         .timeout(HTTP_TIMEOUT)
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if may_follow(attempt.url(), attempt.previous().len()) {
+                attempt.follow()
+            } else {
+                attempt.stop()
+            }
+        }))
         .build()
         .map_err(|e| network(format!("No HTTP client: {e}")))
 }
@@ -460,7 +478,7 @@ fn client() -> ApiResult<reqwest::Client> {
 /// Fetches `name` next to the catalogue, at most `limit` bytes.
 async fn fetch(client: &reqwest::Client, name: &str, limit: usize) -> ApiResult<Vec<u8>> {
     let url = format!("{CATALOGUE_BASE}{name}");
-    let response = client
+    let mut response = client
         .get(&url)
         .send()
         .await
@@ -468,14 +486,30 @@ async fn fetch(client: &reqwest::Client, name: &str, limit: usize) -> ApiResult<
     if !response.status().is_success() {
         return Err(network(format!("{url}: {}", response.status())));
     }
-    let bytes = response
-        .bytes()
-        .await
-        .map_err(|e| network(format!("{url}: {e}")))?;
-    if bytes.len() > limit {
-        return Err(network(format!("{url}: larger than {limit} bytes")));
+    let too_large = || network(format!("{url}: larger than {limit} bytes"));
+    // Refused before reading when the server says it is too large, and
+    // read chunk by chunk otherwise, so no more than `limit` bytes are
+    // ever held, whatever the server sends.
+    if response.content_length().is_some_and(|n| n > limit as u64) {
+        return Err(too_large());
     }
-    Ok(bytes.to_vec())
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| network(format!("{url}: {e}")))?
+    {
+        if !fits(bytes.len(), chunk.len(), limit) {
+            return Err(too_large());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+/// Whether `more` bytes still fit after `held`, within `limit`.
+fn fits(held: usize, more: usize, limit: usize) -> bool {
+    held.checked_add(more).is_some_and(|n| n <= limit)
 }
 
 async fn fetch_catalogue(client: &reqwest::Client) -> ApiResult<Vec<CatalogueEntry>> {
@@ -605,6 +639,28 @@ mod tests {
     use super::*;
     use crate::api::vocabulary::VocabularyTerm;
     use crate::settings::get_default_settings;
+
+    #[test]
+    fn redirects_stay_few_and_on_klythi_app() {
+        let url = |u: &str| reqwest::Url::parse(u).unwrap();
+        assert!(may_follow(&url("https://klythi.app/packs/a.klythipack"), 0));
+        assert!(may_follow(&url("https://www.klythi.app/packs/a"), 2));
+        assert!(!may_follow(
+            &url("https://klythi.app/packs/a"),
+            MAX_REDIRECTS
+        ));
+        assert!(!may_follow(&url("http://klythi.app/packs/a"), 0));
+        assert!(!may_follow(&url("https://example.com/packs/a"), 0));
+        assert!(!may_follow(&url("https://klythi.app.example.com/a"), 0));
+    }
+
+    #[test]
+    fn a_download_stops_past_its_limit() {
+        assert!(fits(0, 10, 10));
+        assert!(fits(6, 4, 10));
+        assert!(!fits(6, 5, 10));
+        assert!(!fits(usize::MAX, 1, usize::MAX));
+    }
 
     #[test]
     fn active_packs_add_their_terms_after_the_persons_own() {

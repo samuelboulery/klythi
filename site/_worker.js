@@ -548,49 +548,80 @@ class Texte {
   }
 }
 
+/* ------------------------------------------------ En-têtes de sécurité */
+// Posés sur chaque réponse, pages, fichiers, redirections et API compris
+// (audit S11) : la CSP en <meta> des pages ne peut pas interdire d'être
+// affichée dans un cadre, et les fichiers servis tels quels n'en ont pas.
+// La CSP d'en-tête ne porte que frame-ancestors : elle s'ajoute à celle de
+// la page sans rien ouvrir. HSTS sans includeSubDomains ni preload : un
+// sous-domaine en HTTP seul resterait joignable.
+export const ENTETES_SECURITE = {
+  "Strict-Transport-Security": "max-age=31536000",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+};
+const CSP_CADRES = "frame-ancestors 'none'";
+
+/* La réponse avec les en-têtes de sécurité ; une CSP déjà posée reste. */
+export function securiser(reponse) {
+  // Copie : les en-têtes d'une redirection ou d'un fichier sont figés.
+  const sortie = new Response(reponse.body, reponse);
+  for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) sortie.headers.set(nom, valeur);
+  if (!sortie.headers.has("Content-Security-Policy")) {
+    sortie.headers.set("Content-Security-Policy", CSP_CADRES);
+  }
+  return sortie;
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/api/acces-beta") {
-      if (request.method === "POST") return demandeBeta(request, env);
-      if (request.method === "GET") return listeBeta(request, env);
-      return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
-    }
-    if (pathname === "/api/stats") {
-      if (request.method === "GET") return stats(request, env);
-      return new Response(null, { status: 405, headers: { Allow: "GET" } });
-    }
-    const telechargement = /^\/telecharger\/([a-z0-9-]+)\/?$/.exec(pathname);
-    if (telechargement && (request.method === "GET" || request.method === "HEAD")) {
-      return telecharger(request, env, telechargement[1]);
-    }
-    const reponse = await env.ASSETS.fetch(request);
-    const type = reponse.headers.get("Content-Type") || "";
-    // Scripts et styles se répondent entre eux (un module en importe un autre) :
-    // un ancien fichier gardé quatre heures à côté d’un nouveau casse les démos.
-    // Revalidation à chaque chargement, l’ETag évite de tout retélécharger.
-    if (/\.(js|css)$/.test(pathname)) {
-      const frais = new Response(reponse.body, reponse);
-      frais.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-      return frais;
-    }
-    if (request.method !== "GET" || !type.includes("text/html")) return reponse;
-    if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
-    let v = null;
-    try {
-      v = await derniereVersion(ctx);
-    } catch {
-      v = null;
-    }
-    const store = lienStore(env);
-    if (!v && !store) return reponse;
-    let reecriture = new HTMLRewriter();
-    if (v) reecriture = reecriture.on("[data-version]", new Texte(v)).on("article[data-note]", new NoteAVenir(v));
-    if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
-    const page = reecriture.transform(reponse);
-    // La page change quand une release sort : pas de cache navigateur long.
-    const sortie = new Response(page.body, page);
-    sortie.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-    return sortie;
+    return securiser(await repondre(request, env, ctx));
   },
 };
+
+/* Le routage du site, avant les en-têtes de sécurité. */
+async function repondre(request, env, ctx) {
+  const { pathname } = new URL(request.url);
+  if (pathname === "/api/acces-beta") {
+    if (request.method === "POST") return demandeBeta(request, env);
+    if (request.method === "GET") return listeBeta(request, env);
+    return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
+  }
+  if (pathname === "/api/stats") {
+    if (request.method === "GET") return stats(request, env);
+    return new Response(null, { status: 405, headers: { Allow: "GET" } });
+  }
+  const telechargement = /^\/telecharger\/([a-z0-9-]+)\/?$/.exec(pathname);
+  if (telechargement && (request.method === "GET" || request.method === "HEAD")) {
+    return telecharger(request, env, telechargement[1]);
+  }
+  const reponse = await env.ASSETS.fetch(request);
+  const type = reponse.headers.get("Content-Type") || "";
+  // Scripts et styles se répondent entre eux (un module en importe un autre) :
+  // un ancien fichier gardé quatre heures à côté d’un nouveau casse les démos.
+  // Revalidation à chaque chargement, l’ETag évite de tout retélécharger.
+  if (/\.(js|css)$/.test(pathname)) {
+    const frais = new Response(reponse.body, reponse);
+    frais.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    return frais;
+  }
+  if (request.method !== "GET" || !type.includes("text/html")) return reponse;
+  if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
+  let v = null;
+  try {
+    v = await derniereVersion(ctx);
+  } catch {
+    v = null;
+  }
+  const store = lienStore(env);
+  if (!v && !store) return reponse;
+  let reecriture = new HTMLRewriter();
+  if (v) reecriture = reecriture.on("[data-version]", new Texte(v)).on("article[data-note]", new NoteAVenir(v));
+  if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
+  const page = reecriture.transform(reponse);
+  // La page change quand une release sort : pas de cache navigateur long.
+  const sortie = new Response(page.body, page);
+  sortie.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return sortie;
+}

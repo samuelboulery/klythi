@@ -24,6 +24,9 @@ pub const MAX_BYTES: usize = 512 * 1024;
 pub const MAX_TERMS: usize = 500;
 /// Longest id: lowercase letters, digits and dashes.
 const MAX_ID: usize = 40;
+/// Longest form or alias, in characters: a term, not a sentence. Longer
+/// ones are dropped when the pack is read.
+pub const MAX_TERM_CHARS: usize = 80;
 
 /// A name or a description in the two languages of the interface. English
 /// falls back to French.
@@ -116,8 +119,9 @@ fn valid_id(id: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
-/// Reads a `.klythipack`, checks it and cleans its terms: trimmed, empty
-/// and duplicate forms (case aside) dropped.
+/// Reads a `.klythipack`, checks it and cleans its terms: trimmed, empty,
+/// too long (past [`MAX_TERM_CHARS`]) and duplicate forms (case aside)
+/// dropped, as are empty or too long aliases.
 pub fn parse(bytes: &[u8]) -> Result<Pack, PackError> {
     if bytes.len() > MAX_BYTES {
         return Err(PackError::TooLarge);
@@ -136,9 +140,10 @@ pub fn parse(bytes: &[u8]) -> Result<Pack, PackError> {
     let mut seen: Vec<String> = Vec::new();
     pack.termes.retain_mut(|t| {
         t.forme = t.forme.trim().to_string();
-        t.alias.retain(|a| !a.trim().is_empty());
+        t.alias
+            .retain(|a| !a.trim().is_empty() && a.chars().count() <= MAX_TERM_CHARS);
         let key = t.forme.to_lowercase();
-        if t.forme.is_empty() || seen.contains(&key) {
+        if t.forme.is_empty() || t.forme.chars().count() > MAX_TERM_CHARS || seen.contains(&key) {
             return false;
         }
         seen.push(key);
@@ -317,5 +322,25 @@ mod tests {
         assert_eq!(parse(empty), Err(PackError::Empty));
         assert!(matches!(parse(b"[1,2]"), Err(PackError::Json(_))));
         assert_eq!(parse(&vec![b' '; MAX_BYTES + 1]), Err(PackError::TooLarge));
+    }
+
+    #[test]
+    fn forms_and_aliases_past_80_characters_are_dropped() {
+        let at_most = "é".repeat(MAX_TERM_CHARS);
+        let too_long = "é".repeat(MAX_TERM_CHARS + 1);
+        let text = format!(
+            r#"{{"format":1,"id":"essai","version":"1","nom":{{"fr":"Essai"}},
+            "termes":[{{"forme":"{too_long}"}},{{"forme":"Alpha","alias":["{too_long}","{at_most}"]}},{{"forme":"{at_most}"}}]}}"#
+        );
+        let pack = parse(text.as_bytes()).unwrap();
+        assert_eq!(pack.termes.len(), 2);
+        assert_eq!(pack.termes[0].forme, "Alpha");
+        assert_eq!(pack.termes[0].alias, std::slice::from_ref(&at_most));
+        assert_eq!(pack.termes[1].forme, at_most);
+
+        let only_long = format!(
+            r#"{{"format":1,"id":"essai","version":"1","nom":{{"fr":"Essai"}},"termes":[{{"forme":"{too_long}"}}]}}"#
+        );
+        assert_eq!(parse(only_long.as_bytes()), Err(PackError::Empty));
     }
 }
