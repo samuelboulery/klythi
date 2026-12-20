@@ -252,38 +252,58 @@ function assertSecurise(rep) {
   for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) {
     assert.equal(rep.headers.get(nom), valeur, nom);
   }
-  assert.match(rep.headers.get("Content-Security-Policy") || "", /frame-ancestors 'none'/);
+  assert.match(
+    rep.headers.get("Content-Security-Policy") || "",
+    /frame-ancestors 'none'/,
+  );
 }
 
 test("les en-têtes de sécurité couvrent HSTS, nosniff, referrer et cadres", () => {
-  assert.match(ENTETES_SECURITE["Strict-Transport-Security"], /^max-age=\d{8,}/);
+  assert.match(
+    ENTETES_SECURITE["Strict-Transport-Security"],
+    /^max-age=\d{8,}/,
+  );
   assert.equal(ENTETES_SECURITE["X-Content-Type-Options"], "nosniff");
   assert.ok(ENTETES_SECURITE["Referrer-Policy"]);
   assert.equal(ENTETES_SECURITE["X-Frame-Options"], "DENY");
 });
 
 test("un fichier statique reçoit les en-têtes de sécurité", async () => {
-  const rep = await worker.fetch(new Request("https://klythi.app/css/site.css"), ENV);
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/css/site.css"),
+    ENV,
+  );
   assertSecurise(rep);
-  assert.equal(rep.headers.get("Content-Security-Policy"), "frame-ancestors 'none'");
+  assert.equal(
+    rep.headers.get("Content-Security-Policy"),
+    "frame-ancestors 'none'",
+  );
 });
 
 test("une image servie telle quelle reçoit aussi les en-têtes de sécurité", async () => {
   const env = {
     ...ENV,
     ASSETS: {
-      fetch: async () => new Response("x", { headers: { "Content-Type": "image/png" } }),
+      fetch: async () =>
+        new Response("x", { headers: { "Content-Type": "image/png" } }),
     },
   };
-  const rep = await worker.fetch(new Request("https://klythi.app/assets/logo.png"), env);
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/assets/logo.png"),
+    env,
+  );
   assertSecurise(rep);
   assert.equal(rep.headers.get("Content-Type"), "image/png");
 });
 
 test("redirections et réponses de l'API reçoivent les en-têtes de sécurité", async () => {
-  const redirection = await worker.fetch(new Request("https://klythi.app/telecharger/mac"), ENV, {
-    waitUntil() {},
-  });
+  const redirection = await worker.fetch(
+    new Request("https://klythi.app/telecharger/mac"),
+    ENV,
+    {
+      waitUntil() {},
+    },
+  );
   assert.equal(redirection.status, 302);
   assertSecurise(redirection);
   assertSecurise(await liste(undefined));
@@ -293,13 +313,19 @@ test("redirections et réponses de l'API reçoivent les en-têtes de sécurité"
 test("une CSP déjà posée par le worker est gardée telle quelle", async () => {
   const rep = await worker.fetch(
     new Request("https://klythi.app/api/stats", {
-      headers: { "CF-Connecting-IP": uneIp(), Authorization: `Basic ${btoa(`sam:${CLE}`)}` },
+      headers: {
+        "CF-Connecting-IP": uneIp(),
+        Authorization: `Basic ${btoa(`sam:${CLE}`)}`,
+      },
     }),
     ENV,
   );
   assert.equal(rep.status, 200);
   assertSecurise(rep);
-  assert.match(rep.headers.get("Content-Security-Policy"), /^default-src 'none'/);
+  assert.match(
+    rep.headers.get("Content-Security-Policy"),
+    /^default-src 'none'/,
+  );
 });
 
 /* ------------------------------------------------ Mesure d'audience */
