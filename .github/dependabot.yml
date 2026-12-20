@@ -18,12 +18,16 @@ updates:
   # Vite, TypeScript, zod : chacune demande sa migration).
   # @handy-computer/models suit transcribe-cpp (src-tauri/Cargo.toml) : son
   # catalogue ne monte qu'avec le moteur, à la main (pnpm sync:catalog).
+  # Les paquets @tauri-apps/* suivent les crates de src-tauri/Cargo.toml :
+  # `tauri build` refuse un paquet npm et sa crate de mineures différentes,
+  # ils montent donc ensemble, à la main.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     ignore:
       - dependency-name: "@handy-computer/models"
+      - dependency-name: "@tauri-apps/*"
     groups:
       interface:
         patterns: ["*"]

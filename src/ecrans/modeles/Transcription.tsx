@@ -15,6 +15,7 @@ import {
 import { formatOctets } from "./format";
 import { Ligne } from "./Ligne";
 import { attente, erreurDans, motsSur, secondes, SYSTEME } from "./profils";
+import type { TFunction } from "i18next";
 
 const VISIBLES = 4;
 
@@ -36,7 +37,7 @@ export const recommande = (info: ModelInfo, langue: string) =>
 export const apercuModele = (
   info: ModelInfo,
   langue: string,
-  t: (cle: string, options?: Record<string, unknown>) => string,
+  t: TFunction<"modeles">,
 ) => {
   const base = (l: string) => l.split("-")[0].toLowerCase();
   const noms = new Intl.DisplayNames([langue], { type: "language" });

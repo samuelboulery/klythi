@@ -26,6 +26,7 @@ import { horloge } from "@/lib/duree";
 import { libelleErreur } from "./erreurs";
 import { Icone } from "@/ui/icones/Icone";
 import { titreProjet, nomVoix } from "@/lib/nomsLivres";
+import type { TFunction } from "i18next";
 
 const SYSTEME = "";
 
@@ -294,7 +295,7 @@ export const CarteEnregistrement = ({
 /** What a job is doing, as a line and a progress between 0 and 1 when known. */
 export const etapeDe = (
   job: MeetingJob,
-  t: (cle: string, options?: Record<string, unknown>) => string,
+  t: TFunction<"reunions">,
 ): { libelle: string; valeur?: number } => {
   const e = job.step;
   switch (e.state) {
