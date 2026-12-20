@@ -19,8 +19,17 @@ notes-version/2026-12-17/
 ```json
 {
   "systemes": ["macos"],
-  "images": [{ "fichier": "x.webp", "fr": "Ce que montre l'image.", "en": "What it shows." }],
-  "fr": { "titre": "Six mots au plus", "resume": "Deux phrases au plus, lues dans le bandeau de l'app." },
+  "images": [
+    {
+      "fichier": "x.webp",
+      "fr": "Ce que montre l'image.",
+      "en": "What it shows."
+    }
+  ],
+  "fr": {
+    "titre": "Six mots au plus",
+    "resume": "Deux phrases au plus, lues dans le bandeau de l'app."
+  },
   "en": { "titre": "…", "resume": "…" }
 }
 ```

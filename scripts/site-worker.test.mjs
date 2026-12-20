@@ -239,7 +239,10 @@ test("scripts et styles sont revalidés à chaque chargement", async () => {
     new Request("https://klythi.app/css/site.css"),
     ENV,
   );
-  assert.equal(rep.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+  assert.equal(
+    rep.headers.get("Cache-Control"),
+    "public, max-age=0, must-revalidate",
+  );
 });
 
 /* ------------------------------------------------ Mesure d'audience */

@@ -33,8 +33,10 @@ export const typographier = (html, langue) => {
   for (const morceau of html.split(/(<[^>]*>)/)) {
     if (morceau.startsWith("<")) {
       const ouvre = BRUT.exec(morceau);
-      if (!brut && ouvre && !morceau.endsWith("/>")) brut = ouvre[1].toLowerCase();
-      else if (brut && new RegExp(`^</${brut}\\b`, "i").test(morceau)) brut = null;
+      if (!brut && ouvre && !morceau.endsWith("/>"))
+        brut = ouvre[1].toLowerCase();
+      else if (brut && new RegExp(`^</${brut}\\b`, "i").test(morceau))
+        brut = null;
       sortie += morceau;
     } else sortie += brut ? morceau : texte(morceau, langue);
   }
@@ -49,7 +51,10 @@ export const PAGES = [
 ];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const racine = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+  );
   const ecrire = process.argv.includes("--ecrire");
   const fautives = [];
   for (const [page, langue] of PAGES) {
@@ -61,7 +66,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     else fautives.push(page);
   }
   if (fautives.length) {
-    console.error(`Typographie à corriger (node scripts/typographie.mjs --ecrire) :\n  ${fautives.join("\n  ")}`);
+    console.error(
+      `Typographie à corriger (node scripts/typographie.mjs --ecrire) :\n  ${fautives.join("\n  ")}`,
+    );
     process.exit(1);
   }
   console.log(ecrire ? "typographie : pages corrigées" : "typographie ok");

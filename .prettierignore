@@ -19,3 +19,8 @@ src-tauri/src/catalog/catalog.json
 # Misc
 .DS_Store
 *.log
+pnpm-lock.yaml
+src/app/notesVersion.gen.ts
+
+# klythi.app : écrit à la main, mis en forme à part (typographie, HTML)
+site

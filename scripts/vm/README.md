@@ -105,10 +105,10 @@ same script.
 - `voix-proc-user.cmd`: puts the two voice models in the app's `modeles`
   folder and runs `--process-meeting` on a two-voice test dialogue. Expect
   `"voices":{"tool":"separated","speakers":2}`.
-- `ui.ps1` also types and scrolls: `ui.sh <name> 400 300 "k=text" "k={ENTER}"
-  "w=-1200"` (`k=` is a SendKeys string, `w=` a wheel delta at the cursor,
-  negative scrolls down). `^` is eaten by `cmd`: select a field with
-  `{HOME}+{END}` instead of `^a`.
+- `ui.ps1` also types and scrolls:
+  `ui.sh <name> 400 300 "k=text" "k={ENTER}" "w=-1200"` (`k=` is a SendKeys
+  string, `w=` a wheel delta at the cursor, negative scrolls down). `^` is
+  eaten by `cmd`: select a field with `{HOME}+{END}` instead of `^a`.
 
 The transcription models live in the Hugging Face cache of the `test` account
 (`C:\Users\test\.cache\huggingface`), not in the app's data folder: a fresh
