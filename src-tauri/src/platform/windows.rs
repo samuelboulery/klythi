@@ -421,8 +421,10 @@ pub fn style_window(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiRes
         .map_err(|e| failed("The window's style did not apply", e))?;
         // Hidden from screen sharing, as on the Mac (`sharingType = .none`).
         // Windows before 10 2004 refuse it: logged, not fatal.
-        if let Err(e) = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) {
-            warn!("The window stays visible to screen capture: {e}");
+        if style.hidden_from_capture() {
+            if let Err(e) = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) {
+                warn!("The window stays visible to screen capture: {e}");
+            }
         }
     }
     Ok(())
