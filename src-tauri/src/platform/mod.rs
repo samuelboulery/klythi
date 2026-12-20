@@ -48,6 +48,16 @@ pub enum WindowStyle {
     Panneau,
 }
 
+impl WindowStyle {
+    /// Kept out of screen sharing and captures: what shows a meeting or a
+    /// dictation. The panneau shows neither: it can be captured to report
+    /// a problem with it.
+    #[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
+    pub fn hidden_from_capture(self) -> bool {
+        self != WindowStyle::Panneau
+    }
+}
+
 /// The processes holding the microphone (Windows: the capture sessions of
 /// the default and the other capture endpoints, `IAudioSessionManager2`;
 /// macOS 14.2 and later: Core Audio's process objects running input).
@@ -74,7 +84,8 @@ pub fn process_name(pid: u32) -> ApiResult<Option<String>> {
 }
 
 /// Dresses a window: no taskbar button, the focus rule of `style`, hidden
-/// from screen capture (`WDA_EXCLUDEFROMCAPTURE`, `sharingType = .none`), no
+/// from screen capture (`WDA_EXCLUDEFROMCAPTURE`, `sharingType = .none`)
+/// but the panneau, no
 /// shadow for the HUD and the pastille.
 pub fn style_window(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
     imp::style_window(window, style)

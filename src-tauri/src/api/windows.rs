@@ -6,7 +6,7 @@
 //! commands below are for the interface's own buttons. Every small window is
 //! styled by `platform::style_window`: no taskbar button, never takes focus
 //! (but the carnet, which takes typing), hidden from screen capture as on the
-//! Mac (`sharingType = .none`).
+//! Mac (`sharingType = .none`), the panneau excepted.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -417,8 +417,9 @@ fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
         .skip_taskbar(true)
         .maximizable(false)
         .minimizable(false)
-        // Hidden from screen capture, as on the Mac (`sharingType = .none`).
-        .content_protected(true)
+        // Hidden from screen capture, as on the Mac (`sharingType = .none`),
+        // but the panneau, which shows no meeting.
+        .content_protected(label != PANNEAU_LABEL)
         // On a Mac, a click in a window that is not the key one is
         // otherwise swallowed: the pastille never becomes key, so without
         // this neither its rail (moving it) nor its buttons get the click.

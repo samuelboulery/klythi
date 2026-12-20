@@ -570,7 +570,9 @@ fn dress(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
     let ns_window = unsafe { &*(pointer as *const NSWindow) };
     ns_window.setLevel(level);
     // Hidden from screen sharing, as on the Mac (`sharingType = .none`).
-    ns_window.setSharingType(NSWindowSharingType::None);
+    if style.hidden_from_capture() {
+        ns_window.setSharingType(NSWindowSharingType::None);
+    }
     ns_window.setCollectionBehavior(
         NSWindowCollectionBehavior::CanJoinAllSpaces
             | NSWindowCollectionBehavior::FullScreenAuxiliary,
