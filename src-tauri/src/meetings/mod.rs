@@ -2,6 +2,7 @@
 //! conversation and summarized, kept in the Mac app's library format.
 
 pub mod commands;
+pub mod direct;
 pub mod headless;
 pub mod pipeline;
 pub mod recorder;
@@ -127,6 +128,8 @@ struct Active {
     /// (`preparerReunion`, VueApp.swift).
     microphone: bool,
     notebook: Notebook,
+    /// The live transcript; `None` when it is off.
+    direct: Option<Arc<direct::Direct>>,
 }
 
 /// What to record (`api::recording::MeetingStart`, title trimmed).
@@ -425,9 +428,25 @@ impl MeetingManager {
         if !crate::managers::model::transcription_model_present(&self.app) {
             return Err(no_transcription_model());
         }
-        let device = get_settings(&self.app).selected_microphone;
-        let (recording, missing) = Recording::start(&self.recordings, device, request.microphone)
-            .map_err(|e| {
+        let settings = get_settings(&self.app);
+        let device = settings.selected_microphone;
+        // A live transcript that can't start leaves the meeting without one.
+        let (direct, tap) = if settings.klythi.meeting.live_transcript {
+            match direct::Direct::start(&self.app) {
+                Ok((direct, tap)) => (Some(direct), Some(tap)),
+                Err(e) => {
+                    warn!("The live transcript could not start: {e:#}");
+                    (None, None)
+                }
+            }
+        } else {
+            (None, None)
+        };
+        let started = Recording::start(&self.recordings, device, request.microphone, tap);
+        let (recording, missing) = started.map_err(|e| {
+            if let Some(direct) = &direct {
+                direct.stop();
+            }
             error!("The meeting could not start: {e:#}");
             ApiError::new(ApiErrorCode::Io, format!("{e:#}"))
         })?;
@@ -438,6 +457,7 @@ impl MeetingManager {
             app: request.app,
             microphone: request.microphone,
             notebook: Notebook::default(),
+            direct,
         };
         if let Err(e) = keep_active_note(&active) {
             warn!("The meeting has no recovery note: {e:#}");
@@ -447,6 +467,9 @@ impl MeetingManager {
             if inner.recording.is_some() {
                 // Two starts raced; the first one records.
                 drop(inner);
+                if let Some(direct) = &active.direct {
+                    direct.stop();
+                }
                 let _ = active.recording.stop();
                 return Err(busy("A meeting is already being recorded"));
             }
@@ -467,6 +490,9 @@ impl MeetingManager {
             error!("The meeting's clock could not start: {e}");
             let active = self.lock().recording.take();
             if let Some(active) = active {
+                if let Some(direct) = &active.direct {
+                    direct.stop();
+                }
                 let dir = active.recording.dir().to_path_buf();
                 if let Err(e) = active.recording.stop() {
                     warn!("The meeting's tracks did not stop cleanly: {e:#}");
@@ -568,12 +594,30 @@ impl MeetingManager {
             .unwrap_or_default()
     }
 
+    /// The live transcript of the recording under way.
+    pub fn transcript(&self) -> live::LiveTranscript {
+        self.lock()
+            .recording
+            .as_ref()
+            .and_then(|active| active.direct.as_ref())
+            .map(|direct| direct.view())
+            .unwrap_or_default()
+    }
+
     /// Stops the recording, then queues its transcription, or leaves it
     /// waiting (`MeetingStep::Pending`) when `process_after_stop` is off.
     pub fn stop(&self) -> Result<()> {
         let Some(active) = self.lock().recording.take() else {
             return Err(anyhow!("No meeting is being recorded"));
         };
+        // The live transcript lets go of the engine before the meeting is
+        // transcribed again from its files.
+        if let Some(direct) = &active.direct {
+            direct.stop();
+        }
+        if let Err(e) = tauri_specta::Event::emit(&live::LiveTranscript::default(), &self.app) {
+            warn!("Failed to emit LiveTranscript: {e}");
+        }
         self.emit();
         let outcome = self.finish_recording(active);
         if let Err(e) = &outcome {

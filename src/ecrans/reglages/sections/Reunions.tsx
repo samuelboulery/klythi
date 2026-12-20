@@ -92,6 +92,16 @@ export const Reunions = () => {
             }
           />
         </Rangee>
+        <Rangee libelle={t("reunions.direct")} aide={t("reunions.directAide")}>
+          <Interrupteur
+            actif={reunion.live_transcript}
+            onChange={(v) =>
+              void modifier((s) => {
+                s.meeting.live_transcript = v;
+              })
+            }
+          />
+        </Rangee>
         <Rangee
           libelle={t("reunions.enchainer")}
           aide={t("reunions.enchainerAide")}

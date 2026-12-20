@@ -31,7 +31,7 @@ pub fn record(root: Option<&Path>, seconds: u64, skip_microphone: bool) -> i32 {
     } else {
         &[OTHERS, ME]
     };
-    let (recording, missing) = match Recording::start_tracks(&root, None, labels) {
+    let (recording, missing) = match Recording::start_tracks(&root, None, labels, None) {
         Ok(started) => started,
         Err(e) => {
             eprintln!("error: {e:#}");

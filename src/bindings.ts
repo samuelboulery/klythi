@@ -1151,6 +1151,18 @@ async getMeetingNotebook() : Promise<Result<NotebookLine[], ApiError>> {
 }
 },
 /**
+ * The live transcript of the recording under way; empty and not running
+ * without one, or with the live transcript off.
+ */
+async getMeetingTranscript() : Promise<Result<LiveTranscript, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_meeting_transcript") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Adds a note at the current position (taken when Enter is pressed, pauses
  * left out), as on the Mac; allowed while paused. The text is trimmed.
  * `InvalidInput` for an empty text or without a recording. Emits
@@ -2194,6 +2206,7 @@ hudLevel: HudLevel,
 hudState: HudState,
 klythiSettingsChanged: KlythiSettingsChanged,
 knownPeopleChanged: KnownPeopleChanged,
+liveTranscript: LiveTranscript,
 meetingsState: MeetingsState,
 modelDownload: ModelDownload,
 modesChanged: ModesChanged,
@@ -2217,6 +2230,7 @@ hudLevel: "hud-level",
 hudState: "hud-state",
 klythiSettingsChanged: "klythi-settings-changed",
 knownPeopleChanged: "known-people-changed",
+liveTranscript: "live-transcript",
 meetingsState: "meetings-state",
 modelDownload: "model-download",
 modesChanged: "modes-changed",
@@ -3087,6 +3101,50 @@ favorites_only: boolean; sort: LibrarySort }
  */
 export type LibrarySort = "modified" | "created" | "title"
 /**
+ * The live transcript of the recording under way, a preview: the meeting
+ * is transcribed again after the stop. Emitted on every change.
+ */
+export type LiveTranscript = { 
+/**
+ * In the order they were heard.
+ */
+lines: LiveTranscriptLine[]; 
+/**
+ * Tracks where a voice was heard that is not written yet.
+ */
+pending: string[]; 
+/**
+ * The machine fell behind and skipped some of the audio.
+ */
+behind: boolean; 
+/**
+ * Listening. False without a recording, with the live transcript
+ * off (`MeetingSettings::live_transcript`), or once it failed.
+ */
+running: boolean; 
+/**
+ * It stopped on an error (no model loaded, the engine failed); the
+ * recording goes on.
+ */
+failed: boolean }
+/**
+ * A stretch of speech heard live during the meeting (`meetings::direct`).
+ */
+export type LiveTranscriptLine = { 
+/**
+ * Stable for the length of the recording.
+ */
+id: number; 
+/**
+ * "Moi" or "Autres", the track's label.
+ */
+track: string; 
+/**
+ * Where in the recording, in milliseconds, pauses left out: the same
+ * clock as `NotebookLine::position_ms`.
+ */
+start_ms: number; end_ms: number; text: string }
+/**
  * One model of the local catalog, with what is on disk.
  */
 export type LocalTextModel = { 
@@ -3202,6 +3260,13 @@ detect_calls: boolean;
  * `enchainerArret`). Off: the pastille offers "Transcrire".
  */
 process_after_stop: boolean; 
+/**
+ * Write what is said in the carnet while the meeting records (the
+ * Mac's `enregistrementDirect`, there off by default and for the
+ * others only). A preview: the meeting is transcribed again after the
+ * stop.
+ */
+live_transcript: boolean; 
 /**
  * Where the pastille sits, kept from its last drop.
  */

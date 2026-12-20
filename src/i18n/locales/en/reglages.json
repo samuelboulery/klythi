@@ -199,6 +199,8 @@
     "titre": "Recording and summary",
     "detecter": "Offer to record when a meeting starts",
     "detecterAide": "The meeting pill offers it when Zoom, Teams, Meet in a browser… takes the microphone.",
+    "direct": "Transcribe live while recording",
+    "directAide": "What Me and Others say is written in the notebook a few seconds later. The full transcript is made again when it stops.",
     "enchainer": "Transcribe and write the summary at once when it stops",
     "enchainerAide": "Tracks, voices, title and summary follow one another without a click.",
     "gabarit": "Summary template",

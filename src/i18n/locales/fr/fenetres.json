@@ -69,7 +69,15 @@
     "lignes": "Notes et repères",
     "repere": "Repère",
     "note": "Note",
-    "noteInvite": "Note, puis Entrée"
+    "noteInvite": "Note, puis Entrée",
+    "reunion": "Réunion en cours",
+    "vues": "Vues du carnet",
+    "direct": "En direct",
+    "notesCompte": "Notes et repères · {{compte}}",
+    "directInvite": "Ce qui se dit s’écrit ici, quelques secondes après la parole. Vos notes et repères s’y glissent à leur moment.",
+    "directAttente": "Transcription en cours, environ 10 s de décalage",
+    "directRetard": "L’ordinateur a pris du retard\u00a0: un passage est sauté ici, il sera dans la transcription finale.",
+    "directEchec": "Le direct s’est arrêté. L’enregistrement continue et sera transcrit en entier à l’arrêt."
   },
   "panneau": {
     "nom": "Klythi",

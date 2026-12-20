@@ -1,6 +1,6 @@
 // Pure rules of the small windows, ported from the Swift app and checked by
 // tests/visual/fenetres.spec.ts. No Tauri, no React: types only.
-import type { MeetingStep, NotebookLine } from "@/bindings";
+import type { LiveTranscriptLine, MeetingStep, NotebookLine } from "@/bindings";
 
 /** A message worded in two parts: the lead sentence, then the rest (Fenetre.swift, VueFenetre.scinder). */
 export const scinder = (message: string): { titre: string; detail: string } => {
@@ -55,6 +55,42 @@ export const trierCarnet = (lignes: readonly NotebookLine[]): NotebookLine[] =>
         a.rang - b.rang,
     )
     .map(({ ligne }) => ligne);
+
+/** A line of the carnet's live thread: something said, or a note or marker. */
+export type LigneFil =
+  | { genre: "parole"; ms: number; ligne: LiveTranscriptLine }
+  | { genre: "carnet"; ms: number; ligne: NotebookLine };
+
+/**
+ * The live thread (Carnet.swift, `fil`): what each track said, with the
+ * notes and markers, in the order of the recording. At the same moment the
+ * words come before the note taken about them.
+ */
+export const filDirect = (
+  paroles: readonly LiveTranscriptLine[],
+  notes: readonly NotebookLine[],
+): LigneFil[] =>
+  [
+    ...paroles.map((ligne): LigneFil => ({
+      genre: "parole",
+      ms: ligne.start_ms,
+      ligne,
+    })),
+    ...trierCarnet(notes).map((ligne): LigneFil => ({
+      genre: "carnet",
+      ms: ligne.position_ms,
+      ligne,
+    })),
+  ]
+    .map((entree, rang) => ({ entree, rang }))
+    .sort(
+      (a, b) =>
+        a.entree.ms - b.entree.ms ||
+        Number(a.entree.genre === "carnet") -
+          Number(b.entree.genre === "carnet") ||
+        a.rang - b.rang,
+    )
+    .map(({ entree }) => entree);
 
 /**
  * What the pastille says after the stop: "Transcription 42 %" while the

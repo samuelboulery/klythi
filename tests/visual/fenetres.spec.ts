@@ -3,6 +3,7 @@ import {
   aPlat,
   barresAllumees,
   CLOCHE,
+  filDirect,
   hauteurBarre,
   libelleRaccourci,
   mots,
@@ -163,6 +164,29 @@ test("règles : carnet dans l'ordre du temps, repère d'abord", () => {
     { id: 4, position_ms: 30_000, text: null },
   ]);
   expect(lignes.map((l) => l.id)).toEqual([2, 4, 3, 1]);
+});
+
+test("règles : fil du direct, la parole avant la note du même instant", () => {
+  const parole = (id: number, ms: number) => ({
+    id,
+    track: id % 2 ? "Moi" : "Autres",
+    start_ms: ms,
+    end_ms: ms + 2_000,
+    text: `phrase ${id}`,
+  });
+  const fil = filDirect(
+    [parole(0, 10_000), parole(1, 65_000)],
+    [
+      { id: 7, position_ms: 65_000, text: "Budget" },
+      { id: 8, position_ms: 5_000, text: null },
+    ],
+  );
+  expect(fil.map((e) => `${e.genre}${e.ligne.id}`)).toEqual([
+    "carnet8",
+    "parole0",
+    "parole1",
+    "carnet7",
+  ]);
 });
 
 test("règles : pastille, panneau, raccourcis", () => {
@@ -510,13 +534,14 @@ test.describe("carnet", () => {
     page,
   }) => {
     await ouvrir(page, "carnet");
+    await page.getByRole("tab", { name: "Notes et repères · 3" }).click();
     const lignes = page
       .getByRole("list", { name: "Notes et repères" })
       .locator("li[data-ligne]");
     await expect(lignes).toHaveCount(3);
     await expect(lignes.nth(1)).toContainText("Repère");
     const champ = page.getByRole("textbox", { name: "Note" });
-    await expect(champ).toBeFocused();
+    await champ.focus();
     await capturer(page, "carnet-notes", true);
 
     await champ.press("Enter");
@@ -529,8 +554,95 @@ test.describe("carnet", () => {
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
+  test("en direct : Moi et Autres, avec les notes à leur moment", async ({
+    page,
+  }) => {
+    await ouvrir(page, "carnet");
+    await expect(page.getByRole("textbox", { name: "Note" })).toBeFocused();
+    await expect(page.getByRole("tab", { name: "En direct" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const fil = page
+      .getByRole("list", { name: "En direct" })
+      .locator("li[data-ligne]");
+    // Four things said, three notes and markers, in the recording's order.
+    await expect(fil).toHaveCount(7);
+    await expect(fil.nth(0)).toContainText("Autres");
+    await expect(fil.nth(0)).toContainText("0:52");
+    await expect(fil.nth(1)).toContainText("Moi");
+    await expect(fil.nth(2)).toContainText("Tour de table rapide");
+    await expect(fil.nth(4)).toContainText("Repère");
+    await expect(
+      page.getByText("Transcription en cours, environ 10 s de décalage"),
+    ).toBeVisible();
+    await capturer(page, "carnet-direct", true);
+
+    // A new sentence; nothing pending any more.
+    await emettre(page, "live-transcript", {
+      lines: [
+        {
+          id: 0,
+          track: "Moi",
+          start_ms: 700_000,
+          end_ms: 703_000,
+          text: "On se revoit jeudi.",
+        },
+      ],
+      pending: [],
+      behind: false,
+      running: true,
+      failed: false,
+    });
+    await expect(page.getByText("On se revoit jeudi.")).toBeVisible();
+    await expect(page.locator("[data-attente]")).toHaveCount(0);
+
+    // A failure: said, the notes stay.
+    await emettre(page, "live-transcript", {
+      lines: [],
+      pending: [],
+      behind: false,
+      running: false,
+      failed: true,
+    });
+    await expect(page.getByText("Le direct s’est arrêté.")).toBeVisible();
+    await expect(fil).toHaveCount(3);
+    expect(await commandesSansFixture(page)).toEqual([]);
+  });
+
+  test("sans le direct : le carnet des notes seul", async ({ page }) => {
+    await ouvrir(page, "carnet");
+    // The settings as the window read them, live transcript off.
+    await page.evaluate(async () => {
+      const ipc = (
+        window as unknown as {
+          __TAURI_INTERNALS__: {
+            invoke: (c: string) => Promise<{ meeting: object }>;
+          };
+        }
+      ).__TAURI_INTERNALS__;
+      const settings = await ipc.invoke("get_klythi_settings");
+      window.klythiMock?.emit("klythi-settings-changed", {
+        settings: {
+          ...settings,
+          meeting: { ...settings.meeting, live_transcript: false },
+        },
+      });
+    });
+    await expect(page.getByRole("tab")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Notes et repères" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("list", { name: "Notes et repères" })
+        .locator("li[data-ligne]"),
+    ).toHaveCount(3);
+  });
+
   test("vide : l'invite", async ({ page }) => {
     await ouvrir(page, "carnet");
+    await page.getByRole("tab", { name: "Notes et repères · 3" }).click();
     await emettre(page, "notebook-changed", { lines: [] });
     await expect(
       page.getByText("Tapez une note, Entrée la garde"),

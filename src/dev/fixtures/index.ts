@@ -32,6 +32,7 @@ import {
   ajouterNote,
   hudState,
   notebook,
+  transcriptionDirect,
   pastilleState,
   pasEncore,
 } from "./fenetres";
@@ -369,6 +370,7 @@ export const commandFixtures: CommandFixtures = {
   setPastilleDragging: ok,
   getPastilleLayout: () => ({ edge: "right", notch_width: null }),
   getMeetingNotebook: () => notebook,
+  getMeetingTranscript: () => transcriptionDirect,
   addMeetingNote: ({ text }) => ajouterNote(text),
   startMeeting: (a) => reunions.demarrer(a.request),
   openMainWindow: ok,

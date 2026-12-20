@@ -61,6 +61,48 @@ impl TranscriptionManager {
         self.transcribe_speech_with(audio, None, control, &|spans| spans)
     }
 
+    /// klythi: one stretch of speech decoded as it is, without looking for
+    /// the voice in it: a meeting's live transcript cuts its tracks itself
+    /// (`meetings::direct`). The text, empty when nothing was understood;
+    /// `None` if `control` stopped it.
+    pub fn transcribe_span(
+        &self,
+        audio: &[f32],
+        control: &dyn ChunkControl,
+    ) -> Result<Option<String>> {
+        self.touch_activity();
+        self.initiate_model_load(false);
+        let BatchContext {
+            settings,
+            active_model,
+            setup,
+            ..
+        } = self.batch_context(audio, None)?;
+        let mut attempts = 0;
+        let transcript = loop {
+            if !control.proceed() {
+                return Ok(None);
+            }
+            attempts += 1;
+            let mark = self.engine.cancel_mark();
+            match self.run_batch(mark, audio.to_vec(), &setup.run_options, &active_model) {
+                Ok(transcript) => break transcript,
+                Err(EngineError::Cancelled) if attempts < MAX_CHUNK_ATTEMPTS => {
+                    debug!("A live span was cancelled; trying it again");
+                }
+                Err(e) => return Err(engine_error(e)),
+            }
+        };
+        let output_language = setup.output_language(&settings, transcript.language.clone());
+        let text = post_process_transcription_text(
+            transcript.text,
+            &settings,
+            &output_language,
+            &setup.languages,
+        );
+        Ok(Some(text.trim().to_string()))
+    }
+
     /// `transcribe_speech` in `language` (`None` or "auto": the dictation's).
     pub fn transcribe_speech_in(
         &self,
