@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { allerA, commandesSansFixture } from "./outils";
+import {
+  allerA,
+  attendreStable,
+  commandesSansFixture,
+  figerHorloge,
+} from "./outils";
 
 // Meetings screen: every state in a PNG (test-results/captures/reunions-*.png)
 // and the art direction rules measured on it. Scenarios come from the
@@ -7,6 +12,7 @@ import { allerA, commandesSansFixture } from "./outils";
 const DOSSIER = "test-results/captures";
 
 const ouvrir = async (page: Page, scenario?: string) => {
+  await figerHorloge(page);
   await page.goto(scenario ? `/?reunions=${scenario}` : "/");
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await allerA(page, "Réunions");
@@ -21,7 +27,7 @@ const ouvrirFiche = async (page: Page, titre: string, scenario?: string) => {
     page.getByRole("heading", { level: 1, name: titre }),
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(300);
+  await attendreStable(page);
 };
 
 /** The DA rules a browser can measure, on the screen's own content. */

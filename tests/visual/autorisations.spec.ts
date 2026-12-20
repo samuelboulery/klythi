@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { commandesSansFixture } from "./outils";
+import { attendreStable, commandesSansFixture } from "./outils";
 
 const DOSSIER = "test-results/captures";
 const TITRE = { level: 1, name: "Autoriser klythi" } as const;
@@ -9,7 +9,7 @@ test("macOS, premier lancement : autoriser dans l'ordre, puis continuer", async 
 }) => {
   await page.goto("/?plateforme=macos&autorisations=manquantes");
   await expect(page.getByRole("heading", TITRE)).toBeVisible();
-  await page.waitForTimeout(300);
+  await attendreStable(page);
   await page.screenshot({ path: `${DOSSIER}/macos-autorisations.png` });
 
   const continuer = page.getByRole("button", { name: "Continuer" });
@@ -46,7 +46,7 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
       exact: false,
     }),
   ).toHaveCount(1);
-  await page.waitForTimeout(300);
+  await attendreStable(page);
   await page.screenshot({
     path: `${DOSSIER}/macos-autorisations-refusees.png`,
   });

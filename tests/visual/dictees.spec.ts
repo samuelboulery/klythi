@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { allerA, commandesSansFixture } from "./outils";
+import { allerA, commandesSansFixture, figerHorloge } from "./outils";
 
 // Dictations screen: every state in a PNG (test-results/captures/dictees-*.png)
 // and the art direction rules measured on it. Scenarios come from the
@@ -7,6 +7,7 @@ import { allerA, commandesSansFixture } from "./outils";
 const DOSSIER = "test-results/captures";
 
 const ouvrir = async (page: Page, scenario?: string) => {
+  await figerHorloge(page);
   await page.goto(scenario ? `/?dictees=${scenario}` : "/");
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await allerA(page, "Dictées");
@@ -124,7 +125,9 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ouvrir(page);
   const ligne = page.locator(".group").filter({ hasText: "Réserver la salle" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Mettre à la corbeille", exact: true }).click();
+  await ligne
+    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Plus d’actions" }).click();

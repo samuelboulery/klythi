@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { verifierDA, DOSSIER } from "./da-f4";
-import { allerA, commandesSansFixture, ouvrirCoquille } from "./outils";
+import {
+  allerA,
+  attendreStable,
+  commandesSansFixture,
+  ouvrirCoquille,
+} from "./outils";
 
 // Settings screen (Mac: VueReglages.swift). Captures at 1040 by 700.
 
@@ -34,7 +39,6 @@ test("réglages : le sommaire mène à chaque section", async ({ page }) => {
   });
   for (const nom of SECTIONS) {
     await sommaire.getByRole("button", { name: new RegExp(`^${nom}`) }).click();
-    await page.waitForTimeout(700);
     await expect(
       sommaire.getByRole("button", { name: new RegExp(`^${nom}`) }),
     ).toHaveAttribute("aria-current", "true");
@@ -61,7 +65,6 @@ test("réglages : la recherche filtre et mène à la section", async ({
     .or(page.getByRole("textbox", { name: /Chercher/ }))
     .first()
     .fill("corbeille");
-  await page.waitForTimeout(700);
   const sommaire = page.getByRole("navigation", {
     name: "Sections des réglages",
   });
@@ -120,7 +123,7 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
     .getByRole("navigation", { name: "Sections des réglages" })
     .getByRole("button", { name: /^Langue et apparence/ })
     .click();
-  await page.waitForTimeout(700);
+  await attendreStable(page);
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "obsidienne");
   await expect(page.getByRole("radio", { name: "Obsidienne" })).toBeChecked();
@@ -131,7 +134,7 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
     await page.locator("label", { hasText: nom }).click();
     await expect(html).toHaveAttribute("data-theme", theme);
     await expect(page.getByRole("radio", { name: nom })).toBeChecked();
-    await page.waitForTimeout(300);
+    await attendreStable(page);
     await page.screenshot({
       path: `${DOSSIER}/reglages-apparence-${theme}.png`,
     });
@@ -151,7 +154,7 @@ test("réglages : la langue de l'interface change tout de suite", async ({
     .getByRole("navigation", { name: "Sections des réglages" })
     .getByRole("button", { name: /^Langue et apparence/ })
     .click();
-  await page.waitForTimeout(700);
+  await attendreStable(page);
   const langue = page.getByRole("combobox", {
     name: "Langue de l’interface",
   });

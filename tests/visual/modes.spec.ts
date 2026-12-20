@@ -237,7 +237,6 @@ for (const { langue, largeur } of [
       page.locator('[data-coquille="barre-laterale"]'),
     ).toBeVisible();
     await allerA(page, "Modes");
-    await page.waitForTimeout(300);
     const debords = await page.evaluate(() => {
       const trouves: string[] = [];
       const controles = document.querySelectorAll<HTMLElement>(
