@@ -142,12 +142,19 @@ export const listDictations = (query: DictationQuery): DictationPage => {
         nettoyer(`${e.text} ${e.app_name ?? ""}`).includes(mot),
       )
     : source;
-  const debut = query.cursor ?? 0;
+  // As in Rust: the cursor is the id of the last entry of the page before.
+  const debut =
+    query.cursor == null
+      ? 0
+      : trouvees.findIndex((e) => e.id === query.cursor) + 1;
   const limite = Math.min(query.limit ?? 50, 200);
-  const fin = debut + limite;
+  const entries = trouvees.slice(debut, debut + limite);
   return {
-    entries: trouvees.slice(debut, fin),
-    next_cursor: fin < trouvees.length ? fin : null,
+    entries,
+    next_cursor:
+      debut + limite < trouvees.length
+        ? (entries[entries.length - 1]?.id ?? null)
+        : null,
     total: trouvees.length,
   };
 };

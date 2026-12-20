@@ -1,5 +1,6 @@
 import {
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -97,8 +98,27 @@ export const Menu = ({
   const [pose, setPose] = useState<Pose>({ versLeHaut: false, hauteur: 0 });
   const racine = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
+  const cadre = useRef<HTMLDivElement>(null);
   const id = useId();
   usePressAway(ouvert, racine, () => setOuvert(false));
+
+  // A list taller than its room scrolls: cut it in the middle of an entry, so
+  // that half of the next one shows there is more, never a sliver of it.
+  useLayoutEffect(() => {
+    const menu = cadre.current;
+    if (!ouvert || !menu || menu.scrollHeight <= pose.hauteur) return;
+    // Entries are placed inside the edge; the height counts it too.
+    const bords = menu.offsetHeight - menu.clientHeight;
+    let coupe = 0;
+    for (const entree of menu.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]',
+    )) {
+      const milieu = entree.offsetTop + entree.offsetHeight / 2;
+      if (milieu + bords > pose.hauteur) break;
+      coupe = milieu;
+    }
+    if (coupe > 0) menu.style.maxHeight = `${coupe + bords}px`;
+  }, [ouvert, pose]);
 
   const entrees = () =>
     Array.from(
@@ -182,12 +202,13 @@ export const Menu = ({
       </button>
       {ouvert && (
         <div
+          ref={cadre}
           id={id}
           role="menu"
           aria-label={titre}
           onKeyDown={naviguer}
           className={cx(
-            "surface-taillee absolute z-40 flex min-w-[180px] animate-flottant flex-col overflow-y-auto rounded-ligne p-serre shadow-flottant",
+            "surface-taillee absolute z-40 flex min-w-45 animate-flottant flex-col overflow-y-auto rounded-ligne p-serre shadow-flottant",
             pose.versLeHaut
               ? "bottom-[calc(100%+var(--spacing-serre))]"
               : "top-[calc(100%+var(--spacing-serre))]",

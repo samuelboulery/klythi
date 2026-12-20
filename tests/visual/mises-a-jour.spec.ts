@@ -115,6 +115,11 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   await expect(
     fenetre.getByRole("img", { name: /rubrique Vocabulaire/ }),
   ).toBeVisible();
+  // An 8px dot, a 24px target.
+  const point = await fenetre
+    .getByRole("button", { name: "Image 2" })
+    .boundingBox();
+  expect(point && point.width >= 24 && point.height >= 24).toBe(true);
   await fenetre.getByRole("button", { name: "Image 2" }).click();
   await expect(
     fenetre.getByRole("img", { name: /la prise en main/ }),

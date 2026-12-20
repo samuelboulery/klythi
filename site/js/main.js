@@ -247,13 +247,30 @@ function lancer(root, module) {
   }
 }
 
+/* La feuille d’une démo arrive avec elle, pas dans le <head> : seule celle
+   du héros bloque le premier rendu (audit L20). Déjà là, elle n’est pas
+   rechargée. */
+function chargerFeuille(nom) {
+  const href = new URL(`../css/demos/${nom}.css`, import.meta.url).href;
+  const presente = [...document.querySelectorAll("link[rel=stylesheet]")].find((l) => l.href === href);
+  if (presente) return Promise.resolve();
+  return new Promise((fini, echec) => {
+    const lien = document.createElement("link");
+    lien.rel = "stylesheet";
+    lien.href = href;
+    lien.addEventListener("load", () => fini());
+    lien.addEventListener("error", () => echec(new Error(`feuille ${nom}.css absente`)));
+    document.head.append(lien);
+  });
+}
+
 function monter(root) {
   if (demosMontees.has(root)) return Promise.resolve();
   if (demosEnCours.has(root)) return demosEnCours.get(root);
   const nom = root.dataset.demo;
   if (!/^[a-z0-9-]+$/.test(nom || "")) return Promise.resolve();
-  const promesse = import(`./demos/${nom}.js`)
-    .then((module) => lancer(root, module))
+  const promesse = Promise.all([import(`./demos/${nom}.js`), chargerFeuille(nom)])
+    .then(([module]) => lancer(root, module))
     .catch((erreur) => signalerEchec(root, nom, erreur))
     .finally(() => demosEnCours.delete(root));
   demosEnCours.set(root, promesse);
@@ -398,6 +415,9 @@ function initialiserBeta() {
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    // aria-disabled plutôt que disabled : un bouton désactivé perd le focus,
+    // qui retomberait sur <body> après un échec (audit L15).
+    if (bouton.getAttribute("aria-disabled") === "true") return;
     const adresse = email.value.trim();
     if (!valide(adresse)) {
       marquer(false);
@@ -405,7 +425,7 @@ function initialiserBeta() {
       return;
     }
     marquer(true);
-    bouton.disabled = true;
+    bouton.setAttribute("aria-disabled", "true");
     etat.textContent = "Envoi…";
     try {
       const rep = await fetch(form.action, {
@@ -422,7 +442,7 @@ function initialiserBeta() {
     } catch (err) {
       console.warn("Demande d’accès non envoyée.", err);
       etat.textContent = form.querySelector("#beta-erreur").textContent;
-      bouton.disabled = false;
+      bouton.removeAttribute("aria-disabled");
     }
   });
 }

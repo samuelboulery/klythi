@@ -16,7 +16,7 @@ import {
 } from "./navigation";
 
 /**
- * Sidebar: the six sections, drawn by hand. The active one is lighter, in
+ * Sidebar: the seven sections, drawn by hand. The active one is lighter, in
  * medium weight, its icon in the accent, with an accent stroke that slides
  * from row to row.
  */

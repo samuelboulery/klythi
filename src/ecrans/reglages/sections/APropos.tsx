@@ -21,11 +21,12 @@ import { libelleErreur } from "../erreur";
 import { useKlythi } from "../useKlythi";
 
 const HANDY = "https://github.com/cjpais/Handy";
-const LICENCE = "https://github.com/cjpais/Handy/blob/main/LICENSE";
+/** Klythi's own licence, the LICENSE of its repository. */
+const LICENCE = "https://github.com/samuelboulery/klythi/blob/main/LICENSE";
 /** The Store's "Downloads and updates", whose button checks at once. */
 const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
 
-/** Version, updates (macOS), credit to Handy, licences. */
+/** Version, updates (macOS), Klythi's licence, then the credit to Handy. */
 export const APropos = () => {
   const { t, i18n } = useTranslation("reglages");
   const [version, setVersion] = useState("");
@@ -96,17 +97,17 @@ export const APropos = () => {
             {t("apropos.revoirPriseEnMain")}
           </Bouton>
         </Rangee>
-        <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>
-          <Bouton onClick={() => void ouvrir(HANDY)}>
-            {t("apropos.projet")}
-          </Bouton>
-        </Rangee>
         <Rangee
           libelle={t("apropos.licences")}
           aide={t("apropos.licencesAide")}
         >
           <Bouton onClick={() => void ouvrir(LICENCE)}>
             {t("apropos.voir")}
+          </Bouton>
+        </Rangee>
+        <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>
+          <Bouton onClick={() => void ouvrir(HANDY)}>
+            {t("apropos.projet")}
           </Bouton>
         </Rangee>
       </Groupe>

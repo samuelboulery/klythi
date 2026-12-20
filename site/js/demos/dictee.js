@@ -101,10 +101,13 @@ const PHRASES = [
     brut: "euh salut Karim je voulais te dire que la maquette de la page d’accueil est prête enfin presque prête il me manque juste les photos de l’atelier tu peux euh tu peux me les envoyer avant jeudi midi",
     nettoyage: `Salut Karim, je voulais te dire que la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
     message: `Salut Karim, la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    // Fidèle à l’invite du mode Courriel (crates/klythi-core/src/modes.rs) :
+    // formule d’appel et de politesse, le tutoiement dicté gardé, rien
+    // d’ajouté au fond (audit P22).
     courriel: [
-      "Bonjour Karim,",
-      `La maquette de la page d’accueil est presque prête. Il me manque seulement les photos de l’atelier${NB}: pourrais-tu me les envoyer avant jeudi midi${NB}?`,
-      "Merci d’avance,",
+      "Salut Karim,",
+      `La maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+      "Bonne journée,",
     ],
     note: [
       { titre: "Maquette de la page d’accueil" },

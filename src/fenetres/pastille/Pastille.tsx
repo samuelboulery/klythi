@@ -35,12 +35,8 @@ import {
   useEvenement,
   type Resultat,
 } from "../commun";
-import {
-  horloge,
-  libelleRaccourci,
-  pourcentPreparation,
-  replieApres,
-} from "../regles";
+import { libelleRaccourci, pourcentPreparation, replieApres } from "../regles";
+import { horloge } from "@/lib/duree";
 
 /** The rounded join between the rail and the screen's edge, in px. */
 const JOINT = 18;
@@ -272,7 +268,7 @@ const Carte = ({
     role="group"
     aria-label={libelle}
     data-carte
-    className="surface-taillee flex w-max max-w-[300px] flex-col gap-petit rounded-carte p-moyen text-second text-encre-corps shadow-flottant"
+    className="surface-taillee flex w-max max-w-75 flex-col gap-petit rounded-carte p-moyen text-second text-encre-corps shadow-flottant"
   >
     {children}
   </div>

@@ -112,7 +112,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
 
   return (
     <div className="flex flex-wrap items-start gap-page">
-      <div className="flex min-w-[360px] flex-[1_1_420px] flex-col gap-moyen">
+      <div className="flex min-w-90 flex-[1_1_420px] flex-col gap-moyen">
         {ajout && (
           <Carte>
             <FicheTerme
@@ -186,7 +186,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     }}
                     className="focus-contour mouvement-doux flex w-full cursor-pointer items-center gap-moyen px-large py-moyen text-left transition-colors hover:bg-surface-survol"
                   >
-                    <span className="w-[140px] shrink-0 truncate text-corps font-medium text-encre-titre">
+                    <span className="w-35 shrink-0 truncate text-corps font-medium text-encre-titre">
                       {terme.form}
                     </span>
                     {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}
@@ -221,7 +221,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
           </ul>
         )}
       </div>
-      <aside className="flex w-[280px] shrink-0 flex-col gap-moyen">
+      <aside className="flex w-70 shrink-0 flex-col gap-moyen">
         <Essai termes={termes} />
       </aside>
     </div>

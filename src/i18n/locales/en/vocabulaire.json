@@ -47,7 +47,6 @@
     "echec": "Could not save: {{detail}}"
   },
   "fiche": {
-    "nouveau": "New term",
     "forme": "Written",
     "formeExemple": "Villeurbanne",
     "alias": "Also heard as (optional)",
@@ -104,7 +103,8 @@
     "ajouter": "Add to vocabulary",
     "ici": "Fix this dictation too",
     "ajoute": "{{forme}} is in the vocabulary: Klythi will write it this way from now on.",
-    "astuce": "Select a misspelt word to add it to the vocabulary."
+    "astuce": "Select a misspelt word to add it to the vocabulary.",
+    "corrigerMot": "Fix a word"
   },
   "packs": {
     "onglet_one": "Packs · {{count}} on",

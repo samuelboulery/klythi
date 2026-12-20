@@ -57,6 +57,29 @@ const ADDED_COLUMNS: &[(&str, &str)] = &[
 const DICTATION_COLUMNS: &str = "id, file_name, timestamp, transcription_text, \
     post_processed_text, raw_text, app_name, app_id, mode_name, language, audio_ms, deleted_at";
 
+/// The SQL function of the history's search, see
+/// [`HistoryManager::register_search`].
+const SEARCH_FUNCTION: &str = "klythi_contient";
+
+/// Which dictations a list or an export reads.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct DictationFilter {
+    /// The trash instead of the history.
+    pub trashed: bool,
+    /// Folded (`klythi_core::fold`) and trimmed; empty: everything.
+    pub search: String,
+}
+
+impl DictationFilter {
+    #[cfg(test)]
+    pub(crate) fn all(trashed: bool) -> Self {
+        Self {
+            trashed,
+            search: String::new(),
+        }
+    }
+}
+
 /// Seconds in a day, for the retention of the history and of the trash.
 const DAY_SECS: i64 = 86_400;
 
@@ -659,18 +682,112 @@ impl HistoryManager {
 
     /// Every dictation of the history (`trashed`: of the trash), the latest
     /// first (in the trash, the latest deleted first). Files are left out.
+    #[cfg(test)]
     pub(crate) fn dictations(conn: &Connection, trashed: bool) -> rusqlite::Result<Vec<Dictation>> {
-        let (filter, order) = if trashed {
-            ("deleted_at IS NOT NULL", "deleted_at DESC, id DESC")
+        Ok(Self::dictation_page(conn, &DictationFilter::all(trashed), None, None)?.0)
+    }
+
+    /// The dictations `filter` matches, in the order of [`Self::dictations`],
+    /// after the entry `after`, at most `limit` (`None`: all); with the
+    /// number matching in all and whether more follow. Read in SQL, so a
+    /// page costs its own rows and not the whole history.
+    ///
+    /// `after` is a dictation's id: its date (of deletion in the trash) and
+    /// its id place the page, so the entry may have left the list since. An
+    /// id that no longer has that date (purged, or restored while reading
+    /// the trash) starts again from the top; the interface skips the
+    /// entries it already holds.
+    pub(crate) fn dictation_page(
+        conn: &Connection,
+        filter: &DictationFilter,
+        after: Option<i64>,
+        limit: Option<u32>,
+    ) -> rusqlite::Result<(Vec<Dictation>, u32, bool)> {
+        let (key, order) = if filter.trashed {
+            ("deleted_at", "deleted_at DESC, id DESC")
         } else {
-            ("deleted_at IS NULL", "timestamp DESC, id DESC")
+            ("timestamp", "timestamp DESC, id DESC")
         };
-        conn.prepare(&format!(
-            "SELECT {DICTATION_COLUMNS} FROM transcription_history
-             WHERE source_name IS NULL AND {filter} ORDER BY {order}"
-        ))?
-        .query_map([], Self::map_dictation)?
-        .collect()
+        let mut condition = format!(
+            "source_name IS NULL AND deleted_at IS {}NULL",
+            if filter.trashed { "NOT " } else { "" }
+        );
+        let mut values: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
+        if !filter.search.is_empty() {
+            Self::register_search(conn)?;
+            values.push(Box::new(filter.search.clone()));
+            condition.push_str(&format!(
+                " AND {SEARCH_FUNCTION}(?{}, COALESCE(post_processed_text, transcription_text), app_name)",
+                values.len()
+            ));
+        }
+        let total: u32 = conn.query_row(
+            &format!("SELECT COUNT(*) FROM transcription_history WHERE {condition}"),
+            rusqlite::params_from_iter(values.iter()),
+            |row| row.get(0),
+        )?;
+
+        let place = match after {
+            Some(id) => conn
+                .query_row(
+                    &format!("SELECT {key} FROM transcription_history WHERE id = ?1"),
+                    [id],
+                    |row| row.get::<_, Option<i64>>(0),
+                )
+                .optional()?
+                .flatten()
+                .map(|date| (date, id)),
+            None => None,
+        };
+        if let Some((date, id)) = place {
+            values.push(Box::new(date));
+            values.push(Box::new(id));
+            condition.push_str(&format!(
+                " AND ({key}, id) < (?{}, ?{})",
+                values.len() - 1,
+                values.len()
+            ));
+        }
+        // One more than asked tells whether a next page exists.
+        let asked = limit.map(|l| i64::from(l) + 1).unwrap_or(-1);
+        values.push(Box::new(asked));
+        let mut entries = conn
+            .prepare(&format!(
+                "SELECT {DICTATION_COLUMNS} FROM transcription_history
+                 WHERE {condition} ORDER BY {order} LIMIT ?{}",
+                values.len()
+            ))?
+            .query_map(
+                rusqlite::params_from_iter(values.iter()),
+                Self::map_dictation,
+            )?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let more = limit.is_some_and(|l| entries.len() > l as usize);
+        if more {
+            entries.pop();
+        }
+        Ok((entries, total, more))
+    }
+
+    /// Gives `conn` the search of [`Self::dictation_page`]: whether a text or
+    /// an app's name holds the words, without case or accents
+    /// (`klythi_core::fold`, as the Mac's `localizedStandardContains`).
+    fn register_search(conn: &Connection) -> rusqlite::Result<()> {
+        use rusqlite::functions::FunctionFlags;
+        conn.create_scalar_function(
+            SEARCH_FUNCTION,
+            3,
+            FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+            |ctx| {
+                let search: String = ctx.get(0)?;
+                let found = |i: usize| -> rusqlite::Result<bool> {
+                    Ok(ctx
+                        .get::<Option<String>>(i)?
+                        .is_some_and(|field| klythi_core::fold(&field).contains(&search)))
+                };
+                Ok(found(1)? || found(2)?)
+            },
+        )
     }
 
     pub(crate) fn dictation_by_id(

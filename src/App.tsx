@@ -12,6 +12,7 @@ import {
 import { useNouveautesPremierLancement } from "./app/useNouveautes";
 import { necessaires } from "./app/useAutorisationsMac";
 import { Shell } from "./app/Shell";
+import { Verification } from "./app/Verification";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
@@ -130,7 +131,12 @@ function App() {
   }, [settings?.debug_mode, updateSetting]);
 
   if (ecran === "verification" || ecran === "verificationModele")
-    return avisFermeture;
+    return (
+      <>
+        <Verification />
+        {avisFermeture}
+      </>
+    );
 
   return (
     <>

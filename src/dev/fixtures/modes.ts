@@ -72,7 +72,7 @@ const refus = (message: string): never => {
 const verifier = (m: ModeDraft, id: string | null) => {
   if (m.name.trim() === "") refus("Le nom du mode est vide.");
   if (m.processing === "custom" && m.instructions.trim() === "")
-    refus("Le traitement « Instructions à moi » demande des instructions.");
+    refus("Le traitement « Mes instructions » demande des instructions.");
   if (m.instructions.length > 2000)
     refus(`Instructions de ${m.instructions.length} caractères, 2000 au plus.`);
   const pris = modes.find(

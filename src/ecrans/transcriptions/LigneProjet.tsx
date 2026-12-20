@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, cx, type ElementMenu } from "@/ui";
-import { duree, motsDe, pastilles } from "./logique";
+import { motsDe, pastilles } from "./logique";
+import { duree } from "@/lib/duree";
 import { titreProjet } from "@/lib/nomsLivres";
 
 /**
@@ -63,7 +64,7 @@ export const LigneProjet = ({
       icone: projet.tags.includes(tag) ? (
         <Icone symbole="checkmark" cote={12} />
       ) : (
-        <span className="w-[12px]" />
+        <span className="w-3" />
       ),
     })),
     { libelle: t("etiquettes.nouvelle"), action: surNouvelleEtiquette },
@@ -79,13 +80,13 @@ export const LigneProjet = ({
       <button
         type="button"
         onClick={surOuvrir}
-        className="focus-contour mouvement-doux flex min-h-[48px] w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
+        className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
         <Icone
           symbole="doc.text"
           cote={14}
           className={cx(
-            "shrink-0 translate-y-[2px]",
+            "shrink-0 translate-y-fin",
             projet.favorites > 0
               ? "text-accent-obsidienne"
               : "text-encre-second",
@@ -108,7 +109,7 @@ export const LigneProjet = ({
           {pastilles(projet.tags).map((tag) => (
             <span
               key={tag}
-              className="max-w-[120px] truncate rounded-full bg-surface-repos px-demi py-fin text-corps text-encre-second"
+              className="max-w-30 truncate rounded-full bg-surface-repos px-demi py-fin text-corps text-encre-second"
             >
               {tag}
             </span>

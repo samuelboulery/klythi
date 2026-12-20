@@ -23,7 +23,7 @@ In a meeting, the app records your microphone and the call's audio, transcribes,
 tells the voices apart and writes the summary. Speech recognition and the text
 model run on the device, offline too once the models are downloaded.
 
-Version 1.0.0, coming soon to the Microsoft Store. The interface is in French
+Version 1.0.0, in private beta on the Microsoft Store. The interface is in French
 and English; the developer documentation is in French.
 
 ## What it does
@@ -31,11 +31,12 @@ and English; the developer documentation is in French.
 **Dictation.** Ctrl+Space on Windows, Option+Space on macOS (configurable).
 The history keeps each dictation with the name of the app it was typed into.
 
-**Modes.** A mode decides what happens to the dictation before it is pasted:
-raw text, cleaned-up text (punctuation restored, hesitations removed), a
-structured note, or an instruction applied to the selected text ("shorter",
-"in English"). Each mode can have its own shortcut and switch on by itself
-when a given app is in front.
+**Modes.** A mode decides what happens to the dictation before it is pasted.
+Six come with the app: Raw voice (the text as spoken, punctuated), Cleanup
+(hesitations removed, punctuation restored), Message, Email, Note (as a list)
+and Instruction (an instruction applied to the selected text: "shorter", "in
+English"). More can be made with your own instructions. Each mode can have its
+own shortcut and switch on by itself when a given app is in front.
 
 **Vocabulary.** The names, acronyms and trade terms the model gets wrong:
 Klythi hands them to it while listening when it can take them, or corrects

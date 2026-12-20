@@ -127,7 +127,7 @@ export const EcranReglages = () => {
       <div className="flex min-h-0 flex-1 gap-page">
         <nav
           aria-label={t("sommaire.nom")}
-          className="flex min-h-0 w-[212px] shrink-0 flex-col gap-fin overflow-y-auto"
+          className="flex min-h-0 w-53 shrink-0 flex-col gap-fin overflow-y-auto"
         >
           <div className="pb-petit">
             <ChampRecherche
@@ -188,7 +188,7 @@ export const EcranReglages = () => {
           onScroll={surDefilement}
           className="min-h-0 flex-1 overflow-y-auto"
         >
-          <div className="flex max-w-[640px] flex-col gap-chapitre pr-page pb-[40vh]">
+          <div className="flex max-w-160 flex-col gap-chapitre pr-page pb-[40vh]">
             {sections.map((id) => (
               <section
                 key={id}

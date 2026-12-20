@@ -30,7 +30,7 @@
     "jargon": "Jargon"
   },
   "termes": {
-    "chercher": "Chercher un terme",
+    "chercher": "Rechercher un terme",
     "importer": "Importer une liste…",
     "seDit": "se dit {{alias}}",
     "vide": {
@@ -47,7 +47,6 @@
     "echec": "Sauvegarde impossible\u00a0: {{detail}}"
   },
   "fiche": {
-    "nouveau": "Nouveau terme",
     "forme": "S’écrit",
     "formeExemple": "Villeurbanne",
     "alias": "Se dit aussi (facultatif)",
@@ -104,7 +103,8 @@
     "ajouter": "Ajouter au vocabulaire",
     "ici": "Corriger aussi cette dictée",
     "ajoute": "{{forme}} est dans le vocabulaire : Klythi l’écrira ainsi aux prochaines dictées.",
-    "astuce": "Sélectionnez un mot mal écrit pour l’ajouter au vocabulaire."
+    "astuce": "Sélectionnez un mot mal écrit pour l’ajouter au vocabulaire.",
+    "corrigerMot": "Corriger un mot"
   },
   "packs": {
     "onglet_one": "Packs · {{count}} actif",

@@ -83,7 +83,7 @@ export const EtapeModes = ({
           </p>
           <p
             key={mode.cle}
-            className="min-h-[72px] animate-ecran whitespace-pre-line text-corps text-encre-titre"
+            className="min-h-18 animate-ecran whitespace-pre-line text-corps text-encre-titre"
           >
             {t(`${ex}.apres`)}
           </p>
