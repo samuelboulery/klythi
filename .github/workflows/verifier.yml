@@ -71,9 +71,9 @@ jobs:
           workspaces: crates/klythi-core
       - run: cargo fmt -- --check
         if: needs.changements.outputs.code == 'true'
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets -- -D warnings
         if: needs.changements.outputs.code == 'true'
-      - run: cargo test
+      - run: cargo test --locked
         if: needs.changements.outputs.code == 'true'
 
   # klythi-voix, le seul binaire qui lie sherpa-onnx (audit Q8). Son build
@@ -93,9 +93,9 @@ jobs:
           workspaces: crates/klythi-voix
       - run: cargo fmt -- --check
         if: needs.changements.outputs.code == 'true'
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets -- -D warnings
         if: needs.changements.outputs.code == 'true'
-      - run: cargo test
+      - run: cargo test --locked
         if: needs.changements.outputs.code == 'true'
 
   interface:
@@ -133,28 +133,25 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: needs.changements.outputs.code == 'true'
-      - run: pnpm exec tsc --noEmit
+      # Les contrôles rapides de l'interface, les mêmes qu'en local
+      # (AGENTS.md) : un seul script, que la CI et les agents lancent.
+      - run: pnpm verifier
         if: needs.changements.outputs.code == 'true'
-      - run: pnpm lint
+      # Chromium suit la version de Playwright : en cache sous cette clé,
+      # seules les dépendances système restent à installer.
+      - id: playwright
         if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:da
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-playwright
         if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:translations
-        if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:notes
-        if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:packs
-        if: needs.changements.outputs.code == 'true'
-      - run: node scripts/fetch-sidecars.mjs --self-test
-        if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:fixtures
-        if: needs.changements.outputs.code == 'true'
-      - run: pnpm check:contrat
-        if: needs.changements.outputs.code == 'true'
-      - run: pnpm test:unit
-        if: needs.changements.outputs.code == 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium
-        if: needs.changements.outputs.code == 'true'
+        if: needs.changements.outputs.code == 'true' && steps.cache-playwright.outputs.cache-hit != 'true'
+      - run: pnpm exec playwright install-deps chromium
+        if: needs.changements.outputs.code == 'true' && steps.cache-playwright.outputs.cache-hit == 'true'
       - run: pnpm test:ui
         if: needs.changements.outputs.code == 'true'
       # Les images de référence, dans l'image Docker épinglée de Playwright.
@@ -263,7 +260,7 @@ jobs:
         if: needs.changements.outputs.code == 'true'
         working-directory: src-tauri
         shell: pwsh
-        run: cargo clippy --locked -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Tests (Windows)
         if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
         working-directory: src-tauri
