@@ -4,6 +4,7 @@
 import type {
   CataloguePack,
   PackInfo,
+  VocabularyFileReport,
   VocabularyStatus,
   VocabularyTerm,
   VocabularyTrial,
@@ -200,4 +201,33 @@ export const telechargerPack = (id: string): PackInfo => {
     ? listePacks.map((p) => (p.id === id ? pack : p))
     : [...listePacks, pack];
   return structuredClone(pack);
+};
+
+/** The whole vocabulary to a file: what is here. */
+export const exporterTout = (regles: number): VocabularyFileReport => ({
+  terms: termes.length,
+  replacements: regles,
+  packs: listePacks.filter((p) => p.source !== "included").length,
+  ignored: 0,
+});
+
+/** The picker returns a file from another computer: two new terms, one
+ * already here, and an imported pack. */
+export const importerTout = (): VocabularyFileReport => {
+  const avant = termes.length;
+  for (const terme of [
+    { form: "Croix-Rousse", aliases: ["croix rousse"], kind: "place" },
+    { form: "SNCF", aliases: ["S N C F"], kind: "acronym" },
+    { form: "RGAA", aliases: [], kind: "acronym" },
+  ] satisfies VocabularyTerm[])
+    if (!termes.some((t) => t.form.toLowerCase() === terme.form.toLowerCase()))
+      termes = [...termes, terme];
+  const neuf = !listePacks.some((p) => p.id === "atelier-bois");
+  importerPack();
+  return {
+    terms: termes.length - avant,
+    replacements: 0,
+    packs: neuf ? 1 : 0,
+    ignored: 1,
+  };
 };

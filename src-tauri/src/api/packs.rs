@@ -48,9 +48,9 @@ pub enum PackSource {
 }
 
 #[derive(Clone, Debug)]
-struct Stored {
-    pack: Pack,
-    source: PackSource,
+pub(super) struct Stored {
+    pub(super) pack: Pack,
+    pub(super) source: PackSource,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -141,7 +141,7 @@ fn file_of(app: &AppHandle, id: &str, source: PackSource) -> ApiResult<PathBuf> 
     Ok(dir.join(format!("{id}.klythipack")))
 }
 
-fn stored() -> Vec<Stored> {
+pub(super) fn stored() -> Vec<Stored> {
     STORED
         .read()
         .unwrap_or_else(PoisonError::into_inner)
@@ -153,13 +153,13 @@ fn keep(mut list: Vec<Stored>) {
     *STORED.write().unwrap_or_else(PoisonError::into_inner) = list;
 }
 
-fn bundled(id: &str) -> Option<&'static Pack> {
+pub(super) fn bundled(id: &str) -> Option<&'static Pack> {
     BUNDLED.iter().find(|p| p.id == id)
 }
 
 /// Whether a stored pack may sit next to the included ones: any id of its
 /// own, or a download newer than the included pack it replaces.
-fn may_store(pack: &Pack, source: PackSource) -> bool {
+pub(super) fn may_store(pack: &Pack, source: PackSource) -> bool {
     match bundled(&pack.id) {
         None => true,
         Some(b) => source == PackSource::Downloaded && core::newer(&pack.version, &b.version),
@@ -218,7 +218,7 @@ fn info(pack: &Pack, source: PackSource, active: &[String]) -> PackInfo {
 
 /// Every pack in use: the included ones (or the newer download that
 /// replaces one) in their order, then the others by id.
-fn effective(stored: &[Stored]) -> Vec<(&Pack, PackSource)> {
+pub(super) fn effective(stored: &[Stored]) -> Vec<(&Pack, PackSource)> {
     let over = |id: &str| stored.iter().find(|s| s.pack.id == id);
     BUNDLED
         .iter()
@@ -290,7 +290,7 @@ fn not_found(id: &str) -> ApiError {
 
 /// Writes a pack to its folder and puts it in memory in place of any pack
 /// of the same id (an import's file goes when a download replaces it).
-fn store(app: &AppHandle, pack: &Pack, source: PackSource) -> ApiResult<()> {
+pub(super) fn store(app: &AppHandle, pack: &Pack, source: PackSource) -> ApiResult<()> {
     let mut list = stored();
     let previous = list.iter().position(|s| s.pack.id == pack.id);
     if previous.is_none() && list.len() >= MAX_STORED {
@@ -527,13 +527,24 @@ pub async fn download_pack(app: AppHandle, id: String) -> ApiResult<PackInfo> {
         .ok_or_else(|| not_found(&id))
 }
 
-fn kind_name(kind: TermKind) -> &'static str {
+pub(super) fn kind_name(kind: TermKind) -> &'static str {
     match kind {
         TermKind::ProperName => "nom-propre",
         TermKind::Acronym => "sigle",
         TermKind::Place => "lieu",
         TermKind::Jargon => "jargon",
         TermKind::Other => "autre",
+    }
+}
+
+/// The kind a pack or a vocabulary file writes, `Other` for any other word.
+pub(super) fn kind_of(name: &str) -> TermKind {
+    match name {
+        "nom-propre" => TermKind::ProperName,
+        "sigle" => TermKind::Acronym,
+        "lieu" => TermKind::Place,
+        "jargon" => TermKind::Jargon,
+        _ => TermKind::Other,
     }
 }
 

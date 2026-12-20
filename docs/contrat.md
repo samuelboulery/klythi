@@ -463,6 +463,26 @@ modes, matched by their spellings only.
 | `download_pack(id) -> PackInfo` (async)            | downloads a catalogue pack, checks size, SHA-256, id and version, stores it; a new pack is turned on, an update keeps its state                                      | `not_found`, `network` (also a file failing its checks), `invalid_input` (past 40 added), `io` | Vocabulary  |
 | `export_vocabulary_pack(path, name) -> number`     | writes the person's own terms as a pack, returns their count                                                                                                         | `invalid_input` (no term, relative path), `io`                                                 | Vocabulary  |
 
+## Vocabulary file (`vocabulary_file.rs`)
+
+The whole personal vocabulary in one `.klythivocab` file, to keep it when
+changing computer (`klythi_core::vocabulary_file`: JSON, French keys,
+`format: 1`, `type: "klythi-vocabulaire"`): the terms with their
+pronunciations and kind (`termes`, as in a pack), the replacement rules
+(`remplacements`), the ids of the packs on (`packsActifs`, included ones
+too) and every imported or downloaded pack in full (`packs`, each
+`{ origine: "importe" | "telecharge", pack }`). Nothing dictated goes in it.
+The import adds and never removes: a known term (case aside) only gains its
+missing pronunciations, and its kind if it had none; a rule whose spoken
+word is here is left out; a pack is stored unless the same or a newer
+version is here (an included pack is replaced only by a newer download);
+the file's active packs are turned on as well.
+
+| Command                                           | Does                                                                                                                                                         | Errors                                                                                                     | Called from |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------- |
+| `export_vocabulary(path) -> VocabularyFileReport` | writes the file; `{ terms, replacements, packs, ignored }` counts what it holds (`ignored` 0)                                                                | `invalid_input` (relative path, folder), `io`                                                              | Vocabulary  |
+| `import_vocabulary(path) -> VocabularyFileReport` | adds the file to what is here: new terms, new rules, packs added or updated; `ignored` counts rules already here and packs left out; `KlythiSettingsChanged` | `invalid_input` (relative path, not a vocabulary file, past 200 terms or 200 rules: nothing changes), `io` | Vocabulary  |
+
 ## macOS permissions (`permissions.rs`)
 
 The first-launch screen (`src/app/Autorisations.tsx`) on macOS, shown at any
@@ -624,7 +644,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-206 commands, 199 called by the interface. Generated from
+208 commands, 201 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -721,6 +741,8 @@ open) or is to retire.
 | `api::vocabulary`      | `get_vocabulary_status`                      | yes                     |
 | `api::vocabulary`      | `set_vocabulary`                             | yes                     |
 | `api::vocabulary`      | `try_vocabulary`                             | yes                     |
+| `api::vocabulary_file` | `export_vocabulary`                          | yes                     |
+| `api::vocabulary_file` | `import_vocabulary`                          | yes                     |
 | `api::voices`          | `ask_meeting`                                | yes                     |
 | `api::voices`          | `ask_meetings`                               | yes                     |
 | `api::voices`          | `forget_known_person`                        | yes                     |
