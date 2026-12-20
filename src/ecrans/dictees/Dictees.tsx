@@ -32,6 +32,7 @@ import {
   titreJour,
 } from "./liste";
 import { useListeDictees } from "./useListeDictees";
+import { useSuiteAuDefilement } from "./useSuiteAuDefilement";
 
 /** The Mac's default, until the settings say otherwise (Reglages.joursCorbeille). */
 const JOURS_CORBEILLE = 30;
@@ -90,6 +91,11 @@ export const Dictees = () => {
     useListeDictees({ trashed: corbeilleOuverte, search: recherche }, () => {
       void rafraichirAnnexes();
     });
+  const finDeListe = useSuiteAuDefilement(
+    liste?.next != null && !plusEnCours,
+    liste?.entries.length ?? 0,
+    () => void plus(),
+  );
 
   useEffect(() => {
     void rafraichirAnnexes();
@@ -398,7 +404,7 @@ export const Dictees = () => {
       )}
 
       {liste?.next != null && (
-        <div className="flex justify-center">
+        <div ref={finDeListe} className="flex justify-center">
           <Bouton disabled={plusEnCours} onClick={() => void plus()}>
             {plusEnCours && <Roue libelle={t("chargementPlus")} />}
             {t("afficherPlus")}

@@ -15,6 +15,8 @@ export const useListeDictees = (vue: Vue, surEvenement: () => void) => {
   const [liste, setListe] = useState<Liste | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [plusEnCours, setPlusEnCours] = useState(false);
+  // The state lags a render: two calls in a row would read the same page.
+  const plusRef = useRef(false);
   const generation = useRef(0);
   const vueRef = useRef(vue);
   vueRef.current = vue;
@@ -58,10 +60,12 @@ export const useListeDictees = (vue: Vue, surEvenement: () => void) => {
 
   const plus = async () => {
     const actuelle = listeRef.current;
-    if (!actuelle || actuelle.next === null || plusEnCours) return;
+    if (!actuelle || actuelle.next === null || plusRef.current) return;
     const g = generation.current;
+    plusRef.current = true;
     setPlusEnCours(true);
     const r = await lire(actuelle.next);
+    plusRef.current = false;
     setPlusEnCours(false);
     if (g !== generation.current) return;
     if (!r.ok) return setErreur(r.message);
