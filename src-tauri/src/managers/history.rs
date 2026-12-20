@@ -1011,7 +1011,7 @@ mod tests {
         assert_eq!(unique_stamp(&last, 1_000), "klythi-1765000000125.wav");
         let named = std::collections::HashSet::new();
         assert_eq!(
-            orphan_recordings(&[first.clone()], &named),
+            orphan_recordings(std::slice::from_ref(&first), &named),
             vec![first],
             "the new names are still recognized as dictation audio"
         );
