@@ -42,6 +42,30 @@
     "titre": "Two permissions, once",
     "texte": "macOS asks for them one after the other. You can remove them in System Settings."
   },
+  "permissions": {
+    "legende": "First launch",
+    "titre": "Allow Klythi",
+    "texte": "macOS asks for your consent before Klythi listens and types. Nothing leaves this Mac.",
+    "necessaires": "To dictate",
+    "facultatives": "For meetings",
+    "micro": "Microphone",
+    "microAide": "To hear your voice.",
+    "microRefuse": "Denied. Turn Klythi on in System Settings, Privacy & Security, Microphone.",
+    "accessibilite": "Accessibility",
+    "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
+    "accessibiliteAttente": "Turn Klythi on in System Settings, Privacy & Security, Accessibility.",
+    "sonSysteme": "Other apps' sound",
+    "sonSystemeAide": "To record the other people. macOS asks the first time you record.",
+    "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings, Privacy & Security, System Audio Recording.",
+    "autoriser": "Allow…",
+    "ouvrir": "Open Settings",
+    "accordee": "Allowed",
+    "facultatif": "Optional",
+    "bilan": "The microphone and Accessibility are needed to dictate.",
+    "pret": "Everything is ready to dictate.",
+    "echec": "The permissions could not be read.",
+    "demandeEchec": "The request did not go through: {{message}}"
+  },
   "modele": {
     "legende": "Transcription model",
     "titre": "Choose who listens to you",
@@ -57,6 +81,13 @@
     "texteApple": "Apple Intelligence",
     "texteAppleAide": "Already on your Mac, nothing to download.",
     "texteChoisir": "Use"
+  },
+  "relanceModele": {
+    "legende": "Before you start",
+    "titre": "A model to transcribe",
+    "texte": "Klythi transcribes your voice on this computer, with a model downloaded once. Without a model, neither dictations nor meetings can be transcribed.",
+    "note": "The download goes on once Klythi is open. You can change it in Models.",
+    "tous": "See all models"
   },
   "raccourci": {
     "legende": "Your shortcut",

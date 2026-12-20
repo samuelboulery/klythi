@@ -187,7 +187,7 @@ export const PriseEnMain = ({
           <div className="flex min-h-0 flex-1 overflow-y-auto">
             <div
               key={cle}
-              className="m-auto flex w-full max-w-[600px] animate-ecran flex-col gap-page py-large"
+              className="m-auto flex w-full max-w-150 animate-ecran flex-col gap-page py-large"
             >
               {cle === "bienvenue" && <EtapeBienvenue />}
               {cle === "autorisations" && (
@@ -216,7 +216,7 @@ export const PriseEnMain = ({
               {cle === "pret" && <EtapePret dicteeReussie={dicteeReussie} />}
             </div>
           </div>
-          <footer className="mx-auto flex w-full max-w-[600px] items-center gap-moyen pt-moyen">
+          <footer className="mx-auto flex w-full max-w-150 items-center gap-moyen pt-moyen">
             {i > 0 && cle !== "pret" && (
               <Bouton variante="fantome" onClick={() => setI(i - 1)}>
                 {t("pied.retour")}

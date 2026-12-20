@@ -124,7 +124,9 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await ouvrir(page);
   const ligne = page.locator(".group").filter({ hasText: "Réserver la salle" });
   await ligne.hover();
-  await ligne.getByRole("button", { name: "Mettre à la corbeille", exact: true }).click();
+  await ligne
+    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Plus d’actions" }).click();
@@ -297,6 +299,29 @@ test("détail : un mot sélectionné rejoint le vocabulaire", async ({ page }) =
   await expect(
     detail.getByText(/Salle Bleue est dans le vocabulaire/),
   ).toBeVisible();
+  await expect(
+    detail.getByText(/quatorze heures, Salle Bleue\./),
+  ).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("détail : « Corriger un mot » ouvre la fiche au clavier", async ({
+  page,
+}) => {
+  await ouvrir(page);
+  await page
+    .getByRole("button", {
+      name: /Détails de la dictée .* La réunion de suivi/,
+    })
+    .click();
+  const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
+  await detail.getByRole("button", { name: "Corriger un mot" }).focus();
+  await page.keyboard.press("Enter");
+  await detail.getByRole("textbox", { name: "S’écrit" }).fill("Salle Bleue");
+  await detail
+    .getByRole("textbox", { name: "Se dit aussi (facultatif)" })
+    .fill("salle bleue");
+  await detail.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(
     detail.getByText(/quatorze heures, Salle Bleue\./),
   ).toBeVisible();

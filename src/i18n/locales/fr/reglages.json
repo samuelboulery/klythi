@@ -1,7 +1,7 @@
 {
   "sommaire": {
     "nom": "Sections des réglages",
-    "chercher": "Chercher un réglage",
+    "chercher": "Rechercher un réglage",
     "aucun": "Aucun réglage trouvé."
   },
   "sections": {
@@ -43,7 +43,7 @@
     },
     "apropos": {
       "nom": "À propos",
-      "detail": "Version, nouveautés, licences"
+      "detail": "Version, nouveautés, licence"
     },
     "debug": {
       "nom": "Débogage",
@@ -206,7 +206,8 @@
     "consigne": "Instructions du compte rendu",
     "consigneExemple": "Par exemple : trois parties, Contexte, Points ouverts, Suite ; des phrases courtes",
     "consigneVide": "Sans instructions, le compte rendu est un résumé court.",
-    "consigneCompte": "{{n}} caractères sur {{max}} au plus",
+    "consigneCompte_one": "{{count}} caractère sur {{max}} au plus",
+    "consigneCompte_other": "{{count}} caractères sur {{max}} au plus",
     "markdown": "Écrire le compte rendu en Markdown",
     "markdownAide": "Dans un dossier choisi, par exemple un coffre Obsidian",
     "choisir": "Choisir…",
@@ -303,7 +304,8 @@
       "titre": "Accélération de la transcription",
       "aide": "Carte graphique ou processeur. Automatique choisit le plus rapide.",
       "auto": "Automatique",
-      "cpu": "Processeur"
+      "cpu": "Processeur",
+      "gpu": "{{nom}} ({{taille}} Go)"
     },
     "icone": "Icône dans la zone de notification",
     "iconeAide": "Sans elle, fermer la fenêtre quitte Klythi."
@@ -318,8 +320,8 @@
     "credit": "Créé à partir de Handy",
     "creditAide": "Klythi est une adaptation de Handy, un projet libre de dictée locale.",
     "projet": "Voir le projet",
-    "licences": "Licences",
-    "licencesAide": "Handy est sous licence MIT. Les modèles gardent leur propre licence.",
+    "licences": "Licence",
+    "licencesAide": "Klythi est sous licence MIT, comme Handy. Les modèles gardent leur propre licence.",
     "voir": "Voir la licence",
     "lienEchec": "Le lien n’a pas pu s’ouvrir : {{url}}",
     "maj": {
@@ -348,58 +350,5 @@
       "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour la chercher tout de suite : Ouvrir le Store, puis Obtenir les mises à jour.",
       "storeOuvrir": "Ouvrir le Store"
     }
-  },
-  "accueil": {
-    "permissions": {
-      "legende": "Premier lancement",
-      "titre": "Autoriser Klythi",
-      "texte": "macOS demande votre accord avant que Klythi écoute et écrive. Rien ne quitte ce Mac.",
-      "necessaires": "Pour dicter",
-      "facultatives": "Pour les réunions",
-      "micro": "Micro",
-      "microAide": "Pour entendre votre voix.",
-      "microRefuse": "Refusé. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Micro.",
-      "accessibilite": "Accessibilité",
-      "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
-      "accessibiliteAttente": "Activez Klythi dans Réglages Système, Confidentialité et sécurité, Accessibilité.",
-      "sonSysteme": "Son des autres apps",
-      "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
-      "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Enregistrement audio du système.",
-      "autoriser": "Autoriser…",
-      "ouvrir": "Ouvrir les Réglages",
-      "accordee": "Autorisé",
-      "facultatif": "Facultatif",
-      "bilan": "Le micro et l’Accessibilité sont nécessaires pour dicter.",
-      "pret": "Tout est prêt pour dicter.",
-      "passer": "Plus tard",
-      "continuer": "Continuer",
-      "echec": "Les autorisations n’ont pas pu être lues.",
-      "demandeEchec": "La demande n’a pas abouti : {{message}}"
-    },
-    "modele": {
-      "legende": "Avant de commencer",
-      "titre": "Un modèle pour transcrire",
-      "texte": "Klythi transcrit votre voix sur cet ordinateur, avec un modèle téléchargé une fois. Sans modèle, ni dictée ni réunion ne peuvent être transcrites.",
-      "conseilles": "Modèles conseillés",
-      "note": "Le téléchargement continue une fois Klythi ouvert. Vous pourrez en changer dans Modèles.",
-      "tous": "Voir tous les modèles",
-      "plusTard": "Plus tard",
-      "continuer": "Continuer"
-    },
-    "retour": "Retour",
-    "plusTard": "Plus tard",
-    "ouvrir": "Ouvrir Klythi",
-    "remplacer": {
-      "titre": "Choisir un autre modèle",
-      "texte": "Le modèle utilisé n’est plus pris en charge. Choisissez-en un : il sera téléchargé, puis utilisé."
-    },
-    "etape": {
-      "permissions": "Autorisations",
-      "model": "Modèle",
-      "shortcut": "Raccourci"
-    },
-    "bienvenue": "Bienvenue dans Klythi",
-    "etapeSur": "Étape {{n}} sur {{total}} : {{nom}}",
-    "terminerEchec": "Le premier lancement n’a pas pu se terminer : {{message}}"
   }
 }

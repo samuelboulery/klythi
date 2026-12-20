@@ -55,7 +55,6 @@ export const EtapeAutorisations = ({
   autorisations: AutorisationsMac;
 }) => {
   const { t } = useTranslation("accueil");
-  const { t: tr } = useTranslation("reglages");
   const [erreur, setErreur] = useState<string | null>(null);
   return (
     <>
@@ -64,9 +63,7 @@ export const EtapeAutorisations = ({
         titre={t("autorisations.titre")}
         texte={t("autorisations.texte")}
       />
-      {autorisations.echec && (
-        <Bandeau message={tr("accueil.permissions.echec")} />
-      )}
+      {autorisations.echec && <Bandeau message={t("permissions.echec")} />}
       {erreur && <Bandeau message={erreur} />}
       <ListeAutorisations autorisations={autorisations} onErreur={setErreur} />
     </>
@@ -141,9 +138,9 @@ const Illustration = () => {
   return (
     <div
       aria-hidden="true"
-      className="surface-taillee relative h-[200px] overflow-hidden rounded-carte"
+      className="surface-taillee relative h-50 overflow-hidden rounded-carte"
     >
-      <div className="absolute top-moyen bottom-moyen left-page grid w-[360px] grid-cols-2 gap-demi rounded-ligne border border-arete-controle bg-surface-repos p-petit pt-page">
+      <div className="absolute top-moyen bottom-moyen left-page grid w-90 grid-cols-2 gap-demi rounded-ligne border border-arete-controle bg-surface-repos p-petit pt-page">
         <span className="absolute top-petit left-moyen flex gap-demi">
           <span className="size-2 rounded-full bg-surface-piste" />
           <span className="size-2 rounded-full bg-surface-piste" />
@@ -156,7 +153,7 @@ const Illustration = () => {
           <Icone symbole="person.2" cote={30} />
         </span>
       </div>
-      <div className="absolute top-[52px] right-[52px] flex w-[176px] animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
+      <div className="absolute top-[52px] right-[52px] flex w-44 animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
         <span className="text-corps text-encre-titre">
           {t("reunions.detectee")}
         </span>
@@ -169,7 +166,7 @@ const Illustration = () => {
           </span>
         </span>
       </div>
-      <div className="absolute top-16 right-0 grid h-[72px] w-[34px] place-items-center rounded-l-ligne border border-r-0 border-arete-survol bg-encoche">
+      <div className="absolute top-16 right-0 grid h-18 w-[34px] place-items-center rounded-l-ligne border border-r-0 border-arete-survol bg-encoche">
         <span className="size-4 rounded-full border-2 border-accent-obsidienne" />
       </div>
     </div>

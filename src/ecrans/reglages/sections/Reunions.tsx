@@ -143,7 +143,7 @@ export const Reunions = () => {
             <span className="text-corps text-encre-second">
               {reunion.summary_instructions.trim()
                 ? t("reunions.consigneCompte", {
-                    n: reunion.summary_instructions.length,
+                    count: reunion.summary_instructions.length,
                     max: LIMITE_CONSIGNE,
                   })
                 : t("reunions.consigneVide")}

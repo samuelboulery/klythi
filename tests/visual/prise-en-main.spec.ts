@@ -136,11 +136,13 @@ test("déjà installé : l'invitation ouvre le parcours au raccourci", async ({
 }) => {
   await page.goto("/?invitation");
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  // An invitation, not an alert: read politely, no warning triangle.
   await expect(
-    page.getByText("Nouveau : la prise en main en deux minutes", {
-      exact: false,
+    page.getByRole("status").filter({
+      hasText: "Nouveau : la prise en main en deux minutes",
     }),
   ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
   await capturer(page, "invitation");
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();

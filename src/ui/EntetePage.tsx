@@ -44,7 +44,7 @@ export const EntetePage = ({
         )}
         <h1 className="text-titre-page text-encre-titre">{titre}</h1>
         {sousTitre && (
-          <p className="max-w-[600px] text-corps leading-[19px] text-encre-second">
+          <p className="max-w-150 text-corps leading-[19px] text-encre-second">
             {sousTitre}
           </p>
         )}

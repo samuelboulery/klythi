@@ -2,15 +2,6 @@
 // tests/visual/fenetres.spec.ts. No Tauri, no React: types only.
 import type { MeetingStep, NotebookLine } from "@/bindings";
 
-/** "0:12", then "1:33:12" past an hour (Fenetre.swift, VueFenetre.horloge; VueFichiers.minutes). */
-export const horloge = (secondes: number): string => {
-  const s = Math.max(0, Math.round(secondes));
-  const deux = (n: number) => String(n).padStart(2, "0");
-  return s >= 3600
-    ? `${Math.floor(s / 3600)}:${deux(Math.floor(s / 60) % 60)}:${deux(s % 60)}`
-    : `${Math.floor(s / 60)}:${deux(s % 60)}`;
-};
-
 /** A message worded in two parts: the lead sentence, then the rest (Fenetre.swift, VueFenetre.scinder). */
 export const scinder = (message: string): { titre: string; detail: string } => {
   const coupe = message.indexOf(". ");

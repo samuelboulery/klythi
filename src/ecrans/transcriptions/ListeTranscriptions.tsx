@@ -28,7 +28,8 @@ import { DialogueEtiquette, DialogueRenommer } from "./DialoguesProjet";
 import { FileEnCours } from "./FileEnCours";
 import { choisir, mettreEnFile } from "./fichiers";
 import { LigneProjet } from "./LigneProjet";
-import { dureeTotale, totalSecondes } from "./logique";
+import { totalSecondes } from "./logique";
+import { duree } from "@/lib/duree";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { useSettings } from "@/hooks/useSettings";
 import { useBibliotheque } from "./useBibliotheque";
@@ -228,7 +229,7 @@ export const ListeTranscriptions = () => {
         <Groupe
           titre={
             t("decompte", { count: liste.length }) +
-            (total >= 60 ? `, ${dureeTotale(total)}` : "")
+            (total >= 60 ? `, ${duree(total)}` : "")
           }
           actions={
             <>

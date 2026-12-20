@@ -46,10 +46,11 @@ src
   styles/tokens.css   design tokens and the color themes (Obsidienne first)
   ui/                 primitives (Page, Carte, Rangee, Bouton, ...)
   app/                shell: title strip, sidebar, section routing
-  ecrans/<rubrique>/  the six screens: dictees, modes, transcriptions,
-                      reunions, reglages, modeles
-  fenetres/           small windows: pastille, carnet, panneau
-  overlay/            the dictation HUD window
+  ecrans/<rubrique>/  the seven screens: dictees, modes, transcriptions,
+                      reunions, vocabulaire, reglages, modeles
+  fenetres/           the four small windows: hud (dictation), pastille,
+                      carnet, panneau
+  overlay/            entry of the HUD window, which mounts fenetres/hud
   dev/                simulated backend (mock.ts, fixtures/) and the gallery
 ```
 

@@ -35,10 +35,6 @@
       "sousTitre": "Three families of models: transcription listens, text writes, voices tell who speaks. All run on this computer."
     }
   },
-  "aVenir": {
-    "titre": "Coming soon",
-    "texte": "This screen will come in a later version."
-  },
   "ecran": {
     "erreur": "This screen could not be shown. Switch to another section, then come back."
   },
@@ -60,13 +56,6 @@
     "effacer": "Clear the search"
   },
   "enCours": "In progress",
-  "sectionsReglages": {
-    "general": "General",
-    "advanced": "Advanced",
-    "postprocessing": "Post-processing",
-    "about": "About",
-    "debug": "Debug"
-  },
   "erreurs": {
     "reglageRefuse": "Setting refused",
     "not_implemented": "Not available in this version yet.",

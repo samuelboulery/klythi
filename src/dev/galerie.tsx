@@ -112,19 +112,19 @@ const Galerie = () => {
               <ChampTexte
                 aria-label="Titre"
                 placeholder="Titre de la réunion"
-                className="w-[220px]"
+                className="w-55"
               />
               <ChampTexte
                 aria-label="Durée"
                 defaultValue="12a"
                 invalide
-                className="w-[120px]"
+                className="w-30"
               />
               <ChampTexte
                 aria-label="Désactivé"
                 defaultValue="Verrouillé"
                 disabled
-                className="w-[160px]"
+                className="w-40"
               />
             </Ligne>
             <ZoneTexte
@@ -219,6 +219,12 @@ const Galerie = () => {
               actions={<Bouton>Ouvrir les réglages</Bouton>}
             />
             <Bandeau message="Un bandeau sans action." />
+            <Bandeau
+              ton="info"
+              icone={<Icone symbole="waveform" cote={14} />}
+              message="Une invitation, en role status."
+              actions={<Bouton>Commencer</Bouton>}
+            />
           </Section>
 
           <Section titre="Touche, Roue, BarreDouce">

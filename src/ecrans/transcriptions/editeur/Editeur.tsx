@@ -23,7 +23,6 @@ import { useBibliothequeTags } from "./useTags";
 import { LigneSegment, type ActionsSegment } from "./LigneSegment";
 import {
   courant as segmentEntendu,
-  duree,
   horodatage,
   motsDe,
   nomDecalage,
@@ -32,6 +31,7 @@ import {
   pastilles,
   remplacerPlage,
 } from "../logique";
+import { duree } from "@/lib/duree";
 import { useExports } from "./useExports";
 import { useFenetre } from "./useFenetre";
 import { useLecteur } from "./useLecteur";
@@ -423,7 +423,7 @@ export const Editeur = ({ id }: { id: string }) => {
           </Bouton>
           <span
             aria-label={t("lecture.position")}
-            className="min-w-[48px] text-corps text-encre-second tabular-nums"
+            className="min-w-12 text-corps text-encre-second tabular-nums"
           >
             {horodatage(lecteur.tempsMs, millisecondes)}
           </span>
@@ -441,7 +441,7 @@ export const Editeur = ({ id }: { id: string }) => {
             aria-label={t("lecture.vitesse", {
               v: nomVitesse(lecteur.vitesse, i18n.language),
             })}
-            className="min-w-[40px] text-center text-corps text-encre-second tabular-nums"
+            className="min-w-10 text-center text-corps text-encre-second tabular-nums"
           >
             {nomVitesse(lecteur.vitesse, i18n.language)}
           </span>
@@ -494,7 +494,7 @@ export const Editeur = ({ id }: { id: string }) => {
             <div className="flex flex-wrap items-center gap-petit">
               <ChampTexte
                 autoFocus
-                className="min-w-[160px] flex-1"
+                className="min-w-40 flex-1"
                 placeholder={t("recherche.chercher")}
                 aria-label={t("recherche.chercher")}
                 value={cherche}
@@ -505,7 +505,7 @@ export const Editeur = ({ id }: { id: string }) => {
                 }}
               />
               <ChampTexte
-                className="min-w-[160px] flex-1"
+                className="min-w-40 flex-1"
                 placeholder={t("recherche.remplacerPar")}
                 aria-label={t("recherche.remplacerPar")}
                 value={remplace}
@@ -513,7 +513,7 @@ export const Editeur = ({ id }: { id: string }) => {
                 onChange={(e) => setRemplace(e.target.value)}
               />
               <span
-                className="min-w-[72px] text-corps text-encre-second tabular-nums"
+                className="min-w-18 text-corps text-encre-second tabular-nums"
                 aria-live="polite"
               >
                 {trouvees.length === 0
@@ -552,7 +552,7 @@ export const Editeur = ({ id }: { id: string }) => {
           onScroll={surDefilement}
           role="list"
           aria-label={t("segments.liste")}
-          className="surface-taillee relative min-h-[200px] flex-1 select-text overflow-y-auto rounded-carte"
+          className="surface-taillee relative min-h-50 flex-1 select-text overflow-y-auto rounded-carte"
         >
           {visibles.length === 0 ? (
             <EtatVide
@@ -702,7 +702,7 @@ export const Editeur = ({ id }: { id: string }) => {
           action: () => void exports.copier(),
         }}
       >
-        <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
+        <pre className="max-h-55 select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
           {exports.apercu}
         </pre>
       </Dialogue>
@@ -712,8 +712,4 @@ export const Editeur = ({ id }: { id: string }) => {
 
 /** A check or its place, so that the labels of a menu stay aligned. */
 const Coche = ({ vrai }: { vrai: boolean }) =>
-  vrai ? (
-    <Icone symbole="checkmark" cote={12} />
-  ) : (
-    <span className="w-[12px]" />
-  );
+  vrai ? <Icone symbole="checkmark" cote={12} /> : <span className="w-3" />;

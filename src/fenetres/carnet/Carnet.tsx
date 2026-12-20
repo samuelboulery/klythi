@@ -16,7 +16,8 @@ import {
 import { Bandeau, Icone, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import { horloge, libelleRaccourci, trierCarnet } from "../regles";
+import { libelleRaccourci, trierCarnet } from "../regles";
+import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
   const { t, i18n } = useTranslation("fenetres");

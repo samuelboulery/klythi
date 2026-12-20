@@ -24,18 +24,20 @@ transcrit, sépare les voix et rédige le compte rendu. La reconnaissance vocale
 et le modèle de texte tournent sur la machine, même hors ligne une fois les
 modèles téléchargés.
 
-Version 1.0.0, bientôt sur le Microsoft Store.
+Version 1.0.0, en bêta privée sur le Microsoft Store.
 
 ## Ce que fait l'app
 
 **Dictée.** Ctrl+Espace sous Windows, Option+Espace sous macOS (modifiable).
 L'historique garde chaque dictée avec le nom de l'app où elle a été écrite.
 
-**Modes.** Un mode décide de ce que devient la dictée avant d'être collée :
-texte brut, texte nettoyé (ponctuation remise, hésitations retirées), note
-structurée, ou instruction appliquée au texte sélectionné (« plus court »,
-« en anglais »). Chaque mode peut avoir son raccourci et s'activer seul quand
-une app donnée est au premier plan.
+**Modes.** Un mode décide de ce que devient la dictée avant d'être collée.
+Six sont livrés : Voix brute (le texte tel que dit, ponctué), Nettoyage
+(hésitations retirées, ponctuation remise), Message, Courriel, Note (en liste)
+et Consigne (une instruction appliquée au texte sélectionné : « plus court »,
+« en anglais »). D'autres se créent avec vos propres instructions. Chaque mode
+peut avoir son raccourci et s'activer seul quand une app donnée est au premier
+plan.
 
 **Vocabulaire.** Les noms, sigles et termes de métier que le modèle écrit mal :
 Klythi les lui donne pendant l'écoute quand il sait les recevoir, ou corrige

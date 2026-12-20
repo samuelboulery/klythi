@@ -122,11 +122,11 @@ export const LigneSegment = ({
         type="button"
         onClick={actions.lireDepuis}
         aria-label={t("segment.lireDepuis", { heure })}
-        className="focus-contour mouvement-doux h-6 w-[56px] shrink-0 cursor-pointer rounded-controle text-left text-corps text-encre-second tabular-nums hover:text-encre-titre"
+        className="focus-contour mouvement-doux h-6 w-14 shrink-0 cursor-pointer rounded-controle text-left text-corps text-encre-second tabular-nums hover:text-encre-titre"
       >
         {heure}
       </button>
-      <span className="flex h-[20px] w-[104px] shrink-0 items-center gap-demi">
+      <span className="flex h-5 w-26 shrink-0 items-center gap-demi">
         {segment.speaker && (
           <>
             <span
@@ -163,7 +163,7 @@ export const LigneSegment = ({
             ),
           );
         }}
-        className="min-h-[20px] min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-corps leading-[20px] text-encre-corps"
+        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-corps leading-[20px] text-encre-corps"
       />
       <button
         type="button"
