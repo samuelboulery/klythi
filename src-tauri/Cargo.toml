@@ -1,8 +1,7 @@
 [package]
 name = "klythi"
 version = "1.0.0"
-description = "klythi"
-authors = ["cjpais"]
+description = "Klythi: local dictation and meeting notes"
 edition = "2021"
 license = "MIT"
 default-run = "klythi"
@@ -46,7 +45,6 @@ rusqlite_migration = "2.3"
 tauri-plugin-fs = "2.4.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rdev = { git = "https://github.com/rustdesk-org/rdev" }
 anyhow = "1.0.95"
 hound = "3.5.1"
 log = "0.4.25"
@@ -73,8 +71,6 @@ uuid = { version = "1", features = ["v4"] }
 reqwest = { version = "0.12", features = ["json", "stream", "gzip", "brotli", "deflate"] }
 futures-util = "0.3"
 rustfft = "6.4.0"
-strsim = "0.11.0"
-natural = "0.5.0"
 regex = "1"
 # Text-based language ID (filler-word removal fallback); isolang bridges the
 # ISO 639-1 codes in model metadata to whatlang's 639-3 codes.
@@ -97,7 +93,9 @@ specta = "=2.0.0-rc.22"
 specta-typescript = "0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["derive", "typescript"] }
 tauri-plugin-dialog = "2.6"
-hf-hub = { git = "https://github.com/cjpais/hf-hub", branch = "cancellable-downloads", features = [
+# Branche cancellable-downloads, épinglée sur le commit verrouillé : un
+# push sur la branche ne doit pas changer le build.
+hf-hub = { git = "https://github.com/cjpais/hf-hub", rev = "fc273554a88ce5f5372c84386a9adf535ba71a1c", features = [
   "tokio",
 ] }
 
@@ -154,7 +152,7 @@ winreg = "0.55"
 # just a single portable CPU module shipped as a DLL. So ARM links transcribe-cpp
 # STATICALLY (no features = static CPU-only): the one CPU backend is compiled into
 # klythi.exe and we ship zero DLLs, which sidesteps the installer's per-DLL
-# signtool verify entirely. CI pins -DGGML_NATIVE=OFF (see build.yml) so the
+# signtool verify entirely. CI pins -DGGML_NATIVE=OFF (see construire.yml) so the
 # static build targets a portable ARM baseline, not the build runner's CPU.
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
 transcribe-cpp = { version = "0.4.2", default-features = false, features = [
@@ -183,7 +181,8 @@ transcribe-cpp = { version = "0.4.2", default-features = false, features = ["met
 transcribe-cpp = { version = "0.4.2", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", branch = "v2.1" }
+# Branche v2.1, épinglée sur le commit verrouillé.
+tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", rev = "da9c9a8d4eb7f0524a2508988df1a7d9585b4904" }
 # Used by the receipt-sequenced ("reliable") paste path for lazy NSPasteboard
 # promises. Versions track what Tauri already pulls in.
 objc2 = "0.6"
