@@ -277,18 +277,25 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     // Choose the appropriate initial icon based on theme
     let initial_icon_path = tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false);
 
+    // A missing icon file falls back to the app's icon rather than stopping
+    // the launch.
+    let initial_icon = app_handle
+        .path()
+        .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource)
+        .map_err(|e| e.to_string())
+        .and_then(|path| Image::from_path(path).map_err(|e| e.to_string()));
     let mut tray_builder = TrayIconBuilder::new()
-        .icon(
-            Image::from_path(
-                app_handle
-                    .path()
-                    .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource)
-                    .unwrap(),
-            )
-            .unwrap(),
-        )
         .tooltip(tray::tray_tooltip())
         .icon_as_template(true);
+    match initial_icon {
+        Ok(icon) => tray_builder = tray_builder.icon(icon),
+        Err(e) => {
+            log::error!("The tray icon could not be loaded ({e}); using the app's icon");
+            if let Some(icon) = app_handle.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+        }
+    }
 
     // klythi: on Windows and macOS a left click opens the panneau next to the
     // icon (the Mac's `PanneauMenu`, a window under the menu bar item). On
@@ -399,7 +406,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 app.exit(0);
             }
             id if id.starts_with("model_select:") => {
-                let model_id = id.strip_prefix("model_select:").unwrap().to_string();
+                let Some(model_id) = id.strip_prefix("model_select:").map(str::to_string) else {
+                    return;
+                };
                 let current_model = settings::get_settings(app).selected_model;
                 if model_id == current_model {
                     return;
@@ -418,7 +427,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 });
             }
             id if id.starts_with("language_select:") => {
-                let language = id.strip_prefix("language_select:").unwrap().to_string();
+                let Some(language) = id.strip_prefix("language_select:").map(str::to_string) else {
+                    return;
+                };
                 if let Err(e) =
                     shortcut::change_selected_language_setting(app.clone(), language.clone())
                 {
@@ -430,9 +441,15 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             }
             _ => {}
         })
-        .build(app_handle)
-        .unwrap();
-    app_handle.manage(tray);
+        .build(app_handle);
+    // Without a tray the app still records and shows its window; every use
+    // of the tray reads it with `try_state`.
+    match tray {
+        Ok(tray) => {
+            app_handle.manage(tray);
+        }
+        Err(e) => log::error!("The tray icon could not be created: {e}"),
+    }
 
     // Initialize tray menu with idle state
     tray::update_tray_menu(app_handle);
@@ -1245,6 +1262,9 @@ pub fn run(cli_args: CliArgs) {
             // DevTools stays enabled; only the F12 accelerator is lost.
             #[cfg(target_os = "windows")]
             {
+                // SAFETY: WebView2 COM calls on the controller Tauri hands to this
+                // closure, on the thread that owns it; each returns an HRESULT handled
+                // below, and no raw pointer leaves the closure.
                 let _ = main_window.with_webview(|webview| unsafe {
                     use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Settings3;
                     use windows::core::Interface;

@@ -257,8 +257,11 @@ mod imp {
         #[name = "KlythiNotificationDelegate"]
         struct Delegate;
 
+        // SAFETY: NSObjectProtocol asks nothing more of an NSObject subclass.
         unsafe impl NSObjectProtocol for Delegate {}
 
+        // SAFETY: the methods below have the selectors and argument types
+        // of the protocol (UNUserNotificationCenter.h).
         unsafe impl UNUserNotificationCenterDelegate for Delegate {
             /// Shown even with Klythi in front: only the settings' test
             /// gets there (the others wait for the window to be away).
@@ -314,6 +317,7 @@ mod imp {
             warn!("Notifications set up off the main thread: clicks not routed");
             return;
         };
+        // SAFETY: `init` is NSObject's, the superclass of this ivar-less class.
         let delegate: Retained<Delegate> = unsafe { msg_send![Delegate::alloc(), init] };
         UNUserNotificationCenter::currentNotificationCenter()
             .setDelegate(Some(ProtocolObject::from_ref(&*delegate)));

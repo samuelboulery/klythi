@@ -371,6 +371,7 @@ fn ydotool_command() -> Command {
         ];
         // Only trust sockets owned by root or by us: /tmp is world-writable.
         use std::os::unix::fs::MetadataExt;
+        // SAFETY: getuid takes no argument, cannot fail and touches no memory.
         let uid = unsafe { libc::getuid() };
         if let Some(socket) = candidates
             .iter()

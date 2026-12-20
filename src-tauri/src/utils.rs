@@ -69,6 +69,8 @@ fn native_windows_machine() -> Option<u16> {
     // Resolve IsWow64Process2 dynamically so merely starting klythi never raises
     // the minimum Windows version. Windows-on-ARM versions provide this API,
     // while a missing symbol or failed query safely preserves the x64 behavior.
+    // SAFETY: the module and symbol names are static NUL-terminated strings,
+    // a missing one returns early, and the out-parameters outlive the call.
     unsafe {
         let kernel32 = GetModuleHandleW(w!("kernel32.dll")).ok()?;
         let address = GetProcAddress(kernel32, s!("IsWow64Process2"))?;
