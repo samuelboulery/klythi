@@ -12,7 +12,7 @@
 set -eu
 
 # La version de @playwright/test du lockfile, épinglée par empreinte.
-IMAGE="mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579"
+IMAGE="mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199"
 PNPM="pnpm@11.22.0" # comme packageManager
 
 racine=$(cd "$(dirname "$0")/.." && pwd)

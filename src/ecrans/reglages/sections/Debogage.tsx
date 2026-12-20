@@ -186,7 +186,7 @@ const DiagnosticClavier = () => {
   };
 
   const k = (cle: string, o?: Record<string, unknown>) =>
-    t(`settings.debug.keyboardDiagnostic.${cle}`, o);
+    t(`settings.debug.keyboardDiagnostic.${cle}`, o ?? {});
   const verdict = (r: KeyboardDiagnosticReport) =>
     r.secure_input_enabled && r.key_down === 0
       ? k("verdictBlocked")
@@ -315,7 +315,7 @@ const Journaux = () => {
   };
 
   const l = (cle: string, o?: Record<string, unknown>) =>
-    t(`settings.debug.liveLogs.${cle}`, o);
+    t(`settings.debug.liveLogs.${cle}`, o ?? {});
   return (
     <Groupe
       titre={l("title")}
