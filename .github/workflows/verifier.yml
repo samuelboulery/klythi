@@ -97,6 +97,9 @@ jobs:
         if: needs.changements.outputs.code == 'true'
         run: |
           node ../../scripts/fetch-sherpa.mjs --target linux-x64 --dest "$RUNNER_TEMP/sherpa"
+          # Le cache de rust-cache rend un dossier extrait sans ses .a :
+          # le build.rs le réutiliserait au lieu de l'archive vérifiée.
+          rm -rf target/sherpa-onnx-prebuilt
           echo "SHERPA_ONNX_ARCHIVE_DIR=$RUNNER_TEMP/sherpa" >> "$GITHUB_ENV"
       - run: cargo fmt -- --check
         if: needs.changements.outputs.code == 'true'
