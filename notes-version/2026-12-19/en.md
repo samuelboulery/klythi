@@ -1,6 +1,6 @@
 The new **Vocabulary** section keeps the names, acronyms and trade terms the transcription model gets wrong. For each one, you can say how it is pronounced and try it on a sentence. Depending on the model, Klythi hands it the list while listening or corrects right after the dictation. A word misspelled in a dictation can be added to the vocabulary from the history.
 
-Packs add a trade's vocabulary in one click: law, healthcare, software, finance and more. Eight are included, the others download from klythi.app. Replacements, which turn one dictated word into another, moved to the same section. When you change computers, the section's menu exports the whole vocabulary to one file (terms, replacements, added packs) and imports it on the other side.
+Packs add a trade's vocabulary in one click: law, healthcare, software, finance and more. Eight are included, the others download from klythi.app. Replacements, which turn one dictated word into another, moved to the same section.
 
 On first launch, the getting-started explains what Klythi listens to and keeps, asks for permissions on a Mac, downloads a model, then has you try the shortcut and a first dictation.
 
@@ -11,8 +11,6 @@ The icon's panel, in the menu bar or the notification area, is redone: one statu
 **Fixed**
 
 - Redoing the summary no longer erases your edits without warning.
-- A deleted meeting goes to the trash: it can come back, or go for good.
-- The first time you close the window, Klythi says it keeps running and where to find it.
+- A deleted meeting goes to the trash and can come back.
 - The Stop button really stops the text model.
 - Whisper models all download from Hugging Face.
-- With the interface in English, numbered speakers, the Me and Others tracks and a meeting's default title show in English, older meetings included.

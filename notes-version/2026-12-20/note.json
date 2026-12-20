@@ -1,0 +1,17 @@
+{
+  "images": [
+    {
+      "fichier": "notifications.webp",
+      "fr": "Réglages, Notifications : trois interrupteurs et une notification d’essai. En bas à gauche, une nouvelle version s’installe d’un clic.",
+      "en": "Settings, Notifications: three switches and a test notification. Bottom left, a new version installs in one click."
+    }
+  ],
+  "fr": {
+    "titre": "Notifications et mise à jour en un clic",
+    "resume": "Klythi prévient quand une réunion, un fichier ou une nouvelle version est prêt, même en arrière-plan. Le vocabulaire s'exporte dans un fichier pour changer d'ordinateur."
+  },
+  "en": {
+    "titre": "Notifications and one-click updates",
+    "resume": "Klythi tells you when a meeting, a file or a new version is ready, even in the background. The vocabulary exports to one file when you change computers."
+  }
+}
