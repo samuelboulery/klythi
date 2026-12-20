@@ -34,7 +34,7 @@
     "check:notes": "node scripts/notes-version.mjs && git diff --exit-code -- src/app/notesVersion.gen.ts site/nouveautes site/sitemap.xml && test -z \"$(git status --porcelain -- site/nouveautes site/sitemap.xml)\"",
     "test:ui": "playwright test",
     "test:ui:references": "sh scripts/references.sh",
-    "verifier": "tsc --noEmit && pnpm lint && pnpm check:format && pnpm check:da && pnpm check:translations && pnpm check:notes && pnpm check:packs && pnpm check:catalog && pnpm check:model-languages && node scripts/fetch-sidecars.mjs --self-test && pnpm check:fixtures && pnpm check:contrat && pnpm test:unit"
+    "verifier": "tsc --noEmit && pnpm lint && pnpm check:format && pnpm check:da && pnpm check:translations && pnpm check:notes && pnpm check:packs && pnpm check:catalog && pnpm check:model-languages && node scripts/fetch-sidecars.mjs --self-test && node scripts/fetch-sherpa.mjs --self-test && pnpm check:fixtures && pnpm check:contrat && pnpm test:unit"
   },
   "dependencies": {
     "@handy-computer/models": "0.2.3",
@@ -43,14 +43,14 @@
     "@tauri-apps/plugin-dialog": "~2.6",
     "@tauri-apps/plugin-opener": "~2.5.5",
     "@tauri-apps/plugin-os": "~2.3.2",
-    "i18next": "^25.7.2",
+    "i18next": "^26.7.2",
     "immer": "^11.1.3",
     "lucide-react": "^0.542.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^16.4.1",
     "tailwindcss": "^4.1.16",
-    "zod": "^3.25.76",
+    "zod": "^4.6.7",
     "zustand": "^5.0.8"
   },
   "devDependencies": {

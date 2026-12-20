@@ -28,9 +28,18 @@ ce qu'elle livre :
 # llama-server, sous src-tauri/resources/llama/<cible>/ (win-x64, win-arm64, macos-arm64)
 node scripts/fetch-sidecars.mjs --target <cible>
 
-# klythi-voix (diarisation), sous src-tauri/resources/voix/
-cd crates/klythi-voix && cargo build --release --locked
+# klythi-voix (diarisation), sous src-tauri/resources/voix/ : l'archive
+# sherpa-onnx vérifiée d'abord (linux-x64, win-x64, macos-arm64)
+node scripts/fetch-sherpa.mjs --target <cible> --dest /tmp/sherpa
+cd crates/klythi-voix && SHERPA_ONNX_ARCHIVE_DIR=/tmp/sherpa cargo build --release --locked
 ```
+
+Sans `SHERPA_ONNX_ARCHIVE_DIR`, le script de build de `sherpa-onnx-sys`
+télécharge lui-même l'archive des bibliothèques natives, sans en vérifier la
+somme. `fetch-sherpa.mjs` la télécharge et la compare au SHA-256 épinglé dans
+`scripts/sidecars.lock.json` ; la CI fait de même. Un dossier
+`target/sherpa-onnx-prebuilt/` déjà rempli est réutilisé tel quel : le vider
+pour repartir de l'archive vérifiée.
 
 Sous Windows ARM64, `klythi-voix` se construit en x64
 (`--target x86_64-pc-windows-msvc`, exécuté émulé) et l'installeur embarque
@@ -117,6 +126,22 @@ publiée portent `<version>-beta.<N>`.
 seulement avec le certificat Apple : le run s'arrête sinon, avant de
 construire. Les actions des deux workflows sont épinglées par SHA de commit ;
 Dependabot (`.github/dependabot.yml`) propose leurs mises à jour.
+
+### Avis de sécurité
+
+`verifier.yml` lance `pnpm audit --prod` (bloquant : paquets livrés dans
+l'app) et un job `audit-rust`, non bloquant, qui passe `cargo audit` sur les
+trois `Cargo.lock`. Il ignore des avis qui ne se corrigent qu'avec Tauri ou
+une de ses extensions, ou par une montée majeure à faire à part :
+
+| Avis                                       | Paquet              | Vient de                             |
+| ------------------------------------------ | ------------------- | ------------------------------------ |
+| RUSTSEC-2026-0194, 0195                    | quick-xml 0.38      | plist, dans tauri et tauri-build     |
+| RUSTSEC-2026-0235                          | rkyv 0.7            | rust_decimal, byte-unit, plugin log  |
+| RUSTSEC-2026-0459                          | libsqlite3-sys 0.35 | rusqlite 0.37 (0.39 et plus corrige) |
+| RUSTSEC-2026-0367 à 0369, 0429, 0545, 0548 | zip 4.6             | tauri-plugin-updater 2.12            |
+
+À retirer de la liste du job quand la dépendance qui les apporte monte.
 
 ### Signature macOS
 

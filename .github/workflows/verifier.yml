@@ -77,7 +77,9 @@ jobs:
         if: needs.changements.outputs.code == 'true'
 
   # klythi-voix, le seul binaire qui lie sherpa-onnx (audit Q8). Son build
-  # télécharge les bibliothèques natives épinglées par Cargo.toml.
+  # prend les bibliothèques natives épinglées par Cargo.toml dans l'archive
+  # que fetch-sherpa.mjs a vérifiée (SHA-256 de scripts/sidecars.lock.json,
+  # audit S14), au lieu de la télécharger sans rien vérifier.
   voix:
     needs: changements
     runs-on: ubuntu-26.04
@@ -91,12 +93,56 @@ jobs:
         if: needs.changements.outputs.code == 'true'
         with:
           workspaces: crates/klythi-voix
+      - name: Bibliothèques sherpa-onnx vérifiées
+        if: needs.changements.outputs.code == 'true'
+        run: |
+          node ../../scripts/fetch-sherpa.mjs --target linux-x64 --dest "$RUNNER_TEMP/sherpa"
+          # Le cache de rust-cache rend un dossier extrait sans ses .a :
+          # le build.rs le réutiliserait au lieu de l'archive vérifiée.
+          rm -rf target/sherpa-onnx-prebuilt
+          echo "SHERPA_ONNX_ARCHIVE_DIR=$RUNNER_TEMP/sherpa" >> "$GITHUB_ENV"
       - run: cargo fmt -- --check
         if: needs.changements.outputs.code == 'true'
       - run: cargo clippy --locked --all-targets -- -D warnings
         if: needs.changements.outputs.code == 'true'
       - run: cargo test --locked
         if: needs.changements.outputs.code == 'true'
+
+  # Les avis RustSec des trois Cargo.lock (audit S13). Non bloquant : les
+  # avis ignorés ci-dessous viennent de dépendances de Tauri ou de ses
+  # extensions, et ne se corrigent qu'avec elles (BUILD.md, « Avis de
+  # sécurité »). Un avis nouveau rend l'étape rouge sans bloquer la PR.
+  audit-rust:
+    needs: changements
+    if: needs.changements.outputs.code == 'true'
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/klythi-core
+          key: cargo-audit
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - name: cargo audit
+        run: |
+          # quick-xml 0.38 (plist, Tauri), rkyv 0.7 (byte-unit, tauri-plugin-log),
+          # libsqlite3-sys 0.35 (rusqlite 0.37, montée majeure à faire à part),
+          # zip 4.6 (tauri-plugin-updater, n'extrait rien sous macOS).
+          ignore=(
+            RUSTSEC-2026-0194 RUSTSEC-2026-0195 RUSTSEC-2026-0235 RUSTSEC-2026-0459
+            RUSTSEC-2026-0367 RUSTSEC-2026-0368 RUSTSEC-2026-0369 RUSTSEC-2026-0429
+            RUSTSEC-2026-0545 RUSTSEC-2026-0548
+          )
+          args=()
+          for id in "${ignore[@]}"; do args+=(--ignore "$id"); done
+          status=0
+          for lock in src-tauri/Cargo.lock crates/klythi-core/Cargo.lock crates/klythi-voix/Cargo.lock; do
+            echo "::group::$lock"
+            cargo audit --file "$lock" "${args[@]}" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
 
   interface:
     needs: changements
@@ -132,6 +178,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: needs.changements.outputs.code == 'true'
+      # Les avis de sécurité des paquets livrés dans l'app (audit S13) ; ceux
+      # des outils de développement ne bloquent pas.
+      - run: pnpm audit --prod
         if: needs.changements.outputs.code == 'true'
       # Les contrôles rapides de l'interface, les mêmes qu'en local
       # (AGENTS.md) : un seul script, que la CI et les agents lancent.

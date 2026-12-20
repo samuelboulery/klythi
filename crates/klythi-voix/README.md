@@ -182,6 +182,9 @@ found in this order:
    time, without checking any hash.
 
 Prefer 2: download once, check the SHA-256, build offline.
+`node scripts/fetch-sherpa.mjs --target <linux-x64|win-x64|macos-arm64> --dest <folder>`
+does both, against the hashes pinned in `scripts/sidecars.lock.json`; the CI
+builds this way. A filled `target/sherpa-onnx-prebuilt/` is reused as it is.
 
 | Target                    | Archive                                                      | Bytes       | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------ | ----------- | ------------------------------------------------------------------ |
