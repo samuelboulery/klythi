@@ -28,9 +28,15 @@ updates:
     ignore:
       - dependency-name: "@handy-computer/models"
       - dependency-name: "@tauri-apps/*"
+      # TypeScript 7 (le compilateur natif) n'a pas l'API dont dépend
+      # typescript-eslint, qui s'arrête à 6.0 : à reprendre quand il le prendra.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       interface:
         patterns: ["*"]
         update-types: [minor, patch]
+    # Plus de 5 PR ouvertes à la fois : une vague de majeures arrive en entier.
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
