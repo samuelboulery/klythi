@@ -70,6 +70,7 @@ export const klythiSettings: KlythiSettings = {
   meeting: {
     detect_calls: false,
     process_after_stop: true,
+    live_transcript: true,
     pastille_dock: { edge: "right", position: 0.3 },
     recognize_voices: true,
     summary_instructions: "",

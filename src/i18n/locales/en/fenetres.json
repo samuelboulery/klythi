@@ -69,7 +69,15 @@
     "lignes": "Notes and markers",
     "repere": "Marker",
     "note": "Note",
-    "noteInvite": "Note, then Enter"
+    "noteInvite": "Note, then Enter",
+    "reunion": "Meeting in progress",
+    "vues": "Notebook views",
+    "direct": "Live",
+    "notesCompte": "Notes and markers · {{compte}}",
+    "directInvite": "What is said is written here a few seconds later. Your notes and markers slip in at their moment.",
+    "directAttente": "Transcribing, about 10 s behind",
+    "directRetard": "The computer fell behind: a passage is skipped here, it will be in the final transcript.",
+    "directEchec": "The live transcript stopped. The recording goes on and will be transcribed in full when it stops."
   },
   "panneau": {
     "nom": "Klythi",

@@ -30,6 +30,11 @@ use crate::audio_toolkit::audio::Resampled;
 use crate::audio_toolkit::constants::WHISPER_SAMPLE_RATE;
 use crate::audio_toolkit::get_cpal_host;
 
+/// Receives each track's audio as it is written, 16 kHz mono, silence
+/// included: the live transcript (`meetings::direct`) reads the same samples
+/// as the file, at the same positions.
+pub type Tap = mpsc::Sender<(&'static str, Vec<f32>)>;
+
 /// The other participants: everything the computer plays.
 pub const OTHERS: &str = "Autres";
 /// The user's own voice.
@@ -131,10 +136,13 @@ struct TrackFile {
     position: f64,
     since_flush: usize,
     written: u64,
+    /// Where the live transcript hears this track; dropped once it stops
+    /// listening.
+    tap: Option<(&'static str, Tap)>,
 }
 
 impl TrackFile {
-    fn create(path: &Path, rate: u32) -> Result<Self> {
+    fn create(path: &Path, rate: u32, tap: Option<(&'static str, Tap)>) -> Result<Self> {
         let spec = WavSpec {
             channels: 1,
             sample_rate: WHISPER_SAMPLE_RATE,
@@ -150,6 +158,7 @@ impl TrackFile {
             position: 0.0,
             since_flush: 0,
             written: 0,
+            tap,
         })
     }
 
@@ -201,6 +210,13 @@ impl TrackFile {
         }
         self.written += out.len() as u64;
         self.since_flush += out.len();
+        let lost = match &self.tap {
+            Some((label, tap)) => !out.is_empty() && tap.send((*label, out)).is_err(),
+            None => false,
+        };
+        if lost {
+            self.tap = None;
+        }
         if self.since_flush >= FLUSH_SAMPLES {
             self.writer.flush()?;
             self.since_flush = 0;
@@ -450,6 +466,7 @@ fn run_track(
     left_out: Arc<AtomicBool>,
     meter: Arc<TrackMeter>,
     opened: mpsc::Sender<Result<()>>,
+    tap: Option<Tap>,
 ) -> Result<u64> {
     let result = record_track(
         label,
@@ -460,6 +477,7 @@ fn run_track(
         Arc::clone(&left_out),
         Arc::clone(&meter),
         opened,
+        tap,
     );
     if left_out.load(Ordering::Acquire) {
         // Nobody will stop this track or read its file.
@@ -487,6 +505,7 @@ fn record_track(
     left_out: Arc<AtomicBool>,
     meter: Arc<TrackMeter>,
     opened: mpsc::Sender<Result<()>>,
+    tap: Option<Tap>,
 ) -> Result<u64> {
     let stop = move || stop.load(Ordering::Acquire) || left_out.load(Ordering::Acquire);
     let (sender, blocks) = mpsc::channel::<Block>();
@@ -510,7 +529,13 @@ fn record_track(
             Ok((stream, rate)) => {
                 match file.as_mut() {
                     Some(file) => file.set_rate(rate)?,
-                    None => file = Some(TrackFile::create(path, rate)?),
+                    None => {
+                        file = Some(TrackFile::create(
+                            path,
+                            rate,
+                            tap.clone().map(|tap| (label, tap)),
+                        )?)
+                    }
                 }
                 info!("Meeting track {label} opened at {rate} Hz");
                 opens += 1;
@@ -642,20 +667,23 @@ impl Recording {
         root: &Path,
         microphone: Option<String>,
         with_microphone: bool,
+        tap: Option<Tap>,
     ) -> Result<(Self, Vec<String>)> {
         let labels: &[&'static str] = if with_microphone {
             &[OTHERS, ME]
         } else {
             &[OTHERS]
         };
-        Self::start_tracks(root, microphone, labels)
+        Self::start_tracks(root, microphone, labels, tap)
     }
 
-    /// Starts only the tracks in `labels`.
+    /// Starts only the tracks in `labels`. `tap` hears each track's audio
+    /// as it is written.
     pub fn start_tracks(
         root: &Path,
         microphone: Option<String>,
         labels: &[&'static str],
+        tap: Option<Tap>,
     ) -> Result<(Self, Vec<String>)> {
         let started_at = chrono::Local::now();
         let stamp = started_at.format("%Y-%m-%d_%H-%M-%S").to_string();
@@ -692,9 +720,10 @@ impl Recording {
                     let (path, stop, meter) = (path.clone(), Arc::clone(&stop), Arc::clone(&meter));
                     let (microphone, clock) = (microphone.clone(), Arc::clone(&clock));
                     let left_out = Arc::clone(&left_out);
+                    let tap = tap.clone();
                     move || {
                         run_track(
-                            label, path, microphone, clock, stop, left_out, meter, opened,
+                            label, path, microphone, clock, stop, left_out, meter, opened, tap,
                         )
                     }
                 });
@@ -865,7 +894,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("autres.wav");
         let rate = 48_000;
-        let mut file = TrackFile::create(&path, rate).unwrap();
+        let mut file = TrackFile::create(&path, rate, None).unwrap();
         let tone = vec![0.5f32; rate as usize];
         // One second of sound, nothing for three seconds, one second of sound.
         file.push(&tone, Duration::from_secs(1)).unwrap();
@@ -900,7 +929,7 @@ mod tests {
     fn jitter_between_two_blocks_adds_no_silence() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("moi.wav");
-        let mut file = TrackFile::create(&path, 16_000).unwrap();
+        let mut file = TrackFile::create(&path, 16_000, None).unwrap();
         let block = vec![0.5f32; 1_600];
         for i in 1..=10u64 {
             // Each block arrives 50 ms late.
@@ -944,8 +973,8 @@ mod tests {
         let began = read_clock(&clock, |c| c.began);
         let wall = |ms: u64| began + Duration::from_millis(ms);
         let (mic_meter, others_meter) = (TrackMeter::default(), TrackMeter::default());
-        let mut mic = TrackFile::create(&dir.path().join("moi.wav"), 16_000).unwrap();
-        let mut others = TrackFile::create(&dir.path().join("autres.wav"), 48_000).unwrap();
+        let mut mic = TrackFile::create(&dir.path().join("moi.wav"), 16_000, None).unwrap();
+        let mut others = TrackFile::create(&dir.path().join("autres.wav"), 48_000, None).unwrap();
 
         // Paused from 2 s to 4 s of wall time; stopped at 8 s: 6 s recorded.
         for ms in (100..=8_000u64).step_by(100) {

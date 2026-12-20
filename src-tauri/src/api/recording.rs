@@ -199,6 +199,38 @@ pub struct NotebookChanged {
     pub lines: Vec<NotebookLine>,
 }
 
+/// A stretch of speech heard live during the meeting (`meetings::direct`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct LiveTranscriptLine {
+    /// Stable for the length of the recording.
+    pub id: u32,
+    /// "Moi" or "Autres", the track's label.
+    pub track: String,
+    /// Where in the recording, in milliseconds, pauses left out: the same
+    /// clock as `NotebookLine::position_ms`.
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub text: String,
+}
+
+/// The live transcript of the recording under way, a preview: the meeting
+/// is transcribed again after the stop. Emitted on every change.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
+pub struct LiveTranscript {
+    /// In the order they were heard.
+    pub lines: Vec<LiveTranscriptLine>,
+    /// Tracks where a voice was heard that is not written yet.
+    pub pending: Vec<String>,
+    /// The machine fell behind and skipped some of the audio.
+    pub behind: bool,
+    /// Listening. False without a recording, with the live transcript
+    /// off (`MeetingSettings::live_transcript`), or once it failed.
+    pub running: bool,
+    /// It stopped on an error (no model loaded, the engine failed); the
+    /// recording goes on.
+    pub failed: bool,
+}
+
 /// What the user answers to a proposed recording.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
@@ -1073,6 +1105,14 @@ pub fn add_meeting_marker(app: AppHandle) -> ApiResult<NotebookLine> {
 #[specta::specta]
 pub fn get_meeting_notebook(app: AppHandle) -> ApiResult<Vec<NotebookLine>> {
     Ok(manager(&app)?.notebook())
+}
+
+/// The live transcript of the recording under way; empty and not running
+/// without one, or with the live transcript off.
+#[tauri::command]
+#[specta::specta]
+pub fn get_meeting_transcript(app: AppHandle) -> ApiResult<LiveTranscript> {
+    Ok(manager(&app)?.transcript())
 }
 
 /// Adds a note at the current position (taken when Enter is pressed, pauses

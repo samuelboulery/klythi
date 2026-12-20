@@ -5,6 +5,7 @@
 import type {
   ApiError,
   HudState,
+  LiveTranscript,
   NotebookLine,
   PastilleState,
 } from "@/bindings";
@@ -39,6 +40,44 @@ export const notebook: NotebookLine[] = [
     text: "Revoir le calendrier du projet avant la fin du mois",
   },
 ];
+
+/** The live transcript of that meeting: both tracks, a voice still pending. */
+export const transcriptionDirect: LiveTranscript = {
+  lines: [
+    {
+      id: 0,
+      track: "Autres",
+      start_ms: 52_000,
+      end_ms: 56_400,
+      text: "On commence par un tour de table, rapidement.",
+    },
+    {
+      id: 1,
+      track: "Moi",
+      start_ms: 58_100,
+      end_ms: 63_900,
+      text: "D’accord. De mon côté, les maquettes de l’accueil sont finies.",
+    },
+    {
+      id: 2,
+      track: "Autres",
+      start_ms: 305_000,
+      end_ms: 311_200,
+      text: "Il reste à relire les textes de la page des tarifs.",
+    },
+    {
+      id: 3,
+      track: "Moi",
+      start_ms: 488_500,
+      end_ms: 495_000,
+      text: "Je m’en occupe d’ici vendredi.",
+    },
+  ],
+  pending: ["Autres"],
+  behind: false,
+  running: true,
+  failed: false,
+};
 
 let prochaineNote = 10;
 /** `add_meeting_note`: the text at 12:47; an empty one is refused, as Rust does. */

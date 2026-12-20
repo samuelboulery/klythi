@@ -124,6 +124,11 @@ pub struct MeetingSettings {
     /// Transcribe and summarize as soon as the recording stops (the Mac's
     /// `enchainerArret`). Off: the pastille offers "Transcrire".
     pub process_after_stop: bool,
+    /// Write what is said in the carnet while the meeting records (the
+    /// Mac's `enregistrementDirect`, there off by default and for the
+    /// others only). A preview: the meeting is transcribed again after the
+    /// stop.
+    pub live_transcript: bool,
     /// Where the pastille sits, kept from its last drop.
     pub pastille_dock: PastilleDock,
     /// Give a known person's name to a voice that matches (the Mac's
@@ -176,6 +181,7 @@ impl Default for MeetingSettings {
         Self {
             detect_calls: false,
             process_after_stop: true,
+            live_transcript: true,
             pastille_dock: PastilleDock::default(),
             recognize_voices: true,
             summary_instructions: String::new(),

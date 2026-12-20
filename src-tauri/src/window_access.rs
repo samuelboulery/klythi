@@ -36,6 +36,7 @@ const SMALL_WINDOW_COMMANDS: &[&str] = &[
     "get_hud_state",
     "get_klythi_settings",
     "get_meeting_notebook",
+    "get_meeting_transcript",
     "get_meetings_state",
     "get_pastille_layout",
     "get_pastille_state",

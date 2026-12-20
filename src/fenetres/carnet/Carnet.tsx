@@ -2,7 +2,10 @@
 // pastille's panel, opened against it by its notes button, its microphone
 // or the shortcut. Notes typed during the recording, each kept at its
 // moment, and the markers, with the button that adds one. As on the Mac a
-// line is neither edited nor deleted. The live transcript is not there yet.
+// line is neither edited nor deleted. With the live transcript on
+// (`meeting.live_transcript`), a first tab shows what Moi and Autres say, a
+// few seconds behind, among the notes and markers: a preview, the meeting
+// is transcribed again after the stop.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,13 +13,14 @@ import {
   events,
   type ApiError,
   type KlythiSettings,
+  type LiveTranscript,
   type NotebookLine,
   type PastilleState,
 } from "@/bindings";
-import { Bandeau, Icone, cx } from "@/ui";
+import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import { libelleRaccourci, trierCarnet } from "../regles";
+import { filDirect, libelleRaccourci, trierCarnet } from "../regles";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
@@ -27,6 +31,8 @@ export const Carnet = () => {
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState<string | null>(null);
   const [etat, setEtat] = useState<PastilleState | null>(null);
+  const [direct, setDirect] = useState<LiveTranscript | null>(null);
+  const [onglet, setOnglet] = useState<"direct" | "notes">("direct");
   const champ = useRef<HTMLInputElement>(null);
   const fin = useRef<HTMLLIElement>(null);
   const mac = estMac();
@@ -49,6 +55,11 @@ export const Carnet = () => {
       commands.getPastilleState(),
       surEchec,
     ).then((e) => e && setEtat(e));
+    void executer(
+      "get_meeting_transcript",
+      commands.getMeetingTranscript(),
+      surEchec,
+    ).then((d) => d && setDirect(d));
     // The carnet takes the keyboard when it opens (Carnet.swift, onAppear).
     champ.current?.focus();
     const reprendre = () => champ.current?.focus();
@@ -60,11 +71,18 @@ export const Carnet = () => {
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
   useEvenement(events.pastilleState, setEtat);
+  useEvenement(events.liveTranscript, setDirect);
 
-  // The last line stays in sight; each new note or marker scrolls back to it.
+  const avecDirect = klythi?.meeting.live_transcript ?? false;
+  const vue = avecDirect ? onglet : "notes";
+  const paroles = direct?.lines ?? [];
+  const fil = filDirect(paroles, lignes);
+  const enAttente = (direct?.pending.length ?? 0) > 0;
+
+  // The last line stays in sight; each new line scrolls back to it.
   useEffect(() => {
     fin.current?.scrollIntoView?.({ block: "end" });
-  }, [lignes.length]);
+  }, [lignes.length, paroles.length, enAttente, vue]);
 
   const raccourci =
     libelleRaccourci(klythi?.meeting.notebook_shortcut, mac, i18n.language) ??
@@ -122,6 +140,30 @@ export const Carnet = () => {
     });
   };
 
+  const ligneCarnet = (ligne: NotebookLine) => (
+    <li
+      key={ligne.id}
+      data-ligne={ligne.text === null ? "repere" : "note"}
+      className="flex items-start gap-petit rounded-ligne bg-surface-repos px-moyen py-petit"
+    >
+      <span
+        aria-hidden
+        className={cx(
+          "flex pt-fin",
+          ligne.text === null ? "text-ambre-repli" : "text-encre-second",
+        )}
+      >
+        <Icone symbole={ligne.text === null ? "flag" : "note.text"} cote={13} />
+      </span>
+      <span className="flex-1 select-text text-second text-encre-corps">
+        {ligne.text ?? t("carnet.repere")}
+      </span>
+      <span className="text-mention tabular-nums text-encre-second">
+        {horloge(ligne.position_ms / 1000)}
+      </span>
+    </li>
+  );
+
   return (
     <div
       data-fenetre="carnet"
@@ -144,7 +186,7 @@ export const Carnet = () => {
           )}
         />
         <h1 className="text-corps font-semibold text-encre-titre">
-          {t("carnet.titre")}
+          {avecDirect ? t("carnet.reunion") : t("carnet.titre")}
         </h1>
         {etat && (
           <span
@@ -165,44 +207,79 @@ export const Carnet = () => {
           onClick={() => void fermer()}
         />
       </header>
+      {avecDirect && (
+        <div className="px-large pb-petit">
+          <Onglets
+            aria-label={t("carnet.vues")}
+            valeur={vue}
+            onChange={setOnglet}
+            options={[
+              { valeur: "direct", libelle: t("carnet.direct") },
+              {
+                valeur: "notes",
+                libelle: t("carnet.notesCompte", { compte: lignes.length }),
+              },
+            ]}
+          />
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col px-large">
-        {lignes.length === 0 && (
+        {vue === "notes" && lignes.length === 0 && (
           <p className="py-bloc text-center text-second text-encre-second">
             {t("carnet.invite")}
           </p>
         )}
+        {vue === "direct" && fil.length === 0 && !enAttente && (
+          <p className="py-bloc text-center text-second text-encre-second">
+            {t("carnet.directInvite")}
+          </p>
+        )}
+        {vue === "direct" && direct?.failed && (
+          <div className="pb-petit">
+            <Bandeau message={t("carnet.directEchec")} />
+          </div>
+        )}
         <ol
-          aria-label={t("carnet.lignes")}
-          className="flex min-h-0 flex-1 flex-col gap-petit overflow-y-auto pb-petit"
+          aria-label={
+            vue === "direct" ? t("carnet.direct") : t("carnet.lignes")
+          }
+          className={cx(
+            "flex min-h-0 flex-1 flex-col overflow-y-auto pb-petit",
+            vue === "direct" ? "gap-moyen" : "gap-petit",
+          )}
         >
-          {lignes.map((ligne) => (
-            <li
-              key={ligne.id}
-              data-ligne={ligne.text === null ? "repere" : "note"}
-              className="flex items-start gap-petit rounded-ligne bg-surface-repos px-moyen py-petit"
-            >
-              <span
-                aria-hidden
-                className={cx(
-                  "flex pt-fin",
-                  ligne.text === null
-                    ? "text-ambre-repli"
-                    : "text-encre-second",
-                )}
-              >
-                <Icone
-                  symbole={ligne.text === null ? "flag" : "note.text"}
-                  cote={13}
+          {vue === "notes" && lignes.map(ligneCarnet)}
+          {vue === "direct" &&
+            fil.map((entree) =>
+              entree.genre === "carnet" ? (
+                ligneCarnet(entree.ligne)
+              ) : (
+                <LigneParole
+                  key={`p${entree.ligne.id}`}
+                  qui={entree.ligne.track}
+                  texte={entree.ligne.text}
+                  ms={entree.ligne.start_ms}
                 />
-              </span>
-              <span className="flex-1 select-text text-second text-encre-corps">
-                {ligne.text ?? t("carnet.repere")}
-              </span>
-              <span className="text-mention tabular-nums text-encre-second">
-                {horloge(ligne.position_ms / 1000)}
-              </span>
+              ),
+            )}
+          {vue === "direct" && direct?.behind && (
+            <li className="text-mention text-encre-second">
+              {t("carnet.directRetard")}
             </li>
-          ))}
+          )}
+          {vue === "direct" && enAttente && (
+            <li
+              data-attente
+              className="flex items-center gap-petit text-mention text-encre-second"
+            >
+              <span aria-hidden className="flex gap-serre">
+                <span className="size-1 rounded-full bg-encre-second" />
+                <span className="size-1 rounded-full bg-encre-second" />
+                <span className="size-1 rounded-full bg-encre-second" />
+              </span>
+              {t("carnet.directAttente")}
+            </li>
+          )}
           <li ref={fin} aria-hidden className="h-0" />
         </ol>
       </div>
@@ -230,5 +307,45 @@ export const Carnet = () => {
         />
       </div>
     </div>
+  );
+};
+
+/** Something said, under the name of its track (Moi in blue, Autres in the
+ * first voice's color, as on the pastille). */
+const LigneParole = ({
+  qui,
+  texte,
+  ms,
+}: {
+  qui: string;
+  texte: string;
+  ms: number;
+}) => {
+  const { t } = useTranslation("fenetres");
+  const moi = qui === "Moi";
+  return (
+    <li data-ligne="parole" className="flex flex-col gap-fin">
+      <span className="flex items-center gap-demi text-mention">
+        <span
+          aria-hidden
+          className={cx(
+            "size-1.5 rounded-full",
+            moi ? "bg-accent-obsidienne" : "bg-voix-2",
+          )}
+        />
+        <span
+          className={cx(
+            "font-semibold",
+            moi ? "text-accent-obsidienne" : "text-voix-2",
+          )}
+        >
+          {moi ? t("panneau.moi") : t("panneau.autres")}
+        </span>
+        <span className="tabular-nums text-encre-second">
+          {horloge(ms / 1000)}
+        </span>
+      </span>
+      <span className="select-text text-second text-encre-corps">{texte}</span>
+    </li>
   );
 };
