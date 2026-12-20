@@ -40,6 +40,8 @@ export interface MenuProps {
 interface Pose {
   versLeHaut: boolean;
   hauteur: number;
+  /** Room from the button's anchored side to the far edge. */
+  largeur: number;
 }
 
 /** The corner the list grows from: the one that touches its button. */
@@ -62,16 +64,24 @@ const HAUTEUR_ENTREE = 30;
 const poser = (
   bouton: HTMLElement,
   entrees: number,
+  alignement: "gauche" | "droite",
   forcerHaut = false,
 ): Pose => {
   const r = bouton.getBoundingClientRect();
   let haut = 0;
   let bas = window.innerHeight;
+  let gauche = 0;
+  let droite = window.innerWidth;
   for (let e = bouton.parentElement; e; e = e.parentElement) {
-    if (getComputedStyle(e).overflowY !== "visible") {
-      const cadre = e.getBoundingClientRect();
+    const style = getComputedStyle(e);
+    const cadre = e.getBoundingClientRect();
+    if (style.overflowY !== "visible") {
       haut = Math.max(haut, cadre.top);
       bas = Math.min(bas, cadre.bottom);
+    }
+    if (style.overflowX !== "visible") {
+      gauche = Math.max(gauche, cadre.left);
+      droite = Math.min(droite, cadre.right);
     }
   }
   const dessous = bas - r.bottom - MARGE;
@@ -81,6 +91,14 @@ const poser = (
   return {
     versLeHaut,
     hauteur: Math.max(versLeHaut ? dessus : dessous, HAUTEUR_ENTREE * 2),
+    // A long entry wraps rather than leave the window (the tray panel's
+    // ⋯, right-aligned near its left edge).
+    largeur: Math.max(
+      alignement === "droite"
+        ? r.right - gauche - MARGE
+        : droite - r.left - MARGE,
+      HAUTEUR_ENTREE * 4,
+    ),
   };
 };
 
@@ -95,7 +113,11 @@ export const Menu = ({
   versLeHaut = false,
 }: MenuProps) => {
   const [ouvert, setOuvert] = useState(false);
-  const [pose, setPose] = useState<Pose>({ versLeHaut: false, hauteur: 0 });
+  const [pose, setPose] = useState<Pose>({
+    versLeHaut: false,
+    hauteur: 0,
+    largeur: 0,
+  });
   const racine = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -128,7 +150,7 @@ export const Menu = ({
     );
   const ouvrir = (dernier = false) => {
     if (bouton.current)
-      setPose(poser(bouton.current, elements.length, versLeHaut));
+      setPose(poser(bouton.current, elements.length, alignement, versLeHaut));
     setOuvert(true);
     requestAnimationFrame(() => {
       const liste = entrees();
@@ -215,11 +237,14 @@ export const Menu = ({
             pleineLargeur
               ? "inset-x-0"
               : alignement === "droite"
-                ? "right-0"
-                : "left-0",
+                ? "right-0 w-max"
+                : "left-0 w-max",
             ORIGINES[pose.versLeHaut ? "haut" : "bas"][alignement],
           )}
-          style={{ maxHeight: pose.hauteur }}
+          style={{
+            maxHeight: pose.hauteur,
+            maxWidth: pleineLargeur ? undefined : pose.largeur,
+          }}
         >
           {elements.map((element) => (
             <button
@@ -231,7 +256,7 @@ export const Menu = ({
                 fermer();
                 element.action();
               }}
-              className="flex h-controle cursor-pointer items-center gap-petit whitespace-nowrap rounded-controle px-petit text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
+              className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
             >
               {element.icone}
               {element.libelle}

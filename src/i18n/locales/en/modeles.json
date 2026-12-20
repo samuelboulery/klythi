@@ -35,7 +35,9 @@
     "lent": "slower",
     "tresPrecis": "very accurate",
     "precis": "accurate",
-    "moinsPrecis": "less accurate"
+    "moinsPrecis": "less accurate",
+    "pretEn": "30 s ready in {{duree}}",
+    "motsSur": "1 word in {{n}} to fix"
   },
   "texte": {
     "titre": "Text model",

@@ -813,6 +813,25 @@ test.describe("panneau", () => {
     expect(menu && menu.y >= 0).toBe(true);
   });
 
+  test("le menu Plus reste dans la largeur du panneau", async ({ page }) => {
+    await page.setViewportSize({ width: 308, height: 434 });
+    await page.goto("/?fenetre=panneau&plateforme=macos");
+    await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    // The longest model name of the Mac, in French.
+    await emettre(page, "engine-state", {
+      status: { state: "ready" },
+      model_name: "Reconnaissance vocale de macOS",
+    });
+    await page.getByRole("button", { name: "Plus" }).click();
+    const menu = await page.getByRole("menu").boundingBox();
+    expect(menu && menu.x >= 0 && menu.x + menu.width <= 308).toBe(true);
+    await expect(
+      page.getByRole("menuitem", { name: /Reconnaissance vocale de macOS/ }),
+    ).toBeVisible();
+    await page.screenshot({ path: `${DOSSIER}/fenetre-panneau-plus.png` });
+  });
+
   test("le menu des modes coupe sa liste au milieu d'une entrée", async ({
     page,
   }) => {

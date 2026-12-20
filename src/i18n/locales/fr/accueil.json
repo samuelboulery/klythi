@@ -13,8 +13,8 @@
       "pret": "C’est prêt"
     },
     "fait": "{{etape}}, faite",
-    "reste_one": "{{count}} étape, environ 1 min",
-    "reste_other": "{{count}} étapes, environ {{minutes}} min",
+    "reste_one": "Encore {{count}} étape, 1 min",
+    "reste_other": "Encore {{count}} étapes, {{minutes}} min",
     "plusTard": "Terminer plus tard"
   },
   "pied": {
@@ -69,18 +69,62 @@
   "modele": {
     "legende": "Modèle de transcription",
     "titre": "Choisissez qui vous écoute",
-    "texte": "Le modèle transcrit votre voix sur cet ordinateur. Il se télécharge pendant que vous continuez.",
-    "conseilles": "Conseillés",
-    "note": "Vous en changerez quand vous voulez, dans Modèles.",
+    "texte": "Le modèle transforme votre voix en texte, ici, même hors ligne. Ils diffèrent par la place qu’ils prennent, leur vitesse et leurs erreurs. Celui du haut fait le meilleur compromis pour votre langue.",
     "texteTitre": "Pour les modes, facultatif",
     "texteNom": "Modèle de texte",
-    "texteAide": "Réécrit vos dictées selon le mode. La Voix brute marche sans.",
+    "texteAide": "Réécrit vos dictées selon le mode : « euh oui jeudi ça me va on se cale à 10 h » devient « Jeudi me convient, retrouvons-nous à 10 h. » La Voix brute marche sans.",
     "textePret": "Prêt : {{nom}}",
     "texteTelecharger": "Télécharger {{taille}}",
     "texteTelechargement": "Téléchargement de {{nom}}",
     "texteApple": "Apple Intelligence",
     "texteAppleAide": "Déjà sur votre Mac, rien à télécharger.",
-    "texteChoisir": "Utiliser"
+    "texteChoisir": "Utiliser",
+    "conseille": "Conseillé",
+    "actuel": "Vous utilisez déjà {{nom}}. Le garder ne demande rien.",
+    "telechargement": "Téléchargement de {{nom}}…",
+    "verification": "Vérification du fichier…",
+    "profils": {
+      "precis": {
+        "nom": "Précis et rapide",
+        "pour": "La plupart des ordinateurs : le moins d’erreurs en {{langue}} parmi les modèles rapides."
+      },
+      "leger": {
+        "nom": "Léger",
+        "pour": "Ordinateur ancien, peu de place ou connexion lente."
+      },
+      "langues": {
+        "nom": "Toutes les langues",
+        "pour_one": "Pour dicter dans une langue que les autres ne connaissent pas.",
+        "pour_other": "Pour dicter dans une langue que les autres ne connaissent pas : {{count}} langues."
+      },
+      "systeme": {
+        "nom": "Intégré à macOS",
+        "pour": "Rien à télécharger, pour dicter tout de suite. Vous pourrez passer à un autre ensuite."
+      }
+    },
+    "faits": {
+      "motsSur": "1 mot sur {{n}} à reprendre",
+      "pret": "30 s prêtes en {{duree}}",
+      "pretCarte": "30 s prêtes en {{duree}}, {{carte}} avec carte graphique",
+      "taille": "{{taille}} à télécharger",
+      "rien": "Rien à télécharger",
+      "deja": "Déjà téléchargé",
+      "erreursNonMesurees": "Erreurs pas mesurées",
+      "vitesseNonMesuree": "Vitesse pas mesurée"
+    },
+    "aide": {
+      "titre": "Comment choisir ?",
+      "lourdTitre": "Plus lourd n’est pas plus juste.",
+      "lourd": "La taille, c’est la place sur le disque et la mémoire prise pendant une dictée. Comparez plutôt les erreurs.",
+      "reunionsTitre": "Les réunions comptent aussi.",
+      "reunions": "Le même modèle les transcrit. Une heure de réunion prend environ {{liste}}.",
+      "reunionModele": "{{minutes}} min avec {{nom}}",
+      "erreursTitre": "Les erreurs, c’est ce que vous corrigerez.",
+      "erreurs": "Surtout des noms propres et des mots rares. Le Vocabulaire les réduit, quel que soit le modèle.",
+      "changerTitre": "Rien n’est définitif.",
+      "changer": "Vous changez de modèle dans Modèles, à tout moment. Vos dictées et transcriptions passées restent telles quelles.",
+      "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un portable de 2020 sans carte graphique. Plus rapide sur un ordinateur récent."
+    }
   },
   "relanceModele": {
     "legende": "Avant de commencer",

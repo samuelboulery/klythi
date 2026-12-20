@@ -59,15 +59,33 @@ export const Dictee = () => {
   ];
   const micro = settings.selected_microphone ?? PAR_DEFAUT;
   const sortie = settings.selected_output_device ?? PAR_DEFAUT;
-  const peripheriques = (liste: typeof audioDevices, courant: string) => [
-    { valeur: PAR_DEFAUT, libelle: t("dictee.micro.parDefaut") },
+  const peripheriques = (
+    liste: typeof audioDevices,
+    courant: string,
+    sortie = false,
+  ) => [
+    {
+      valeur: PAR_DEFAUT,
+      libelle: t(
+        sortie ? "dictee.micro.sortieParDefaut" : "dictee.micro.parDefaut",
+      ),
+    },
     ...liste
       .filter((d) => d.index !== PAR_DEFAUT)
       .map((d) => ({ valeur: d.name, libelle: d.name })),
     ...(courant !== PAR_DEFAUT &&
     courant !== "Default" &&
     !liste.some((d) => d.name === courant)
-      ? [{ valeur: courant, libelle: t("dictee.micro.debranche") }]
+      ? [
+          {
+            valeur: courant,
+            libelle: t(
+              sortie
+                ? "dictee.micro.sortieDebranchee"
+                : "dictee.micro.debranche",
+            ),
+          },
+        ]
       : []),
   ];
   const conserve = settings.recording_retention_period ?? "never";
@@ -156,7 +174,7 @@ export const Dictee = () => {
             largeur={260}
             valeur={sortie === "Default" ? PAR_DEFAUT : sortie}
             onChange={(v) => void updateSetting("selected_output_device", v)}
-            options={peripheriques(outputDevices, sortie)}
+            options={peripheriques(outputDevices, sortie, true)}
           />
         </Rangee>
       </Groupe>

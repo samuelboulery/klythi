@@ -92,12 +92,10 @@ export const Historique = () => {
             }
           />
         </Rangee>
-        <Rangee libelle={t("historique.vider")} libre>
-          <div>
-            <Bouton onClick={() => setConfirmer(true)}>
-              {t("historique.viderBouton")}
-            </Bouton>
-          </div>
+        <Rangee libelle={t("historique.vider")}>
+          <Bouton onClick={() => setConfirmer(true)}>
+            {t("historique.viderBouton")}
+          </Bouton>
         </Rangee>
       </Groupe>
       <Dialogue
