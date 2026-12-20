@@ -23,6 +23,7 @@ mod text;
 pub mod text_models;
 pub mod tracks;
 pub mod vocabulary;
+pub mod vocabulary_file;
 pub mod voiceprints;
 pub mod voices;
 

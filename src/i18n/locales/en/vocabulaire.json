@@ -147,5 +147,24 @@
     "misAJour_one": "{{nom}} is now version {{version}}: {{count}} term.",
     "misAJour_other": "{{nom}} is now version {{version}}: {{count}} terms.",
     "telechargementEchec": "{{nom}} could not be downloaded. Try again later."
+  },
+  "fichier": {
+    "menu": "Export or import the vocabulary",
+    "exporter": "Export the whole vocabulary…",
+    "importer": "Import a vocabulary…",
+    "nom": "Klythi vocabulary",
+    "termes_one": "{{count}} term",
+    "termes_other": "{{count}} terms",
+    "regles_one": "{{count}} replacement",
+    "regles_other": "{{count}} replacements",
+    "packs_one": "{{count}} pack",
+    "packs_other": "{{count}} packs",
+    "exporte": "Vocabulary exported: {{detail}}. Import this file into Klythi on the other computer.",
+    "importe": "Import done. Added: {{detail}}.",
+    "rienDeNeuf": "Import done: everything was already here.",
+    "ignores_one": "{{count}} item already here or older is left out.",
+    "ignores_other": "{{count}} items already here or older are left out.",
+    "exportEchec": "Export failed: {{detail}}",
+    "importEchec": "Import failed: {{detail}}"
   }
 }

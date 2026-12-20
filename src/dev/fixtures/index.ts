@@ -179,6 +179,9 @@ export const commandFixtures: CommandFixtures = {
   listPackCatalogue: () => vocabulaire.catalogueEnLigne(),
   downloadPack: (args) => vocabulaire.telechargerPack(args.id as string),
   exportVocabularyPack: () => vocabulaire.lire().length,
+  exportVocabulary: () =>
+    vocabulaire.exporterTout((settings.text_replacements ?? []).length),
+  importVocabulary: () => vocabulaire.importerTout(),
 
   setKlythiSettings: (args) => {
     Object.assign(klythiSettings, args.settings);

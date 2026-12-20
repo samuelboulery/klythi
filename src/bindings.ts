@@ -1966,6 +1966,35 @@ async exportVocabularyPack(path: string, name: string) : Promise<Result<number, 
 }
 },
 /**
+ * Writes the person's terms, rules, imported and downloaded packs and the
+ * ids of the packs on to `path` (picked in a save dialog, which asked before
+ * replacing). `InvalidInput` for a relative path or a folder; `Io`.
+ */
+async exportVocabulary(path: string) : Promise<Result<VocabularyFileReport, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("export_vocabulary", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Adds a `.klythivocab` to what is here: new terms after the person's own
+ * (a known one gains its missing pronunciations), new rules after theirs
+ * (theirs win), the packs it carries unless a newer one is here, and the
+ * packs it had on. `InvalidInput` for a relative path, a file that isn't a
+ * vocabulary file, or terms or rules past their ceilings (nothing changes
+ * then); `Io`. Emits `KlythiSettingsChanged`.
+ */
+async importVocabulary(path: string) : Promise<Result<VocabularyFileReport, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("import_vocabulary", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Shows the main window in front and, with a route, emits `NavigateTo`.
  * Closes the panneau when it is open.
  */
@@ -4017,6 +4046,28 @@ supported: boolean;
  */
 current_version: string; phase: UpdatePhase }
 export type VadBackend = "silero" | "earshot"
+/**
+ * What an export wrote, or what an import added.
+ */
+export type VocabularyFileReport = { 
+/**
+ * Terms written, or new terms added (a known term only gains the
+ * pronunciations it lacked).
+ */
+terms: number; 
+/**
+ * Replacement rules written or added.
+ */
+replacements: number; 
+/**
+ * Packs written, or packs added or brought to a newer version.
+ */
+packs: number; 
+/**
+ * Import only: rules whose spoken word was already there, and packs
+ * unreadable, older than the one here, or past 40 added.
+ */
+ignored: number }
 /**
  * When the selected transcription model meets the terms.
  */

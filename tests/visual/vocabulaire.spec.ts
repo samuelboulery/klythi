@@ -176,3 +176,42 @@ test("vocabulaire : klythi.app ne répond pas", async ({ page }) => {
   await expect(page.getByText(/klythi.app ne répond pas/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
 });
+
+test("vocabulaire : exporter et importer tout le vocabulaire", async ({
+  page,
+}) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+  await ouvrirCoquille(page);
+  await allerA(page, "Vocabulaire");
+  const menu = page.getByRole("button", {
+    name: "Exporter ou importer le vocabulaire",
+  });
+  await menu.click();
+  await page
+    .getByRole("menuitem", { name: "Exporter tout le vocabulaire…" })
+    .click();
+  await expect(
+    page.getByText(/Vocabulaire exporté\s:\s6 termes/),
+  ).toBeVisible();
+  await menu.click();
+  await page
+    .getByRole("menuitem", { name: "Importer un vocabulaire…" })
+    .click();
+  await expect(
+    page.getByText(
+      /Import terminé\. En plus\s:\s2 termes et 1 pack\. 1 élément déjà là ou plus ancien est laissé de côté\./,
+    ),
+  ).toBeVisible();
+  // The new terms and the imported pack show without leaving the page.
+  await expect(
+    page.getByRole("button", { name: "Modifier Croix-Rousse" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Packs · 2 actifs" }),
+  ).toBeVisible();
+  await page.screenshot({ path: `${DOSSIER}/vocabulaire-fichier.png` });
+  await verifierDA(page, "main");
+  expect(await commandesSansFixture(page)).toEqual([]);
+  expect(erreurs).toEqual([]);
+});

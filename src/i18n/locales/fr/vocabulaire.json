@@ -147,5 +147,24 @@
     "misAJour_one": "{{nom}} passe en version {{version}} : {{count}} terme.",
     "misAJour_other": "{{nom}} passe en version {{version}} : {{count}} termes.",
     "telechargementEchec": "{{nom}} n’a pas pu être téléchargé. Réessayez plus tard."
+  },
+  "fichier": {
+    "menu": "Exporter ou importer le vocabulaire",
+    "exporter": "Exporter tout le vocabulaire…",
+    "importer": "Importer un vocabulaire…",
+    "nom": "Vocabulaire Klythi",
+    "termes_one": "{{count}} terme",
+    "termes_other": "{{count}} termes",
+    "regles_one": "{{count}} remplacement",
+    "regles_other": "{{count}} remplacements",
+    "packs_one": "{{count}} pack",
+    "packs_other": "{{count}} packs",
+    "exporte": "Vocabulaire exporté\u00a0: {{detail}}. Importez ce fichier dans Klythi sur l’autre ordinateur.",
+    "importe": "Import terminé. En plus\u00a0: {{detail}}.",
+    "rienDeNeuf": "Import terminé\u00a0: tout était déjà là.",
+    "ignores_one": "{{count}} élément déjà là ou plus ancien est laissé de côté.",
+    "ignores_other": "{{count}} éléments déjà là ou plus anciens sont laissés de côté.",
+    "exportEchec": "Export impossible\u00a0: {{detail}}",
+    "importEchec": "Import impossible\u00a0: {{detail}}"
   }
 }

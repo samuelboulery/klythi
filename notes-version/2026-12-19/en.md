@@ -1,6 +1,6 @@
 The new **Vocabulary** section keeps the names, acronyms and trade terms the transcription model gets wrong. For each one, you can say how it is pronounced and try it on a sentence. Depending on the model, Klythi hands it the list while listening or corrects right after the dictation. A word misspelled in a dictation can be added to the vocabulary from the history.
 
-Packs add a trade's vocabulary in one click: law, healthcare, software, finance and more. Eight are included, the others download from klythi.app. Replacements, which turn one dictated word into another, moved to the same section.
+Packs add a trade's vocabulary in one click: law, healthcare, software, finance and more. Eight are included, the others download from klythi.app. Replacements, which turn one dictated word into another, moved to the same section. When you change computers, the section's menu exports the whole vocabulary to one file (terms, replacements, added packs) and imports it on the other side.
 
 On first launch, the getting-started explains what Klythi listens to and keeps, asks for permissions on a Mac, downloads a model, then has you try the shortcut and a first dictation.
 

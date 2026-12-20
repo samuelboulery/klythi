@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { commands } from "@/bindings";
 import { appeler } from "@/ecrans/modes/appel";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { Bandeau, Bouton, Onglets, Page, Roue } from "@/ui";
+import { Fichier } from "./Fichier";
 import { Moteur } from "./Moteur";
 import { Packs } from "./Packs";
 import { Remplacements } from "./Remplacements";
+import { Resultat, type Bilan } from "./Resultat";
 import { Termes } from "./Termes";
 import { useVocabulaire } from "./useVocabulaire";
 
@@ -19,16 +21,26 @@ type Onglet = "termes" | "packs" | "remplacements";
 export const Vocabulaire = () => {
   const { t } = useTranslation("vocabulaire");
   const { t: tc } = useTranslation("commun");
-  const { settings } = useSettings();
-  const { termes, erreur, enregistrer } = useVocabulaire();
+  const { settings, refreshSettings } = useSettings();
+  const { termes, erreur, enregistrer, relire } = useVocabulaire();
   const [onglet, setOnglet] = useState<Onglet>("termes");
   const [ajout, setAjout] = useState(false);
   const [actifs, setActifs] = useState<number | null>(null);
-  useEffect(() => {
+  const [bilan, setBilan] = useState<Bilan | null>(null);
+  // Bumped by an import, so that the Packs tab reads its list again.
+  const [lecture, setLecture] = useState(0);
+  const compterPacks = useCallback(() => {
     void appeler(commands.listPacks()).then((r) => {
       if (r.ok) setActifs(r.data.filter((p) => p.active).length);
     });
   }, []);
+  useEffect(compterPacks, [compterPacks]);
+  const apresImport = () => {
+    relire();
+    void refreshSettings();
+    compterPacks();
+    setLecture((n) => n + 1);
+  };
   const regles = settings?.text_replacements?.length ?? 0;
 
   return (
@@ -37,19 +49,23 @@ export const Vocabulaire = () => {
       titre={tc("rubriques.vocabulaire.titre")}
       sousTitre={tc("rubriques.vocabulaire.sousTitre")}
       actions={
-        <Bouton
-          variante="plein"
-          onClick={() => {
-            setOnglet("termes");
-            setAjout(true);
-          }}
-        >
-          {t("ajouter")}
-        </Bouton>
+        <>
+          <Fichier surImport={apresImport} surBilan={setBilan} />
+          <Bouton
+            variante="plein"
+            onClick={() => {
+              setOnglet("termes");
+              setAjout(true);
+            }}
+          >
+            {t("ajouter")}
+          </Bouton>
+        </>
       }
     >
       {erreur && <Bandeau message={erreur} />}
       <Moteur nombre={termes?.length ?? 0} />
+      <Resultat bilan={bilan} />
       <Onglets
         aria-label={t("onglets.nom")}
         valeur={onglet}
@@ -81,7 +97,7 @@ export const Vocabulaire = () => {
           !erreur && <Roue />
         )
       ) : onglet === "packs" ? (
-        <Packs surChange={setActifs} />
+        <Packs key={lecture} surChange={setActifs} />
       ) : (
         <div className="flex max-w-[calc(var(--spacing-colonne))] flex-col gap-moyen">
           <p className="text-corps text-encre-second">

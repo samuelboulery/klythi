@@ -31,6 +31,7 @@ pub mod settings;
 pub mod text_model;
 pub mod updates;
 pub mod vocabulary;
+pub mod vocabulary_file;
 pub mod voices;
 pub mod windows;
 

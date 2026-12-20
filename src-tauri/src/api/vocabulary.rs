@@ -228,7 +228,7 @@ pub fn listening_forms(settings: &AppSettings) -> Vec<String> {
 
 /// Writes `terms` into `settings`: the forms as the custom words, the
 /// details of the terms that have any.
-fn store(settings: &mut AppSettings, terms: &[VocabularyTerm]) {
+pub(super) fn store(settings: &mut AppSettings, terms: &[VocabularyTerm]) {
     settings.custom_words = terms.iter().map(|t| t.form.clone()).collect();
     settings.klythi.vocabulary = terms.iter().filter(|t| t.has_details()).cloned().collect();
 }
