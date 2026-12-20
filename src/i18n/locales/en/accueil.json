@@ -13,8 +13,8 @@
       "pret": "All set"
     },
     "fait": "{{etape}}, done",
-    "reste_one": "{{count}} more step, about 1 min",
-    "reste_other": "{{count}} more steps, about {{minutes}} min",
+    "reste_one": "{{count}} more step, 1 min",
+    "reste_other": "{{count}} more steps, {{minutes}} min",
     "plusTard": "Finish later"
   },
   "pied": {
@@ -103,15 +103,14 @@
       }
     },
     "faits": {
-      "erreurs": "Errors",
-      "motsSur": "1 word in {{n}}",
-      "dictee": "30 s of dictation",
-      "pret": "ready in {{duree}}",
-      "pretCarte": "ready in {{duree}}, {{carte}} with a graphics card",
-      "taille": "Download",
-      "rien": "nothing",
-      "deja": "already here",
-      "nonMesure": "not measured"
+      "motsSur": "1 word in {{n}} to fix",
+      "pret": "30 s ready in {{duree}}",
+      "pretCarte": "30 s ready in {{duree}}, {{carte}} with a graphics card",
+      "taille": "{{taille}} to download",
+      "rien": "Nothing to download",
+      "deja": "Already downloaded",
+      "erreursNonMesurees": "Errors not measured",
+      "vitesseNonMesuree": "Speed not measured"
     },
     "aide": {
       "titre": "How to choose?",

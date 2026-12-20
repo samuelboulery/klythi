@@ -18,7 +18,10 @@ export const EnteteEtape = ({
       {droite}
     </div>
     <h1 className="text-titre-page text-encre-titre">{titre}</h1>
-    <p className="text-corps leading-[19px] text-encre-second">{texte}</p>
+    {/* 45 to 75 characters a line (TYP-12): the column is wider. */}
+    <p className="max-w-[64ch] text-corps leading-[19px] text-encre-second">
+      {texte}
+    </p>
   </header>
 );
 

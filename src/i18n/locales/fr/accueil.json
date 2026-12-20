@@ -13,8 +13,8 @@
       "pret": "C’est prêt"
     },
     "fait": "{{etape}}, faite",
-    "reste_one": "Encore {{count}} étape, environ 1 min",
-    "reste_other": "Encore {{count}} étapes, environ {{minutes}} min",
+    "reste_one": "Encore {{count}} étape, 1 min",
+    "reste_other": "Encore {{count}} étapes, {{minutes}} min",
     "plusTard": "Terminer plus tard"
   },
   "pied": {
@@ -103,15 +103,14 @@
       }
     },
     "faits": {
-      "erreurs": "Erreurs",
-      "motsSur": "1 mot sur {{n}}",
-      "dictee": "30 s de dictée",
-      "pret": "prêt en {{duree}}",
-      "pretCarte": "prêt en {{duree}}, {{carte}} avec carte graphique",
-      "taille": "Téléchargement",
-      "rien": "rien",
-      "deja": "déjà là",
-      "nonMesure": "pas mesuré"
+      "motsSur": "1 mot sur {{n}} à reprendre",
+      "pret": "30 s prêtes en {{duree}}",
+      "pretCarte": "30 s prêtes en {{duree}}, {{carte}} avec carte graphique",
+      "taille": "{{taille}} à télécharger",
+      "rien": "Rien à télécharger",
+      "deja": "Déjà téléchargé",
+      "erreursNonMesurees": "Erreurs pas mesurées",
+      "vitesseNonMesuree": "Vitesse pas mesurée"
     },
     "aide": {
       "titre": "Comment choisir ?",

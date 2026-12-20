@@ -28,11 +28,10 @@ export const useLangueParlee = () => {
   return !choisie || choisie === "auto" ? i18n.language : choisie;
 };
 
-const Fait = ({ titre, valeur }: { titre: string; valeur: string }) => (
-  <span className="flex min-w-0 flex-col gap-serre">
-    <span className="text-legende uppercase text-encre-second">{titre}</span>
-    <span className="text-corps text-encre-corps">{valeur}</span>
-  </span>
+/** A fact that names itself ("1 mot sur 21 à reprendre"): no caption to
+ * repeat in every card (HIE-07, HIE-08). */
+const Fait = ({ valeur }: { valeur: string }) => (
+  <span className="min-w-0 text-corps text-encre-corps">{valeur}</span>
 );
 
 /** One use, its model and three facts: errors, wait, download. */
@@ -70,7 +69,7 @@ const CarteProfil = ({
   const carte = attenteCarte(info);
   const vitesse =
     cpu === null
-      ? t("modele.faits.nonMesure")
+      ? t("modele.faits.vitesseNonMesuree")
       : cpu > ATTENTE_LONGUE_S && carte !== null
         ? t("modele.faits.pretCarte", {
             duree: secondes(cpu, i18n.language),
@@ -81,7 +80,7 @@ const CarteProfil = ({
   return (
     <label
       className={cx(
-        "mouvement-doux flex cursor-pointer items-start gap-moyen rounded-carte border px-large py-moyen transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-obsidienne",
+        "mouvement-doux flex cursor-pointer items-start gap-moyen rounded-carte border p-large transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-obsidienne",
         choisi
           ? "border-surface-contour bg-surface-choisie"
           : "border-arete-controle bg-surface-effleuree hover:border-arete-survol",
@@ -94,14 +93,15 @@ const CarteProfil = ({
         onChange={onChoisir}
         className="mt-fin accent-accent-plein"
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-petit">
+      <span className="flex min-w-0 flex-1 flex-col gap-moyen">
         <span className="flex flex-col gap-fin">
           <span className="flex flex-wrap items-baseline gap-x-petit">
             <span className="text-nom text-encre-titre">
               {t(`modele.profils.${profil}.nom`)}
             </span>
             {profil === "precis" && (
-              <span className="text-corps text-accent-obsidienne">
+              // A label, not a link: neutral, the accent is for what acts (COU-12).
+              <span className="rounded-full bg-surface-selection px-demi py-fin text-corps text-encre-titre">
                 {t("modele.conseille")}
               </span>
             )}
@@ -118,22 +118,25 @@ const CarteProfil = ({
         </span>
         <span className="grid grid-cols-3 gap-moyen">
           <Fait
-            titre={t("modele.faits.erreurs")}
             valeur={
               erreur === null
-                ? t("modele.faits.nonMesure")
+                ? t("modele.faits.erreursNonMesurees")
                 : t("modele.faits.motsSur", { n: motsSur(erreur) })
             }
           />
-          <Fait titre={t("modele.faits.dictee")} valeur={vitesse} />
+          <Fait valeur={vitesse} />
           <Fait
-            titre={t("modele.faits.taille")}
             valeur={
               systeme
                 ? t("modele.faits.rien")
                 : info.is_downloaded
                   ? t("modele.faits.deja")
-                  : formatOctets(info.size_mb * 1_000_000, i18n.language)
+                  : t("modele.faits.taille", {
+                      taille: formatOctets(
+                        info.size_mb * 1_000_000,
+                        i18n.language,
+                      ),
+                    })
             }
           />
         </span>
@@ -267,7 +270,7 @@ export const ChoixModele = () => {
         <div
           role="radiogroup"
           aria-label={t("modele.legende")}
-          className="flex flex-col gap-petit"
+          className="flex flex-col gap-moyen"
         >
           {liste.map((p) => (
             <CarteProfil
