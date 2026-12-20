@@ -26,6 +26,7 @@ use log::{debug, info, warn};
 use rodio::cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use rodio::cpal::{self, SampleFormat};
 
+use crate::api::permissions::{self, Access};
 use crate::audio_toolkit::audio::Resampled;
 use crate::audio_toolkit::constants::WHISPER_SAMPLE_RATE;
 use crate::audio_toolkit::get_cpal_host;
@@ -55,6 +56,13 @@ const RETRY_MAX: Duration = Duration::from_secs(8);
 /// (a headset switching to its call profile as a call starts, another
 /// default microphone): cpal then waits for audio forever.
 const STALL: Duration = Duration::from_secs(2);
+/// How long a meeting's start waits for the answer to macOS's system audio
+/// prompt, the first time a Mac records one. Past it the meeting starts and
+/// the "Autres" track reopens when the answer comes.
+const ASK_WAIT: Duration = Duration::from_secs(60);
+/// How often an "Autres" track opened without the system audio permission
+/// checks whether it arrived.
+const ACCESS_POLL: Duration = Duration::from_secs(1);
 
 /// The recording's clock: time since the start, pauses left out
 /// (`EtatEnregistrement.duree`, VueEnregistrement.swift).
@@ -454,6 +462,13 @@ fn stalled(label: &str, last_block: Instant, now: Instant) -> bool {
     label == ME && now.saturating_duration_since(last_block) > STALL
 }
 
+/// Whether `label`'s stream must reopen because the permission it opened
+/// without has come: on macOS a process tap opened before the system audio
+/// permission delivers silence for good, without an error.
+fn reopen_for_access(label: &str, opened_with: Access, now: Access) -> bool {
+    label == OTHERS && opened_with != Access::Granted && now == Access::Granted
+}
+
 /// Records one track until `stop`, reopening its device when it fails.
 /// Reports the first open on `opened`. Returns the samples written.
 #[allow(clippy::too_many_arguments)]
@@ -562,7 +577,15 @@ fn record_track(
         let opened_at = Instant::now();
         let release_now = || release_while_paused(label) && read_clock(&clock, Clock::is_paused);
         let mut last_block = Instant::now();
-        while !stop() && !failed.load(Ordering::Acquire) && !release_now() {
+        // Off macOS, and for the microphone, always granted.
+        let opened_with = if label == OTHERS {
+            permissions::system_audio_access()
+        } else {
+            Access::Granted
+        };
+        let mut access_checked = Instant::now();
+        let mut reopen = false;
+        while !stop() && !failed.load(Ordering::Acquire) && !release_now() && !reopen {
             if let Ok((mono, at)) = blocks.recv_timeout(Duration::from_millis(100)) {
                 record_block(track, &meter, &clock, &mono, at)?;
                 last_block = Instant::now();
@@ -571,8 +594,16 @@ fn record_track(
                 warn!("Meeting track {label} delivered nothing for {STALL:?}: reopening it");
                 failed.store(true, Ordering::Release);
             }
+            if opened_with != Access::Granted && access_checked.elapsed() >= ACCESS_POLL {
+                access_checked = Instant::now();
+                reopen = reopen_for_access(label, opened_with, permissions::system_audio_access());
+            }
         }
         drop(stream);
+        if reopen {
+            info!("Meeting track {label}: the system audio permission came, reopening it");
+            continue;
+        }
         if release_now() && !failed.load(Ordering::Acquire) {
             info!("Meeting track {label} closed for the pause");
             while !stop() && read_clock(&clock, Clock::is_paused) {
@@ -685,6 +716,14 @@ impl Recording {
         labels: &[&'static str],
         tap: Option<Tap>,
     ) -> Result<(Self, Vec<String>)> {
+        if labels.contains(&OTHERS) {
+            // Asked before the clock starts: the prompt is not recorded as
+            // a silent opening, and the tap opens with the answer.
+            let access = permissions::ask_system_audio(ASK_WAIT);
+            if access != Access::Granted {
+                warn!("Meeting track {OTHERS} starts without the system audio permission ({access:?})");
+            }
+        }
         let started_at = chrono::Local::now();
         let stamp = started_at.format("%Y-%m-%d_%H-%M-%S").to_string();
         let clock: SharedClock = Arc::new(Mutex::new(Clock::new(Instant::now())));
@@ -878,6 +917,20 @@ mod tests {
     fn only_the_microphone_is_closed_during_a_pause() {
         assert!(release_while_paused(ME));
         assert!(!release_while_paused(OTHERS));
+    }
+
+    #[test]
+    fn the_computers_sound_reopens_once_its_permission_comes() {
+        assert!(reopen_for_access(OTHERS, Access::NotAsked, Access::Granted));
+        assert!(reopen_for_access(OTHERS, Access::Unknown, Access::Granted));
+        assert!(!reopen_for_access(
+            OTHERS,
+            Access::NotAsked,
+            Access::NotAsked
+        ));
+        assert!(!reopen_for_access(OTHERS, Access::Denied, Access::Denied));
+        assert!(!reopen_for_access(OTHERS, Access::Granted, Access::Granted));
+        assert!(!reopen_for_access(ME, Access::NotAsked, Access::Granted));
     }
 
     #[test]
