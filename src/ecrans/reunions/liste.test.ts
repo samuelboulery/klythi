@@ -3,9 +3,7 @@ import assert from "node:assert/strict";
 import type { MeetingListItem } from "@/bindings";
 import {
   decouperCompteRendu,
-  duree,
   estTitre,
-  horloge,
   lignesNotes,
   parJour,
   rangVoix,
@@ -38,12 +36,6 @@ assert.equal(titreJour(g[0].jour, now, "fr", libelles), "Hier");
 assert.equal(titreJour(now, now, "fr", libelles), "Aujourd'hui");
 
 // Durations and clock.
-assert.equal(duree(0), "1 s");
-assert.equal(duree(45), "45 s");
-assert.equal(duree(2820), "47 min");
-assert.equal(duree(3900), "1 h 05");
-assert.equal(horloge(47), "0:47");
-assert.equal(horloge(3725), "1:02:05");
 
 // Report: the Actions part is cut out.
 const cr =

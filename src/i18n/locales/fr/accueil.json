@@ -42,6 +42,30 @@
     "titre": "Deux autorisations, une fois",
     "texte": "macOS les demande l’une après l’autre. Vous pourrez les retirer dans Réglages Système."
   },
+  "permissions": {
+    "legende": "Premier lancement",
+    "titre": "Autoriser Klythi",
+    "texte": "macOS demande votre accord avant que Klythi écoute et écrive. Rien ne quitte ce Mac.",
+    "necessaires": "Pour dicter",
+    "facultatives": "Pour les réunions",
+    "micro": "Micro",
+    "microAide": "Pour entendre votre voix.",
+    "microRefuse": "Refusé. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Micro.",
+    "accessibilite": "Accessibilité",
+    "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
+    "accessibiliteAttente": "Activez Klythi dans Réglages Système, Confidentialité et sécurité, Accessibilité.",
+    "sonSysteme": "Son des autres apps",
+    "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
+    "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Enregistrement audio du système.",
+    "autoriser": "Autoriser…",
+    "ouvrir": "Ouvrir les Réglages",
+    "accordee": "Autorisé",
+    "facultatif": "Facultatif",
+    "bilan": "Le micro et l’Accessibilité sont nécessaires pour dicter.",
+    "pret": "Tout est prêt pour dicter.",
+    "echec": "Les autorisations n’ont pas pu être lues.",
+    "demandeEchec": "La demande n’a pas abouti : {{message}}"
+  },
   "modele": {
     "legende": "Modèle de transcription",
     "titre": "Choisissez qui vous écoute",
@@ -57,6 +81,13 @@
     "texteApple": "Apple Intelligence",
     "texteAppleAide": "Déjà sur votre Mac, rien à télécharger.",
     "texteChoisir": "Utiliser"
+  },
+  "relanceModele": {
+    "legende": "Avant de commencer",
+    "titre": "Un modèle pour transcrire",
+    "texte": "Klythi transcrit votre voix sur cet ordinateur, avec un modèle téléchargé une fois. Sans modèle, ni dictée ni réunion ne peuvent être transcrites.",
+    "note": "Le téléchargement continue une fois Klythi ouvert. Vous pourrez en changer dans Modèles.",
+    "tous": "Voir tous les modèles"
   },
   "raccourci": {
     "legende": "Votre raccourci",

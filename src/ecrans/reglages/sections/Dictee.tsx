@@ -16,16 +16,14 @@ const PAR_DEFAUT = "default";
  * shortcut is not heard and nothing is pasted.
  */
 const AutorisationsMac = () => {
-  const { t } = useTranslation("reglages");
+  const { t } = useTranslation("accueil");
   const [erreur, setErreur] = useState<string | null>(null);
   const autorisations = useAutorisationsMac(true, (message) =>
-    setErreur(t("accueil.permissions.demandeEchec", { message })),
+    setErreur(t("permissions.demandeEchec", { message })),
   );
   return (
     <>
-      {autorisations.echec && (
-        <Bandeau message={t("accueil.permissions.echec")} />
-      )}
+      {autorisations.echec && <Bandeau message={t("permissions.echec")} />}
       {erreur && <Bandeau message={erreur} />}
       <ListeAutorisations autorisations={autorisations} onErreur={setErreur} />
     </>

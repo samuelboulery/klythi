@@ -26,7 +26,8 @@ import {
   Traitements,
 } from "./Enregistrement";
 import { libelleErreur } from "./erreurs";
-import { duree, parJour, titreJour } from "./liste";
+import { parJour, titreJour } from "./liste";
+import { duree } from "@/lib/duree";
 import { Corbeille } from "@/ecrans/transcriptions/Corbeille";
 import { QuestionATous } from "./QuestionATous";
 import { useEtatReunions } from "./useEtat";
@@ -259,9 +260,9 @@ export const ListeReunions = () => {
                     titre: (r.title && titreProjet(r.title)) || t("sansTitre"),
                     heure: heure(r.started_at),
                   })}
-                  className="focus-contour mouvement-doux flex min-h-[48px] w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
+                  className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
                 >
-                  <span className="w-[40px] shrink-0 text-corps tabular-nums text-encre-second">
+                  <span className="w-10 shrink-0 text-corps tabular-nums text-encre-second">
                     {heure(r.started_at)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">

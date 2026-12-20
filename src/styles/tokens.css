@@ -1,5 +1,5 @@
-/* klythi design tokens: the "Obsidienne organique" art direction of the macOS
- * app (Sources/Klythi/Theme.swift) is the default theme; the other themes are
+/* klythi design tokens: the "Obsidienne organique" art direction of murmur,
+ * the macOS Swift app (its Theme.swift), is the default theme; the other themes are
  * at the end of the file. Every color of the app lives in this file and nowhere else (`pnpm check:da` enforces it). Names are the Swift
  * ones: Jeton (spacing, radius), Encre (ink), Surface, Arete, Police, Mouvement.
  */
@@ -8,14 +8,13 @@
   /* Reset Tailwind's palette: only named tokens exist. */
   --color-*: initial;
 
-  /* Color.fondObsidienne, surfaceTaillee, haloFroid, accentObsidienne,
-     accentPlein, ambreRepli. Amber is for listening and recording only.
+  /* Color.fondObsidienne, surfaceTaillee, accentObsidienne, accentPlein,
+     ambreRepli; halo-voile is haloFroid at 20%, the halo of FondOrganique. Amber is for listening and recording only.
      The ground is half a step lighter than the Mac app's #07080a (UI audit N7,
      Sam's choice of 2026-12-18), and the cards a step above it; the
      landing keeps #07080a. */
   --color-fond-obsidienne: #0a0c0f;
   --color-surface-taillee: #14181d;
-  --color-halo-froid: #2e4682;
   --color-halo-voile: rgb(46 70 130 / 0.2);
   --color-accent-obsidienne: #5b8cff;
   --color-accent-plein: #3f6ce0;
@@ -94,7 +93,6 @@
   --spacing-bloc: 32px;
   --spacing-chapitre: 48px;
   --spacing-fil: 2px; /* accent stroke: active row, waiting arc */
-  --spacing-icone: 22px;
   --spacing-controle: 28px; /* height of every control */
   --spacing-barre: 212px; /* sidebar width */
   --spacing-titre: 28px; /* title bar strip, where the traffic lights live */
@@ -303,6 +301,17 @@
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+  /* The waiting arc stops turning but breathes: a slow fade, no motion,
+     still tells that something is under way. */
+  .animate-roue {
+    animation: respire 1.6s ease-in-out infinite alternate !important;
+  }
+}
+
+@keyframes respire {
+  to {
+    opacity: 0.35;
   }
 }
 

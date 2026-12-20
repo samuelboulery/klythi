@@ -76,7 +76,7 @@ export const ModelesConseilles = ({
  * the spoken language; a download goes on once the app is open.
  */
 export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
-  const { t } = useTranslation("reglages");
+  const { t } = useTranslation("accueil");
   const aller = useNavigation((s) => s.aller);
   const enRoute = useModeleEnRoute();
 
@@ -85,24 +85,24 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
       <Fond />
       <BarreTitre />
       <main className="relative flex min-w-0 flex-1 overflow-y-auto pt-titre">
-        <div className="m-auto flex w-full max-w-[560px] flex-col gap-page px-page py-bloc animate-ecran">
+        <div className="m-auto flex w-full max-w-140 flex-col gap-page px-page py-bloc animate-ecran">
           <header className="flex flex-col gap-serre">
             <div className="flex items-center justify-between gap-moyen">
               <p className="text-legende uppercase text-encre-second">
-                {t("accueil.modele.legende")}
+                {t("relanceModele.legende")}
               </p>
               <ChoixLangue largeur={120} />
             </div>
             <h1 className="text-titre-page text-encre-titre">
-              {t("accueil.modele.titre")}
+              {t("relanceModele.titre")}
             </h1>
             <p className="text-corps leading-[19px] text-encre-second">
-              {t("accueil.modele.texte")}
+              {t("relanceModele.texte")}
             </p>
           </header>
           <ModelesConseilles
-            titre={t("accueil.modele.conseilles")}
-            note={t("accueil.modele.note")}
+            titre={t("modele.conseilles")}
+            note={t("relanceModele.note")}
           />
           <div className="flex items-center justify-between gap-moyen">
             <Bouton
@@ -112,16 +112,16 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
                 onTerminer();
               }}
             >
-              {t("accueil.modele.tous")}
+              {t("relanceModele.tous")}
             </Bouton>
             <div className="flex items-center gap-petit">
               {!enRoute && (
                 <Bouton variante="fantome" onClick={onTerminer}>
-                  {t("accueil.modele.plusTard")}
+                  {t("pied.passer")}
                 </Bouton>
               )}
               <Bouton variante="plein" disabled={!enRoute} onClick={onTerminer}>
-                {t("accueil.modele.continuer")}
+                {t("pied.continuer")}
               </Bouton>
             </div>
           </div>

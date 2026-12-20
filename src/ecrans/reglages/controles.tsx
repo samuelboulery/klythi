@@ -84,7 +84,7 @@ export const ChampNombre = ({
         onKeyDown={(e) => {
           if (e.key === "Enter") valider();
         }}
-        className="w-[72px] text-end tabular-nums"
+        className="w-18 text-end tabular-nums"
       />
       {unite && <span className="text-corps text-encre-second">{unite}</span>}
     </span>

@@ -7,7 +7,8 @@ export interface RoueProps {
   libelle?: string;
 }
 
-/** Waiting, duration unknown: an accent arc that turns, still under reduced motion. */
+/** Waiting, duration unknown: an accent arc that turns; under reduced
+ * motion it stops turning and fades slowly in and out (tokens.css). */
 export const Roue = ({ cote = 14, libelle }: RoueProps) => {
   const { t } = useTranslation("commun");
   return (

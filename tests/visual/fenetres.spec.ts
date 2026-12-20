@@ -4,7 +4,6 @@ import {
   barresAllumees,
   CLOCHE,
   hauteurBarre,
-  horloge,
   libelleRaccourci,
   mots,
   phraseErreur,
@@ -13,6 +12,7 @@ import {
   scinder,
   trierCarnet,
 } from "../../src/fenetres/regles";
+import { horloge } from "../../src/lib/duree";
 import { attendreStable, commandesSansFixture } from "./outils";
 
 // The four small windows at their real size, in each of their states, on the
@@ -699,6 +699,31 @@ test.describe("panneau", () => {
     const pied = await bouton.boundingBox();
     expect(menu && pied && menu.y + menu.height <= pied.y).toBe(true);
     expect(menu && menu.y >= 0).toBe(true);
+  });
+
+  test("le menu des modes coupe sa liste au milieu d'une entrée", async ({
+    page,
+  }) => {
+    // Short enough for the list of modes to scroll (audit U26).
+    await page.setViewportSize({ width: 308, height: 330 });
+    await page.goto("/?fenetre=panneau&plateforme=macos");
+    await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /^Mode / }).click();
+    const coupe = await page.getByRole("menu").evaluate((menu) => {
+      if (menu.scrollHeight <= menu.clientHeight) return null;
+      const bas = menu.getBoundingClientRect().top + menu.clientHeight;
+      const entree = Array.from(
+        menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+      )
+        .map((e) => e.getBoundingClientRect())
+        .find((r) => r.top < bas && r.bottom > bas);
+      return entree ? (bas - entree.top) / entree.height : null;
+    });
+    // Half an entry shows there is more, never a sliver of it.
+    expect(coupe).not.toBeNull();
+    expect(coupe).toBeGreaterThan(0.35);
+    expect(coupe).toBeLessThan(0.65);
   });
 
   test("alertes en tête : notices et Secure Input", async ({ page }) => {

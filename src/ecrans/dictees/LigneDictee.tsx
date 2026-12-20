@@ -38,7 +38,7 @@ export const LigneDictee = ({
         type="button"
         onClick={surOuvrir}
         aria-label={t("ligne.ouvrir", { heure, texte: entree.text })}
-        className="focus-contour mouvement-doux flex min-h-[40px] w-full cursor-pointer items-center gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
+        className="focus-contour mouvement-doux flex min-h-10 w-full cursor-pointer items-center gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
         <span className="text-corps text-encre-titre tabular-nums">
           {heure}
@@ -48,7 +48,7 @@ export const LigneDictee = ({
         </span>
         <span
           className={cx(
-            "w-[68px] shrink-0 truncate text-right text-corps text-encre-second",
+            "w-17 shrink-0 truncate text-right text-corps text-encre-second",
             masque,
           )}
         >
@@ -56,7 +56,7 @@ export const LigneDictee = ({
         </span>
         <span
           className={cx(
-            "w-[64px] shrink-0 text-right text-corps text-encre-second tabular-nums",
+            "w-16 shrink-0 text-right text-corps text-encre-second tabular-nums",
             masque,
           )}
         >

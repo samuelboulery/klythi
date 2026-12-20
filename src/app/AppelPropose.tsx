@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, events, type PastilleShape } from "@/bindings";
 import { phraseErreur } from "@/lib/erreurs";
-import { Bandeau, Bouton } from "@/ui";
+import { Bandeau, Bouton, Icone } from "@/ui";
 
 type Reponse = Parameters<typeof commands.answerMeetingProposal>[0];
 
@@ -64,6 +64,8 @@ export const AppelPropose = () => {
     <div data-coquille="appel" className="flex flex-col gap-petit px-page">
       {forme.shape === "proposed" ? (
         <Bandeau
+          ton="info"
+          icone={<Icone symbole="mic" cote={14} />}
           message={t("pastille.utiliseLeMicro", { nom: forme.app.name })}
           actions={
             <>
@@ -90,6 +92,8 @@ export const AppelPropose = () => {
         />
       ) : (
         <Bandeau
+          ton="info"
+          icone={<Icone symbole="mic" cote={14} />}
           // Not the countdown: an alert that changes every second is read
           // aloud every second.
           message={t("pastille.aLacheLeMicro", { nom: forme.app_name })}

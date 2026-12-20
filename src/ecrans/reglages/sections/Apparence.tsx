@@ -28,9 +28,9 @@ const Miniature = ({ theme }: { theme: Exclude<ColorTheme, "systeme"> }) => (
     className="relative block h-full flex-1 overflow-hidden bg-fond-obsidienne"
   >
     <span className="absolute inset-x-petit top-petit bottom-[-1px] flex flex-col gap-serre rounded-t-controle p-petit surface-taillee">
-      <span className="h-[4px] w-3/5 rounded-full bg-encre-titre" />
-      <span className="h-[4px] w-2/5 rounded-full bg-encre-second" />
-      <span className="mt-auto h-[10px] w-[28px] rounded-full bg-accent-plein" />
+      <span className="h-1 w-3/5 rounded-full bg-encre-titre" />
+      <span className="h-1 w-2/5 rounded-full bg-encre-second" />
+      <span className="mt-auto h-[10px] w-7 rounded-full bg-accent-plein" />
     </span>
   </span>
 );
@@ -88,7 +88,7 @@ export const Apparence = () => {
                     />
                     <span
                       className={cx(
-                        "mouvement-doux relative flex h-[56px] overflow-hidden rounded-ligne border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-obsidienne peer-focus-visible:outline-solid",
+                        "mouvement-doux relative flex h-14 overflow-hidden rounded-ligne border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-obsidienne peer-focus-visible:outline-solid",
                         choisi
                           ? "border-accent-obsidienne shadow-[inset_0_0_0_1px_var(--color-accent-obsidienne)]"
                           : "border-arete-controle group-hover:border-arete-survol",

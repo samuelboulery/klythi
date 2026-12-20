@@ -48,7 +48,8 @@
         "pause": "Pause",
         "resume": "Reprendre",
         "copied": "Copié",
-        "lineCount": "{{count}} lignes",
+        "lineCount_one": "{{count}} ligne",
+        "lineCount_other": "{{count}} lignes",
         "empty": "En attente de journaux… Ils s’affichent ici au fil de l’eau."
       },
       "soundTheme": {
@@ -62,7 +63,7 @@
       },
       "holdThreshold": {
         "title": "Seuil de maintien",
-        "description": "Mode Auto uniquement\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
+        "description": "Seulement pour « Maintenir, ou appui bref puis appui suivant »\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
       },
       "reliablePaste": {
         "title": "Collage fiable (Beta)",

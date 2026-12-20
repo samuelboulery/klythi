@@ -38,13 +38,14 @@ Au départ, il y avait trois bacs et une dizaine de foyers.
 4
 00:00:18,100 --> 00:00:23,600
 Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
-  md: `[0:00:02] Bonjour à toutes et à tous, merci d’être venus ce soir.
+  // Réglages d’export par défaut : sans horodatage (audit P21).
+  md: `Bonjour à toutes et à tous, merci d’être venus ce soir.
 
-[0:00:06] On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
+On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
 
-[0:00:12] Au départ, il y avait trois bacs et une dizaine de foyers.
+Au départ, il y avait trois bacs et une dizaine de foyers.
 
-[0:00:18] Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
+Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
   csv: `debut,fin,texte
 00:00:02.400,00:00:05.900,"Bonjour à toutes et à tous, merci d’être venus ce soir."
 00:00:06.300,00:00:11.800,"On va parler du compost collectif, qui tourne depuis deux ans dans le quartier."
@@ -283,7 +284,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const nomApercu = el("span", { class: "d-fichiers-apercu-format" });
   const code = el("code", { class: "d-fichiers-code" });
   const pre = el("pre", { class: "d-fichiers-pre", tabindex: "0", "aria-label": "Extrait de l’export" }, code);
-  const sansExtrait = el("p", { class: "d-fichiers-sans-extrait", hidden: true, text: "Aperçu montré dans la démo pour srt, Markdown et csv." });
+  const sansExtrait = el("p", { class: "d-fichiers-sans-extrait", hidden: true, text: "Aperçu montré dans la démo pour les sous-titres (.srt), le Markdown (.md) et le tableur (.csv)." });
   const statutCopie = el("span", { class: "d-fichiers-statut", "aria-hidden": "true" });
   const boutonCopier = el("button", { type: "button", class: "d-fichiers-bouton-app", onclick: () => copier() }, svg(ICONES.copier, 14), el("span", { text: "Copier" }));
   const corpsApercu = el("div", { class: "d-fichiers-apercu-corps" }, pre, sansExtrait);

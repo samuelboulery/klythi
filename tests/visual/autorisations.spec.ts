@@ -51,7 +51,7 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
     path: `${DOSSIER}/macos-autorisations-refusees.png`,
   });
 
-  await page.getByRole("button", { name: "Plus tard" }).click();
+  await page.getByRole("button", { name: "Passer" }).click();
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
 
   // Let through, the app keeps saying what is missing, and where to grant it.
@@ -109,7 +109,7 @@ test("sans modèle de transcription : l'étape qui en propose un", async ({
   await expect(page.getByText("Recommandé").first()).toBeVisible();
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Plus tard" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Passer" })).toBeVisible();
   await page.screenshot({ path: "test-results/captures/premier-modele.png" });
   await page
     .getByRole("button", { name: /^Télécharger/ })

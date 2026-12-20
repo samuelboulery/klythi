@@ -326,7 +326,7 @@ const Ollama = ({
     <>
       <Rangee libelle={t("texte.ollama.adresse")}>
         <ChampTexte
-          className="w-[220px]"
+          className="w-55"
           aria-label={t("texte.ollama.adresse")}
           placeholder="http://127.0.0.1:11434"
           value={saisie}

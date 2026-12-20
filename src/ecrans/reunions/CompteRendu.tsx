@@ -116,7 +116,7 @@ export const CompteRendu = ({
                   role="checkbox"
                   aria-checked={a.done}
                   onClick={() => surCoche(i, !a.done)}
-                  className="focus-contour mouvement-doux flex min-h-[28px] w-full cursor-pointer items-start gap-moyen rounded-controle py-fin text-left"
+                  className="focus-contour mouvement-doux flex min-h-7 w-full cursor-pointer items-start gap-moyen rounded-controle py-fin text-left"
                 >
                   <span
                     aria-hidden="true"

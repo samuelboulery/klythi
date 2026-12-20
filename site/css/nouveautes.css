@@ -88,6 +88,12 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* La capture ouvre sa version en taille réelle. */
+.version__agrandir {
+  display: block;
+  border-radius: var(--rayon-carte);
+  cursor: zoom-in;
+}
 .version__figure img {
   display: block;
   width: 100%;

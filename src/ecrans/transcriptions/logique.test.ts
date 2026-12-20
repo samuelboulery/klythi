@@ -6,7 +6,6 @@ import {
   courant,
   dossierDe,
   decalageDe,
-  duree,
   fenetre,
   horodatage,
   nomDecalage,
@@ -46,7 +45,6 @@ assert.equal(courant([seg("a", 500)], 100), null);
 
 assert.equal(horodatage(65_250, true), "1:05.250");
 assert.equal(horodatage(3_725_000, false), "1:02:05");
-assert.equal(duree(3725), "1 h 2 min 5 s");
 assert.equal(nomDecalage(-100, "fr"), "−0,1 s");
 assert.equal(vitesseSuivante(2, true), 2);
 assert.equal(vitesseSuivante(1, false), 0.75);

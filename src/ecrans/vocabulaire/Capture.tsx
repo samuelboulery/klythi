@@ -20,7 +20,11 @@ export const selectionDans = (conteneur: HTMLElement | null): string | null => {
 };
 
 interface Props {
-  /** What the person selected: how the engine wrote the term. */
+  /**
+   * What the person selected: how the engine wrote the term. Empty when the
+   * term was not selected (keyboard): the form opens at once, and its first
+   * spelling is the word to fix in this text.
+   */
   entendu: string;
   /** The text it was picked from, and how to save it corrected. */
   texte: string;
@@ -35,7 +39,7 @@ interface Props {
  */
 export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
   const { t } = useTranslation("vocabulaire");
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvert, setOuvert] = useState(entendu === "");
   const [ici, setIci] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [fait, setFait] = useState<string | null>(null);
@@ -61,7 +65,11 @@ export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
     <Carte>
       <FicheTerme
         nouveau
-        terme={{ form: "", aliases: [entendu], kind: "proper-name" }}
+        terme={{
+          form: "",
+          aliases: entendu ? [entendu] : [],
+          kind: "proper-name",
+        }}
         erreur={erreur}
         onAnnuler={onFermer}
         onValider={async (terme) => {
@@ -70,7 +78,9 @@ export const Capture = ({ entendu, texte, corriger, onFermer }: Props) => {
             setErreur(r.message);
             return;
           }
-          if (ici) await corriger(remplacerEntendu(texte, entendu, terme.form));
+          const mot = entendu || terme.aliases?.[0];
+          if (ici && mot)
+            await corriger(remplacerEntendu(texte, mot, terme.form));
           setFait(terme.form);
         }}
         enPlus={
