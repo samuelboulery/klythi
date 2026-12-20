@@ -14,22 +14,20 @@ import {
 } from "@/ui";
 import { formatOctets } from "./format";
 import { Ligne } from "./Ligne";
-import { attente, erreurDans, motsSur, secondes, SYSTEME } from "./profils";
+import {
+  attente,
+  erreurDans,
+  motsSur,
+  profils,
+  secondes,
+  SYSTEME,
+  type Profil,
+} from "./profils";
 import type { TFunction } from "i18next";
 
 const VISIBLES = 4;
 
 export { SYSTEME };
-
-/**
- * A model is recommended only when it understands the language of Réglages
- * (the interface's when that one is "auto"): "fr" matches "fr" and "fr-FR".
- */
-export const recommande = (info: ModelInfo, langue: string) =>
-  info.is_recommended &&
-  info.supported_languages.some(
-    (l) => l.split("-")[0].toLowerCase() === langue.split("-")[0].toLowerCase(),
-  );
 
 /** Languages, speed and accuracy in words, to choose between models (audit
  * U18): the catalog's measurements in the spoken language where it has them
@@ -79,11 +77,14 @@ export const apercuModele = (
 export const Modele = ({
   info,
   courant,
-  conseille,
+  usage,
 }: {
   info: ModelInfo;
   courant: boolean;
-  conseille: boolean;
+  /** Its use in the getting-started's cards, if it fills one: only the
+   * "accurate and fast" one is recommended, so the word still means
+   * something (FON-21, RED-09). */
+  usage?: Profil;
 }) => {
   const { t, i18n } = useTranslation("modeles");
   const { demander, dialogue } = useConfirmation();
@@ -100,7 +101,8 @@ export const Modele = ({
   const systeme = info.id === SYSTEME;
   const detail = [
     courant ? t("transcription.utilise") : null,
-    conseille ? t("transcription.recommande") : null,
+    usage === "precis" ? t("transcription.recommande") : null,
+    usage && usage !== "systeme" ? t(`transcription.usages.${usage}`) : null,
     systeme ? t("transcription.apple.detail") : taille,
   ]
     .filter(Boolean)
@@ -176,14 +178,17 @@ export const Modele = ({
       <Ligne
         nom={systeme ? t("transcription.apple.nom") : info.name}
         detail={detail}
-        apercu={
-          systeme
-            ? undefined
-            : courant && etat.state === "ready"
-              ? `${apercuModele(info, i18n.language, t)}. ${t("transcription.supprimerUtilise")}`
-              : apercuModele(info, i18n.language, t)
+        apercu={systeme ? undefined : apercuModele(info, i18n.language, t)}
+        bas={
+          bas ??
+          // Why there is no Delete, on its own line: not mixed with the
+          // model's facts (U18, FON-21).
+          (!systeme && courant && etat.state === "ready" && (
+            <p className="text-corps text-encre-second">
+              {t("transcription.supprimerUtilise")}
+            </p>
+          ))
         }
-        bas={bas}
       >
         {actions}
       </Ligne>
@@ -202,12 +207,16 @@ export const Transcription = () => {
   const erreur = useModelStore((s) => s.error);
   const [tous, setTous] = useState(false);
 
+  const usages = profils(models, langue);
+  const usage = (m: ModelInfo) => usages.find((u) => u.info.id === m.id);
+  const rang = (m: ModelInfo) => {
+    const i = usages.findIndex((u) => u.info.id === m.id);
+    return i < 0 ? usages.length : i;
+  };
   const surDisque = models.filter((m) => m.is_downloaded || m.is_downloading);
   const autres = models
     .filter((m) => !m.is_downloaded && !m.is_downloading)
-    .sort(
-      (a, b) => Number(recommande(b, langue)) - Number(recommande(a, langue)),
-    );
+    .sort((a, b) => rang(a) - rang(b));
   const montres = tous ? autres : autres.slice(0, VISIBLES);
 
   return (
@@ -224,7 +233,7 @@ export const Transcription = () => {
             key={m.id}
             info={m}
             courant={m.id === courant}
-            conseille={recommande(m, langue)}
+            usage={usage(m)?.profil}
           />
         ))}
       </Groupe>
@@ -235,7 +244,7 @@ export const Transcription = () => {
               key={m.id}
               info={m}
               courant={false}
-              conseille={recommande(m, langue)}
+              usage={usage(m)?.profil}
             />
           ))}
           {autres.length > VISIBLES && (
