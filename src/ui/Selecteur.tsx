@@ -36,6 +36,23 @@ const plusLongue = (select: HTMLSelectElement, libelles: string[]) => {
   return max;
 };
 
+export interface OptionSelecteur<T extends string> {
+  valeur: T;
+  libelle: string;
+}
+
+export interface SelecteurProps<T extends string> extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "value" | "onChange" | "children"
+> {
+  options: OptionSelecteur<T>[];
+  valeur: T;
+  onChange: (valeur: T) => void;
+  /** Narrowest width in px, as on the Mac. The picker grows, up to 320,
+   * so that its longest option is never cut (UI audit, ESP-22). */
+  largeur?: number;
+}
+
 /** Picker: the native menu under the control surface and a chevron. */
 export const Selecteur = <T extends string>({
   options,
