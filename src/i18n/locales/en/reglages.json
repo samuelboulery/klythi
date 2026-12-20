@@ -83,6 +83,8 @@
       "micro": "Microphone",
       "parDefaut": "System default microphone",
       "debranche": "Chosen microphone, unplugged",
+      "sortieParDefaut": "System default output",
+      "sortieDebranchee": "Chosen output, unplugged",
       "aideParDefaut": "The default microphone follows the one you choose in the system.",
       "aideChoisi": "Unplugged when you dictate: the system default microphone takes over.",
       "sortie": "Sound output",
@@ -141,8 +143,8 @@
     "declenchementAide": "Escape cancels a dictation in progress, in every mode.",
     "modes": {
       "push_to_talk": "Hold the key",
-      "toggle": "Short press, next press to paste",
-      "hold_or_toggle": "Hold, or short press then next press"
+      "toggle": "Two presses: start, paste",
+      "hold_or_toggle": "Hold or two presses"
     },
     "suivant": "Next mode",
     "suivantAide": "Switches to the next dictation mode, from any app. Its name shows next to the icon.",
@@ -190,7 +192,7 @@
       "exporter": "Export after each transcription",
       "dossier": "Folder",
       "aCote": "Next to the file",
-      "choisir": "Choose…",
+      "choisir": "Choose a folder…",
       "retirer": "Remove",
       "dossierEchec": "The folder picker could not open."
     }
@@ -210,7 +212,7 @@
     "consigneCompte_other": "{{count}} characters of {{max}} at most",
     "markdown": "Write the summary as Markdown",
     "markdownAide": "In a chosen folder, for example an Obsidian vault",
-    "choisir": "Choose…",
+    "choisir": "Choose a folder…",
     "retirer": "Remove",
     "dossierEchec": "The folder picker could not open.",
     "position": "Meeting pill position",
@@ -238,8 +240,8 @@
     "duree": "Dictations kept for",
     "dureeAide": "0: no limit.",
     "corbeille": "Trash emptied after",
-    "vider": "Move the history to the trash",
-    "viderBouton": "Move the history to the trash…",
+    "vider": "Every dictation in the history",
+    "viderBouton": "Move to the trash…",
     "confirmer": {
       "titre": "Move the whole history to the trash?",
       "texte": "They stay in the trash for {{jours}} days.",

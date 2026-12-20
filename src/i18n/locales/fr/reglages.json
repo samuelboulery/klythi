@@ -83,6 +83,8 @@
       "micro": "Micro",
       "parDefaut": "Micro par défaut du système",
       "debranche": "Micro choisi, débranché",
+      "sortieParDefaut": "Sortie par défaut du système",
+      "sortieDebranchee": "Sortie choisie, débranchée",
       "aideParDefaut": "Le micro par défaut suit celui que vous choisissez dans le système.",
       "aideChoisi": "Débranché au moment de dicter : le micro par défaut du système prend le relais.",
       "sortie": "Sortie des sons",
@@ -141,8 +143,8 @@
     "declenchementAide": "Échap annule une dictée en cours, dans tous les modes.",
     "modes": {
       "push_to_talk": "Maintenir la touche",
-      "toggle": "Appui bref, appui suivant pour coller",
-      "hold_or_toggle": "Maintenir, ou appui bref puis appui suivant"
+      "toggle": "Deux appuis : commencer, coller",
+      "hold_or_toggle": "Maintenir ou deux appuis"
     },
     "suivant": "Mode suivant",
     "suivantAide": "Passe au mode de dictée suivant, de n’importe quelle app. Son nom s’affiche à côté de l’icône.",
@@ -190,7 +192,7 @@
       "exporter": "Exporter à la fin de chaque transcription",
       "dossier": "Dossier",
       "aCote": "À côté du fichier",
-      "choisir": "Choisir…",
+      "choisir": "Choisir un dossier…",
       "retirer": "Retirer",
       "dossierEchec": "Le sélecteur de dossier n’a pas pu s’ouvrir."
     }
@@ -210,7 +212,7 @@
     "consigneCompte_other": "{{count}} caractères sur {{max}} au plus",
     "markdown": "Écrire le compte rendu en Markdown",
     "markdownAide": "Dans un dossier choisi, par exemple un coffre Obsidian",
-    "choisir": "Choisir…",
+    "choisir": "Choisir un dossier…",
     "retirer": "Retirer",
     "dossierEchec": "Le sélecteur de dossier n’a pas pu s’ouvrir.",
     "position": "Position de la pastille de réunion",
@@ -238,8 +240,8 @@
     "duree": "Dictées gardées pendant",
     "dureeAide": "0 : sans limite.",
     "corbeille": "Corbeille vidée après",
-    "vider": "Mettre l’historique à la corbeille",
-    "viderBouton": "Mettre l’historique à la corbeille…",
+    "vider": "Toutes les dictées de l’historique",
+    "viderBouton": "Mettre à la corbeille…",
     "confirmer": {
       "titre": "Mettre tout l’historique à la corbeille ?",
       "texte": "Elles restent dans la corbeille pendant {{jours}} jours.",

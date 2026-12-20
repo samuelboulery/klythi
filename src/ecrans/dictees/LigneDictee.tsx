@@ -40,7 +40,7 @@ export const LigneDictee = ({
         aria-label={t("ligne.ouvrir", { heure, texte: entree.text })}
         className="focus-contour mouvement-doux flex min-h-10 w-full cursor-pointer items-center gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
-        <span className="text-corps text-encre-titre tabular-nums">
+        <span className="text-corps text-encre-second tabular-nums">
           {heure}
         </span>
         <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">

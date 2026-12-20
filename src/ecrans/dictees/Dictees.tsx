@@ -511,7 +511,7 @@ const DerniereDictee = ({
           <Legende>{t("derniere.legende")}</Legende>
           {entree.app_name && (
             <>
-              <span aria-hidden="true" className="text-encre-eteinte">
+              <span aria-hidden="true" className="text-encre-second">
                 ·
               </span>
               <span className="text-corps text-encre-second">

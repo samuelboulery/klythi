@@ -13,8 +13,8 @@
       "pret": "All set"
     },
     "fait": "{{etape}}, done",
-    "reste_one": "{{count}} step, about 1 min",
-    "reste_other": "{{count}} steps, about {{minutes}} min",
+    "reste_one": "{{count}} more step, about 1 min",
+    "reste_other": "{{count}} more steps, about {{minutes}} min",
     "plusTard": "Finish later"
   },
   "pied": {

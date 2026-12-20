@@ -13,8 +13,8 @@
       "pret": "C’est prêt"
     },
     "fait": "{{etape}}, faite",
-    "reste_one": "{{count}} étape, environ 1 min",
-    "reste_other": "{{count}} étapes, environ {{minutes}} min",
+    "reste_one": "Encore {{count}} étape, environ 1 min",
+    "reste_other": "Encore {{count}} étapes, environ {{minutes}} min",
     "plusTard": "Terminer plus tard"
   },
   "pied": {
