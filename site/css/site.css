@@ -57,16 +57,6 @@ kbd {
   vertical-align: 0.06em;
 }
 
-/* Liste à puces courante. */
-.liste {
-  display: grid;
-  gap: var(--espace-petit);
-  padding-left: 1.2em;
-}
-.liste li::marker {
-  color: var(--accent-obsidienne);
-}
-
 /* Lien mis en avant, hors bouton : cible de 48px comme les boutons voisins. */
 .lien-fort {
   display: inline-flex;
@@ -106,6 +96,10 @@ kbd {
   background-size: 120vmax 120vmax;
   background-position: 70% 10%;
   background-repeat: no-repeat;
+}
+/* Le halo ne dérive qu'avec le script, qui offre la pause du héros : sur
+   les pages sans script, un mouvement sans fin et sans pause (audit L12). */
+.js .fond-halo {
   animation: k-derive var(--duree-derive) ease-in-out infinite alternate;
 }
 
@@ -798,25 +792,43 @@ kbd {
   text-align: center;
 }
 
-/* Schéma étroit : le réseau passe sous la machine, liens verticaux. */
+/* Schéma étroit : le réseau passe sous la machine. Un tronc pointillé part
+   du bord de la machine et chaque échange s'y branche : aucune flèche ne
+   semble partir du bloc du dessus (audit L14). */
 @container (max-width: 559.98px) {
   .schema__dessin {
     grid-template-columns: minmax(0, 1fr);
   }
   .schema__dehors {
+    --dehors-ecart: var(--espace-page);
     gap: 0;
+    /* Hors de l'arrondi de la machine. */
+    margin-left: var(--espace-bloc);
   }
   .schema__sortie {
-    flex-direction: column;
+    position: relative;
+    margin-top: var(--dehors-ecart);
+  }
+  /* Le tronc : du bas de l'échange précédent (ou de la machine) jusqu'au
+     bas de celui-ci, et jusqu'à sa flèche pour le dernier. */
+  .schema__sortie::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--dehors-ecart));
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--encre-second) 0 3px,
+      transparent 3px 8px
+    );
+  }
+  .schema__sortie:last-child::before {
+    bottom: 50%;
   }
   .lien-externe {
-    width: 40px;
-    height: 12px;
-    rotate: 90deg;
-    margin-block: 14px;
-  }
-  .noeud--externe {
-    width: 100%;
+    width: 32px;
   }
 }
 
@@ -845,15 +857,6 @@ kbd {
   display: grid;
   gap: var(--espace-page);
 }
-/* Le Store n'existe pas encore : bouton calme, texte toujours lisible. */
-.bouton--bientot {
-  box-shadow: none;
-  cursor: default;
-}
-.bouton--bientot:active {
-  scale: 1;
-}
-
 /* Une carte par système, côte à côte dès 560px. */
 .plateformes {
   display: grid;
@@ -1139,7 +1142,7 @@ kbd {
 
 /* ----------------------------------------------------- Mouvement réduit */
 @media (prefers-reduced-motion: reduce) {
-  .fond-halo {
+  .js .fond-halo {
     animation: none;
   }
   .lien-interne__comete {
@@ -1187,6 +1190,10 @@ kbd {
   }
   .lien-interne__comete {
     display: none;
+  }
+  .schema__sortie::before {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(to bottom, CanvasText 0 3px, transparent 3px 8px);
   }
   .noeud__point,
   .noeud__barres i {
@@ -1290,6 +1297,13 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--espace-moyen) var(--espace-large);
+}
+/* Envoi en cours : le bouton garde le focus, aria-disabled plutôt que disabled. */
+.beta__envoi .bouton[aria-disabled="true"] {
+  cursor: progress;
+}
+.beta__envoi .bouton[aria-disabled="true"]:active {
+  scale: 1;
 }
 .beta__mention {
   font-size: var(--texte-second);

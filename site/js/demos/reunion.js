@@ -364,11 +364,13 @@ export function mount(root, { reducedMotion = false } = {}) {
   const sceneVisio = el("div", { class: "d-reunion-scene d-reunion-scene--visio" }, visio, ancre, ignore);
 
   /* Scène 2 : traitement. */
-  const titreTraitement = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: "Enregistrement fini" });
+  // Libellés de l’app : Réunions, « En cours » (reunions.json, traitement),
+  // et la pastille, « Transcription N % » (audit P23).
+  const titreTraitement = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: "En cours" });
   const lignesTraitement = [
     ["Transcription", 1300],
-    ["Séparation des voix", 800],
-    ["Compte rendu", 800],
+    ["Distinction des voix", 800],
+    ["Rédaction du compte rendu", 800],
   ].map(([libelle, ms]) => {
     const remplissage = el("span", { class: "d-reunion-barre-remplie" });
     const pourcent = el("span", { class: "d-reunion-pourcent", text: "" });

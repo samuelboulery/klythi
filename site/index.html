@@ -20,6 +20,27 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- Données structurées (audit L22). Un bloc de données n’est pas exécuté : script-src n’a pas à l’autoriser. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Klythi",
+    "url": "https://klythi.app/",
+    "description": "Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre ordinateur, même hors ligne.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows 10, Windows 11, macOS 11",
+    "inLanguage": ["fr", "en"],
+    "image": "https://klythi.app/assets/klythi-256.png",
+    "screenshot": "https://klythi.app/assets/partage.png",
+    "downloadUrl": "https://klythi.app/#telecharger",
+    "releaseNotes": "https://klythi.app/nouveautes/",
+    "license": "https://opensource.org/license/mit",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "sameAs": "https://github.com/samuelboulery/klythi"
+  }
+  </script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/klythi-256.png" type="image/png" sizes="256x256">
   <link rel="apple-touch-icon" href="assets/klythi-256.png">
@@ -28,10 +49,8 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/demos/hero.css">
-  <link rel="stylesheet" href="css/demos/dictee.css">
-  <link rel="stylesheet" href="css/demos/reunion.css">
-  <link rel="stylesheet" href="css/demos/fichiers.css">
   <script type="module" src="js/main.js"></script>
+  <link rel="modulepreload" href="js/demos/hero.js">
 </head>
 <body>
   <a class="evitement bouton bouton--doux bouton--compact" href="#contenu">Aller au contenu</a>
@@ -41,7 +60,7 @@
   <header class="entete" id="entete">
     <div class="conteneur entete__barre">
       <a class="marque" href="#accueil">
-        <img src="assets/klythi-64.png" alt="" width="28" height="28">
+        <img src="assets/klythi-56.png" alt="" width="28" height="28">
         <span>Klythi</span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
@@ -57,7 +76,7 @@
           <ul class="nav__liste" role="list">
             <li><a class="nav__lien" href="#dictee">Dictée</a></li>
             <li><a class="nav__lien" href="#reunions">Réunions</a></li>
-            <li><a class="nav__lien" href="#fichiers">Fichiers</a></li>
+            <li><a class="nav__lien" href="#fichiers">Transcriptions</a></li>
             <li><a class="nav__lien" href="#confidentialite">Confidentialité</a></li>
           </ul>
           <a class="bouton bouton--doux bouton--compact nav__store" href="#telecharger">Télécharger</a>
@@ -142,7 +161,7 @@
         <div class="section__tete">
           <p class="legende legende--accent apparait">Réunions</p>
           <h2 id="titre-reunions" class="apparait" style="--rang: 1">La réunion se termine, le compte rendu est prêt</h2>
-          <p class="chapeau apparait" style="--rang: 2">Une pastille discrète, accrochée au bord de l’écran, enregistre votre micro et le son de la visio à part. À l’arrêt, Klythi transcrit, sépare les voix et rédige le compte rendu.</p>
+          <p class="chapeau apparait" style="--rang: 2">Une pastille discrète, accrochée au bord de l’écran, enregistre votre micro et le son de la visio à part. À l’arrêt, Klythi transcrit, distingue les voix et rédige le compte rendu.</p>
         </div>
         <div class="demo-cadre section__demo apparait">
           <div class="demo-repli carte-taillee">
@@ -172,11 +191,11 @@
         <div class="section__tete">
           <p class="legende legende--accent apparait">Transcriptions</p>
           <h2 id="titre-fichiers" class="apparait" style="--rang: 1">Un enregistrement à transcrire ? Déposez le fichier</h2>
-          <p class="chapeau apparait" style="--rang: 2">Audio ou vidéo, transcrit sur votre ordinateur, puis exporté en srt, Markdown, Word et d’autres formats.</p>
+          <p class="chapeau apparait" style="--rang: 2">Audio ou vidéo, transcrit sur votre ordinateur, puis exporté en sous-titres (.srt), Markdown, Word et d’autres formats.</p>
         </div>
         <div class="demo-cadre section__demo apparait">
           <div class="demo-repli carte-taillee">
-            <p class="legende">Sous-titres .srt</p>
+            <p class="legende">Sous-titres (.srt)</p>
 <pre class="demo-repli__code">1
 00:00:02,400 --> 00:00:05,900
 Bonjour à toutes et à tous, merci d’être venus ce soir.
@@ -221,7 +240,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
                 <path class="lien-interne__fleche" d="M2 36l4 6 4-6"/>
               </svg>
               <div class="noeud carte-taillee">Dossier de données</div>
-              <p class="schema__flux">Audio, transcriptions, empreintes : restent ici</p>
+              <p class="schema__flux">Audio, transcriptions, empreintes vocales : restent ici</p>
             </div>
             <div class="schema__dehors">
               <div class="schema__sortie">
@@ -328,7 +347,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
             <summary>Construire depuis les sources</summary>
             <p>Rust stable, Node 24 et pnpm. <a href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a>.</p>
             <div class="code">
-<pre tabindex="0" aria-label="Commandes"><code id="commandes">pnpm install --frozen-lockfile
+<pre tabindex="0" role="group" aria-label="Commandes"><code id="commandes">pnpm install --frozen-lockfile
 pnpm tauri dev</code></pre>
               <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
             </div>
@@ -414,7 +433,7 @@ pnpm tauri dev</code></pre>
   <footer class="pied" aria-label="Pied de page">
     <div class="conteneur pied__grille">
       <div class="pied__marque">
-        <p class="pied__nom"><img src="assets/klythi-64.png" alt="" width="24" height="24"> Klythi, dictée et notes de réunion sur votre ordinateur.</p>
+        <p class="pied__nom"><img src="assets/klythi-56.png" alt="" width="24" height="24"> Klythi, dictée et notes de réunion sur votre ordinateur.</p>
         <p>Licence MIT. Un fork de Handy, de CJ Pais.</p>
       </div>
       <div class="pied__liens">
