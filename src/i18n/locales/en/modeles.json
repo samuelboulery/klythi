@@ -14,7 +14,7 @@
     "usages": {
       "precis": "Accurate and fast",
       "leger": "Light",
-      "langues": "Every language"
+      "langues": "All languages"
     },
     "choisir": "Use",
     "supprimer": "Delete",
@@ -46,7 +46,7 @@
     "tresPrecis": "very accurate",
     "precis": "accurate",
     "moinsPrecis": "less accurate",
-    "pretEn": "30 s ready in {{duree}}",
+    "pretEn": "Transcribes 30 s in {{duree}}",
     "motsSur": "1 word in {{n}} to fix"
   },
   "texte": {
@@ -105,19 +105,19 @@
       "no_ollama_model": "No Ollama model chosen: pick one above.",
       "bad_ollama_url": "Invalid Ollama address. Expected: http://127.0.0.1:11434",
       "apple_needs_newer_macos": "Apple Intelligence needs macOS 26 or later.",
-      "apple_not_eligible": "This Mac can't run Apple Intelligence. Choose the built-in model.",
+      "apple_not_eligible": "This Mac can’t run Apple Intelligence. Choose the bundled model.",
       "apple_turned_off": "Apple Intelligence is turned off: turn it on in System Settings > Apple Intelligence & Siri.",
-      "apple_not_ready": "Apple Intelligence's model is still downloading. Try again in a few minutes."
+      "apple_not_ready": "Apple Intelligence’s model is still downloading. Try again in a few minutes."
     },
     "apple": {
       "titre": "Apple Intelligence",
-      "detail": "Apple's model, built into macOS 26. It runs on this Mac, nothing to download."
+      "detail": "Apple’s model, built into macOS 26. It runs on this Mac, nothing to download."
     }
   },
   "voix": {
     "titre": "Meeting voices",
-    "note": "With these models, a meeting's transcription tells the voices of the other side apart: \"Speaker 1\", \"Speaker 2\"…, to rename in the transcript. Everything stays on this computer.",
-    "outilAbsent": "The voice separation tool is missing from the Klythi installation.",
+    "note": "With these models, a meeting’s transcript identifies the speakers in the computer’s sound: “Speaker 1”, “Speaker 2”…, to rename in the transcript. Everything stays on this computer.",
+    "outilAbsent": "The speaker identification tool is missing from the Klythi installation.",
     "modeles": "Models",
     "telecharges": "Downloaded ({{taille}})",
     "telecharger": "Download",
@@ -132,7 +132,7 @@
     "connue": "Voice known to this computer",
     "oublier": "Delete",
     "oublierNom": "Delete the voiceprint of {{nom}}",
-    "oublierTitre": "Delete {{nom}}'s voiceprint?",
+    "oublierTitre": "Delete {{nom}}’s voiceprint?",
     "oublierTexte": "Klythi will no longer recognize this voice until you name it again in a meeting."
   },
   "confirmer": {
