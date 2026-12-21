@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import "../App.css";
 import "../i18n";
+import "../i18n/tout";
 import type { ColorTheme } from "@/bindings";
 import { preparerDocument } from "@/lib/demarrage";
 import { appliquerTheme } from "@/lib/theme";
