@@ -120,7 +120,12 @@ every struct, defaults from the Mac):
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements
 (`text_replacements`), vocabulary, HUD style and position, history limit,
-audio retention, `meeting_template` and `meeting_notes_dir`. A meeting's summary follows
+audio retention, `meeting_template` and `meeting_notes_dir`. Event
+`settings-changed { setting }` (untyped, kept from Handy): after a change of
+`app_language`, `selected_language`, `spoken_languages`, `bindings`,
+`shortcut_activation`, `overlay_position`, `overlay_style` and a few others;
+the HUD and the panneau read `get_app_settings` again, the settings store too
+(`settings::announce_changed`). A meeting's summary follows
 `MeetingSettings::process_after_stop`, whenever a text model is ready.
 
 ## Dictation and HUD (`dictation.rs`, D)
@@ -228,8 +233,12 @@ keeps its button for the keyboard.
 Event `DictationHistoryChanged`: `added { entry }`, `updated { entry }`,
 `purged { id }`, `reset`.
 
-Kept: `update_history_limit` (default 200),
-`update_recording_retention_period`.
+Kept: `update_history_limit` (default 200: the newest unsaved dictations
+kept, whatever the audio), `update_recording_retention_period { period:
+RecordingRetentionPeriod }`: how long a dictation's audio is kept, `never`
+(the text alone is saved), `preserve_limit` (as long as its dictation),
+`days_3`, `weeks_2`, `months_3`. A duration removes the audio only, never the
+text (`audio_file` turns `null`).
 
 ## Recording, pastille, carnet, detection (`recording.rs`, R)
 
@@ -421,8 +430,14 @@ Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 
 Formats: `txt`, `md`, `srt`, `vtt`, `docx`, `json`, `csv`, `html`, `perso`.
 `ExportOptions { timestamps, end_time, milliseconds, chars_per_line, multiple_lines, template, favorites_only, with_words }`
-(defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`).
-Speakers always prefix their segments, as on the Mac.
+(defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`;
+the template also reads the English names `{number}`, `{start}`, `{end}`,
+`{duration}`, `{text}`, `{speaker}`).
+Speakers always prefix their segments, as on the Mac. What an export adds
+around the text (headings and labels of the Markdown report and the docx,
+csv header, html title, "Moi", "Autres" and "Intervenant N", a default
+title, the suggested file name) follows `app_language`, read by Rust:
+French for `fr`, English otherwise. The library itself stays in French.
 
 | Command                                                      | Does                                                                                                    | Errors                             | Called from         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------- |

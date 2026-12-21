@@ -20,6 +20,9 @@ import {
 } from "@/ui";
 import { useNavigation } from "@/app/navigation";
 import { useEphemere } from "@/hooks/useEphemere";
+import { useOsType } from "@/hooks/useOsType";
+import { useSettings } from "@/hooks/useSettings";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
 import { appeler, type Resultat } from "./appel";
 import { DetailDictee } from "./DetailDictee";
 import { LigneDictee } from "./LigneDictee";
@@ -47,6 +50,8 @@ const ATTENTE_RECHERCHE_MS = 250;
 export const Dictees = () => {
   const { t, i18n } = useTranslation("dictees");
   const { t: tc } = useTranslation("commun");
+  const os = useOsType();
+  const { getSetting } = useSettings();
   const [saisie, setSaisie] = useState("");
   const [recherche, setRecherche] = useState("");
   const [corbeilleOuverte, setCorbeilleOuverte] = useState(false);
@@ -241,6 +246,17 @@ export const Dictees = () => {
   const message = erreur ?? erreurAction ?? erreurAnnexes;
   const { demander, dialogue } = useConfirmation();
   const rechercheVide = liste !== null && liste.total === 0 && recherche !== "";
+  // Worded like the panneau's: the real gesture and the real shortcut.
+  const touche =
+    libelleRaccourci(
+      getSetting("bindings")?.transcribe?.current_binding,
+      os === "macos",
+      i18n.language,
+    ) ?? tc("rubriques.dictees.laTouche");
+  const sousTitre =
+    getSetting("shortcut_activation") === "toggle"
+      ? tc("rubriques.dictees.sousTitreBascule", { touche })
+      : tc("rubriques.dictees.sousTitre", { touche });
 
   return (
     <Page
@@ -250,7 +266,7 @@ export const Dictees = () => {
       sousTitre={
         corbeilleOuverte
           ? t("corbeille.sousTitre", { count: joursCorbeille })
-          : tc("rubriques.dictees.sousTitre")
+          : sousTitre
       }
       retour={
         corbeilleOuverte

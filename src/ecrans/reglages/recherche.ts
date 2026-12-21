@@ -94,6 +94,15 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
   ],
 };
 
+/** The rows only the Mac shows: Windows updates come from the Store. */
+const SEULEMENT_MAC = new Set(["notifications.majs", "apropos.maj.auto"]);
+
+/** The rows of a section the search can find on this system. */
+export const libellesDe = (section: SectionReglages, macos: boolean) =>
+  macos
+    ? LIBELLES[section]
+    : LIBELLES[section].filter((cle) => !SEULEMENT_MAC.has(cle));
+
 /** Case, accents and spacing ignored (Bibliotheque.plier). */
 export const plier = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();

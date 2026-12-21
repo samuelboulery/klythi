@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { getKeyName, libelleRaccourci } from "./keyboard.ts";
+import {
+  getKeyName,
+  libelleRaccourci,
+  modificateursPossibles,
+} from "./keyboard.ts";
 
 const keyboardEvent = (value: { code?: string; key?: string }): KeyboardEvent =>
   value as KeyboardEvent;
@@ -37,5 +41,24 @@ assert.equal(libelleRaccourci("option_left+space", true, "fr"), "⌥Espace");
 assert.equal(libelleRaccourci("command+shift+f", true, "en"), "⇧⌘F");
 assert.equal(libelleRaccourci("super+m", false, "fr"), "Win+M");
 assert.equal(libelleRaccourci("", false, "fr"), null);
+
+// Every key in French, the keypad's "+" whole (audit TXT-M5).
+assert.equal(libelleRaccourci("ctrl+enter", false, "fr"), "Ctrl+Entrée");
+assert.equal(libelleRaccourci("esc", false, "fr"), "Échap");
+assert.equal(libelleRaccourci("esc", false, "en"), "Esc");
+assert.equal(libelleRaccourci("shift+insert", false, "fr"), "Maj+Inser");
+assert.equal(libelleRaccourci("ctrl+backspace", true, "fr"), "⌃Retour arrière");
+assert.equal(
+  libelleRaccourci("ctrl+numpad +", false, "fr"),
+  "Ctrl+Pavé num. +",
+);
+assert.equal(libelleRaccourci("numpad +", false, "en"), "Numpad +");
+assert.equal(libelleRaccourci("alt+numpad 1", true, "en"), "⌥Numpad 1");
+assert.equal(libelleRaccourci("pageup", false, "fr"), "Page préc.");
+
+// The modifiers a refused shortcut asks for, as each system writes them (TXT-M1).
+assert.equal(modificateursPossibles(true, "fr"), "⌃, ⌥, ⇧, ⌘");
+assert.equal(modificateursPossibles(false, "fr"), "Ctrl, Alt, Maj, Win");
+assert.equal(modificateursPossibles(false, "en"), "Ctrl, Alt, Shift, Win");
 
 console.log("keyboard: all assertions passed");

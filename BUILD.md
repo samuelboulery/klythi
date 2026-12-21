@@ -178,7 +178,11 @@ même pas lié au build Windows.
   lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
 - Avec « publier », le job macOS donne à l'app la version de la release,
   `<version>-beta.<N>` : l'updater compare des versions semver, et
-  `1.0.0-beta.12` passe après `1.0.0-beta.11` (et toute bêta après les anciennes versions `-test.`). Il fait aussi l'archive
+  `1.0.0-beta.12` passe après `1.0.0-beta.11`. Attention aux anciennes
+  versions `-test.` : semver compare les étiquettes en ASCII, `beta` passe
+  avant `test`, et `1.0.0-beta.N` reste plus petit que `1.0.0-test.M`. Une
+  bêta ne passe après une `-test.` que si son `x.y.z` est plus grand ; sinon
+  le Mac qui l'a installée ne voit pas la bêta (un dmg à la main). Le job macOS fait aussi l'archive
   `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
   `latest.json`.
 - Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`

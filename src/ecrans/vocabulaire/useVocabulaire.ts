@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { commands, type VocabularyTerm } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 
 /**
  * The vocabulary as Rust keeps it (`get_vocabulary`), and `enregistrer`,

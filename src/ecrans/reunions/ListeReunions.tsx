@@ -136,7 +136,7 @@ export const ListeReunions = () => {
     }).format(new Date(iso));
   const sousTitre = (r: MeetingListItem) =>
     [
-      r.duration_secs !== null ? duree(r.duration_secs) : null,
+      r.duration_secs !== null ? duree(r.duration_secs, langue) : null,
       r.actions_left > 0 ? t("sous.actions", { count: r.actions_left }) : null,
       r.has_summary ? null : t("sous.sansCompteRendu"),
     ]
@@ -161,6 +161,7 @@ export const ListeReunions = () => {
         <CarteEnregistrement
           enregistrement={enregistrement}
           traitementAuto={reglages?.meeting.process_after_stop ?? true}
+          direct={reglages?.meeting.live_transcript ?? false}
           surErreur={setErreurAction}
         />
       )}
@@ -262,7 +263,7 @@ export const ListeReunions = () => {
                   })}
                   className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
                 >
-                  <span className="w-10 shrink-0 text-corps tabular-nums text-encre-second">
+                  <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
                     {heure(r.started_at)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">

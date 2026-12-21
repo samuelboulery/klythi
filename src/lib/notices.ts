@@ -21,6 +21,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   PasteFailed: {
     title: "errors.pasteFailedTitle",
     explanation: (t) => t("errors.pasteFailed"),
+    rubrique: "dictees",
   },
   PasteBlockedElevated: {
     title: "errors.pasteBlockedElevatedTitle",
@@ -42,6 +43,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
       t(`errors.micPermissionDenied.${platform()}`, {
         defaultValue: t("errors.micPermissionDenied.generic"),
       }),
+    rubrique: "reglages",
   },
   RecordingFailed: {
     title: "errors.recordingFailedTitle",
@@ -80,6 +82,31 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   LibraryUnreadable: {
     title: "errors.libraryUnreadableTitle",
     explanation: (t) => t("errors.libraryUnreadable"),
+  },
+  SettingsRestored: {
+    title: "errors.settingsRestoredTitle",
+    explanation: (t) => t("errors.settingsRestored"),
+  },
+  SettingsReset: {
+    title: "errors.settingsResetTitle",
+    explanation: (t) => t("errors.settingsReset"),
+  },
+  SettingsLocked: {
+    title: "errors.settingsLockedTitle",
+    explanation: (t) => t("errors.settingsLocked"),
+  },
+  HistoryReset: {
+    title: "errors.historyResetTitle",
+    explanation: (t) => t("errors.historyReset"),
+  },
+  HistoryUnavailable: {
+    title: "errors.historyUnavailableTitle",
+    explanation: (t) => t("errors.historyUnavailable"),
+  },
+  MeetingDiskFull: {
+    title: "errors.meetingDiskFullTitle",
+    explanation: (t) => t("errors.meetingDiskFull"),
+    rubrique: "reunions",
   },
 };
 

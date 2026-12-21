@@ -8,9 +8,14 @@ on:
 permissions:
   contents: read
 
+# Une PR poussée à nouveau annule son run précédent. Sur main, jamais, et un
+# groupe par commit (sinon un run en attente serait remplacé par le
+# suivant) : un commit de notes poussé juste après une fusion annulerait la
+# vérification de celle-ci, et la barrière de publication (construire.yml)
+# cherche le dernier run complet de main.
 concurrency:
-  group: verifier-${{ github.ref }}
-  cancel-in-progress: true
+  group: verifier-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Ce que la modification touche. main exige noyau, interface, app (macos)
@@ -28,33 +33,30 @@ jobs:
         with:
           fetch-depth: 2
       - id: tri
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          AVANT: ${{ github.event.before }}
         run: |
-          # Sur une PR, HEAD est le commit de fusion et HEAD^1 la base ; sur
-          # main, les PR arrivent en squash, un commit à la fois.
-          if ! fichiers=$(git diff --name-only HEAD^1 HEAD); then
+          # Sur une PR, HEAD est le commit de fusion et HEAD^1 la base : le
+          # diff couvre toute la PR. Sur main, tout ce que la poussée apporte,
+          # depuis le commit d'avant elle (github.event.before), et pas
+          # seulement son dernier commit : une poussée de plusieurs commits
+          # dont le dernier ne touche que les notes vérifie tout.
+          base=HEAD^1
+          if [ "$EVENEMENT" = push ]; then
+            base=""
+            if [ -n "$AVANT" ] && [ "$AVANT" != 0000000000000000000000000000000000000000 ] &&
+              git fetch --no-tags --depth=1 origin "$AVANT"; then
+              base=$AVANT
+            fi
+          fi
+          if [ -z "$base" ] || ! fichiers=$(git diff --name-only "$base" HEAD); then
             echo "code=true" >> "$GITHUB_OUTPUT"
             echo "notes=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$fichiers"
-          # Fichiers sans effet sur l'app : le site, les notes de version et
-          # leur rendu généré (tsc le vérifie quand même dans interface si
-          # autre chose change), les scripts qui ne servent qu'à eux (le
-          # générateur des notes, les tests du worker du site), la doc.
-          site='site/|notes-version/|src/app/notesVersion\.gen\.ts$|scripts/notes-version(\.mjs|-test\.md)$|scripts/site-worker\.test\.mjs$'
-          leger="^($site|docs/|[^/]*\.md$|LICENSE$)"
-          if printf '%s\n' "$fichiers" | grep -qvE "$leger"; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
-          # Site ou notes touchés : interface lance les vérifications rapides
-          # du site (notes générées à jour, lint, tests du worker).
-          if printf '%s\n' "$fichiers" | grep -qE "^($site)"; then
-            echo "notes=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "notes=false" >> "$GITHUB_OUTPUT"
-          fi
+          printf '%s\n' "$fichiers" | scripts/ci/tri-changements.sh | tee -a "$GITHUB_OUTPUT"
 
   noyau:
     needs: changements
@@ -338,3 +340,14 @@ jobs:
             echo "::error file=src/bindings.ts::src/bindings.ts ne suit pas le Rust : lancer cd src-tauri && cargo test --lib export_bindings -- --ignored"
             exit 1
           }
+
+  # Témoin d'un run complet : tout a tourné (pas seulement les contrôles du
+  # site et des notes) et tout est vert. La barrière de publication de
+  # construire.yml cherche ce check sur main pour savoir jusqu'où le code
+  # a été vérifié.
+  complet:
+    needs: [changements, noyau, voix, interface, app]
+    if: needs.changements.outputs.code == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo "noyau, voix, interface et app vérifiés en entier."
