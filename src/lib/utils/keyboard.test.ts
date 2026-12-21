@@ -39,6 +39,7 @@ assert.equal(
   "Ctrl+Shift+Space",
 );
 assert.equal(libelleRaccourci("option_left+space", true, "fr"), "⌥Espace");
+assert.equal(libelleRaccourci("ctrl+option+space", true, "fr"), "⌃⌥Espace");
 assert.equal(libelleRaccourci("command+shift+f", true, "en"), "⇧⌘F");
 assert.equal(libelleRaccourci("super+m", false, "fr"), "Win+M");
 assert.equal(libelleRaccourci("", false, "fr"), null);
