@@ -546,11 +546,13 @@ Accessibility has no "never asked" on macOS: missing reads `not_asked`.
 
 ## Updates (`updates.rs`, orchestrator)
 
-macOS updates itself from the GitHub releases (`latest.json` of the latest
-release, signed with the key whose public half is in
-`tauri.macos.conf.json`). Windows updates through the Microsoft Store: the
-plugin is not linked there, the state reads `supported: false` and the two
-actions answer `unsupported`. A check runs 30 s after launch, then every
+macOS, and Windows installed by the NSIS installer of the releases, update
+themselves from the GitHub releases (`latest.json` of the latest release,
+signed with the key whose public half is in `tauri.conf.json`; on Windows the
+new installer runs in passive mode and starts Klythi again). The Store's
+package updates through the Microsoft Store: the state reads
+`supported: false`, `store_package: true`, and the two actions answer
+`unsupported`; so does every other system. A check runs 30 s after launch, then every
 6 hours, while `KlythiSettings.updates.auto_check` is on; an automatic check
 that fails leaves the state as it was.
 

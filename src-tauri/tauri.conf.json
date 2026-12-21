@@ -61,5 +61,16 @@
         "installerIcon": "icons/icon.ico"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERENjU1QjA2QzdGNkUzM0QKUldROTQvYkhCbHRsM1FQK0QyMW1uYTVTRXZ6S1BtZlFjK3hiSnRIcCtXQTI3VkYza3NERUtHL0gK",
+      "endpoints": [
+        "https://github.com/samuelboulery/klythi/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
