@@ -199,7 +199,7 @@
     "detecter": "Proposer d’enregistrer quand une réunion commence",
     "detecterAide": "La pastille le propose quand Zoom, Teams, Meet dans un navigateur… prend le micro.",
     "direct": "Transcrire en direct pendant l’enregistrement",
-    "directAide": "Le texte de Moi et des Autres s’écrit dans le carnet, quelques secondes après la parole. La transcription complète est refaite à l’arrêt.",
+    "directAide": "Le texte de Moi et des Autres s’écrit dans le carnet, quelques secondes après la parole. La transcription complète est refaite à l’arrêt. Sans choix de votre part, actif seulement si le modèle suit le rythme sur cette machine.",
     "enchainer": "Transcrire et rédiger le compte rendu dès l’arrêt",
     "enchainerAide": "Pistes, voix, titre et compte rendu s’enchaînent sans clic.",
     "gabarit": "Gabarit du compte rendu",

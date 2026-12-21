@@ -141,6 +141,8 @@ jobs:
           node -e '
             const toutes = [
               { id: "win-x64", runner: "windows-2025" },
+              // Seule étiquette Windows ARM64, non versionnée : seule
+              // exception aux runners épinglés (AGENTS.md).
               { id: "win-arm64", runner: "windows-11-arm" },
               { id: "macos-arm64", runner: "macos-26" },
             ];
@@ -160,6 +162,11 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrice) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Xcode épinglé : le défaut de macos-26 change avec l'image, et build.rs
+      # en dépend (FoundationModels). Le changer à dessein, comme les runners.
+      - name: Xcode épinglé (macOS)
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

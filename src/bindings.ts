@@ -1167,6 +1167,14 @@ async getMeetingTranscript() : Promise<Result<LiveTranscript, ApiError>> {
 }
 },
 /**
+ * Whether a meeting has a live transcript when nobody chose
+ * (`meeting.live_transcript` null): only with a transcription model that
+ * keeps up on this machine. May list the compute devices once.
+ */
+async getLiveTranscriptDefault() : Promise<boolean> {
+    return await TAURI_INVOKE("get_live_transcript_default");
+},
+/**
  * Adds a note at the current position (taken when Enter is pressed, pauses
  * left out), as on the Mac; allowed while paused. The text is trimmed.
  * `InvalidInput` for an empty text or without a recording. Emits
@@ -3071,7 +3079,14 @@ vocabulary_packs: string[];
  * Klythi keeps running. Written by `api::windows::close_main_window`
  * only; `set_klythi_settings` keeps what is stored.
  */
-close_explained: boolean }
+close_explained: boolean; 
+/**
+ * Let another program start or stop a dictation, by
+ * `--toggle-transcription` or SIGUSR2 (`signal_handle`). Off by default
+ * on macOS: a program refused the microphone would record with
+ * Klythi's. Elsewhere it is always allowed, and `--cancel` everywhere.
+ */
+command_line_control: boolean }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -3329,9 +3344,10 @@ process_after_stop: boolean;
  * Write what is said in the carnet while the meeting records (the
  * Mac's `enregistrementDirect`, there off by default and for the
  * others only). A preview: the meeting is transcribed again after the
- * stop.
+ * stop, so it doubles the work. `None`: nobody chose, on with a model
+ * that keeps up only (`meetings::direct::on_by_default`).
  */
-live_transcript: boolean; 
+live_transcript: boolean | null; 
 /**
  * Where the pastille sits, kept from its last drop.
  */

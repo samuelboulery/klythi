@@ -1144,6 +1144,17 @@ pub fn get_meeting_transcript(app: AppHandle) -> ApiResult<LiveTranscript> {
     Ok(manager(&app)?.transcript())
 }
 
+/// Whether a meeting has a live transcript when nobody chose
+/// (`meeting.live_transcript` null): only with a transcription model that
+/// keeps up on this machine. May list the compute devices once.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_live_transcript_default(app: AppHandle) -> bool {
+    tauri::async_runtime::spawn_blocking(move || crate::meetings::direct::on_by_default(&app))
+        .await
+        .unwrap_or(false)
+}
+
 /// Adds a note at the current position (taken when Enter is pressed, pauses
 /// left out), as on the Mac; allowed while paused. The text is trimmed.
 /// `InvalidInput` for an empty text or without a recording. Emits
