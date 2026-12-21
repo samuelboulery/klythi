@@ -789,18 +789,12 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     };
 
     // klythi: the item checks by hand, whatever the automatic check's
-    // setting; on Windows it opens the Store's updates, which checks there.
-    // Elsewhere off macOS, or with KLYTHI_DISABLE_UPDATER, it is dropped
-    // rather than shown disabled: it could never do anything, and a
-    // disabled item still shifts every entry below it by one position.
-    // On Windows outside the Store package (the NSIS installer of the GitHub
-    // releases) nothing updates Klythi and the Store does not know it: the
-    // item goes too, Settings, About says where to download a new version.
-    let updatable = if cfg!(windows) {
-        crate::platform::store_package()
-    } else {
-        !settings::update_checks_forced_disabled()
-    };
+    // setting; from the Store's package it opens the Store's updates, which
+    // checks there. Off macOS and Windows, or with KLYTHI_DISABLE_UPDATER,
+    // it is dropped rather than shown disabled: it could never do anything,
+    // and a disabled item still shifts every entry below it by one position.
+    let updatable = (cfg!(windows) && crate::platform::store_package())
+        || !settings::update_checks_forced_disabled();
     if !updatable {
         menu.remove(&check_updates_i)?;
     }

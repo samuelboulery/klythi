@@ -1167,6 +1167,14 @@ async getMeetingTranscript() : Promise<Result<LiveTranscript, ApiError>> {
 }
 },
 /**
+ * Whether a meeting has a live transcript when nobody chose
+ * (`meeting.live_transcript` null): only with a transcription model that
+ * keeps up on this machine. May list the compute devices once.
+ */
+async getLiveTranscriptDefault() : Promise<boolean> {
+    return await TAURI_INVOKE("get_live_transcript_default");
+},
+/**
  * Adds a note at the current position (taken when Enter is pressed, pauses
  * left out), as on the Mac; allowed while paused. The text is trimmed.
  * `InvalidInput` for an empty text or without a recording. Emits
@@ -1644,7 +1652,7 @@ async listLibraryTags() : Promise<Result<string[], ApiError>> {
 },
 /**
  * The projects of the trash (the library's `corbeille` folder), most
- * recently modified first. `Io`.
+ * recently modified first, then its damaged files (`item` is `None`). `Io`.
  */
 async listTrashedProjects() : Promise<Result<TrashedItem[], ApiError>> {
     try {
@@ -1671,7 +1679,8 @@ async restoreProject(file: string) : Promise<Result<string, ApiError>> {
  * Erases a project of the trash for good. A meeting's recording, in
  * Klythi's own `enregistrements` folder, goes with it unless another
  * project still points at it; a transcribed media of the user's is never
- * touched. `NotFound` when `file` is not in the trash; `Io`.
+ * touched. A damaged file is erased alone. `NotFound` when `file` is not in
+ * the trash; `Io`.
  */
 async purgeProject(file: string) : Promise<Result<null, ApiError>> {
     try {
@@ -2171,7 +2180,7 @@ async getUpdateState() : Promise<UpdateState> {
 /**
  * Asks GitHub whether a newer version exists and returns the new state
  * (`up_to_date`, `available` or `failed`). `busy` during a download;
- * `unsupported` off macOS.
+ * `unsupported` where Klythi does not update itself (`self_updating`).
  */
 async checkForUpdate() : Promise<Result<UpdateState, ApiError>> {
     try {
@@ -2183,9 +2192,10 @@ async checkForUpdate() : Promise<Result<UpdateState, ApiError>> {
 },
 /**
  * Downloads the newer version, installs it in place of this one and
- * restarts Klythi. Progress arrives as `UpdateState`. `busy` while a
+ * restarts Klythi (on Windows, the installer runs without questions and
+ * starts Klythi again). Progress arrives as `UpdateState`. `busy` while a
  * dictation or a meeting is recording, or during another download;
- * `unsupported` off macOS. When GitHub has nothing newer by then, the state
+ * `unsupported` where Klythi does not update itself. When GitHub has nothing newer by then, the state
  * becomes `up_to_date` and nothing restarts.
  */
 async installUpdate() : Promise<Result<null, ApiError>> {
@@ -3048,7 +3058,12 @@ active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSet
 /**
  * The color theme of every window (`src/styles/tokens.css`).
  */
-theme: ColorTheme; updates: UpdateSettings; 
+theme: ColorTheme; 
+/**
+ * Zoom of the main window, in percent: the text size macOS does not
+ * pass on to the webview (audit A11Y-03). Kept within `ZOOM_RANGE`.
+ */
+zoom: number; updates: UpdateSettings; 
 /**
  * What Klythi announces in the system's notification centre
  * (`system_notifications.rs`).
@@ -3070,7 +3085,14 @@ vocabulary_packs: string[];
  * Klythi keeps running. Written by `api::windows::close_main_window`
  * only; `set_klythi_settings` keeps what is stored.
  */
-close_explained: boolean }
+close_explained: boolean; 
+/**
+ * Let another program start or stop a dictation, by
+ * `--toggle-transcription` or SIGUSR2 (`signal_handle`). Off by default
+ * on macOS: a program refused the microphone would record with
+ * Klythi's. Elsewhere it is always allowed, and `--cancel` everywhere.
+ */
+command_line_control: boolean }
 /**
  * The settings changed: by `set_klythi_settings`, or by a command that
  * writes one of them (modes, a detection rule, the pastille's anchor).
@@ -3328,9 +3350,10 @@ process_after_stop: boolean;
  * Write what is said in the carnet while the meeting records (the
  * Mac's `enregistrementDirect`, there off by default and for the
  * others only). A preview: the meeting is transcribed again after the
- * stop.
+ * stop, so it doubles the work. `None`: nobody chose, on with a model
+ * that keeps up only (`meetings::direct::on_by_default`).
  */
-live_transcript: boolean; 
+live_transcript: boolean | null; 
 /**
  * Where the pastille sits, kept from its last drop.
  */
@@ -4187,9 +4210,15 @@ export type TranscriptionOutcome =
  */
 export type TrashedItem = { 
 /**
- * Name of its file in the trash: what `restore_project` takes.
+ * Name of its file in the trash: what `restore_project` and
+ * `purge_project` take.
  */
-file: string; item: LibraryItem }
+file: string; 
+/**
+ * `None` for a damaged file, which does not read as a project: it can
+ * only be erased.
+ */
+item: LibraryItem | null }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * A voice of a meeting that is still numbered.
@@ -4240,14 +4269,15 @@ auto_check: boolean }
  */
 export type UpdateState = { 
 /**
- * False off macOS: the interface shows nothing about updates.
+ * True when Klythi updates itself: macOS, and Windows outside the
+ * Store's package. False otherwise: the interface shows nothing about
+ * its own updates (the Store's are shown apart, `store_package`).
  */
 supported: boolean; 
 /**
  * Windows: true when Klythi runs from its Store package, which the
- * Store updates; false for the NSIS installer, which never updates
- * itself (the interface says where to download a new version). False
- * off Windows.
+ * Store updates; false for the NSIS installer, which updates itself
+ * like macOS. False off Windows.
  */
 store_package: boolean; 
 /**

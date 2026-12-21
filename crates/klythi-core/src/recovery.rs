@@ -11,7 +11,8 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::library::{
-    default_template, null_as_default, template_or_default, write_atomic, Action, MeetingInfo,
+    default_template, null_as_default, template_or_default, write_atomic, Action, Extra,
+    MeetingInfo,
 };
 
 /// Name of the note, in the folder that holds the track folders.
@@ -66,6 +67,8 @@ struct MeetingSince2001 {
     gabarit: String,
     #[serde(default, deserialize_with = "null_as_default")]
     actions: Vec<Action>,
+    #[serde(flatten)]
+    extra: Extra,
 }
 
 mod meeting_since_2001 {
@@ -84,6 +87,7 @@ mod meeting_since_2001 {
                 invites: m.guests.clone(),
                 gabarit: m.template.clone(),
                 actions: m.actions.clone(),
+                extra: m.extra.clone(),
             })
             .serialize(s)
     }
@@ -109,6 +113,7 @@ mod meeting_since_2001 {
             guests: raw.invites,
             template: raw.gabarit,
             actions: raw.actions,
+            extra: raw.extra,
         }))
     }
 }
@@ -182,17 +187,37 @@ pub struct Discarded {
     pub reason: String,
 }
 
+/// A note left in place for now: it or one of its tracks could not be read,
+/// for a reason that may pass (a file held by an antivirus, a disk slow to
+/// mount). The next launch tries again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skipped {
+    pub note: PathBuf,
+    pub reason: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Recoveries {
     /// From the oldest recording to the most recent.
     pub recoveries: Vec<Recovery>,
     pub discarded: Vec<Discarded>,
+    pub skipped: Vec<Skipped>,
+}
+
+/// Why a note is not picked up.
+enum Unusable {
+    /// For good: the note is removed.
+    Discard(String),
+    /// Perhaps for now: the note stays.
+    Skip(String),
 }
 
 /// Meetings to pick up under `root` (the folder of the recordings). A note
-/// that cannot be read, or one of whose tracks is missing, empty or outside
-/// its folder, is removed and listed in `discarded`. A missing `root` is
-/// nothing to pick up.
+/// that cannot be decoded, or one of whose tracks is missing, empty or
+/// outside its folder, is removed and listed in `discarded`. A note or a
+/// track that cannot be read for another reason leaves the note in place,
+/// listed in `skipped`, and the other notes are still read. A missing `root`
+/// is nothing to pick up.
 pub fn read_all(root: &Path) -> Result<Recoveries, RecoveryError> {
     let io_error = |source| RecoveryError::Io {
         path: root.to_path_buf(),
@@ -223,11 +248,18 @@ pub fn read_all(root: &Path) -> Result<Recoveries, RecoveryError> {
             {
                 continue
             }
-            Err(source) => return Err(RecoveryError::Io { path: file, source }),
+            Err(e) => {
+                out.skipped.push(Skipped {
+                    note: file,
+                    reason: format!("note non lue : {e}"),
+                });
+                continue;
+            }
         };
         match read_note(&dir, &bytes) {
             Ok((note, tracks)) => out.recoveries.push(Recovery { dir, note, tracks }),
-            Err(mut reason) => {
+            Err(Unusable::Skip(reason)) => out.skipped.push(Skipped { note: file, reason }),
+            Err(Unusable::Discard(mut reason)) => {
                 if let Err(e) = fs::remove_file(&file) {
                     reason += &format!(" (note non retirée : {e})");
                 }
@@ -238,11 +270,11 @@ pub fn read_all(root: &Path) -> Result<Recoveries, RecoveryError> {
     Ok(out)
 }
 
-fn read_note(dir: &Path, bytes: &[u8]) -> Result<(RecoveryNote, Vec<RecoveredTrack>), String> {
-    let note: RecoveryNote =
-        serde_json::from_slice(bytes).map_err(|e| format!("note illisible : {e}"))?;
+fn read_note(dir: &Path, bytes: &[u8]) -> Result<(RecoveryNote, Vec<RecoveredTrack>), Unusable> {
+    let note: RecoveryNote = serde_json::from_slice(bytes)
+        .map_err(|e| Unusable::Discard(format!("note illisible : {e}")))?;
     if note.tracks.is_empty() {
-        return Err("note sans piste".to_string());
+        return Err(Unusable::Discard("note sans piste".to_string()));
     }
     let mut tracks = Vec::with_capacity(note.tracks.len());
     for kept in &note.tracks {
@@ -254,7 +286,10 @@ fn read_note(dir: &Path, bytes: &[u8]) -> Result<(RecoveryNote, Vec<RecoveredTra
                 .iter()
                 .all(|p| !p.is_empty() && *p != "." && *p != ".." && !p.contains(['\\', ':']));
         if !inside {
-            return Err(format!("piste hors du dossier : {}", kept.path));
+            return Err(Unusable::Discard(format!(
+                "piste hors du dossier : {}",
+                kept.path
+            )));
         }
         let path = dir.join(parts[0]).join(parts[1]);
         match fs::metadata(&path) {
@@ -263,8 +298,16 @@ fn read_note(dir: &Path, bytes: &[u8]) -> Result<(RecoveryNote, Vec<RecoveredTra
                 path,
                 voice: kept.voice,
             }),
-            Ok(_) => return Err(format!("piste vide : {}", kept.path)),
-            Err(e) => return Err(format!("piste absente : {} ({e})", kept.path)),
+            Ok(_) => return Err(Unusable::Discard(format!("piste vide : {}", kept.path))),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                return Err(Unusable::Discard(format!("piste absente : {}", kept.path)))
+            }
+            Err(e) => {
+                return Err(Unusable::Skip(format!(
+                    "piste non lue : {} ({e})",
+                    kept.path
+                )))
+            }
         }
     }
     Ok((note, tracks))
@@ -426,6 +469,41 @@ mod tests {
             read_all(&root.path().join("absent")).unwrap(),
             Recoveries::default()
         );
+    }
+
+    #[test]
+    fn a_note_that_cannot_be_read_stays_and_the_others_are_picked_up() {
+        let root = tempfile::tempdir().unwrap();
+        // A note that is a folder: reading it fails, but not as "not found".
+        let stuck = recording(root.path(), "a", &["autres/a.m4a"]);
+        fs::create_dir_all(stuck.join(FILE_NAME)).unwrap();
+        let fine = recording(root.path(), "b", &["autres/a.m4a"]);
+        keep(&fine, &note(&[("Autres", "autres/a.m4a", true)])).unwrap();
+
+        let read = read_all(root.path()).unwrap();
+        assert_eq!(read.recoveries.len(), 1);
+        assert_eq!(read.recoveries[0].dir, fine);
+        assert!(read.discarded.is_empty());
+        assert_eq!(read.skipped.len(), 1);
+        assert_eq!(read.skipped[0].note, stuck.join(FILE_NAME));
+        assert!(stuck.join(FILE_NAME).exists());
+    }
+
+    #[test]
+    fn unknown_meeting_keys_of_a_note_are_kept() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = recording(root.path(), "a", &["autres/a.m4a"]);
+        fs::write(
+            dir.join(FILE_NAME),
+            r#"{"titre":"","pistes":[{"etiquette":"Autres","chemin":"autres/a.m4a","voix":true}],"reperes":[],"reunion":{"debut":0,"invites":[],"gabarit":"equipe","actions":[],"couleur":"bleu"}}"#,
+        )
+        .unwrap();
+        let read = read_all(root.path()).unwrap();
+        let note = read.recoveries[0].note.clone();
+        assert_eq!(note.meeting.as_ref().unwrap().extra["couleur"], "bleu");
+        keep(&dir, &note).unwrap();
+        let json: Value = serde_json::from_slice(&fs::read(dir.join(FILE_NAME)).unwrap()).unwrap();
+        assert_eq!(json["reunion"]["couleur"], "bleu");
     }
 
     #[test]

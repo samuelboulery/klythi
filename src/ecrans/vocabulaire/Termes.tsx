@@ -14,6 +14,7 @@ import {
   Icone,
   cx,
 } from "@/ui";
+import { notify } from "@/stores/noticeStore";
 import { Essai } from "./Essai";
 import { FicheTerme } from "./FicheTerme";
 import { avec, dejaLa, filtrer } from "./logique";
@@ -64,8 +65,28 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
     if (await ecrire(avec(termes, terme, index))) fermer();
   };
 
+  /** The toast of a change that took several terms or a whole one, with its "Undo". */
+  const annoncer = (titre: string, avant: VocabularyTerm[]) =>
+    notify({
+      level: "info",
+      title: titre,
+      action: {
+        label: t("annuler"),
+        onClick: () =>
+          void enregistrer(avant).then((refus) => {
+            if (refus) notify({ title: t("termes.echec", { detail: refus }) });
+          }),
+      },
+    });
+
+  // No confirmation: the toast says it and can undo it (audit UX-PE07).
   const retirer = async (index: number) => {
-    if (await ecrire(termes.filter((_, i) => i !== index))) fermer();
+    const avant = termes;
+    const forme = termes[index]?.form ?? "";
+    if (await ecrire(termes.filter((_, i) => i !== index))) {
+      fermer();
+      annoncer(t("termes.retire", { forme }), avant);
+    }
   };
 
   const importer = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -97,17 +118,22 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
         });
         return;
       }
+      const avant = termes;
       const refus = await enregistrer(liste);
-      setBilan(
-        refus
-          ? { message: t("termes.echec", { detail: refus }), erreur: true }
-          : {
-              message: t("termes.importe", {
-                count: nouveaux.length,
-                ecartes: lus.length - nouveaux.length,
-              }),
-              erreur: false,
-            },
+      if (refus) {
+        setBilan({
+          message: t("termes.echec", { detail: refus }),
+          erreur: true,
+        });
+        return;
+      }
+      setBilan(null);
+      annoncer(
+        t("termes.importe", {
+          count: nouveaux.length,
+          ecartes: lus.length - nouveaux.length,
+        }),
+        avant,
       );
     } catch (err) {
       console.error("vocabulary import failed:", err);
@@ -154,6 +180,9 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
             onChange={(e) => void importer(e)}
           />
         </div>
+        <p className="text-corps text-encre-second">
+          {t("termes.importerAide")}
+        </p>
         <Resultat bilan={bilan} />
         {termes.length === 0 && !ajout ? (
           <Carte>
@@ -186,7 +215,6 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                   <button
                     type="button"
                     aria-expanded={estOuvert}
-                    aria-label={t("termes.ouvrir", { forme: terme.form })}
                     onClick={() => {
                       setErreur(null);
                       setAjout(false);
@@ -194,6 +222,9 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     }}
                     className="focus-contour mouvement-doux flex w-full cursor-pointer items-center gap-moyen px-large py-moyen text-left transition-colors hover:bg-surface-survol"
                   >
+                    {/* Named by what it shows: type and pronunciations
+                        too (audit A11Y-04). */}
+                    <span className="sr-only">{t("termes.prefixe")} </span>
                     <span className="w-35 shrink-0 truncate text-nom text-encre-titre">
                       {terme.form}
                     </span>

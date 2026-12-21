@@ -1,6 +1,7 @@
 mod actions;
 // klythi: the contract between the interface and the core (docs/contrat.md).
 mod api;
+mod app_menu;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -365,11 +366,11 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "notice" => {
                 show_main_window(app);
             }
-            // klythi: Windows, the Store's page of updates, where its button
-            // checks; macOS, Settings, About, where the result shows, and a
-            // check.
+            // klythi: the Store's package, the Store's page of updates, where
+            // its button checks; otherwise Settings, About, where the result
+            // shows, and a check.
             #[cfg(windows)]
-            "check_updates" => {
+            "check_updates" if platform::store_package() => {
                 use tauri_plugin_opener::OpenerExt;
                 if let Err(e) = app
                     .opener()
@@ -378,7 +379,6 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     log::warn!("Failed to open the Store's updates: {e}");
                 }
             }
-            #[cfg(not(windows))]
             "check_updates" => {
                 show_main_window(app);
                 let route = api::windows::MainRoute {
@@ -883,6 +883,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::recording::add_meeting_marker,
             api::recording::get_meeting_notebook,
             api::recording::get_meeting_transcript,
+            api::recording::get_live_transcript_default,
             api::recording::add_meeting_note,
             api::recording::get_pastille_state,
             api::recording::set_pastille_collapsed,
@@ -1015,6 +1016,19 @@ mod bindings_export {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// What every quit does last: a meeting still recording is closed, so its
+/// files are whole and the next launch transcribes it from its note; the
+/// local text server and a separation of voices under way do not outlive
+/// the app. On `RunEvent::Exit`, and before the Windows updater ends the
+/// process to run the installer.
+pub(crate) fn before_exit(app: &AppHandle) {
+    if let Some(meetings) = app.try_state::<Arc<meetings::MeetingManager>>() {
+        meetings.close();
+    }
+    api::text_model::shutdown();
+    meetings::voices::stop_all();
+}
+
 pub fn run(cli_args: CliArgs) {
     // Avoid ggml-metal residency-set teardown assertions when a native engine
     // outlives the Tauri shutdown sequence (#1902). This must happen before
@@ -1140,7 +1154,7 @@ pub fn run(cli_args: CliArgs) {
     if !headless_mode {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if args.iter().any(|a| a == "--toggle-transcription") {
-                signal_handle::send_transcription_input(app, "transcribe", "CLI");
+                signal_handle::send_remote_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
             } else {
@@ -1157,9 +1171,10 @@ pub fn run(cli_args: CliArgs) {
         }));
     }
 
-    // klythi: updates itself on macOS only (`api::updates`); Windows updates
-    // through the Microsoft Store and does not link the plugin.
-    #[cfg(target_os = "macos")]
+    // klythi: updates itself on macOS and from the NSIS installer on
+    // Windows (`api::updates`); the Store's package updates through the
+    // Store and never calls the plugin.
+    #[cfg(any(target_os = "macos", windows))]
     {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
@@ -1347,6 +1362,14 @@ pub fn run(cli_args: CliArgs) {
 
             initialize_core_logic(&app_handle);
 
+            // klythi: macOS, the menu bar in the interface's language, with
+            // Settings… ⌘, (audit MW-06). Nothing elsewhere.
+            #[cfg(target_os = "macos")]
+            {
+                app_menu::install(&app_handle);
+                app_handle.on_menu_event(|app, event| app_menu::on_menu_event(app, &event));
+            }
+
             // Secure Input monitor (macOS): detects stuck secure input that
             // silently blocks keyed shortcuts, warns the user, and activates
             // the Carbon fallback. See secure_input.rs and issue #1578.
@@ -1487,17 +1510,7 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
-        // klythi: a meeting still recording is closed, so its files are whole
-        // and the next launch transcribes it from its note.
-        tauri::RunEvent::Exit => {
-            if let Some(meetings) = app.try_state::<Arc<meetings::MeetingManager>>() {
-                meetings.close();
-            }
-            // The local text server must not outlive the app.
-            api::text_model::shutdown();
-            // Nor a separation of voices under way.
-            meetings::voices::stop_all();
-        }
+        tauri::RunEvent::Exit => before_exit(app),
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

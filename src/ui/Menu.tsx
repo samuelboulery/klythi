@@ -16,7 +16,7 @@ export interface ElementMenu {
   action: () => void;
   icone?: ReactNode;
   desactive?: boolean;
-  /** What the entry does when its name can't say it: a line under it. */
+  /** One line under the label, in second ink: what the entry does to what. */
   aide?: string;
   /** A hairline above the entry: it opens another group (UI audit PE14). */
   separe?: boolean;
@@ -267,11 +267,6 @@ export const Menu = ({
                 type="button"
                 role="menuitem"
                 disabled={element.desactive}
-                // Named by its name alone, the help line read as a description.
-                aria-label={element.aide ? element.libelle : undefined}
-                aria-describedby={
-                  element.aide ? `${id}-aide-${rang}` : undefined
-                }
                 onClick={() => {
                   fermer();
                   element.action();
@@ -280,14 +275,9 @@ export const Menu = ({
               >
                 {element.icone}
                 {element.aide ? (
-                  <span className="flex flex-col gap-fin">
-                    <span>{element.libelle}</span>
-                    <span
-                      id={`${id}-aide-${rang}`}
-                      className="max-w-70 text-encre-second"
-                    >
-                      {element.aide}
-                    </span>
+                  <span className="flex flex-col py-serre">
+                    {element.libelle}
+                    <span className="text-encre-second">{element.aide}</span>
                   </span>
                 ) : (
                   element.libelle

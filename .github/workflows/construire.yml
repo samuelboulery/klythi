@@ -9,8 +9,9 @@ name: construire
 # Avec « publier », les installeurs partent dans une version GitHub, sous des
 # noms fixes : les liens .../releases/latest/download/<nom> donnés aux
 # testeurs restent bons d'une version à l'autre. La version publiée porte
-# aussi la mise à jour de macOS (latest.json et l'archive signée de l'app) :
-# l'app macOS y lit s'il existe plus récent qu'elle (voir BUILD.md).
+# aussi la mise à jour (latest.json, l'archive signée de l'app macOS et les
+# signatures des installeurs Windows) : l'app macOS et l'app Windows
+# installée par NSIS y lisent s'il existe plus récent qu'elles (BUILD.md).
 
 on:
   workflow_dispatch:
@@ -48,7 +49,7 @@ jobs:
       numero: ${{ steps.numero.outputs.numero }}
     steps:
       # Une bêta publiée part chez les testeurs, et latest.json la pousse aux
-      # Mac installés : elle ne sort que de main, sur un commit que
+      # Mac et PC installés : elle ne sort que de main, sur un commit que
       # verifier.yml a entièrement validé. Vérifié ici, avant les trois
       # constructions. Le commit lancé peut n'être qu'un commit de notes,
       # dont verifier saute les contrôles lourds : on remonte main jusqu'au
@@ -140,6 +141,8 @@ jobs:
           node -e '
             const toutes = [
               { id: "win-x64", runner: "windows-2025" },
+              // Seule étiquette Windows ARM64, non versionnée : seule
+              // exception aux runners épinglés (AGENTS.md).
               { id: "win-arm64", runner: "windows-11-arm" },
               { id: "macos-arm64", runner: "macos-26" },
             ];
@@ -159,6 +162,11 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrice) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Xcode épinglé : le défaut de macos-26 change avec l'image, et build.rs
+      # en dépend (FoundationModels). Le changer à dessein, comme les runners.
+      - name: Xcode épinglé (macOS)
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -372,19 +380,24 @@ jobs:
         env:
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           # --locked : Cargo.lock tel quel, comme klythi-voix (audit S14). '--'
           # entre guillemets : nu, PowerShell le garde pour lui.
           # Comme le dmg : une bêta publiée porte <version>-beta.<numéro>,
           # affiché par l'installeur et dans « Applications installées ».
+          # Elle signe aussi son installeur avec la clé de mise à jour
+          # (.exe.sig) : l'app installée par NSIS se met à jour avec.
           if ($env:PUBLIER -eq 'true') {
+            if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "secret TAURI_SIGNING_PRIVATE_KEY manquant : sans lui, pas de mise à jour pour Windows (BUILD.md)" }
             $base = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
             if (-not $base) { throw "version de tauri.conf.json illisible" }
             $version = "$base-beta.$env:NUMERO"
             # Un fichier plutôt que du JSON en argument : pwsh retire les
             # guillemets passés à pnpm.cmd.
             $config = Join-Path $env:RUNNER_TEMP 'version.json'
-            ConvertTo-Json -Compress @{ version = $version } | Set-Content -Encoding utf8NoBOM $config
+            ConvertTo-Json -Compress @{ version = $version; bundle = @{ createUpdaterArtifacts = $true } } | Set-Content -Encoding utf8NoBOM $config
             Write-Host "Version de l'app : $version"
             pnpm tauri build --bundles nsis --config $config '--' --locked
           } else {
@@ -545,7 +558,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: klythi-${{ matrix.id }}
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*.exe.sig
           if-no-files-found: error
           retention-days: 14
 
@@ -580,8 +595,9 @@ jobs:
 
   # Les installeurs de test sous des noms fixes, dans une version GitHub
   # marquée « latest ». Les MSIX restent en artefacts : ils ne servent qu'au Store.
-  # latest.json dit à l'app macOS quelle version existe, où est son archive et
-  # sa signature ; l'app le lit à .../releases/latest/download/latest.json.
+  # latest.json dit à l'app (macOS, Windows hors Store) quelle version existe,
+  # où sont son archive ou son installeur, et leur signature ; l'app le lit
+  # à .../releases/latest/download/latest.json.
   publier:
     needs: [plan, construire]
     if: inputs.publier && inputs.cible == 'toutes'
@@ -615,7 +631,11 @@ jobs:
           cp "$(un artefacts/klythi-win-arm64 '*.exe')" publies/Klythi-Windows-ARM64.exe
           cp "$(un artefacts/klythi-macos-arm64 '*.dmg')" publies/Klythi-macOS.dmg
           cp "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz')" publies/Klythi-macOS.app.tar.gz
-          signature=$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')
+          # Les signatures de mise à jour, sous le nom du fichier publié.
+          mkdir signatures
+          cp "$(un artefacts/klythi-macos-arm64-maj '*.app.tar.gz.sig')" signatures/Klythi-macOS.app.tar.gz.sig
+          cp "$(un artefacts/klythi-win-x64 '*.exe.sig')" signatures/Klythi-Windows-x64.exe.sig
+          cp "$(un artefacts/klythi-win-arm64 '*.exe.sig')" signatures/Klythi-Windows-ARM64.exe.sig
           # Notes de version : celles de notes-version/ que la release
           # précédente n'avait pas, puis l'installation pour les testeurs.
           deja=""
@@ -650,9 +670,9 @@ jobs:
           # Le script refuse un champ vide ou incohérent plutôt que de publier
           # un manifeste que l'app rejetterait en silence. latest.json porte
           # les notes de la version (sans l'installation pour les testeurs).
-          node scripts/manifeste-maj.mjs "${version}-beta.${NUMERO}" "$signature" \
-            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
-            "$NUMERO" notes-version.md > publies/latest.json
+          node scripts/manifeste-maj.mjs "${version}-beta.${NUMERO}" "$NUMERO" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}" \
+            signatures notes-version.md > publies/latest.json
           # L'installeur Windows n'est pas signé : la somme publiée à côté
           # permet au moins de vérifier qu'il est celui que la CI a construit.
           (cd publies && sha256sum Klythi-* > SHA256SUMS.txt)

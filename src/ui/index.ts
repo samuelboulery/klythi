@@ -6,6 +6,7 @@ export { Groupe, type GroupeProps } from "./Groupe";
 export { Legende } from "./Legende";
 export { Etiquette, type EtiquetteProps } from "./Etiquette";
 export { Rangee, type RangeeProps } from "./Rangee";
+export { LigneListe, type LigneListeProps } from "./LigneListe";
 export { Bouton, type BoutonProps, type VarianteBouton } from "./Bouton";
 export { ChampRecherche, type ChampRechercheProps } from "./ChampRecherche";
 export {

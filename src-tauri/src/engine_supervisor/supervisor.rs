@@ -141,6 +141,10 @@ pub enum EngineError {
     /// No model, a transcribe.cpp error, or a worker failure that could not
     /// be recovered.
     Failed(String),
+    /// klythi: a run of a live transcript ([`EngineSupervisor::live_mark`])
+    /// stopped to let a dictation through. The worker is fine; the run may
+    /// be asked again once the dictation is done.
+    Yielded,
 }
 
 impl fmt::Display for EngineError {
@@ -148,16 +152,22 @@ impl fmt::Display for EngineError {
         match self {
             EngineError::Cancelled => f.write_str("transcription was cancelled"),
             EngineError::Failed(message) => f.write_str(message),
+            EngineError::Yielded => f.write_str("the run gave way to a dictation"),
         }
     }
 }
 
 impl std::error::Error for EngineError {}
 
-/// See [`EngineSupervisor::cancel_mark`]. `None` for background work
-/// ([`EngineSupervisor::background_mark`]), which a cancel never stops.
+/// See [`EngineSupervisor::cancel_mark`]. `epoch` is `None` for background
+/// work ([`EngineSupervisor::background_mark`]), which a cancel never stops.
+/// `yields`: the run stops when a dictation asks for the engine
+/// ([`EngineSupervisor::live_mark`]).
 #[derive(Debug, Clone, Copy)]
-pub struct CancelMark(Option<u64>);
+pub struct CancelMark {
+    epoch: Option<u64>,
+    yields: bool,
+}
 
 /// The result of one stream feed, handed to the stream's callback.
 pub struct StreamProgress {
@@ -187,6 +197,7 @@ enum Command {
         run: RunOptions,
         epoch: Option<u64>,
         reply: Reply<Result<Transcript, EngineError>>,
+        yields: bool,
     },
     StreamBegin {
         active: ActiveStream,
@@ -326,6 +337,9 @@ struct InFlight {
     control: Arc<Control>,
     /// False for background work: a cancel leaves it running.
     cancellable: bool,
+    /// A live transcript's run, that a dictation may stop
+    /// ([`EngineSupervisor::live_mark`]). Cleared once asked.
+    yields: bool,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -421,14 +435,52 @@ impl EngineSupervisor {
     /// [`cancel`](Self::cancel) after it was taken, so the runs that make up
     /// one transcription (its chunks) stop together, even between runs.
     pub fn cancel_mark(&self) -> CancelMark {
-        CancelMark(Some(self.shared.epoch()))
+        CancelMark {
+            epoch: Some(self.shared.epoch()),
+            yields: false,
+        }
     }
 
     /// A mark for background work (a meeting, a file, the live transcript):
     /// a [`cancel`](Self::cancel) is the dictation's, and never stops or
     /// kills it. Background work stops between runs, by its own control.
     pub fn background_mark(&self) -> CancelMark {
-        CancelMark(None)
+        CancelMark {
+            epoch: None,
+            yields: false,
+        }
+    }
+
+    /// klythi: a mark for the live transcript of a meeting. Background work
+    /// too, but a dictation that asks for the engine while one of its runs
+    /// is in progress stops that run ([`EngineError::Yielded`]) instead of
+    /// waiting behind it, up to a whole stretch of speech.
+    pub fn live_mark(&self) -> CancelMark {
+        CancelMark {
+            epoch: None,
+            yields: true,
+        }
+    }
+
+    /// Asks the live transcript's run in progress, if any, to give way.
+    /// The worker reads it beside its queue, so nothing waits on it. Under
+    /// the lock `call_work` publishes and takes the call with: the yield
+    /// always reaches the worker ahead of its next request, which starts
+    /// afresh.
+    fn preempt_live(&self) {
+        let mut in_flight = lock(&self.shared.in_flight);
+        let Some(call) = in_flight.as_mut().filter(|call| call.yields) else {
+            return;
+        };
+        call.yields = false;
+        match encode_request(&Request::Yield, None) {
+            Ok(frame) => {
+                if call.control.send(frame) {
+                    debug!("A dictation asked the live transcript's run to give way");
+                }
+            }
+            Err(e) => warn!("Could not ask the live transcript's run to give way: {e}"),
+        }
     }
 
     /// [`transcribe`](Self::transcribe), cancelled by any cancel since `mark`.
@@ -438,12 +490,17 @@ impl EngineSupervisor {
         pcm: Vec<f32>,
         run: RunOptions,
     ) -> Result<Transcript, EngineError> {
-        let epoch = mark.0;
+        let CancelMark { epoch, yields } = mark;
+        // A dictation goes ahead of a live transcript's run.
+        if epoch.is_some() {
+            self.preempt_live();
+        }
         self.ask(|reply| Command::Transcribe {
             pcm,
             run,
             epoch,
             reply,
+            yields,
         })
         .unwrap_or_else(|| Err(engine_stopped()))
     }
@@ -462,6 +519,7 @@ impl EngineSupervisor {
         // stops its feeds and its finalize.
         let epoch = self.shared.epoch();
         let closed = Arc::new(AtomicBool::new(false));
+        self.preempt_live();
         self.ask(|reply| Command::StreamBegin {
             active: ActiveStream {
                 id,
@@ -687,8 +745,9 @@ impl Owner {
                     run,
                     epoch,
                     reply,
+                    yields,
                 } => {
-                    let _ = reply.send(self.transcribe(&pcm, &run, epoch));
+                    let _ = reply.send(self.transcribe(&pcm, &run, epoch, yields));
                 }
                 Command::StreamBegin {
                     active,
@@ -885,6 +944,7 @@ impl Owner {
         pcm: Option<&[f32]>,
         deadline: Duration,
         epoch: Option<u64>,
+        yields: bool,
     ) -> Result<Response, Failure> {
         let worker = self.worker.as_mut().expect("caller ensured a worker");
         let frame = encode_request(request, pcm)?;
@@ -901,6 +961,7 @@ impl Owner {
                 what: request_name(request),
                 control: Arc::clone(&worker.control),
                 cancellable: epoch.is_some(),
+                yields,
             });
             sent
         };
@@ -938,6 +999,7 @@ impl Owner {
         pcm: &[f32],
         run: &RunOptions,
         epoch: Option<u64>,
+        yields: bool,
     ) -> Result<Transcript, EngineError> {
         // A stream left open would make the worker refuse the run.
         self.end_stream();
@@ -953,11 +1015,12 @@ impl Owner {
             // deadline starts only once the model is loaded.
             self.ensure_worker()?;
             let deadline = self.deadlines().run(pcm.len());
-            match self.call_work(&request, Some(pcm), deadline, epoch) {
+            match self.call_work(&request, Some(pcm), deadline, epoch, yields) {
                 Ok(Response::Transcript(transcript)) => {
                     self.run_succeeded();
                     return Ok(transcript);
                 }
+                Ok(Response::Yielded) => return Err(EngineError::Yielded),
                 Ok(other) => return Err(unexpected(&other).into()),
                 Err(failure) if failure.worker_lost() => {
                     let on_gpu = self.worker_lost("transcription", &failure);
@@ -1032,7 +1095,7 @@ impl Owner {
             .deadlines()
             .audio(pcm.len() + ms_to_samples(stream.pending_ms));
         let started = Instant::now();
-        match self.call_work(&Request::Feed, Some(pcm), deadline, Some(epoch)) {
+        match self.call_work(&Request::Feed, Some(pcm), deadline, Some(epoch), false) {
             Ok(Response::Fed { update, text }) => {
                 let Some(stream) = self.stream.as_mut() else {
                     return;
@@ -1086,6 +1149,7 @@ impl Owner {
             None,
             deadline,
             Some(epoch),
+            false,
         ) {
             Ok(Response::Finalized {
                 update,
@@ -1518,6 +1582,7 @@ fn request_name(request: &Request) -> &'static str {
         Request::Feed => "stream feed",
         Request::Finalize { .. } => "stream finalize",
         Request::StreamReset => "stream reset",
+        Request::Yield => "yield",
     }
 }
 
@@ -1823,6 +1888,38 @@ mod tests {
         assert!(lock(&engine.shared.in_flight).is_some(), "run still going");
         run.join().unwrap().unwrap();
         assert_eq!(worker_count(), 1);
+    }
+
+    /// A dictation stops a live transcript's run in progress instead of
+    /// waiting behind it, without killing the worker. A model whose family
+    /// ignores the abort callback finishes the run: both answers are fine,
+    /// never an error.
+    #[test]
+    #[ignore]
+    fn a_dictation_goes_ahead_of_a_live_run() {
+        set_fault(None, false);
+        let engine = EngineSupervisor::new(true);
+        engine.load(spec()).unwrap();
+        let live = {
+            let engine = engine.clone();
+            thread::spawn(move || {
+                engine.transcribe_since(engine.live_mark(), long_pcm(30), RunOptions::default())
+            })
+        };
+        wait_in_flight(&engine, "transcription");
+        engine
+            .transcribe(test_pcm(), RunOptions::default())
+            .unwrap();
+        let live = live.join().unwrap();
+        assert!(
+            matches!(live, Ok(_) | Err(EngineError::Yielded)),
+            "live run: {live:?}"
+        );
+        assert_eq!(worker_count(), 1);
+        // A stale yield never stops the next live run.
+        engine
+            .transcribe_since(engine.live_mark(), test_pcm(), RunOptions::default())
+            .unwrap();
     }
 
     /// An unload reads as unloaded at once, even while it waits behind a

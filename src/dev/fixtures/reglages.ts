@@ -77,7 +77,7 @@ export const klythiSettings: KlythiSettings = {
   meeting: {
     detect_calls: false,
     process_after_stop: true,
-    live_transcript: true,
+    live_transcript: null,
     pastille_dock: { edge: "right", position: 0.3 },
     recognize_voices: true,
     summary_instructions: "",
@@ -114,11 +114,13 @@ export const klythiSettings: KlythiSettings = {
   theme:
     (new URLSearchParams(location.search).get("theme") as ColorTheme | null) ??
     "obsidienne",
+  zoom: 100,
   updates: { auto_check: true },
   notifications: { updates: true, meetings: true, files: true },
   vocabulary: [],
   vocabulary_packs: [],
   close_explained: false,
+  command_line_control: false,
 };
 
 export const summaryTemplates: SummaryTemplate[] = [

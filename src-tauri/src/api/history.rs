@@ -304,6 +304,7 @@ pub fn export_dictations(
     if path.trim().is_empty() {
         return Err(invalid("no file to write"));
     }
+    super::picked::picked(&app, std::path::Path::new(&path))?;
     let conn = connect(&manager(&app))?;
     let (entries, _, _) =
         HistoryManager::dictation_page(&conn, &filter(&query), None, None).map_err(db)?;

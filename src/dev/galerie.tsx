@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import "../App.css";
 import "../i18n";
+import "../i18n/tout";
 import type { ColorTheme } from "@/bindings";
 import { preparerDocument } from "@/lib/demarrage";
 import { appliquerTheme } from "@/lib/theme";
@@ -22,6 +23,7 @@ import {
   Icone,
   Interrupteur,
   Legende,
+  LigneListe,
   Menu,
   Onglets,
   Page,
@@ -216,6 +218,51 @@ const Galerie = () => {
                   detail="270 Mo sur 640"
                 />
               </Rangee>
+            </Groupe>
+          </Section>
+
+          <Section titre="LigneListe">
+            <Groupe titre="Aujourd’hui">
+              <LigneListe
+                onClick={() => {}}
+                actions={
+                  <Menu
+                    titre="Actions pour Point d’équipe"
+                    icone={<Icone symbole="ellipsis.circle" cote={14} />}
+                    alignement="droite"
+                    elements={[{ libelle: "Renommer…", action: () => {} }]}
+                  />
+                }
+              >
+                <span className="min-w-10 shrink-0 text-corps tabular-nums text-encre-second">
+                  14:00
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-fin">
+                  <span className="truncate text-nom text-encre-titre">
+                    Point d’équipe
+                  </span>
+                  <span className="truncate text-corps text-encre-second">
+                    42 min · sans compte rendu
+                  </span>
+                </span>
+                <span className="w-controle shrink-0" aria-hidden="true" />
+              </LigneListe>
+              <LigneListe uneLigne onClick={() => {}}>
+                <span className="text-corps tabular-nums text-encre-second">
+                  09:35
+                </span>
+                <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
+                  Une ligne, centrée : une dictée.
+                </span>
+              </LigneListe>
+              <LigneListe compacte onClick={() => {}}>
+                <span className="w-14 shrink-0 text-corps tabular-nums text-encre-second">
+                  02:14
+                </span>
+                <span className="min-w-0 flex-1 text-corps text-encre-corps">
+                  Compacte : une note dans un groupe.
+                </span>
+              </LigneListe>
             </Groupe>
           </Section>
 

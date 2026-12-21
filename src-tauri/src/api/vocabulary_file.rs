@@ -217,6 +217,7 @@ fn plan(settings: &AppSettings, stored: &[Stored], read: core::Read) -> ApiResul
 #[specta::specta]
 pub fn export_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFileReport> {
     let target = absolute(&path)?;
+    super::picked::picked(&app, target)?;
     let file = file_of(&settings::get_settings(&app), &packs::stored());
     // Through a temporary file: a failed write leaves the old file whole.
     klythi_core::library::write_atomic(target, core::to_json(&file).as_bytes())
@@ -239,6 +240,7 @@ pub fn export_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFi
 #[specta::specta]
 pub fn import_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFileReport> {
     let source = absolute(&path)?;
+    super::picked::picked(&app, source)?;
     let mut bytes = Vec::new();
     std::fs::File::open(source)
         .and_then(|f| f.take(core::MAX_BYTES as u64 + 1).read_to_end(&mut bytes))

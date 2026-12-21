@@ -2,7 +2,7 @@ import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
 import { attributLigne } from "@/app/navigation";
 import type { LibraryItem } from "@/bindings";
-import { Etiquette, Icone, Menu, type ElementMenu } from "@/ui";
+import { Etiquette, Icone, LigneListe, Menu, type ElementMenu } from "@/ui";
 import { motsDe, pastilles } from "./logique";
 import { duree } from "@/lib/duree";
 import { titreProjet } from "@/lib/nomsLivres";
@@ -82,57 +82,53 @@ export const LigneProjet = ({
     { libelle: t("menu.corbeille"), action: surCorbeille },
   ];
   return (
-    <div className="group relative">
-      <button
-        type="button"
-        onClick={surOuvrir}
-        {...attributLigne(projet.id)}
-        className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
-      >
-        {/* A favorite reads by its shape, not by its color alone (COU-03). */}
-        {projet.favorites > 0 ? (
-          <>
-            <Icone
-              symbole="star"
-              plein
-              cote={14}
-              className="shrink-0 translate-y-fin text-accent-obsidienne"
-            />
-            <span className="sr-only">{t("filtres.favoris")}</span>
-          </>
-        ) : (
-          <Icone
-            symbole="doc.text"
-            cote={14}
-            className="shrink-0 translate-y-fin text-encre-second"
-          />
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-fin">
-          <span className="truncate text-nom text-encre-titre">
-            {titreProjet(projet.title)}
-          </span>
-          <span className="truncate text-corps text-encre-second">
-            {sousTitre(projet, i18n.language)}
-          </span>
-        </span>
-        <span className="flex gap-serre">
-          {autreLangue && <Etiquette>{nomLangue}</Etiquette>}
-          {pastilles(projet.tags).map((tag) => (
-            <Etiquette key={tag} className="max-w-30 truncate">
-              {tag}
-            </Etiquette>
-          ))}
-        </span>
-        <span className="w-controle shrink-0" aria-hidden="true" />
-      </button>
-      <div className="absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 mouvement-doux transition-opacity">
+    <LigneListe
+      onClick={surOuvrir}
+      {...attributLigne(projet.id)}
+      actions={
         <Menu
           titre={t("menu.actions", { titre: titreProjet(projet.title) })}
           icone={<Icone symbole="ellipsis.circle" cote={14} />}
           elements={elements}
           alignement="droite"
         />
-      </div>
-    </div>
+      }
+    >
+      {/* A favorite reads by its shape, not by its color alone (COU-03). */}
+      {projet.favorites > 0 ? (
+        <>
+          <Icone
+            symbole="star"
+            plein
+            cote={14}
+            className="shrink-0 translate-y-fin text-accent-obsidienne"
+          />
+          <span className="sr-only">{t("filtres.favoris")}</span>
+        </>
+      ) : (
+        <Icone
+          symbole="doc.text"
+          cote={14}
+          className="shrink-0 translate-y-fin text-encre-second"
+        />
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-fin">
+        <span className="truncate text-nom text-encre-titre">
+          {titreProjet(projet.title)}
+        </span>
+        <span className="truncate text-corps text-encre-second">
+          {sousTitre(projet, i18n.language)}
+        </span>
+      </span>
+      <span className="flex gap-serre">
+        {autreLangue && <Etiquette>{nomLangue}</Etiquette>}
+        {pastilles(projet.tags).map((tag) => (
+          <Etiquette key={tag} className="max-w-30 truncate">
+            {tag}
+          </Etiquette>
+        ))}
+      </span>
+      <span className="w-controle shrink-0" aria-hidden="true" />
+    </LigneListe>
   );
 };

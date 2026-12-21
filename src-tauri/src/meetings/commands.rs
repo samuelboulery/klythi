@@ -372,6 +372,7 @@ pub fn change_meeting_notes_dir_setting(app: AppHandle, dir: Option<String>) -> 
         if !Path::new(dir).is_dir() {
             return Err(format!("Not a folder: {dir}"));
         }
+        crate::api::picked::picked(&app, Path::new(dir)).map_err(|e| e.message)?;
     }
     let _write = settings::write_lock();
     let mut settings = settings::get_settings(&app);

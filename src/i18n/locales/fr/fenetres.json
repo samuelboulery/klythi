@@ -12,6 +12,8 @@
     "miseEnForme": "Mise en forme",
     "transcription": "Transcription…",
     "deSon": "{{duree}} de son",
+    "ecoute": "Écoute",
+    "ecouteMode": "Écoute, mode {{nom}}",
     "niveauMicro": "Niveau du micro",
     "duree": "Durée",
     "mode": "Mode {{nom}}",

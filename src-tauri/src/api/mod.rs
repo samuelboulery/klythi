@@ -24,6 +24,7 @@ pub mod modes;
 pub mod notifications;
 pub mod packs;
 pub mod permissions;
+pub(crate) mod picked;
 mod questions;
 pub mod recording;
 pub mod replacements;

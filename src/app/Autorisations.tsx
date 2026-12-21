@@ -75,24 +75,16 @@ export const ListeAutorisations = ({
 }) => {
   const { t } = useTranslation("accueil");
   const { etat, accessibiliteDemandee, demander } = autorisations;
-  // Asked one after the other: the microphone's prompt first.
-  const suivante: MacPermission | null = !etat
-    ? null
-    : etat.microphone !== "granted"
-      ? "microphone"
-      : etat.accessibility !== "granted"
-        ? "accessibility"
-        : null;
+  // The microphone's prompt comes first, so two system prompts never show at
+  // once. Once it was answered, even refused, Accessibility is asked on its
+  // own: the two are independent (audit MW-09).
+  const attendMicro = etat?.microphone === "not_asked";
 
   const bouton = (permission: MacPermission, libelle: string) => (
     <Bouton
       variante="doux"
-      // Accessibility waits for the microphone; the optional one never waits.
-      disabled={
-        permission !== "system_audio" &&
-        suivante !== null &&
-        suivante !== permission
-      }
+      // Accessibility waits for the microphone's first prompt only.
+      disabled={permission === "accessibility" && attendMicro}
       onClick={() => {
         onErreur(null);
         void demander(permission);
