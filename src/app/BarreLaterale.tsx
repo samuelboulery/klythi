@@ -145,7 +145,7 @@ const Pied = () => {
   );
 };
 
-/** The sidebar speaks of an update from the moment one is found (macOS). */
+/** The sidebar speaks of an update from the moment one is found. */
 const majVisible = (maj: UpdateState) =>
   maj.supported &&
   (maj.phase.phase === "available" ||

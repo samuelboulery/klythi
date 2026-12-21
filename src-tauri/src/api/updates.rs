@@ -1,10 +1,12 @@
 // Orchestrator.
 
-//! Klythi updating itself on macOS, from the GitHub releases: `latest.json`
-//! of the latest release names the version and its archive, signed with the
-//! key whose public half is in `tauri.macos.conf.json`. Windows updates
-//! through the Microsoft Store: there the plugin is not linked, the state
-//! answers `supported: false` and the two actions `unsupported`.
+//! Klythi updating itself from the GitHub releases, on macOS and on Windows
+//! when installed by the NSIS installer of those releases: `latest.json` of
+//! the latest release names the version and, per platform, its archive (the
+//! macOS app) or installer (Windows), signed with the key whose public half
+//! is in `tauri.conf.json`. The Store's package updates through the Store:
+//! there, and off macOS and Windows, the state answers `supported: false`
+//! and the two actions `unsupported`.
 //!
 //! One `UpdateState` for the whole app, emitted whole at every change
 //! (contract decision 3). A check runs at launch and every few hours while
@@ -29,12 +31,13 @@ pub const STORE_UPDATES_URL: &str = "ms-windows-store://downloadsandupdates";
 /// Where the update stands. Emitted whole at every change.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type, Event)]
 pub struct UpdateState {
-    /// False off macOS: the interface shows nothing about updates.
+    /// True when Klythi updates itself: macOS, and Windows outside the
+    /// Store's package. False otherwise: the interface shows nothing about
+    /// its own updates (the Store's are shown apart, `store_package`).
     pub supported: bool,
     /// Windows: true when Klythi runs from its Store package, which the
-    /// Store updates; false for the NSIS installer, which never updates
-    /// itself (the interface says where to download a new version). False
-    /// off Windows.
+    /// Store updates; false for the NSIS installer, which updates itself
+    /// like macOS. False off Windows.
     pub store_package: bool,
     /// The version running.
     pub current_version: String,
@@ -73,17 +76,22 @@ fn phase() -> MutexGuard<'static, UpdatePhase> {
     PHASE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Whether this build updates itself from the GitHub releases.
+pub fn self_updating() -> bool {
+    cfg!(target_os = "macos") || (cfg!(windows) && !crate::platform::store_package())
+}
+
 fn state(app: &AppHandle) -> UpdateState {
     UpdateState {
-        supported: cfg!(target_os = "macos"),
+        supported: self_updating(),
         store_package: crate::platform::store_package(),
         current_version: app.package_info().version.to_string(),
         phase: phase().clone(),
     }
 }
 
-// Only the macOS side moves the state.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+// Only the self-updating side moves the state.
+#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 fn set_phase(app: &AppHandle, next: UpdatePhase) {
     {
         let mut current = phase();
@@ -98,7 +106,7 @@ fn set_phase(app: &AppHandle, next: UpdatePhase) {
 }
 
 /// True while a check or a download holds the state.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 fn in_motion() -> bool {
     matches!(
         *phase(),
@@ -115,7 +123,7 @@ pub fn get_update_state(app: AppHandle) -> UpdateState {
 
 /// Asks GitHub whether a newer version exists and returns the new state
 /// (`up_to_date`, `available` or `failed`). `busy` during a download;
-/// `unsupported` off macOS.
+/// `unsupported` where Klythi does not update itself (`self_updating`).
 #[tauri::command]
 #[specta::specta]
 pub async fn check_for_update(app: AppHandle) -> ApiResult<UpdateState> {
@@ -124,9 +132,10 @@ pub async fn check_for_update(app: AppHandle) -> ApiResult<UpdateState> {
 }
 
 /// Downloads the newer version, installs it in place of this one and
-/// restarts Klythi. Progress arrives as `UpdateState`. `busy` while a
+/// restarts Klythi (on Windows, the installer runs without questions and
+/// starts Klythi again). Progress arrives as `UpdateState`. `busy` while a
 /// dictation or a meeting is recording, or during another download;
-/// `unsupported` off macOS. When GitHub has nothing newer by then, the state
+/// `unsupported` where Klythi does not update itself. When GitHub has nothing newer by then, the state
 /// becomes `up_to_date` and nothing restarts.
 #[tauri::command]
 #[specta::specta]
@@ -134,7 +143,7 @@ pub async fn install_update(app: AppHandle) -> ApiResult<()> {
     imp::install(&app).await
 }
 
-/// Starts the periodic check (macOS): a first one shortly after launch, then
+/// Starts the periodic check (where Klythi updates itself): a first one shortly after launch, then
 /// every `PERIOD`, each only while the setting is on. A failed automatic
 /// check is logged and leaves the state as it was: the network may simply
 /// be away.
@@ -142,7 +151,7 @@ pub fn start_background_checks(app: &AppHandle) {
     imp::start_background_checks(app);
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod imp {
     use std::sync::Arc;
     use std::time::Duration;
@@ -151,8 +160,15 @@ mod imp {
     use tauri::{AppHandle, Manager};
     use tauri_plugin_updater::{Error, UpdaterExt};
 
-    use super::{in_motion, set_phase, UpdatePhase};
+    use super::{in_motion, self_updating, set_phase, UpdatePhase};
     use crate::api::{ApiError, ApiErrorCode, ApiResult};
+
+    fn unsupported() -> ApiError {
+        ApiError::new(
+            ApiErrorCode::Unsupported,
+            "the Store's package updates through the Microsoft Store",
+        )
+    }
 
     const FIRST_DELAY: Duration = Duration::from_secs(30);
     const PERIOD: Duration = Duration::from_secs(6 * 60 * 60);
@@ -179,6 +195,9 @@ mod imp {
     /// puts back the phase it found, so a network away for a moment shows
     /// nothing.
     pub async fn check(app: &AppHandle, quiet: bool) -> ApiResult<Option<String>> {
+        if !self_updating() {
+            return Err(unsupported());
+        }
         let before = {
             let current = super::phase().clone();
             if in_motion() {
@@ -240,6 +259,9 @@ mod imp {
     }
 
     pub async fn install(app: &AppHandle) -> ApiResult<()> {
+        if !self_updating() {
+            return Err(unsupported());
+        }
         if recording(app) {
             return Err(ApiError::new(
                 ApiErrorCode::Busy,
@@ -253,7 +275,16 @@ mod imp {
             ));
         }
         set_phase(app, UpdatePhase::Checking);
-        let update = match app.updater().map_err(api_error) {
+        // Windows: the plugin runs the installer and ends this process with
+        // `std::process::exit`, past `RunEvent::Exit`: the same cleanup runs
+        // first, as on any quit.
+        let quitting = app.clone();
+        let update = match app
+            .updater_builder()
+            .on_before_exit(move || crate::before_exit(&quitting))
+            .build()
+            .map_err(api_error)
+        {
             Ok(updater) => updater.check().await.map_err(api_error),
             Err(e) => Err(e),
         };
@@ -300,7 +331,15 @@ mod imp {
                         );
                     }
                 },
-                || {},
+                // Windows: the installer is about to run and Klythi to quit.
+                || {
+                    set_phase(
+                        app,
+                        UpdatePhase::Restarting {
+                            version: version.clone(),
+                        },
+                    )
+                },
             )
             .await
             .map_err(api_error);
@@ -319,6 +358,9 @@ mod imp {
     }
 
     pub fn start_background_checks(app: &AppHandle) {
+        if !self_updating() {
+            return;
+        }
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep(FIRST_DELAY).await;
@@ -337,7 +379,7 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 mod imp {
     use tauri::AppHandle;
 
@@ -346,7 +388,7 @@ mod imp {
     fn unsupported() -> ApiError {
         ApiError::new(
             ApiErrorCode::Unsupported,
-            "Klythi updates itself on macOS only; Windows updates through the Microsoft Store",
+            "Klythi updates itself on macOS and Windows only",
         )
     }
 

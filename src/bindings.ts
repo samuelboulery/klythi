@@ -2179,7 +2179,7 @@ async getUpdateState() : Promise<UpdateState> {
 /**
  * Asks GitHub whether a newer version exists and returns the new state
  * (`up_to_date`, `available` or `failed`). `busy` during a download;
- * `unsupported` off macOS.
+ * `unsupported` where Klythi does not update itself (`self_updating`).
  */
 async checkForUpdate() : Promise<Result<UpdateState, ApiError>> {
     try {
@@ -2191,9 +2191,10 @@ async checkForUpdate() : Promise<Result<UpdateState, ApiError>> {
 },
 /**
  * Downloads the newer version, installs it in place of this one and
- * restarts Klythi. Progress arrives as `UpdateState`. `busy` while a
+ * restarts Klythi (on Windows, the installer runs without questions and
+ * starts Klythi again). Progress arrives as `UpdateState`. `busy` while a
  * dictation or a meeting is recording, or during another download;
- * `unsupported` off macOS. When GitHub has nothing newer by then, the state
+ * `unsupported` where Klythi does not update itself. When GitHub has nothing newer by then, the state
  * becomes `up_to_date` and nothing restarts.
  */
 async installUpdate() : Promise<Result<null, ApiError>> {
@@ -4256,14 +4257,15 @@ auto_check: boolean }
  */
 export type UpdateState = { 
 /**
- * False off macOS: the interface shows nothing about updates.
+ * True when Klythi updates itself: macOS, and Windows outside the
+ * Store's package. False otherwise: the interface shows nothing about
+ * its own updates (the Store's are shown apart, `store_package`).
  */
 supported: boolean; 
 /**
  * Windows: true when Klythi runs from its Store package, which the
- * Store updates; false for the NSIS installer, which never updates
- * itself (the interface says where to download a new version). False
- * off Windows.
+ * Store updates; false for the NSIS installer, which updates itself
+ * like macOS. False off Windows.
  */
 store_package: boolean; 
 /**

@@ -1473,10 +1473,11 @@ fn self_update_possible() -> bool {
     true
 }
 
-/// klythi: never Handy's updater. macOS updates from Klythi's own GitHub
-/// releases (`api::updates`, the key in `tauri.macos.conf.json`); Windows
-/// updates through the Microsoft Store, so the tray's item goes away there.
-const FORK_UPDATES_DISABLED: bool = !cfg!(target_os = "macos");
+/// klythi: never Handy's updater. macOS and the NSIS installer on Windows
+/// update from Klythi's own GitHub releases (`api::updates`, the key in
+/// `tauri.conf.json`); the Store's package updates through the Store
+/// (`platform::store_package`, read where it matters).
+const FORK_UPDATES_DISABLED: bool = !cfg!(any(target_os = "macos", windows));
 
 /// Update checks are forced off when
 /// `KLYTHI_DISABLE_UPDATER` is set, e.g. by the Nix package, since self-update

@@ -63,7 +63,7 @@ fn send(app: &AppHandle, note: Note) {
 }
 
 /// The automatic check found `version`: said once per version and run.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 pub fn update_available(app: &AppHandle, version: &str) {
     static LAST: Mutex<Option<String>> = Mutex::new(None);
     if !get_settings(app).klythi.notifications.updates {
