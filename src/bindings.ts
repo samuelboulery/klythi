@@ -2924,9 +2924,11 @@ export type HudPhase =
 /**
  * A message already worded for the user, shown `HUD_ERROR_SECS`. As on
  * the Mac, the HUD splits it at the first ". " into a title and a
- * detail line.
+ * detail line. `notice`: the notice it words, when there is one: the
+ * HUD then shows its translated title and explanation instead
+ * (`src/lib/notices.ts`), the raw detail only without an explanation.
  */
-{ state: "error"; message: string }
+{ state: "error"; message: string; notice: Notice | null }
 /**
  * Everything the HUD draws but the level. Emitted on every change, to every
  * window: the tray panel and the Dictations screen follow it too.

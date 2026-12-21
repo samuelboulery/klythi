@@ -139,8 +139,9 @@ Events:
 
 - `HudState { phase, mode_name, mode_id, preview, mode_list, listening_since_ms, audio_ms }`
   on every change, to every window. `phase`: `hidden`, `listening { locked }`,
-  `transcribing`, `formatting`, `error { message }` (3 s, split at the first
-  ". " into title and detail). `mode_name` is null for a raw mode (no chip, no
+  `transcribing`, `formatting`, `error { message, notice }` (3 s, split at the
+  first ". " into title and detail; `notice`, the `Notice` it words: the HUD
+  shows its translated title and explanation instead). `mode_name` is null for a raw mode (no chip, no
   tint, as on the Mac); `mode_id` is the dictation's mode, raw ones included,
   and marks it in the list. `mode_list`: show the list of modes for 2 s after
   `next_mode` during a dictation.
@@ -159,8 +160,8 @@ Kept from Handy: `change_binding`,
 whole words, case and accents ignored, applied before the mode),
 `update_custom_words`, `change_overlay_position_setting`,
 `change_overlay_style_setting`. To retire once `HudState` is emitted: the
-untyped `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready`,
-`overlay-notice`.
+untyped `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready`
+(`overlay-notice` is gone: the notice rides in `HudState`).
 
 ## Modes (`modes.rs`, D)
 
