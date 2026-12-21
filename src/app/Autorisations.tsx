@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Access, MacPermission } from "@/bindings";
+import { useTitreFenetre } from "@/lib/titreFenetre";
 import { Bandeau, Bouton, Groupe, Icone } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
 import { ChoixLangue } from "./ChoixLangue";
@@ -121,7 +122,7 @@ export const ListeAutorisations = ({
           icone={<Icone symbole="accessibility" cote={16} epaisseur={1.5} />}
           titre={t("permissions.accessibilite")}
           aide={
-            accessibiliteDemandee
+            accessibiliteDemandee && accessibilite !== "granted"
               ? t("permissions.accessibiliteAttente")
               : t("permissions.accessibiliteAide")
           }
@@ -173,6 +174,7 @@ export const Autorisations = ({
   onTerminer: (pret: boolean) => void;
 }) => {
   const { t } = useTranslation("accueil");
+  useTitreFenetre(t("permissions.titre"));
   const [erreur, setErreur] = useState<string | null>(null);
   const autorisations = useAutorisationsMac(true, (message) =>
     setErreur(t("permissions.demandeEchec", { message })),

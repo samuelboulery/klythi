@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { libelleRaccourci } from "@/lib/utils/keyboard";
+import { useEtatReunions } from "@/ecrans/reunions/useEtat";
+import { horloge } from "@/lib/duree";
 import { decouperTouches } from "@/ui/Touche";
 import { useNoticeStore } from "@/stores/noticeStore";
 import { useMiseAJour } from "./useMiseAJour";
@@ -27,6 +29,7 @@ export const BarreLaterale = () => {
   // The comet plays on a section the user just picked, not on first paint.
   const [choisie, setChoisie] = useState<Rubrique | null>(null);
   const index = RUBRIQUES.indexOf(rubrique);
+  const idEnregistrement = useId();
 
   return (
     <nav
@@ -45,11 +48,14 @@ export const BarreLaterale = () => {
         {RUBRIQUES.map((r) => {
           const actif = r === rubrique;
           return (
-            <li key={r}>
+            <li key={r} className="relative">
               <button
                 type="button"
                 title={t(`rubriques.${r}.titre`)}
                 aria-current={actif ? "page" : undefined}
+                aria-describedby={
+                  r === "reunions" ? idEnregistrement : undefined
+                }
                 onClick={() => {
                   setChoisie(r);
                   aller(r);
@@ -76,12 +82,48 @@ export const BarreLaterale = () => {
                   {t(`rubriques.${r}.titre`)}
                 </span>
               </button>
+              {r === "reunions" && (
+                <EnregistrementEnCours id={idEnregistrement} />
+              )}
             </li>
           );
         })}
       </ul>
       <Pied />
     </nav>
+  );
+};
+
+/**
+ * The meeting being recorded, over the end of the "Réunions" row: an amber
+ * dot (an open ring while paused) and its clock, in sight from every
+ * section. It describes the row's button, whose name stays the section's.
+ */
+const EnregistrementEnCours = ({ id }: { id: string }) => {
+  const { t } = useTranslation("commun");
+  const enregistrement = useEtatReunions().etat?.recording;
+  if (!enregistrement) return null;
+  return (
+    <span className="pointer-events-none absolute inset-y-0 right-[10px] flex items-center gap-demi max-ample:inset-y-serre max-ample:right-serre max-ample:items-start">
+      <span id={id} className="sr-only">
+        {enregistrement.paused
+          ? t("rubriques.enregistrementPause")
+          : t("rubriques.enregistrement")}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cx(
+          "size-1.5 rounded-full border border-ambre-repli",
+          !enregistrement.paused && "bg-ambre-repli",
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className="text-corps text-encre-second tabular-nums max-ample:hidden"
+      >
+        {horloge(enregistrement.elapsed_secs)}
+      </span>
+    </span>
   );
 };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, events, type EngineState } from "@/bindings";
 import { useOsType } from "@/hooks/useOsType";
@@ -40,10 +40,56 @@ const useMoteur = () => {
   return moteur;
 };
 
+/** How long after Rust says "typed" the text may still take to land. */
+const DELAI_ARRIVEE_MS = 3000;
+
+/**
+ * Calls `onReussie` once a dictation landed in the box: Rust says it typed a
+ * text (`TranscriptionCompleteEvent`, whatever the paste method: a `paste`
+ * event would miss direct typing and count the person's own Ctrl+V), and
+ * the box changed since the recording started. Either may come first.
+ * Returns what to call when the box's text changes.
+ */
+const useDicteeArrivee = (onReussie: () => void) => {
+  const texte = useRef("");
+  const auDepart = useRef("");
+  const ecriteA = useRef<number | null>(null);
+  const rappel = useRef(onReussie);
+  rappel.current = onReussie;
+
+  useEffect(() => {
+    const depart = events.recordingStateEvent.listen(({ payload }) => {
+      if (payload.phase !== "started") return;
+      auDepart.current = texte.current;
+      ecriteA.current = null;
+    });
+    const fin = events.transcriptionCompleteEvent.listen(({ payload }) => {
+      if (payload.outcome !== "typed") return;
+      if (texte.current.trim() && texte.current !== auDepart.current)
+        rappel.current();
+      else ecriteA.current = Date.now();
+    });
+    return () => {
+      void depart.then((f) => f());
+      void fin.then((f) => f());
+    };
+  }, []);
+
+  return (valeur: string) => {
+    texte.current = valeur;
+    if (
+      valeur.trim() &&
+      ecriteA.current !== null &&
+      Date.now() - ecriteA.current < DELAI_ARRIVEE_MS
+    )
+      rappel.current();
+  };
+};
+
 /**
  * A real dictation into a box of this window: the shortcut records, the
- * model transcribes, Klythi pastes here as it would anywhere. The first
- * text that lands is the success.
+ * model transcribes, Klythi pastes here as it would anywhere. Text typed by
+ * hand is not a success, and holds nobody: Continue and Skip stay open.
  */
 export const EtapeDictee = ({
   reussie,
@@ -56,6 +102,7 @@ export const EtapeDictee = ({
   const { libelle, activation } = useRaccourci();
   const moteur = useMoteur();
   const [texte, setTexte] = useState("");
+  const surTexte = useDicteeArrivee(onReussie);
   const etat = moteur?.status.state;
 
   return (
@@ -86,7 +133,7 @@ export const EtapeDictee = ({
           placeholder={t("dictee.placeholder")}
           onChange={(e) => {
             setTexte(e.target.value);
-            if (e.target.value.trim()) onReussie();
+            surTexte(e.target.value);
           }}
           className="focus-contour w-full resize-none select-text rounded-ligne border border-arete-bandeau bg-surface-effleuree px-moyen py-petit text-titre-section font-normal text-encre-titre placeholder:text-encre-eteinte focus-visible:border-surface-contour"
         />

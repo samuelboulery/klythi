@@ -41,7 +41,7 @@
     },
     "avance": {
       "nom": "Advanced",
-      "detail": "Pasting, acceleration"
+      "detail": "Acceleration, icon"
     },
     "apropos": {
       "nom": "About",
@@ -156,7 +156,15 @@
       "avant": "Wait before {{touche}}",
       "avantFrappe": "Wait before typing",
       "apres": "Clipboard restored after",
-      "note": "Only lengthen it if an app pastes the old clipboard content."
+      "note": "Only lengthen the waits if an app pastes the old clipboard content.",
+      "methode": "Paste method",
+      "methodeAide": "Ctrl+V works nearly everywhere. Change it if an app does not get the text.",
+      "methodes": {
+        "ctrl_v": "Ctrl+V",
+        "direct": "Direct typing",
+        "shift_insert": "Shift+Insert",
+        "ctrl_shift_v": "Ctrl+Shift+V"
+      }
     },
     "vocabulaire": {
       "titre": "Vocabulary and replacements",
@@ -223,7 +231,7 @@
       "top": "Top"
     },
     "ancresMac": {
-      "top": "Top, around the notch"
+      "top": "Top, around the notch if there is one"
     },
     "apps": {
       "titre": "Apps the meeting pill remembers",
@@ -299,15 +307,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "How text is pasted, the transcription’s acceleration, the notification area icon.",
-    "collage": "Paste method",
-    "collageAide": "Ctrl+V works nearly everywhere. Change it if an app does not get the text.",
-    "methodes": {
-      "ctrl_v": "Ctrl+V",
-      "direct": "Direct typing",
-      "shift_insert": "Shift+Insert",
-      "ctrl_shift_v": "Ctrl+Shift+V"
-    },
+    "note": "The transcription’s acceleration, the notification area icon.",
     "acceleration": {
       "titre": "Transcription acceleration",
       "aide": "Graphics card or processor. Automatic picks the fastest.",
@@ -397,11 +397,11 @@
     },
     "texte": {
       "collage": {
-        "apres": "clipboard, paste, copy, Ctrl+V"
+        "apres": "clipboard, paste, copy, Ctrl+V",
+        "methode": "paste, Ctrl+V, Cmd+V, typing"
       }
     },
     "avance": {
-      "collage": "paste, Ctrl+V, Cmd+V, typing",
       "acceleration": {
         "titre": "GPU, graphics card, Vulkan, Metal, processor, speed"
       },

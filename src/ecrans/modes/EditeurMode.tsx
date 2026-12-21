@@ -40,7 +40,7 @@ import { useBrouillons } from "./brouillons";
  * A row with a control on the right that is not a single field: not a
  * `<label>`, which would click its first button. Laid out as `Rangee`: the
  * help text wraps, and when it would get narrower than `libelle` the
- * control moves under it, where its icons and buttons wrap in turn.
+ * control moves under it, where its buttons wrap in turn.
  */
 const LigneControle = ({
   libelle,
@@ -172,11 +172,11 @@ export const EditeurMode = ({
             onChange={(e) => modifier({ name: e.target.value })}
           />
         </Rangee>
-        <LigneControle libelle={t("editeur.icone")}>
+        <Rangee libelle={t("editeur.icone")} libre>
           <Choix
             aria-label={t("editeur.icone")}
             forme="icone"
-            className="flex flex-wrap justify-end gap-fin"
+            className="grid w-fit grid-cols-6 gap-fin"
             valeur={brouillon.icon ?? "mic"}
             onChange={(cle) => modifier({ icon: cle })}
             options={CLES_ICONES.map((cle) => ({
@@ -185,7 +185,7 @@ export const EditeurMode = ({
               contenu: <Icone symbole={ICONES[cle]} cote={16} />,
             }))}
           />
-        </LigneControle>
+        </Rangee>
         <Rangee libelle={t("editeur.teinte")}>
           <IconeMode
             icone={brouillon.icon ?? "mic"}

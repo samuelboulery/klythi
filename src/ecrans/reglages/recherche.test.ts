@@ -32,12 +32,12 @@ const trouve = (langue: string, cherche: string) => {
 // UX-PE11: the words people type, not only the labels' own.
 const attendus: [string, string, string][] = [
   ["fr", "sombre", "apparence.theme"],
-  ["fr", "coller", "avance.collage"],
+  ["fr", "coller", "texte.collage.methode"],
   ["fr", "mise à jour", "apropos.maj.titre"],
   ["fr", "démarrage", "dictee.session.ouvrir"],
   ["fr", "raccourci", "raccourcis.dicter"],
   ["en", "dark", "apparence.theme"],
-  ["en", "paste", "avance.collage"],
+  ["en", "paste", "texte.collage.methode"],
   ["en", "update", "apropos.maj.titre"],
   ["en", "startup", "dictee.session.ouvrir"],
 ];

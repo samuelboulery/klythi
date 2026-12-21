@@ -11,11 +11,14 @@ export interface PageProps extends EntetePageProps {
    * screen whose own list or table scrolls.
    */
   fixe?: boolean;
+  /** The content takes the full width instead of the reading width. */
+  large?: boolean;
 }
 
 /**
  * A screen: header, then scrolling content at the same gutter, bounded to the
- * reading width (720px) unless `large`.
+ * reading width (720px) unless `large`. The header always spans the window, so
+ * its actions keep their place from one screen to the next.
  */
 export const Page = ({
   children,
@@ -25,7 +28,7 @@ export const Page = ({
   ...entete
 }: PageProps) => (
   <div className="flex h-full min-h-0 flex-col">
-    <EntetePage large={large} {...entete} />
+    <EntetePage {...entete} />
     <div
       className={cx(
         "min-h-0 flex-1",
