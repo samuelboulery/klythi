@@ -231,9 +231,12 @@ pub fn change_binding(
         error!("change_binding error: {}", error_msg);
     }
 
-    // Validate the new shortcut for the current keyboard implementation
-    if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    {
+    // Validate the new shortcut for the current keyboard implementation, and
+    // refuse a lone key, which would be swallowed in every app (the cancel
+    // binding, Escape, is registered only while recording and left above).
+    if let Err(e) = refuse_bare_key(&binding).and_then(|()| {
+        validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
+    }) {
         warn!("change_binding validation error: {}", e);
         restore_registration(&app, &binding_to_modify);
         return Err(e);
@@ -445,6 +448,49 @@ pub fn get_keyboard_implementation(app: AppHandle) -> String {
 // ============================================================================
 // Validation Helpers
 // ============================================================================
+
+/// The names a binding gives its modifiers, side-specific ones
+/// (`option_left`) included.
+const MODIFIER_NAMES: [&str; 13] = [
+    "ctrl", "control", "shift", "alt", "option", "meta", "command", "cmd", "super", "win",
+    "windows", "fn", "function",
+];
+
+fn is_modifier(key: &str) -> bool {
+    let base = key
+        .strip_suffix("_left")
+        .or_else(|| key.strip_suffix("_right"))
+        .unwrap_or(key);
+    MODIFIER_NAMES.contains(&base)
+}
+
+/// F1 to F24.
+fn is_function_key(key: &str) -> bool {
+    key.strip_prefix('f')
+        .and_then(|n| n.parse::<u8>().ok())
+        .is_some_and(|n| (1..=24).contains(&n))
+}
+
+/// Refuses a global shortcut of plain keys only ("a", "tab"): it would be
+/// swallowed in every app. A modifier, alone or with a key, or function keys
+/// alone are fine. The same rule as the interface's `isBareKey`.
+pub(crate) fn refuse_bare_key(raw: &str) -> Result<(), String> {
+    let keys: Vec<String> = raw
+        .split('+')
+        .map(|k| k.trim().to_lowercase())
+        .filter(|k| !k.is_empty())
+        .collect();
+    let bare = !keys.is_empty()
+        && !keys.iter().any(|k| is_modifier(k))
+        && !keys.iter().all(|k| is_function_key(k));
+    if bare {
+        Err(format!(
+            "The shortcut '{raw}' has no modifier: a single key would be swallowed in every app"
+        ))
+    } else {
+        Ok(())
+    }
+}
 
 /// Validate a shortcut for a specific implementation
 pub(crate) fn validate_shortcut_for_implementation(
@@ -1342,6 +1388,28 @@ pub async fn get_available_accelerators(
 mod tests {
     use handy_keys::Hotkey;
     use tauri_plugin_global_shortcut::Shortcut;
+
+    #[test]
+    fn a_lone_key_is_refused_but_not_a_modifier_or_a_function_key() {
+        for raw in ["a", "tab", "space", "capslock", "a+b"] {
+            assert!(super::refuse_bare_key(raw).is_err(), "{raw} accepted");
+        }
+        for raw in [
+            "ctrl+space",
+            "option+space",
+            "fn",
+            "option_right",
+            "ctrl_left+a",
+            "shift+a",
+            "f5",
+            "F13",
+            "f24",
+            "f1+f2",
+        ] {
+            assert_eq!(super::refuse_bare_key(raw), Ok(()), "{raw} refused");
+        }
+        assert!(super::refuse_bare_key("f25").is_err());
+    }
 
     #[test]
     fn compound_shortcut_keys_parse_on_both_backends() {

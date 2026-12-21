@@ -449,6 +449,7 @@ fn edit<T>(app: &AppHandle, change: impl FnOnce(&mut ModeList) -> ApiResult<T>) 
     let result = change(&mut list)?;
     list.check(&taken_shortcuts(&settings))?;
     check_new_shortcuts(&before, &list, |keys| {
+        crate::shortcut::refuse_bare_key(keys)?;
         crate::shortcut::validate_shortcut_for_implementation(
             keys,
             settings.keyboard_implementation,
