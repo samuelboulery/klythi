@@ -18,6 +18,7 @@ import {
   engineState,
   knownPeople,
   localTextModels,
+  choisirModele,
   marquerTelecharge,
   modelesSimules,
   oublierTelecharge,
@@ -134,7 +135,10 @@ export const commandFixtures: CommandFixtures = {
     oublierTelecharge(args.modelId as string);
     return null;
   },
-  setActiveModel: ok,
+  setActiveModel: (args) => {
+    choisirModele(args.modelId as string);
+    return null;
+  },
 
   // Réglages et Modèles
   importReplacements: () => importerRemplacementsSimule(),
