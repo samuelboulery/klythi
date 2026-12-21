@@ -233,16 +233,23 @@ export const DetailDictee = ({
         )}
 
         <div className="flex items-center gap-petit pt-petit">
-          <Bouton onClick={surSupprimer}>{t("detail.supprimer")}</Bouton>
+          {/* Four buttons overflow the 412 px of the sheet on Windows: the
+              rarer two go in a menu, Copy and Close stay in view. */}
+          <Menu
+            titre={t("actions")}
+            elements={[
+              ...(entree.raw_text
+                ? [
+                    {
+                      libelle: t("detail.copierBrut"),
+                      action: () => void copier(true),
+                    },
+                  ]
+                : []),
+              { libelle: t("detail.supprimer"), action: surSupprimer },
+            ]}
+          />
           <span className="flex-1" />
-          {entree.raw_text && (
-            <Bouton
-              title={t("detail.copierBrutAide")}
-              onClick={() => void copier(true)}
-            >
-              {t("detail.copierBrut")}
-            </Bouton>
-          )}
           <Bouton onClick={() => void copier(false)}>
             {t("detail.copier")}
           </Bouton>
