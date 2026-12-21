@@ -38,7 +38,22 @@ test("en-tête : l’action principale à la même place partout (HV-11)", async
     .filter({ hasText: "Atelier de cadrage" })
     .first()
     .boundingBox();
-  expect(liste?.width).toBeLessThanOrEqual(720);
+  const grille = await page.locator("[data-entete-page]").evaluate((el) => {
+    const s = getComputedStyle(el);
+    return (
+      el.clientWidth -
+      parseFloat(s.paddingInlineStart) -
+      parseFloat(s.paddingInlineEnd)
+    );
+  });
+  expect(liste?.width).toBeCloseTo(grille, 0);
+  await page.setViewportSize({ width: 1680, height: 900 });
+  const large = await page
+    .getByRole("region")
+    .filter({ hasText: "Atelier de cadrage" })
+    .first()
+    .boundingBox();
+  expect(large?.width).toBe(1070);
 });
 
 test("titre de la fenêtre : la rubrique, puis l’élément ouvert (A11Y-15)", async ({
@@ -99,6 +114,7 @@ for (const largeur of [896, 1040])
     await page.setViewportSize({ width: largeur, height: 700 });
     await ouvrirCoquille(page);
     await allerA(page, "Modes");
+    await page.getByRole("button", { name: "Mode Note" }).click();
     const icones = page
       .getByRole("radiogroup", { name: "Icône" })
       .getByRole("radio");

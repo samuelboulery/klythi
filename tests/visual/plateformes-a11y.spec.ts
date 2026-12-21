@@ -61,10 +61,22 @@ test.describe("texte agrandi à 200 % sous Windows (A11Y-01)", () => {
     expect(boite.y).toBeGreaterThanOrEqual(0);
   });
 
-  test("Modes : l'éditeur passe sous la liste", async ({ page }) => {
+  test("Modes : l'éditeur se replie sur une colonne", async ({ page }) => {
     await ouvrirCoquille(page);
     await allerA(page, "Modes");
-    await page.getByText("Nettoyage").first().click();
+    await page.getByRole("button", { name: "Mode Nettoyage" }).click();
+    const nom = page.getByRole("textbox", { name: "Nom" });
+    await expect(nom).toHaveValue("Nettoyage");
+    const nomBox = await nom.boundingBox();
+    const traitement = await page
+      .getByRole("combobox", { name: "Traitement" })
+      .boundingBox();
+    expect(traitement?.x).toBeCloseTo(nomBox!.x, 0);
+    expect(traitement?.y).toBeGreaterThan(nomBox!.y);
+    await nom.fill("Nettoyage rapide");
+    await expect(
+      page.getByRole("button", { name: "Valider" }),
+    ).toBeInViewport();
     expect(await debordements(page)).toBe(0);
   });
 });

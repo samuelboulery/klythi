@@ -2,18 +2,17 @@
   "chargement": "Loading modes",
   "reessayer": "Try again",
   "fermer": "Close",
-  "ajouter": "Add a mode",
   "nouveau": "New mode",
   "copie": "{{nom}} (copy)",
   "liste": {
-    "ordre": "In “Next mode” order",
+    "ordre": "Cycle order",
     "vide": "No modes. Without a mode, dictation is pasted as recognized.",
-    "choisir": "Choose a mode on the left to edit it.",
     "prefixe": "Mode",
-    "parDefaut": "active",
+    "parDefaut": "Active",
     "nonEnregistre": "not saved",
-    "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps"
+    "aucuneApp": "No linked apps",
+    "note": "The “Next mode” shortcut cycles through this list. An app linked to a mode takes priority.",
+    "position": "Position {{position}} of {{total}}"
   },
   "actions": {
     "monter": "Move up",
@@ -58,13 +57,11 @@
     }
   },
   "editeur": {
-    "mode": "Mode",
     "nom": "Name",
     "icone": "Icon",
     "teinte": "Color",
     "raccourci": "Shortcut",
     "raccourciAide": "Starts a dictation in this mode from any app; a second press ends it.",
-    "traitementGroupe": "What the text model does with the dictation",
     "traitement": "Processing",
     "traitementNote": "Except with “No formatting”, the dictation goes through the text model before it’s pasted: a few seconds more. Past {{secondes}} s or on a failure, the recognized text is pasted as is.",
     "instructions": "Mode instructions",
@@ -91,7 +88,8 @@
     "abandonner": "Discard changes",
     "enregistrer": "Save",
     "activer": "Activate",
-    "actif": "Active mode"
+    "actif": "Active mode",
+    "enregistrerActiver": "Save and activate"
   },
   "teintes": {
     "gray": "Gray",
@@ -118,5 +116,6 @@
   },
   "erreurs": {
     "invalid_input": "Can’t save this mode: its name is empty, or its shortcut is already taken."
-  }
+  },
+  "modifier": "Edit mode"
 }

@@ -106,26 +106,20 @@ export const egaux = (a: Mode, b: Mode) =>
   (a.context ?? false) === (b.context ?? false) &&
   (a.shortcut ?? null) === (b.shortcut ?? null);
 
-/**
- * "Message, 2 apps": the processing, then what switches the mode on. The
- * processing is not repeated when it is already the mode's name (VueModes.resume).
- */
+/** The shortcut is a separate keycap. The subtitle names the apps and
+ * the processing when the mode's name doesn't already say it. */
 export const resume = (
   mode: Mode,
   mots: {
     traitement: string;
-    apps: (n: number) => string;
-    raccourci: (touches: string) => string;
+    aucuneApp: string;
+    nomApp: (id: string) => string;
   },
 ): string => {
-  const parties: string[] = [];
-  if (mots.traitement.toLowerCase() !== mode.name.toLowerCase())
-    parties.push(mots.traitement);
-  const apps = mode.apps ?? [];
-  if (apps.length > 0) parties.push(mots.apps(apps.length));
-  if (mode.shortcut) parties.push(mots.raccourci(mode.shortcut));
-  // Nothing but the mode's own name to say: no subtitle (UI audit RA4).
-  return parties.join(", ");
+  const apps = mode.apps?.map(mots.nomApp).join(", ") || mots.aucuneApp;
+  return mots.traitement.toLowerCase() === mode.name.toLowerCase()
+    ? apps
+    : `${mots.traitement} · ${apps}`;
 };
 
 /** Modes of the running apps not yet tied to the mode, by name. */

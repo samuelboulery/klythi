@@ -13,7 +13,13 @@ test("modes : le brouillon survit à un changement de mode et de rubrique", asyn
   await nom.fill("Message bref");
   await expect(page.getByText("Modifications non validées.")).toBeVisible();
 
+  const retour = page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: "Modes" });
+  await retour.click();
   await page.getByRole("button", { name: "Mode Note" }).click();
+  await expect(nom).toHaveValue("Note");
+  await retour.click();
   await expect(page.getByText("non validé", { exact: true })).toBeVisible();
   await allerA(page, "Dictées");
   await allerA(page, "Modes");
@@ -37,7 +43,7 @@ test("modes : une touche seule est refusée, un clic ailleurs arrête l'écoute"
 
   await bouton.click();
   await expect(bouton).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("heading", { name: "Modes" }).first().click();
+  await page.getByRole("heading", { name: "Modifier le mode" }).first().click();
   await expect(bouton).toHaveAttribute("aria-pressed", "false");
 });
 

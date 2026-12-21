@@ -26,22 +26,25 @@ const mode = (extra: Partial<Mode> = {}): Mode => ({
 });
 const mots = {
   traitement: "Message",
-  apps: (n: number) => `${n} app${n > 1 ? "s" : ""}`,
-  raccourci: (s: string) => s.toUpperCase(),
+  aucuneApp: "Aucune app associée",
+  nomApp: (id: string) => id.toUpperCase(),
 };
 
-// summary: the processing is not repeated when it is the name
-assert.equal(resume(mode(), mots), "");
-assert.equal(resume(mode({ name: "Pro" }), mots), "Message");
+// The same information is never repeated in the title, subtitle and keycap.
+assert.equal(resume(mode(), mots), "Aucune app associée");
+assert.equal(
+  resume(mode({ name: "Pro" }), mots),
+  "Message · Aucune app associée",
+);
 assert.equal(
   resume(mode({ name: "Pro", apps: ["x", "y"] }), mots),
-  "Message, 2 apps",
+  "Message · X, Y",
 );
 assert.equal(
   resume(mode({ name: "Pro", apps: ["x"], shortcut: "ctrl+m" }), mots),
-  "Message, 1 app, CTRL+M",
+  "Message · X",
 );
-assert.equal(resume(mode({ apps: ["x"] }), mots), "1 app");
+assert.equal(resume(mode({ apps: ["x"] }), mots), "X");
 
 // reorder
 assert.deepEqual(deplacer(["a", "b", "c"], "b", -1), ["b", "a", "c"]);
