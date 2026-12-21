@@ -300,7 +300,8 @@ pub(super) fn store(app: &AppHandle, pack: &Pack, source: PackSource) -> ApiResu
     if let Some(dir) = target.parent() {
         std::fs::create_dir_all(dir).map_err(|e| io("create", dir, e))?;
     }
-    std::fs::write(&target, core::to_json(pack)).map_err(|e| io("write", &target, e))?;
+    klythi_core::library::write_atomic(&target, core::to_json(pack).as_bytes())
+        .map_err(|e| io("write", &target, e))?;
     if let Some(i) = previous {
         let old = list.remove(i);
         if old.source != source {
@@ -319,14 +320,14 @@ pub(super) fn store(app: &AppHandle, pack: &Pack, source: PackSource) -> ApiResu
 }
 
 /// Every pack, included ones first.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_packs(app: AppHandle) -> ApiResult<Vec<PackInfo>> {
     Ok(list_of(&settings::get_settings(&app), &stored()))
 }
 
 /// Turns a pack on or off. `NotFound` for an unknown id.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn set_pack_active(app: AppHandle, id: String, active: bool) -> ApiResult<Vec<PackInfo>> {
     let known = bundled(&id).is_some() || stored().iter().any(|s| s.pack.id == id);
@@ -378,7 +379,7 @@ pub fn import_pack(app: AppHandle, path: String) -> ApiResult<PackInfo> {
 /// Removes an imported or downloaded pack and its file. A download that
 /// replaced an included pack gives the included version back.
 /// `InvalidInput` for an included pack, `NotFound` for an unknown id; `Io`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn remove_pack(app: AppHandle, id: String) -> ApiResult<Vec<PackInfo>> {
     let mut list = stored();
@@ -641,7 +642,8 @@ pub fn export_vocabulary_pack(app: AppHandle, path: String, name: String) -> Api
         return Err(invalid(format!("Not an absolute path: {path}")));
     }
     let pack = own_pack(&settings::get_settings(&app), &name)?;
-    std::fs::write(target, core::to_json(&pack)).map_err(|e| io("write", target, e))?;
+    klythi_core::library::write_atomic(target, core::to_json(&pack).as_bytes())
+        .map_err(|e| io("write", target, e))?;
     Ok(pack.termes.len() as u32)
 }
 

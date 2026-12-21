@@ -39,6 +39,7 @@ import {
   estMac,
   executer,
   phraseEchec,
+  reglagesChanges,
   useEvenement,
   type Resultat,
 } from "../commun";
@@ -124,6 +125,11 @@ export const Panneau = () => {
       commands.listDictations(PREMIERE_PAGE),
       surEchec,
     ).then((p) => p && setDernieres(p.entries.slice(0, DERNIERES)));
+  /** Language and shortcut, read again on `settings-changed`. */
+  const lireReglages = () =>
+    executer("get_app_settings", commands.getAppSettings(), surEchec).then(
+      (r) => r && setReglages(r),
+    );
 
   useEffect(() => {
     void executer("get_hud_state", commands.getHudState(), surEchec).then(
@@ -137,9 +143,7 @@ export const Panneau = () => {
       setModes(m.modes);
       setActif(m.active_id);
     });
-    void executer("get_app_settings", commands.getAppSettings(), surEchec).then(
-      (r) => r && setReglages(r),
-    );
+    void lireReglages();
     commands
       .getMeetingsState()
       .then(setReunions)
@@ -159,9 +163,11 @@ export const Panneau = () => {
     window.addEventListener("blur", perdu);
     return () => window.removeEventListener("blur", perdu);
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.hudState, setHud);
+  useEvenement(reglagesChanges, () => void lireReglages());
   useEvenement(events.engineState, setMoteur);
   useEvenement(events.meetingsState, setReunions);
   useEvenement(events.modesChanged, (m) => {
@@ -197,6 +203,7 @@ export const Panneau = () => {
     );
     return () => void arret.then((f) => f());
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
   useEvenement(events.noticesChanged, (n) => setNotices(n.notices));
 
@@ -293,7 +300,12 @@ export const Panneau = () => {
         return t("panneau.echecModele");
       default:
         return langue
-          ? t("panneau.pretEn", { langue: langue.toLowerCase() })
+          ? t("panneau.pretEn", {
+              // French writes a language in lower case, English capitalised.
+              langue: i18n.language.startsWith("fr")
+                ? langue.toLowerCase()
+                : langue,
+            })
           : t("panneau.pret");
     }
   })();

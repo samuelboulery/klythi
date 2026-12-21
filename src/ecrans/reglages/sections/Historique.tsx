@@ -101,7 +101,7 @@ export const Historique = () => {
       <Dialogue
         ouvert={confirmer}
         titre={t("historique.confirmer.titre")}
-        texte={t("historique.confirmer.texte", { jours: d.trash_days })}
+        texte={t("dictees:confirmer.toutTexte", { count: d.trash_days })}
         confirmer={{
           libelle: t("historique.confirmer.action"),
           action: () => void vider(),

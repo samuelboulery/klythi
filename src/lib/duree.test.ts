@@ -8,6 +8,11 @@ assert.equal(duree(2820), "47 min");
 assert.equal(duree(3725), "1 h 02");
 assert.equal(duree(3900), "1 h 05");
 assert.equal(duree(7200), "2 h");
+assert.equal(duree(45, "en"), "45 sec");
+assert.equal(duree(2820, "en-US"), "47 min");
+assert.equal(duree(3900, "en"), "1 hr 5 min");
+assert.equal(duree(7200, "en"), "2 hr");
+assert.equal(duree(95, "fr-FR"), "1 min");
 
 assert.equal(horloge(0), "0:00");
 assert.equal(horloge(12.4), "0:12");

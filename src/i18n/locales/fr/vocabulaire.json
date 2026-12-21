@@ -70,7 +70,6 @@
     "note": "Ce que fait Klythi après un modèle qui n’a pas reçu la liste."
   },
   "remplacements": {
-    "titre": "Remplacements",
     "aucun": "Aucun remplacement.",
     "dicte": "Mot dicté",
     "remplace": "Remplacé par",
@@ -166,5 +165,11 @@
     "ignores_other": "{{count}} éléments déjà là ou plus anciens sont laissés de côté.",
     "exportEchec": "Export impossible. {{detail}}",
     "importEchec": "Import impossible. {{detail}}"
+  },
+  "erreurs": {
+    "invalid_input": "Terme refusé\u00a0: il est vide ou dépasse 80 caractères, il a plus de 8 prononciations, ou la liste dépasse 200 termes.",
+    "fichier": {
+      "invalid_input": "Ce fichier n’est pas un vocabulaire ou un pack Klythi valide."
+    }
   }
 }

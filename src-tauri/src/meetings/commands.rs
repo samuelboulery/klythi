@@ -173,7 +173,7 @@ fn update(
     Ok(detail(&project))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn get_meetings_state(meetings: Meetings<'_>) -> MeetingsState {
     meetings.state()
@@ -191,7 +191,7 @@ pub async fn stop_meeting_recording(meetings: Meetings<'_>) -> Result<(), String
 
 /// The meetings of the library, the latest first. `query` searches titles,
 /// tags and what was said.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_meetings(meetings: Meetings<'_>, query: String) -> Vec<MeetingListItem> {
     let library = meetings.library();
@@ -217,7 +217,7 @@ pub fn list_meetings(meetings: Meetings<'_>, query: String) -> Vec<MeetingListIt
         .collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn rename_meeting(meetings: Meetings<'_>, id: String, title: String) -> Result<(), String> {
     let id = parse_id(&id)?;
@@ -235,7 +235,7 @@ pub fn rename_meeting(meetings: Meetings<'_>, id: String, title: String) -> Resu
 
 /// Moves the meeting's file to the library's `corbeille` folder. Its audio
 /// stays where it was recorded.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn delete_meeting(meetings: Meetings<'_>, id: String) -> Result<(), String> {
     let id = parse_id(&id)?;
@@ -244,7 +244,7 @@ pub fn delete_meeting(meetings: Meetings<'_>, id: String) -> Result<(), String> 
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn set_meeting_action_done(
     meetings: Meetings<'_>,
@@ -265,7 +265,7 @@ pub fn set_meeting_action_done(
 
 /// Names a voice everywhere it speaks: the transcript, the summary and the
 /// actions. Naming a whole track ("Autres") turns its prefix into the name.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn rename_meeting_speaker(
     meetings: Meetings<'_>,
@@ -324,13 +324,13 @@ pub fn summarize_meeting(
         .map_err(|e| format!("{e:#}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn retry_meeting_job(meetings: Meetings<'_>, id: String) -> Result<(), String> {
     meetings.retry(&id).map_err(|e| format!("{e:#}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn dismiss_meeting_job(meetings: Meetings<'_>, id: String) {
     meetings.dismiss(&id);

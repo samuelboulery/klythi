@@ -1,5 +1,4 @@
 {
-  "marque": "Klythi",
   "autorisations": {
     "manquantes": "Klythi n’a pas toutes les autorisations de macOS\u00a0: sans le micro et l’Accessibilité, la dictée ne marche pas.",
     "voir": "Voir les autorisations"
@@ -8,7 +7,9 @@
     "nom": "Rubriques",
     "dictees": {
       "titre": "Dictées",
-      "sousTitre": "Maintenez la touche du raccourci et parlez. Le texte se colle dans l’app au premier plan."
+      "sousTitre": "Maintenez {{touche}} et parlez. Le texte se colle dans l’app au premier plan.",
+      "sousTitreBascule": "Appuyez sur {{touche}}, parlez, puis appuyez de nouveau. Le texte se colle dans l’app au premier plan.",
+      "laTouche": "la touche du raccourci"
     },
     "modes": {
       "titre": "Modes",
@@ -46,7 +47,8 @@
     "erreur": "La fenêtre n’a pas répondu"
   },
   "raccourcis": {
-    "dicter": "Dicter"
+    "dicter": "Dicter",
+    "sansModificateur": "Raccourci refusé\u00a0: une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur ({{modificateurs}}) ou prenez une touche de fonction."
   },
   "alertes_one": "{{count}} alerte",
   "alertes_other": "{{count}} alertes",
@@ -125,7 +127,7 @@
     "titre": "Klythi reste actif",
     "barreMenus": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi ou le quitter, cliquez sur son icône dans la barre des menus.",
     "zoneNotification": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi ou le quitter, cliquez sur son icône dans la zone de notification, près de l’horloge.",
-    "dock": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi, cliquez sur son icône dans le Dock\u00a0; pour le quitter, Cmd+Q.",
+    "dock": "La fenêtre se ferme, mais la dictée et la détection des réunions continuent. Pour rouvrir Klythi, cliquez sur son icône dans le Dock\u00a0; pour le quitter, ⌘Q.",
     "pastille": "La fenêtre se ferme, mais l’enregistrement de la réunion continue\u00a0: arrêtez-le depuis la pastille.",
     "fermer": "Fermer la fenêtre",
     "annuler": "Annuler"
@@ -135,5 +137,13 @@
     "autres": "Autres",
     "intervenant": "Intervenant {{n}}"
   },
-  "titreReunion": "Réunion du {{date}}"
+  "titreReunion": "Réunion du {{date}}",
+  "gestes": {
+    "push_to_talk": "Maintenir la touche",
+    "push_to_talkAide": "Vous parlez tant que la touche est enfoncée.",
+    "toggle": "Deux appuis",
+    "toggleAide": "Un appui pour commencer, un autre pour finir : mains libres, pour les dictées longues.",
+    "hold_or_toggle": "Maintenir ou deux appuis",
+    "hold_or_toggleAide": "Maintenir, ou un appui bref pour commencer et un autre pour finir."
+  }
 }

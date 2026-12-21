@@ -1,5 +1,5 @@
 import { save } from "@tauri-apps/plugin-dialog";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   commands,
@@ -129,6 +129,11 @@ export const Fiche = ({ id }: { id: string }) => {
     else dire(libelleErreur(t, r));
   };
 
+  // Stable, so the memoized transcript skips the 4 Hz meetings state.
+  const copierRef = useRef(copierTranscription);
+  copierRef.current = copierTranscription;
+  const surCopier = useCallback(() => void copierRef.current(), []);
+
   const exporter = async (format: ExportFormat, avecMots = false) => {
     const nom = await appeler(commands.exportFileName(id, format, avecMots));
     if (!nom.ok) return dire(libelleErreur(t, nom));
@@ -243,7 +248,9 @@ export const Fiche = ({ id }: { id: string }) => {
       dateStyle: "full",
       timeStyle: "short",
     }).format(debut),
-    projet.duration_secs !== null ? duree(projet.duration_secs) : null,
+    projet.duration_secs !== null
+      ? duree(projet.duration_secs, i18n.language)
+      : null,
     projet.meeting?.app ?? null,
   ]
     .filter(Boolean)
@@ -366,7 +373,7 @@ export const Fiche = ({ id }: { id: string }) => {
         segments={projet.segments}
         voix={projet.speakers}
         actif={actif}
-        surCopier={() => void copierTranscription()}
+        surCopier={surCopier}
       />
 
       <DialogueRenommer

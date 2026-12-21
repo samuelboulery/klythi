@@ -35,6 +35,28 @@ test("modèles : un modèle anglais seul n'est pas recommandé quand la langue e
   await expect(ultra).toContainText("1 mot sur 21 à reprendre");
 });
 
+test("modèles : les mesures dans la langue dictée, pas celle de l'interface", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Modèles");
+  const ultra = page.getByText("Parakeet Ultra", { exact: true }).locator("..");
+  await expect(ultra).toContainText("1 mot sur 21 à reprendre");
+  // Dictation in English, interface in French: its English error rate.
+  await page.evaluate(() =>
+    (
+      window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (c: string, a: object) => Promise<unknown>;
+        };
+      }
+    ).__TAURI_INTERNALS__.invoke("change_selected_language_setting", {
+      language: "en",
+    }),
+  );
+  await expect(ultra).toContainText("1 mot sur 23 à reprendre");
+});
+
 test("modèles : téléchargement d'un modèle de transcription, de la progression à la fin", async ({
   page,
 }) => {

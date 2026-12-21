@@ -1,25 +1,39 @@
 import { useTranslation } from "react-i18next";
+import type { PasteMethod } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
+import { libelleRaccourci } from "@/lib/utils/keyboard";
 import { Bouton, Groupe, Rangee } from "@/ui";
 import { ChampNombre, usePlage } from "../controles";
 
+// The keys each paste method presses, Mac then PC (Command stands for Ctrl
+// on the Mac). Direct typing presses none.
+const TOUCHES: Partial<Record<PasteMethod, [string, string]>> = {
+  ctrl_v: ["command+v", "ctrl+v"],
+  shift_insert: ["shift+insert", "shift+insert"],
+  ctrl_shift_v: ["command+shift+v", "ctrl+shift+v"],
+};
+
 const Collage = () => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const os = useOsType();
   const { settings, updateSetting } = useSettings();
   const plage = usePlage();
   if (!settings) return null;
-  const touche = os === "macos" ? "⌘V" : "Ctrl+V";
+  const mac = os === "macos";
+  const touches = TOUCHES[settings.paste_method ?? "ctrl_v"];
+  const touche = touches
+    ? libelleRaccourci(touches[mac ? 0 : 1], mac, i18n.language)
+    : null;
+  const avant = touche
+    ? t("texte.collage.avant", { touche })
+    : t("texte.collage.avantFrappe");
   return (
     <Groupe titre={t("texte.collage.titre")} note={t("texte.collage.note")}>
-      <Rangee
-        libelle={t("texte.collage.avant", { touche })}
-        aide={plage(0, 500, "ms")}
-      >
+      <Rangee libelle={avant} aide={plage(0, 500, "ms")}>
         <ChampNombre
-          nom={t("texte.collage.avant", { touche })}
+          nom={avant}
           valeur={settings.paste_delay_ms ?? 60}
           bornes={[0, 500]}
           unite="ms"

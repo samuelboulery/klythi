@@ -55,10 +55,8 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await expect(
     page.getByRole("button", { name: "Terminer plus tard" }),
   ).toBeVisible();
-  await page.getByText("Appuyer, parler, appuyer").click();
-  await expect(
-    page.getByRole("radio", { name: /Appuyer, parler/ }),
-  ).toBeChecked();
+  await page.getByText("Deux appuis", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: /^Deux appuis/ })).toBeChecked();
   await capturer(page, "3-raccourci");
   await continuer.click();
 
@@ -91,6 +89,48 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await capturer(page, "7-pret");
   await page.getByRole("button", { name: "Ouvrir Klythi" }).click();
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("premier lancement : la dernière carte cliquée est choisie à la fin de son téléchargement", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  // The ids the cards download, as Rust would hear them.
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (c: string, a?: { modelId?: string }) => Promise<unknown>;
+      };
+      telecharges: string[];
+    };
+    const invoke = w.__TAURI_INTERNALS__.invoke.bind(w.__TAURI_INTERNALS__);
+    w.telecharges = [];
+    w.__TAURI_INTERNALS__.invoke = (c, a) => {
+      if (c === "download_model" && a?.modelId) w.telecharges.push(a.modelId);
+      return invoke(c, a);
+    };
+  });
+  const finir = (n: number) =>
+    page.evaluate((i) => {
+      const id = (window as unknown as { telecharges: string[] }).telecharges[
+        i
+      ];
+      return window.klythiMock?.emit("model-download-complete", id);
+    }, n);
+  const leger = page.getByRole("radio", { name: /Léger/ });
+  const precis = page.getByRole("radio", { name: /Précis et rapide/ });
+  // Léger downloaded first: Rust chooses it, none being chosen.
+  await leger.check();
+  await finir(0);
+  await expect(leger).toBeChecked();
+  // Then Précis: chosen at the end of its download, not left to Léger.
+  await precis.check();
+  await finir(1);
+  await expect(precis).toBeChecked();
+  await expect(leger).not.toBeChecked();
   expect(await commandesSansFixture(page)).toEqual([]);
 });
 

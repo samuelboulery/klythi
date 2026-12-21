@@ -116,6 +116,10 @@ trait Backend: Send + Sync {
     /// Holds (or frees) the model: it can't change or unload while held.
     fn hold_model(&self, held: bool);
     fn settings(&self) -> FileSettings;
+    /// The interface's language, which the automatic exports are written in.
+    fn export_language(&self) -> klythi_core::export::Language {
+        klythi_core::export::Language::French
+    }
     /// Saves the project to the library and tells the screens.
     fn save(&self, project: &Project) -> Result<()>;
     fn emit(&self, jobs: Vec<FileJob>);
@@ -373,7 +377,12 @@ impl Queue {
         }
         backend.save(&project)?;
         if settings.auto_export {
-            auto_export(&project, paths.first().map(PathBuf::as_path), &settings);
+            auto_export(
+                &project,
+                paths.first().map(PathBuf::as_path),
+                &settings,
+                backend.export_language(),
+            );
         }
         Ok(Outcome::Saved(project.id.to_string().to_uppercase()))
     }
@@ -476,7 +485,12 @@ fn build_project(
 /// chosen folder), under the media's name, never over a file already there
 /// (the Mac's point 33). The project is saved by now: a failure here is
 /// logged, it does not fail the job.
-fn auto_export(project: &Project, media: Option<&Path>, settings: &FileSettings) {
+fn auto_export(
+    project: &Project,
+    media: Option<&Path>,
+    settings: &FileSettings,
+    language: klythi_core::export::Language,
+) {
     let Some(media) = media else { return };
     let dir = match settings
         .auto_export_dir
@@ -488,12 +502,14 @@ fn auto_export(project: &Project, media: Option<&Path>, settings: &FileSettings)
     };
     let base = stem(&file_name(media));
     for format in &settings.auto_export_formats {
-        let result = super::export::render_bytes(project, *format, &settings.export_options)
-            .map_err(|e| e.to_string())
-            .and_then(|bytes| {
-                let name = format!("{base}.{}", super::export::extension(*format));
-                klythi_core::export::write_new(&dir.join(name), &bytes).map_err(|e| e.to_string())
-            });
+        let result =
+            super::export::render_bytes(project, *format, &settings.export_options, language)
+                .map_err(|e| e.to_string())
+                .and_then(|bytes| {
+                    let name = format!("{base}.{}", super::export::extension(*format));
+                    klythi_core::export::write_new(&dir.join(name), &bytes)
+                        .map_err(|e| e.to_string())
+                });
         match result {
             // Not the path: its name is the title of the project.
             Ok(_) => log::info!("Auto export of {format:?} written for {}", project.id),
@@ -612,6 +628,10 @@ impl Backend for AppBackend {
 
     fn settings(&self) -> FileSettings {
         get_settings(&self.app).klythi.files
+    }
+
+    fn export_language(&self) -> klythi_core::export::Language {
+        super::export::export_language(&self.app)
     }
 
     fn save(&self, project: &Project) -> Result<()> {

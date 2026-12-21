@@ -1,3 +1,4 @@
+import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, type ElementMenu } from "@/ui";
@@ -14,7 +15,9 @@ export const sousTitre = (p: LibraryItem, langue: string) => {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(p.modified_at));
-  return p.duration_secs != null ? `${date} · ${duree(p.duration_secs)}` : date;
+  return p.duration_secs != null
+    ? `${date} · ${duree(p.duration_secs, langue)}`
+    : date;
 };
 
 export { motsDe };
@@ -69,7 +72,9 @@ export const LigneProjet = ({
     })),
     { libelle: t("etiquettes.nouvelle"), action: surNouvelleEtiquette },
     {
-      libelle: t("menu.reveler"),
+      libelle: t("menu.reveler", {
+        gestionnaire: platform() === "macos" ? "Finder" : t("explorateur"),
+      }),
       action: surReveler,
       desactive: !projet.source_name,
     },

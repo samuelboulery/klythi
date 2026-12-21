@@ -55,7 +55,12 @@
       "soundTheme": {
         "label": "Thème sonore",
         "description": "Choisir un thème sonore pour les retours de début et de fin d’enregistrement",
-        "ecouter": "Écouter le début puis la fin"
+        "ecouter": "Écouter le début puis la fin",
+        "themes": {
+          "marimba": "Marimba",
+          "pop": "Pop",
+          "custom": "Personnalisé"
+        }
       },
       "clamshellMicrophone": {
         "title": "Micro capot fermé",
@@ -63,10 +68,10 @@
       },
       "holdThreshold": {
         "title": "Seuil de maintien",
-        "description": "Seulement pour « Maintenir, ou appui bref puis appui suivant »\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
+        "description": "Seulement pour «\u00a0{{geste}}\u00a0»\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
       },
       "reliablePaste": {
-        "title": "Collage fiable (Beta)",
+        "title": "Collage fiable (bêta)",
         "description": "Remet le presse-papiers seulement quand l’app a lu la dictée, au lieu d’attendre un délai fixe. Corrige le collage de l’ancien contenu quand l’ordinateur est chargé. Collage par presse-papiers seulement, macOS et Windows."
       },
       "recordingBuffer": {
@@ -81,7 +86,7 @@
         "title": "Diagnostic du clavier",
         "description": "Vérifie si les touches atteignent Klythi. Seul leur nombre est compté, jamais les touches elles-mêmes.",
         "run": "Lancer un diagnostic de 10 s",
-        "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. Option+Space)",
+        "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. ⌥Espace)",
         "secureInputLabel": "Secure Input",
         "enabled": "activé",
         "disabled": "désactivé",
@@ -100,25 +105,22 @@
     }
   },
   "common": {
-    "resetSetting": "Rétablir la valeur par défaut de {{setting}}",
-    "loading": "Chargement…",
     "close": "Fermer",
     "copy": "Copier",
-    "clear": "Effacer",
-    "noOptionsFound": "Aucune option trouvée"
+    "clear": "Effacer"
   },
   "errors": {
     "loadDirectory": "Dossier illisible\u00a0: {{error}}",
     "micPermissionDeniedTitle": "Accès au micro refusé",
     "micPermissionDenied": {
       "generic": "Le système refuse l’accès au micro. Autorisez Klythi dans les réglages de confidentialité.",
-      "windows": "Activez l’accès au micro dans Paramètres de Windows → Confidentialité et sécurité → Microphone, accès des apps de bureau compris.",
-      "macos": "Autorisez le micro dans Réglages Système → Confidentialité et sécurité → Microphone.",
+      "windows": "Activez l’accès au micro dans Paramètres Windows > Confidentialité et sécurité > Microphone, accès des apps de bureau compris.",
+      "macos": "Autorisez le micro dans Réglages Système > Confidentialité et sécurité > Microphone.",
       "linux": "Autorisez le micro dans les réglages de son ou de confidentialité du système."
     },
     "noInputDeviceTitle": "Aucun micro trouvé",
     "noInputDevice": "Aucun micro n’est branché. Branchez un micro ou un casque, puis réessayez.",
-    "microphoneSilentTitle": "Le micro est muet",
+    "microphoneSilentTitle": "Micro silencieux",
     "microphoneSilent": "Votre micro n’envoie que du silence. Vérifiez qu’il n’est pas coupé, ou choisissez-en un autre dans Réglages.",
     "recordingFailedTitle": "Enregistrement impossible",
     "modelLoadFailed": "Klythi n’a pas pu charger ce modèle. Réessayez ou choisissez-en un autre.",
@@ -138,6 +140,18 @@
     "selectionTooLong": "Une consigne porte sur 2\u00a0000 caractères au plus. Rien n’a été collé\u00a0: sélectionnez un passage plus court, puis recommencez.",
     "libraryUnreadableTitle": "Transcriptions illisibles",
     "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de transcription. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
+    "settingsRestoredTitle": "Réglages restaurés",
+    "settingsRestored": "Le fichier des réglages était illisible. Klythi l’a mis de côté et a repris la copie du dernier lancement\u00a0: les changements faits depuis sont perdus.",
+    "settingsResetTitle": "Réglages remis à zéro",
+    "settingsReset": "Le fichier des réglages était illisible, sans copie lisible. Klythi l’a mis de côté dans le même dossier et repart des réglages par défaut.",
+    "settingsLockedTitle": "Réglages inaccessibles",
+    "settingsLocked": "Klythi n’a pas pu ouvrir le fichier des réglages, sans doute bloqué par un autre programme. Il reste intact, mais les changements faits avant le prochain lancement ne seront pas gardés.",
+    "historyResetTitle": "Historique mis de côté",
+    "historyReset": "La base des dictées était illisible. Klythi l’a mise de côté avec ses enregistrements, dans le même dossier, et commence un historique neuf.",
+    "historyUnavailableTitle": "Historique indisponible",
+    "historyUnavailable": "Klythi n’a pu ni ouvrir ni recréer la base des dictées. Les dictées de cette session ne seront pas gardées.",
+    "meetingDiskFullTitle": "Disque plein",
+    "meetingDiskFull": "Il ne reste plus assez de place sur le disque pour enregistrer une réunion. Si une réunion est en cours, son enregistrement s’est arrêté\u00a0: arrêtez-la pour transcrire ce qui a déjà été enregistré, puis libérez de l’espace.",
     "fileTranscriptionFailedTitle": "Fichier non transcrit",
     "transcriptionFailedTitle": "Transcription impossible",
     "transcriptionFailed": "Rien n’a été collé. Réessayez\u00a0; si l’échec revient, choisissez un autre modèle de transcription.",

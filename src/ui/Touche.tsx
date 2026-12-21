@@ -5,9 +5,9 @@ import { cx } from "./cx";
  */
 export const decouperTouches = (libelle: string): string[] => {
   const texte = libelle.trim();
-  if (texte.length > 1 && texte.includes("+")) {
-    return texte.split("+").map((t) => t.trim() || "+");
-  }
+  // A "+" that ends the label is a key's own ("Ctrl+Pavé num. +").
+  const noms = texte.split(/\+(?=.)/);
+  if (noms.length > 1) return noms.map((t) => t.trim() || "+");
   const touches: string[] = [];
   let reste = texte;
   while (reste && "⌃⌥⇧⌘".includes(reste[0])) {

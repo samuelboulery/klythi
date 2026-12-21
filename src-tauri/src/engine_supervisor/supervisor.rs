@@ -737,9 +737,13 @@ impl Owner {
         spec.cpu()
     }
 
-    /// Whether a worker for `spec` registers only the CPU backends.
+    /// Whether a worker for `spec` registers only the CPU backends. The
+    /// speech recognition of macOS needs none of ggml's: registering Metal
+    /// would compile its library for nothing, seconds on a first launch.
     fn cpu_only_worker(&self, spec: &LoadSpec) -> bool {
-        spec.cpu_only() || !self.shared.gpu_allowed
+        spec.cpu_only()
+            || !self.shared.gpu_allowed
+            || crate::native_models::is_apple_speech(&spec.path)
     }
 
     /// Start a worker for `spec` and load it there. A worker that may use the

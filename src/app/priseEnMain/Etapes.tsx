@@ -79,6 +79,7 @@ const GESTES: ShortcutActivation[] = [
 /** The dictation shortcut, changeable here, and how it is pressed. */
 export const EtapeRaccourci = () => {
   const { t } = useTranslation("accueil");
+  const { t: tc } = useTranslation("commun");
   const { settings, updateSetting } = useSettings();
   const nom = useId();
   const activation = settings?.shortcut_activation ?? "hold_or_toggle";
@@ -118,10 +119,10 @@ export const EtapeRaccourci = () => {
               />
               <span className="flex flex-col gap-fin">
                 <span className="text-corps text-encre-titre">
-                  {t(`raccourci.gestes.${g}`)}
+                  {tc(`gestes.${g}`)}
                 </span>
                 <span className="text-corps text-encre-second">
-                  {t(`raccourci.gestes.${g}Aide`)}
+                  {tc(`gestes.${g}Aide`)}
                 </span>
               </span>
             </label>
@@ -209,7 +210,7 @@ export const EtapeReunions = () => {
 /** What is set, and what is left to try. */
 export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
   const { t } = useTranslation("accueil");
-  const { t: tr } = useTranslation("reglages");
+  const { t: tc } = useTranslation("commun");
   const { libelle, activation } = useRaccourci();
   const models = useModelStore((s) => s.models);
   const courant = useModelStore((s) => s.currentModel);
@@ -229,7 +230,7 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
     { nom: t("pret.modele"), valeur: modele, ok: courant !== "" },
     {
       nom: t("pret.raccourci"),
-      valeur: `${libelle} · ${tr(`raccourcis.modes.${activation}`)}`,
+      valeur: `${libelle} · ${tc(`gestes.${activation}`)}`,
       ok: libelle !== "",
     },
     {

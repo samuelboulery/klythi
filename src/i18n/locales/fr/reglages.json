@@ -31,7 +31,8 @@
     },
     "notifications": {
       "nom": "Notifications",
-      "detail": "Version, réunions, fichiers"
+      "detail": "Version, réunions, fichiers",
+      "detailWindows": "Réunions, fichiers"
     },
     "apparence": {
       "nom": "Langue et apparence",
@@ -57,7 +58,6 @@
   "raccourci": {
     "definir": "Définir le raccourci",
     "invite": "Appuyez sur le raccourci…",
-    "sansModificateur": "Raccourci refusé : une touche seule serait avalée dans toutes les apps. Ajoutez un modificateur (Ctrl, Alt, Maj, ⌘) ou prenez une touche de fonction.",
     "aucun": "aucun raccourci",
     "saisie": "{{titre}} : saisie en cours, cliquer annule",
     "modifier": "{{titre}} : {{raccourci}}, modifier",
@@ -118,6 +118,7 @@
       },
       "dossier": "Dossier des enregistrements",
       "afficher": "Afficher le dossier",
+      "afficherEchec": "Le dossier des enregistrements n’a pas pu s’ouvrir.",
       "note": "Un fichier par dictée, sur cet ordinateur seulement. Pour transcrire une dictée de nouveau, ouvrez son fichier dans Transcriptions."
     },
     "session": {
@@ -141,13 +142,8 @@
     "dicterAide": "Une combinaison est avalée : l’app au premier plan ne la reçoit pas.",
     "declenchement": "Déclenchement",
     "declenchementAide": "Échap annule une dictée en cours, quel que soit le déclenchement.",
-    "modes": {
-      "push_to_talk": "Maintenir la touche",
-      "toggle": "Deux appuis : commencer, coller",
-      "hold_or_toggle": "Maintenir ou deux appuis"
-    },
     "suivant": "Mode suivant",
-    "suivantAide": "Passe au mode de dictée suivant, de n’importe quelle app. Son nom s’affiche à côté de l’icône.",
+    "suivantAide": "Passe au mode de dictée suivant, de n’importe quelle app. Pendant une dictée, la bulle de dictée montre la liste des modes\u00a0; hors dictée, le mode actif change sans s’afficher.",
     "repere": "Repère de réunion",
     "repereAide": "Pose un repère dans l’enregistrement en cours. Actif pendant un enregistrement seulement.",
     "carnet": "Carnet de réunion",
@@ -157,6 +153,7 @@
     "collage": {
       "titre": "Collage",
       "avant": "Attente avant {{touche}}",
+      "avantFrappe": "Attente avant la frappe",
       "apres": "Presse-papiers rendu après",
       "note": "À allonger seulement si une app colle l’ancien contenu du presse-papiers."
     },
@@ -246,7 +243,6 @@
     "viderBouton": "Mettre à la corbeille…",
     "confirmer": {
       "titre": "Mettre tout l’historique à la corbeille ?",
-      "texte": "Elles restent dans la corbeille pendant {{jours}} jours.",
       "action": "Mettre à la corbeille",
       "annuler": "Annuler"
     }
@@ -261,16 +257,18 @@
     "fichiersAide": "Ou transcription qui a échoué.",
     "essai": "Essayer",
     "essaiLibelle": "Envoyer une notification d’essai",
-    "essaiAideMac": "La première fois, macOS demande l’autorisation. Si rien n’apparaît : Réglages Système, Notifications, Klythi.",
-    "essaiAideWindows": "Si rien n’apparaît : Paramètres Windows, Système, Notifications, Klythi."
+    "essaiAideMac": "La première fois, macOS demande l’autorisation. Si rien n’apparaît : Réglages Système > Notifications > Klythi.",
+    "essaiAideWindows": "Si rien n’apparaît : Paramètres Windows > Système > Notifications > Klythi."
   },
   "apparence": {
     "langue": {
       "libelle": "Langue de l’interface",
-      "aide": "Fenêtres, menus et icône de la zone de notification ou de la barre des menus. La langue que vous dictez se règle dans Dictée."
+      "aide": "Fenêtres, menus et icône de la barre des menus. La langue que vous dictez se règle dans Dictée.",
+      "aideWindows": "Fenêtres, menus et icône de la zone de notification. La langue que vous dictez se règle dans Dictée."
     },
     "theme": "Thème",
-    "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte. Sous Windows, un thème de contraste du système reste prioritaire.",
+    "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte.",
+    "noteWindows": "Sous Windows, un thème de contraste du système reste prioritaire.",
     "familles": {
       "systeme": "Automatique",
       "sombres": "Sombres",

@@ -40,6 +40,7 @@ export const useFenetre = (n: number) => {
   const f = fenetre(hauteurs.current, n, ESTIMATION, haut, vue, MARGE);
 
   // Measure the rows drawn; a change redraws once with the true spacers.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: it measures what was drawn, and sets state only when a height changed, so it settles
   useLayoutEffect(() => {
     const el = defilant.current;
     if (!el) return;
