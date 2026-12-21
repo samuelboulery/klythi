@@ -175,6 +175,7 @@ mod tests {
     #[test]
     fn accepts_the_default_shortcuts() {
         for raw in [
+            "ctrl+option+space",
             "option+space",
             "option+shift+space",
             "ctrl+space",

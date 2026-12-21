@@ -28,12 +28,12 @@ export const settings: AppSettings = {
   // `?langue=en` shows the interface in English, as on a Mac set to English.
   app_language: new URLSearchParams(location.search).get("langue") ?? "fr",
   bindings: {
-    // Each system's own default: Option+Space on the Mac (`?plateforme=macos`).
+    // Each system's own default: Control+Option+Space on the Mac (`?plateforme=macos`).
     transcribe: binding(
       "transcribe",
       "Dictée",
       new URLSearchParams(location.search).get("plateforme") === "macos"
-        ? "option+space"
+        ? "ctrl+option+space"
         : "ctrl+space",
     ),
     cancel: binding("cancel", "Annuler", "escape"),

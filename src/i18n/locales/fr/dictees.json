@@ -8,6 +8,7 @@
     "hier": "Hier"
   },
   "actions": "Plus d’actions",
+  "nomFichier": "klythi-historique",
   "voirCorbeille": "Voir la corbeille ({{count}})",
   "viderCorbeille": "Vider la corbeille…",
   "exporter_one": "Exporter {{count}} dictée en .{{format}}…",

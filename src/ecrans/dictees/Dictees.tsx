@@ -179,7 +179,7 @@ export const Dictees = () => {
     let chemin: string | null;
     try {
       chemin = await save({
-        defaultPath: `klythi-historique.${format}`,
+        defaultPath: `${t("nomFichier")}.${format}`,
         filters: [{ name: format, extensions: [format] }],
       });
     } catch (e) {

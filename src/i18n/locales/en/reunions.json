@@ -160,7 +160,7 @@
     "distinguerAction": "Identify speakers",
     "distinguerAide": "Finds the different people in the computer’s sound, on this computer.",
     "outilAbsent": "The speaker identification tool is missing from this installation.",
-    "desactive": "Speaker identification is off in Models.",
+    "desactive": "“Identify and recognize speakers” is off in Models.",
     "modelesAbsents": "The voice models are not downloaded.",
     "ouvrirModeles": "Open Models"
   },

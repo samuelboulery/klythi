@@ -73,6 +73,7 @@
     "note": "Ce que fait Klythi après un modèle qui n’a pas reçu la liste."
   },
   "remplacements": {
+    "nomFichier": "klythi-remplacements",
     "aucun": "Aucun remplacement.",
     "dicte": "Mot dicté",
     "remplace": "Remplacé par",

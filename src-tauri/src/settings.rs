@@ -743,8 +743,10 @@ fn is_retired_key(key: &str) -> bool {
 pub fn get_default_settings() -> AppSettings {
     #[cfg(target_os = "windows")]
     let default_shortcut = "ctrl+space";
+    // Not Option+Space: on a French Mac keyboard it types the no-break space
+    // used before « : ; ? ! », and a global shortcut takes it from every app.
     #[cfg(target_os = "macos")]
-    let default_shortcut = "option+space";
+    let default_shortcut = "ctrl+option+space";
     #[cfg(target_os = "linux")]
     let default_shortcut = "ctrl+alt+space";
     #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
@@ -1924,6 +1926,16 @@ mod tests {
         assert_eq!(
             defaults.bindings["transcribe"].current_binding,
             "ctrl+alt+space"
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn default_shortcut_leaves_the_no_break_space_to_the_keyboard() {
+        let defaults = get_default_settings();
+        assert_eq!(
+            defaults.bindings["transcribe"].current_binding,
+            "ctrl+option+space"
         );
     }
 

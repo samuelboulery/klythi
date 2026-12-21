@@ -130,7 +130,7 @@ export const Remplacements = () => {
   const exporter = async () => {
     try {
       const chemin = await save({
-        defaultPath: "klythi-dictionnaire.json",
+        defaultPath: `${t("remplacements.nomFichier")}.json`,
         filters: [{ name: "JSON", extensions: ["json"] }],
       });
       if (!chemin) return;
