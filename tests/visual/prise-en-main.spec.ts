@@ -148,7 +148,7 @@ test("premier lancement : une étape finie se revoit depuis le rail", async ({
   await page.goto("/?priseenmain");
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
-  await page.getByRole("button", { name: "Bienvenue : étape faite" }).click();
+  await page.getByRole("button", { name: "Bienvenue, faite" }).click();
   await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
   // A step not reached yet cannot be jumped to.
   await expect(page.getByRole("button", { name: /Modes/ })).toBeDisabled();
