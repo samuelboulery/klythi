@@ -22,7 +22,8 @@ export const useMiseAJourStore = create<Etat>()((set) => ({
 }));
 
 /**
- * Where Klythi's own update stands (macOS; `supported` is false elsewhere),
+ * Where Klythi's own update stands (macOS and Windows outside the Store;
+ * `supported` is false elsewhere),
  * read once and kept in step with the backend (`UpdateState`). Shared by the
  * sidebar and Settings, About.
  */

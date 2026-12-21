@@ -533,6 +533,11 @@ export const pluginFixtures: Record<string, (args: Args) => unknown> = {
   "plugin:window|minimize": ok,
   "plugin:window|toggle_maximize": ok,
   "plugin:window|close": ok,
+  // The zoom asked of the webview, on <html> for the tests to read.
+  "plugin:webview|set_webview_zoom": (a) => {
+    document.documentElement.dataset.zoom = String(a.value);
+    return null;
+  },
   // The system pickers: a fixed answer, `?dialogue=annule` for a cancelled one.
   "plugin:dialog|open": (a) =>
     location.search.includes("dialogue=annule")

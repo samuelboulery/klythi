@@ -74,6 +74,21 @@ fork return `Result<_, string>` and keep it until they are retired.
    leaves the computer, and its Store listing says so.
 5. **One error type** (`ApiError`), because the fork's commands return bare
    strings the interface cannot branch on.
+6. **Paths come from a dialog.** A command that reads or writes a file the
+   webview names (`export_project`, `export_dictations`, `export_vocabulary`,
+   `import_vocabulary`, `import_replacements`, `export_replacements`,
+   `import_pack`, `export_vocabulary_pack`, `change_meeting_notes_dir_setting`,
+   and a new `files.auto_export_dir` or absolute `text_model.local_model` in
+   `set_klythi_settings`) refuses it with `invalid_input` unless the person
+   picked it, or the folder holding it, in a dialog of the plugin since the
+   app started (`api/picked.rs`: the dialog adds it to the file system
+   plugin's scope, which no window may use otherwise).
+   `export_project_beside` writes only in the folder of the project's media.
+   Why: a script injected in the window could otherwise write over any file.
+7. **Library keys Klythi does not know** (a newer Mac app's) are kept as read
+   on a project, its meeting and its segments, and written back after the
+   known ones (`Extra` in `klythi_core::library`). What Klythi writes itself
+   carries none.
 
 ## Settings (`settings.rs`, orchestrator)
 
@@ -116,6 +131,7 @@ every struct, defaults from the Mac):
 | `files.auto_export`, `auto_export_formats`, `auto_export_dir` | false, `["txt"]`, null (next to the media)                                                                                                                                                                                                                                                              |
 | `files.export_options`                                        | `ExportOptions` defaults                                                                                                                                                                                                                                                                                |
 | `theme: ColorTheme`                                           | `obsidienne`; also `systeme` (Obsidienne or Porcelaine by the OS), `nuit`, `ardoise`, `aubergine`, `lagune`, `porcelaine`, `sauge`, `glycine`, `lin`, `brume`, `contraste-sombre`, `contraste-clair`. Every window sets `data-theme` from it (`src/lib/theme.ts`)                                       |
+| `zoom`                                                        | 100: zoom of the main window in percent, 80 to 200 (brought within on save). Applied by `src/lib/zoom.ts` (`setZoom`), changed in Settings, Appearance or by Cmd/Ctrl + − 0                                                                                                                             |
 | `notifications.updates`, `meetings`, `files`                  | true, true, true (system notifications, sent while the main window is not in front; `updates` is macOS only)                                                                                                                                                                                            |
 
 Kept in `AppSettings` with their commands: language, shortcut and
@@ -401,7 +417,7 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `undo_project(id) -> ProjectDetail`                  |                                                                                                                                            | `not_found`, `invalid_input`               | editor (Ctrl+Z)          |
 | `set_project_tags(id, tags) -> string[]`             | trimmed, deduped, known spelling kept                                                                                                      | `not_found`                                | Transcriptions, Meetings |
 | `list_library_tags() -> string[]`                    |                                                                                                                                            |                                            | Transcriptions, Meetings |
-| `list_trashed_projects() -> TrashedItem[]`           | the `corbeille` folder; `TrashedItem { file, item: LibraryItem }`                                                                          | `io`                                       | Transcriptions, Meetings |
+| `list_trashed_projects() -> TrashedItem[]`           | the `corbeille` folder; `TrashedItem { file, item: LibraryItem \| null }`, `null` for a damaged file, which can only be purged             | `io`                                       | Transcriptions, Meetings |
 | `restore_project(file) -> string`                    | back in the library, returns the id; `file` is a `TrashedItem`'s                                                                           | `not_found`, `invalid_input`, `io`         | Transcriptions, Meetings |
 | `purge_project(file)`                                | erased for good, with a meeting's recording in `enregistrements` unless another project points at it; a user's media is never touched      | `not_found`, `io`                          | Transcriptions, Meetings |
 | `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
@@ -548,11 +564,13 @@ Accessibility has no "never asked" on macOS: missing reads `not_asked`.
 
 ## Updates (`updates.rs`, orchestrator)
 
-macOS updates itself from the GitHub releases (`latest.json` of the latest
-release, signed with the key whose public half is in
-`tauri.macos.conf.json`). Windows updates through the Microsoft Store: the
-plugin is not linked there, the state reads `supported: false` and the two
-actions answer `unsupported`. A check runs 30 s after launch, then every
+macOS, and Windows installed by the NSIS installer of the releases, update
+themselves from the GitHub releases (`latest.json` of the latest release,
+signed with the key whose public half is in `tauri.conf.json`; on Windows the
+new installer runs in passive mode and starts Klythi again). The Store's
+package updates through the Microsoft Store: the state reads
+`supported: false`, `store_package: true`, and the two actions answer
+`unsupported`; so does every other system. A check runs 30 s after launch, then every
 6 hours, while `KlythiSettings.updates.auto_check` is on; an automatic check
 that fails leaves the state as it was.
 

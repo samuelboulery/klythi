@@ -2,7 +2,8 @@
   "sommaire": {
     "nom": "Sections des réglages",
     "chercher": "Rechercher un réglage",
-    "aucun": "Aucun résultat."
+    "aucun": "Aucun résultat.",
+    "section": "Aller à la section"
   },
   "sections": {
     "dictee": {
@@ -266,6 +267,11 @@
       "aide": "Fenêtres, menus et icône de la barre des menus. La langue que vous dictez se règle dans Dictée.",
       "aideWindows": "Fenêtres, menus et icône de la zone de notification. La langue que vous dictez se règle dans Dictée."
     },
+    "taille": {
+      "libelle": "Taille du texte",
+      "aide": "Tout l’affichage de la fenêtre. Aussi au clavier : ⌘+ et ⌘−, ⌘0 pour revenir à 100 %.",
+      "aideWindows": "Tout l’affichage de la fenêtre, en plus de la taille du texte de Windows. Aussi au clavier : Ctrl+ et Ctrl−, Ctrl+0 pour revenir à 100 %."
+    },
     "theme": "Thème",
     "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte.",
     "noteWindows": "Sous Windows, un thème de contraste du système reste prioritaire.",
@@ -354,10 +360,7 @@
       "notesAide": "Chaque version, avec ses images, sur klythi.app.",
       "store": "Par le Microsoft Store",
       "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour la chercher tout de suite : Ouvrir le Store, puis Obtenir les mises à jour.",
-      "storeOuvrir": "Ouvrir le Store",
-      "installeur": "Nouvelle version",
-      "installeurAide": "Cet installeur ne se met pas à jour seul. Pour une nouvelle version, retéléchargez-le sur klythi.app et lancez-le.",
-      "installeurOuvrir": "Télécharger"
+      "storeOuvrir": "Ouvrir le Store"
     }
   }
 }

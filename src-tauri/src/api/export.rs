@@ -389,6 +389,7 @@ pub fn export_project(
     options: ExportOptions,
 ) -> ApiResult<String> {
     let project = project_of(&meetings, &id)?;
+    super::picked::picked(&app, Path::new(&path))?;
     write_export(
         &project,
         format,
@@ -417,6 +418,11 @@ pub fn export_project_beside(
     options: ExportOptions,
 ) -> ApiResult<String> {
     let project = project_of(&meetings, &id)?;
+    if !beside_source(&project, Path::new(&path)) {
+        return Err(invalid(format!(
+            "{path} is not in the folder of the transcribed media"
+        )));
+    }
     let written = write_export(
         &project,
         format,
@@ -426,6 +432,21 @@ pub fn export_project_beside(
         export_language(&app),
     )?;
     Ok(written.to_string_lossy().into_owned())
+}
+
+/// True when `path` lies in the folder of the project's media: the one place
+/// "write next to the media" may write, the webview never names another.
+fn beside_source(project: &Project, path: &Path) -> bool {
+    let folder = |p: &Path| p.parent().map(|p| p.components().collect::<PathBuf>());
+    project
+        .source
+        .as_deref()
+        .and_then(|source| folder(Path::new(source)))
+        .is_some_and(|dir| folder(path) == Some(dir))
+        && path.file_name().is_some()
+        && !path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
 }
 
 /// What the export commands do. `replace`: an existing file is replaced (the
@@ -494,6 +515,27 @@ mod tests {
 
     use chrono::{TimeZone, Utc};
     use klythi_core::{MeetingInfo, Segment, Word};
+
+    #[test]
+    fn beside_the_media_means_its_own_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let media = dir.path().join("medias").join("entretien.mp3");
+        let mut project = file_project();
+        project.source = Some(media.to_string_lossy().into_owned());
+        let folder = dir.path().join("medias");
+        assert!(beside_source(&project, &folder.join("entretien.txt")));
+        assert!(!beside_source(&project, &dir.path().join("entretien.txt")));
+        assert!(!beside_source(
+            &project,
+            &folder.join("..").join("entretien.txt")
+        ));
+        assert!(!beside_source(
+            &project,
+            &folder.join("autre").join("entretien.txt")
+        ));
+        project.source = None;
+        assert!(!beside_source(&project, &folder.join("entretien.txt")));
+    }
 
     fn file_project() -> Project {
         let now = Utc.with_ymd_and_hms(2026, 11, 27, 9, 0, 0).unwrap();

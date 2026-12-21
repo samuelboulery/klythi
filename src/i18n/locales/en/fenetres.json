@@ -12,6 +12,8 @@
     "miseEnForme": "Formatting",
     "transcription": "Transcribing…",
     "deSon": "{{duree}} of audio",
+    "ecoute": "Listening",
+    "ecouteMode": "Listening, {{nom}} mode",
     "niveauMicro": "Microphone level",
     "duree": "Duration",
     "mode": "{{nom}} mode",

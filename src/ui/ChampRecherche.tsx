@@ -26,7 +26,7 @@ export const ChampRecherche = ({
   return (
     <div
       style={{ width: largeur }}
-      className="mouvement-doux flex h-controle shrink-0 items-center gap-petit rounded-controle border border-arete-champ bg-surface-repos pl-petit transition-colors has-[input:focus]:bg-surface-survol has-[input:focus]:outline-2 has-[input:focus]:outline-offset-1 has-[input:focus]:outline-accent-obsidienne has-[input:focus]:outline-solid"
+      className="mouvement-doux flex h-controle min-w-30 max-w-full shrink items-center gap-petit rounded-controle border border-arete-champ bg-surface-repos pl-petit transition-colors has-[input:focus]:bg-surface-survol has-[input:focus]:outline-2 has-[input:focus]:outline-offset-1 has-[input:focus]:outline-accent-obsidienne has-[input:focus]:outline-solid"
     >
       <Icone
         symbole="magnifyingglass"

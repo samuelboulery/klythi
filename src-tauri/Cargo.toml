@@ -107,6 +107,12 @@ tauri-plugin-autostart = "2.5.1"
 tauri-plugin-global-shortcut = "2.3.1"
 tauri-plugin-single-instance = "2.3.2"
 
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+# Self-update from the GitHub releases (latest.json): macOS, and Windows from
+# the NSIS installer (the Store's package updates through the Store). 2.14
+# needs tauri 2.12 and brings zip 9 (RUSTSEC zip 4 advisories).
+tauri-plugin-updater = "2.14.1"
+
 [target.'cfg(windows)'.dependencies]
 # Used to reach ICoreWebView2Settings3 through the webview's controller
 # (disabling browser accelerator keys in the main window). Must match the
@@ -190,10 +196,6 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSUUID", "NSBundle"] }
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
-# Self-update from the GitHub releases (latest.json). macOS only: Windows
-# updates through the Microsoft Store. 2.14 needs tauri 2.12 and brings zip 9
-# (RUSTSEC zip 4 advisories).
-tauri-plugin-updater = "2.14.1"
 # System notifications (`system_notifications.rs`), as the Swift app's
 # FinTranscription.swift: UNUserNotificationCenter, its delegate and blocks.
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = [

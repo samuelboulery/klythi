@@ -1,7 +1,10 @@
 {
   "autorisations": {
     "manquantes": "Klythi n’a pas toutes les autorisations de macOS\u00a0: sans le micro et l’Accessibilité, la dictée ne marche pas.",
-    "voir": "Voir les autorisations"
+    "voir": "Voir les autorisations",
+    "microRefuseWindows": "Windows refuse le micro à Klythi\u00a0: la dictée et les réunions n’enregistreront rien tant qu’il n’est pas autorisé dans les paramètres de confidentialité.",
+    "ouvrirParametres": "Ouvrir les paramètres du micro",
+    "parametresEchec": "Les paramètres de Windows ne se sont pas ouverts"
   },
   "rubriques": {
     "nom": "Rubriques",

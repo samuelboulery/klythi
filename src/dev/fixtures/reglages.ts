@@ -114,6 +114,7 @@ export const klythiSettings: KlythiSettings = {
   theme:
     (new URLSearchParams(location.search).get("theme") as ColorTheme | null) ??
     "obsidienne",
+  zoom: 100,
   updates: { auto_check: true },
   notifications: { updates: true, meetings: true, files: true },
   vocabulary: [],

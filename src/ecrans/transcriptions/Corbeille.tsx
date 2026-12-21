@@ -29,7 +29,11 @@ export const Corbeille = ({
 
   const lire = useCallback(async () => {
     const r = await appeler(commands.listTrashedProjects());
-    if (r.ok) setElements(r.data.filter((e) => e.item.kind === genre));
+    // A damaged file has no kind: both trashes show it, to erase it.
+    if (r.ok)
+      setElements(
+        r.data.filter((e) => e.item === null || e.item.kind === genre),
+      );
     else setErreur(r.message);
   }, [genre]);
   useEffect(() => {
@@ -69,44 +73,45 @@ export const Corbeille = ({
       )}
       {ouverte && elements.length > 0 && (
         <Groupe titre={t("corbeille.groupe")} note={t("corbeille.note")}>
-          {elements.map((e) => (
-            <div
-              key={e.file}
-              className="flex items-center gap-moyen px-large py-moyen"
-            >
-              <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
-                {titreProjet(e.item.title)}
-              </span>
-              <Bouton
-                aria-label={t("corbeille.restaurerNom", {
-                  titre: titreProjet(e.item.title),
-                })}
-                onClick={() => void restaurer(e.file)}
-                icone={<Icone symbole="arrow.counterclockwise" cote={14} />}
+          {elements.map((e) => {
+            const nom = e.item
+              ? titreProjet(e.item.title)
+              : t("corbeille.abime", { fichier: e.file });
+            return (
+              <div
+                key={e.file}
+                className="flex items-center gap-moyen px-large py-moyen"
               >
-                {t("corbeille.restaurer")}
-              </Bouton>
-              <Bouton
-                variante="icone"
-                aria-label={t("corbeille.supprimerNom", {
-                  titre: e.item.title,
-                })}
-                title={t("corbeille.supprimer")}
-                onClick={() =>
-                  demander({
-                    titre: t("corbeille.confirmer.titre", {
-                      titre: e.item.title,
-                    }),
-                    texte: t("corbeille.confirmer.texte"),
-                    libelle: t("corbeille.supprimer"),
-                    annuler: t("corbeille.confirmer.annuler"),
-                    action: () => void supprimer(e.file),
-                  })
-                }
-                icone={<Icone symbole="trash" cote={14} />}
-              />
-            </div>
-          ))}
+                <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
+                  {nom}
+                </span>
+                {e.item && (
+                  <Bouton
+                    aria-label={t("corbeille.restaurerNom", { titre: nom })}
+                    onClick={() => void restaurer(e.file)}
+                    icone={<Icone symbole="arrow.counterclockwise" cote={14} />}
+                  >
+                    {t("corbeille.restaurer")}
+                  </Bouton>
+                )}
+                <Bouton
+                  variante="icone"
+                  aria-label={t("corbeille.supprimerNom", { titre: nom })}
+                  title={t("corbeille.supprimer")}
+                  onClick={() =>
+                    demander({
+                      titre: t("corbeille.confirmer.titre", { titre: nom }),
+                      texte: t("corbeille.confirmer.texte"),
+                      libelle: t("corbeille.supprimer"),
+                      annuler: t("corbeille.confirmer.annuler"),
+                      action: () => void supprimer(e.file),
+                    })
+                  }
+                  icone={<Icone symbole="trash" cote={14} />}
+                />
+              </div>
+            );
+          })}
         </Groupe>
       )}
       {dialogue}

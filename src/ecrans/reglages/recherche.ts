@@ -79,6 +79,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
   ],
   apparence: [
     "apparence.langue.libelle",
+    "apparence.taille.libelle",
     "apparence.theme",
     "apparence.familles.contraste",
   ],

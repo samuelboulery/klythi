@@ -7,7 +7,6 @@ import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
 import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
 import { usePriseEnMain } from "@/app/priseEnMain/memoire";
-import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,
@@ -29,7 +28,6 @@ const LICENCES_TIERCES = "licences/THIRD-PARTY-NOTICES.txt";
 /** The Store's "Downloads and updates", whose button checks at once. */
 const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
 /** The landing's downloads, where the NSIS installer of a new version is. */
-const TELECHARGER = "https://klythi.app/#telecharger";
 
 /** Version, updates (macOS), Klythi's licence, then the credit to Handy. */
 export const APropos = () => {
@@ -37,7 +35,6 @@ export const APropos = () => {
   const [version, setVersion] = useState("");
   const [echec, setEchec] = useState<string | null>(null);
   const maj = useMiseAJour();
-  const os = useOsType();
   const { getSetting, updateSetting } = useSettings();
   const { revoir } = useNouveautes();
   const ouvrirPriseEnMain = usePriseEnMain((s) => s.ouvrir);
@@ -133,30 +130,19 @@ export const APropos = () => {
         </Rangee>
       </Groupe>
       {maj?.supported && <MisesAJour maj={maj} signaler={setEchec} />}
-      {/* Windows: the Store updates its package (audit U20); the NSIS
-          installer of the GitHub releases never updates itself, the row
-          says where to get a new version (audit MW-01). */}
-      {maj && !maj.supported && os === "windows" && (
+      {/* Windows, the Store's package: the Store updates it (audit U20).
+          The NSIS installer of the GitHub releases updates itself like
+          macOS (`supported`). */}
+      {maj && !maj.supported && maj.store_package && (
         <Groupe titre={t("apropos.maj.titre")}>
-          {maj.store_package ? (
-            <Rangee
-              libelle={t("apropos.maj.store")}
-              aide={t("apropos.maj.storeAide")}
-            >
-              <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
-                {t("apropos.maj.storeOuvrir")}
-              </Bouton>
-            </Rangee>
-          ) : (
-            <Rangee
-              libelle={t("apropos.maj.installeur")}
-              aide={t("apropos.maj.installeurAide")}
-            >
-              <Bouton onClick={() => void ouvrir(TELECHARGER)}>
-                {t("apropos.maj.installeurOuvrir")}
-              </Bouton>
-            </Rangee>
-          )}
+          <Rangee
+            libelle={t("apropos.maj.store")}
+            aide={t("apropos.maj.storeAide")}
+          >
+            <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
+              {t("apropos.maj.storeOuvrir")}
+            </Bouton>
+          </Rangee>
         </Groupe>
       )}
     </>
@@ -164,7 +150,7 @@ export const APropos = () => {
 };
 
 /**
- * Klythi's own update, macOS only: where it stands, the one action that
+ * Klythi's own update, macOS and Windows outside the Store: where it stands, the one action that
  * moves it on, and the automatic check.
  */
 const MisesAJour = ({

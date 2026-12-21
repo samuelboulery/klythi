@@ -2,7 +2,8 @@
   "sommaire": {
     "nom": "Settings sections",
     "chercher": "Search settings",
-    "aucun": "No matching settings."
+    "aucun": "No matching settings.",
+    "section": "Go to section"
   },
   "sections": {
     "dictee": {
@@ -266,6 +267,11 @@
       "aide": "Windows, menus and the icon in the menu bar. The language you dictate in is set in Dictation.",
       "aideWindows": "Windows, menus and the icon in the notification area. The language you dictate in is set in Dictation."
     },
+    "taille": {
+      "libelle": "Text size",
+      "aide": "The whole window. Also from the keyboard: ⌘+ and ⌘−, ⌘0 for 100%.",
+      "aideWindows": "The whole window, on top of Windows’ text size. Also from the keyboard: Ctrl+ and Ctrl−, Ctrl+0 for 100%."
+    },
     "theme": "Theme",
     "note": "Only the colors change. Every theme meets the WCAG contrast ratios; the two high contrast themes aim for 7:1 on text.",
     "noteWindows": "On Windows, a system contrast theme still takes over.",
@@ -354,10 +360,7 @@
       "notesAide": "Every release, with its pictures, on klythi.app.",
       "store": "Through the Microsoft Store",
       "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",
-      "storeOuvrir": "Open the Store",
-      "installeur": "New version",
-      "installeurAide": "This installer does not update itself. For a new version, download it again from klythi.app and run it.",
-      "installeurOuvrir": "Download"
+      "storeOuvrir": "Open the Store"
     }
   }
 }

@@ -1311,8 +1311,9 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
     settings.app_language = language.clone();
     settings::write_settings(&app, settings);
 
-    // Refresh the tray menu with the new language
+    // Refresh the tray menu and the menu bar with the new language
     tray::update_tray_menu(&app);
+    crate::app_menu::install(&app);
 
     // Every window (HUD, small windows) follows, not only the one that asked.
     let _ = app.emit(

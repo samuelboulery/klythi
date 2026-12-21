@@ -7,6 +7,10 @@ import App from "./App";
 import { preparerDocument } from "./lib/demarrage";
 preparerDocument();
 
+// The chosen zoom, and Cmd+ / Cmd− / Cmd0 (Ctrl on Windows) to change it.
+import { suivreZoom } from "./lib/zoom";
+suivreZoom();
+
 // No webview menu ("Reload", "Print"…) on a right click, except in text
 // fields, which keep Copy and Paste (audit MW-08). The simulator keeps it,
 // for the developer tools.

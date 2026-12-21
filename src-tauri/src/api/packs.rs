@@ -375,6 +375,7 @@ pub fn import_pack(app: AppHandle, path: String) -> ApiResult<PackInfo> {
     if !source.is_absolute() || source.is_dir() {
         return Err(invalid(format!("Not a file: {path}")));
     }
+    super::picked::picked(&app, source)?;
     let mut bytes = Vec::new();
     std::fs::File::open(source)
         .and_then(|f| f.take(core::MAX_BYTES as u64 + 1).read_to_end(&mut bytes))
@@ -661,6 +662,7 @@ pub fn export_vocabulary_pack(app: AppHandle, path: String, name: String) -> Api
     if !target.is_absolute() {
         return Err(invalid(format!("Not an absolute path: {path}")));
     }
+    super::picked::picked(&app, target)?;
     let pack = own_pack(&settings::get_settings(&app), &name)?;
     klythi_core::library::write_atomic(target, core::to_json(&pack).as_bytes())
         .map_err(|e| io("write", target, e))?;
