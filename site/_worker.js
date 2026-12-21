@@ -540,7 +540,7 @@ class Texte {
     // « Version 1.0.0 bêta 15 » ne se coupe pas en fin de ligne.
     const version = `Version ${this.v.version}`.replaceAll(" ", "\u00a0");
     if (genre === "court") {
-      el.setInnerContent(`${version}, licence MIT`);
+      el.setInnerContent(`Gratuit et open source. ${version}`);
     } else if (genre === "long") {
       const date = this.v.date ? `, publiée le ${this.v.date}` : "";
       el.setInnerContent(`${version}${date}`);

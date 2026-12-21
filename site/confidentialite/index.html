@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Politique de confidentialité de Klythi</title>
-  <meta name="description" content="Ce que Klythi écoute, garde et envoie : tout reste sur votre ordinateur, sauf le téléchargement des modèles et la recherche de mises à jour.">
+  <meta name="description" content="Ce que Klythi écoute, garde et envoie : votre voix reste sur votre ordinateur, et les rares échanges avec le réseau sont listés ici.">
   <meta name="theme-color" content="#07080a">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://klythi.app/confidentialite/">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://klythi.app/confidentialite/">
   <meta property="og:title" content="Politique de confidentialité de Klythi">
-  <meta property="og:description" content="Ce que Klythi écoute, garde et envoie : tout reste sur votre ordinateur, sauf le téléchargement des modèles et la recherche de mises à jour.">
+  <meta property="og:description" content="Ce que Klythi écoute, garde et envoie : votre voix reste sur votre ordinateur, et les rares échanges avec le réseau sont listés ici.">
   <meta property="og:image" content="https://klythi.app/assets/partage.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -44,14 +44,14 @@
   <main id="contenu" class="conteneur legal">
     <article lang="fr">
         <h1 id="politique-de-confidentialité-de-klythi">Politique de confidentialité de Klythi</h1>
-        <p>Dernière mise à jour : 18 décembre 2026.</p>
+        <p>Dernière mise à jour : 21 décembre 2026.</p>
         <p>Klythi est une app de dictée et de notes de réunion. Elle fonctionne sur votre ordinateur : sans compte, sans télémétrie, sans rapport de plantage, sans publicité.</p>
         <h2 id="ce-que-klythi-écoute">Ce que Klythi écoute</h2>
         <ul>
         <li><strong>Votre micro</strong>, pendant une dictée ou l’enregistrement d’une réunion. Il est fermé le reste du temps.</li>
         <li><strong>Le son des autres apps</strong>, pendant l’enregistrement d’une réunion, pour entendre vos interlocuteurs.</li>
         </ul>
-        <p>Pour écrire le texte dicté, Klythi lit aussi le nom de l’app au premier plan et, si vous l’avez activé pour un mode, le texte sélectionné et le presse-papiers.</p>
+        <p>Pour écrire le texte dicté, Klythi lit aussi le nom de l’app au premier plan et, pour le mode Consigne et pour les modes où vous l’avez activé, le texte sélectionné et le presse-papiers.</p>
         <h2 id="ce-que-klythi-garde-et-où">Ce que Klythi garde, et où</h2>
         <p>Dans son dossier de données, sur votre ordinateur :</p>
         <ul>
@@ -65,16 +65,17 @@
         <ul>
         <li>installée depuis le Microsoft Store, Klythi part avec son dossier de données ;</li>
         <li>installée avec l’installeur direct sur Windows, le désinstalleur propose d’effacer aussi les données. La case n’est pas cochée par défaut ;</li>
-        <li>sur Mac, mettre Klythi à la corbeille laisse le dossier en place : supprimez à la main <code>~/Library/Application Support/app.klythi.desktop</code>.</li>
+        <li>sur Mac, mettre Klythi à la corbeille laisse le dossier en place : supprimez à la main <code>~/Library/Application Support/app.klythi.desktop</code> et le dossier des journaux, <code>~/Library/Logs/app.klythi.desktop</code>.</li>
         </ul>
         <h2 id="ce-qui-sort-de-votre-ordinateur">Ce qui sort de votre ordinateur</h2>
         <ul>
         <li><strong>Le téléchargement des modèles</strong>, depuis <code>huggingface.co</code>, quand vous le demandez. Ce serveur voit votre adresse IP et le nom du fichier demandé, rien d’autre.</li>
         <li><strong>La liste des packs de vocabulaire</strong>, demandée à <code>klythi.app</code> quand vous ouvrez l’onglet Packs, et le pack que vous choisissez de télécharger. Le site voit votre adresse IP et le fichier demandé ; vos propres termes ne sont jamais envoyés.</li>
-        <li><strong>Ollama, si vous le choisissez</strong> comme modèle de texte et lui donnez l’adresse d’une autre machine : le texte à mettre en forme lui est alors envoyé. Klythi vous prévient quand l’adresse n’est pas celle de votre ordinateur.</li>
-        <li><strong>La recherche de mises à jour, sur macOS</strong> : au lancement puis toutes les 6 heures, Klythi demande à <code>github.com</code> s’il existe une version plus récente. GitHub voit votre adresse IP et la version demandée, rien d’autre. Réglages, À propos, permet de couper cette recherche automatique.</li>
+        <li><strong>Ollama, si vous le choisissez</strong> comme modèle de texte et lui donnez l’adresse d’une autre machine : tout le texte confié au modèle de texte lui est alors envoyé. Ce sont vos dictées à mettre en forme, avec le texte sélectionné et le presse-papiers quand le mode les lit, et les transcriptions de réunion, pour en tirer le compte rendu, le titre et les réponses à vos questions. Klythi vous prévient quand l’adresse n’est pas celle de votre ordinateur.</li>
+        <li><strong>La recherche de mises à jour, sur macOS</strong> : au lancement puis toutes les 6 heures, Klythi demande à <code>github.com</code> s’il existe une version plus récente. GitHub voit votre adresse IP et la version demandée, rien d’autre. Réglages, À propos, permet de couper cette recherche automatique.</li>
         </ul>
-        <p>Rien d’autre : ni l’audio, ni les transcriptions, ni les empreintes vocales.</p>
+        <p>Rien d’autre : ni l’audio ni les empreintes vocales ne sortent, et vos textes ne partent que vers le serveur Ollama que vous avez désigné.</p>
+        <p>Sous macOS 26, si vous choisissez les modèles intégrés au système, c’est macOS qui les télécharge auprès d’Apple au premier usage, et Apple Intelligence doit être activé. Ils tournent ensuite sur votre ordinateur.</p>
         <h2 id="beta">Demande d’accès à la bêta Windows</h2>
         <p>Le formulaire de la bêta du Microsoft Store, sur <code>klythi.app</code>, recueille votre adresse e-mail, votre prénom si vous le donnez, la date et l’état de la demande. Ils servent seulement à vous ajouter à la bêta privée : l’adresse est copiée dans Partner Center, l’espace développeur de Microsoft, qui en a besoin pour vous ouvrir la fiche du Store.</p>
         <p>Ces données sont stockées chez Neon, dans une base hébergée à Francfort (Union européenne). Le site est servi par Cloudflare. Elles sont effacées à la fin de la bêta privée, ou avant sur simple demande à l’adresse ci-dessous.</p>
@@ -83,7 +84,10 @@
         <h2 id="enregistrer-dautres-personnes">Enregistrer d’autres personnes</h2>
         <p>Vous êtes responsable des enregistrements que vous faites. Prévenez les personnes avant d’enregistrer une réunion et recueillez leur accord quand la loi le demande ; Klythi vous le rappelle au début de chaque enregistrement.</p>
         <h2 id="contenu-écrit-par-une-ia">Contenu écrit par une IA</h2>
-        <p>Les comptes rendus, les titres et les réponses sont écrits par un modèle de langue qui tourne sur votre ordinateur. Ils peuvent contenir des erreurs : relisez-les.</p>
+        <p>Les comptes rendus, les titres et les réponses sont écrits par un modèle de langue qui tourne sur votre ordinateur, ou sur le serveur Ollama que vous avez désigné. Ils peuvent contenir des erreurs : relisez-les.</p>
+        <h2 id="responsable-et-droits">Responsable et droits</h2>
+        <p>Le responsable des données du formulaire de la bêta et de la mesure d’audience est Samuel Boulery, éditeur de Klythi. Le formulaire repose sur votre demande et votre consentement ; la mesure d’audience, côté serveur et sans cookie, sur l’intérêt légitime à connaître la fréquentation du site. Hors des hébergeurs cités, seul Microsoft (Partner Center) reçoit les adresses de la bêta.</p>
+        <p>Vous pouvez demander l’accès à vos données, leur rectification ou leur effacement, et vous opposer à leur traitement, en écrivant à l’adresse ci-dessous. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/adresser-une-plainte">CNIL</a>.</p>
         <h2 id="contact">Contact</h2>
         <p>Pour toute question ou pour signaler un contenu : <a href="mailto:samuel@boulery.com"><span>samuel@boulery.com</span></a>.</p>
     </article>
