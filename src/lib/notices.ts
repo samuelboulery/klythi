@@ -95,6 +95,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.fileTranscriptionFailedTitle",
     explanation: (t) => t("errors.fileTranscriptionFailed"),
     rubrique: "transcriptions",
+    detailLisible: true,
   },
   LibraryUnreadable: {
     title: "errors.libraryUnreadableTitle",
