@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { useTitreFenetre } from "@/lib/titreFenetre";
 import { cx } from "./cx";
 import { Icone } from "./icones/Icone";
 
@@ -6,8 +7,9 @@ export interface EntetePageProps {
   titre: string;
   sousTitre?: string;
   /**
-   * Controls on the right, their bottom on the subtitle's baseline. At most
-   * one `Bouton variante="plein"`: the main action of the page.
+   * Controls at the window's right edge, on the subtitle's first line: the
+   * same place on every screen. At most one `Bouton variante="plein"`: the
+   * main action of the page.
    */
   actions?: ReactNode;
   /**
@@ -16,20 +18,21 @@ export interface EntetePageProps {
    * so a screen reader says where the user landed (WCAG 2.4.3).
    */
   retour?: { libelle: string; action: () => void };
-  /** Bounds the header to the page's reading width. */
-  large?: boolean;
 }
 
-/** Screen header: large title in the content, the window has no title. */
+/**
+ * Screen header: large title in the content. It spans the window whatever
+ * the content's width, and names the window (`document.title`).
+ */
 export const EntetePage = ({
   titre,
   sousTitre,
   actions,
   retour,
-  large = false,
 }: EntetePageProps) => {
   const refTitre = useRef<HTMLHeadingElement>(null);
   const detail = retour !== undefined;
+  useTitreFenetre(titre);
   useEffect(() => {
     if (detail) refTitre.current?.focus({ preventScroll: true });
   }, [detail]);
@@ -40,12 +43,7 @@ export const EntetePage = ({
     >
       {/* Compact window: the actions go under the title instead of
           squeezing it into a column of single words. */}
-      <div
-        className={cx(
-          "relative flex items-end max-ample:flex-wrap max-ample:gap-y-moyen",
-          !large && "max-w-colonne",
-        )}
-      >
+      <div className="relative flex items-start max-ample:flex-wrap max-ample:gap-y-moyen">
         <div className="flex min-w-0 flex-1 flex-col gap-serre max-ample:basis-full">
           {retour && (
             <button
@@ -71,7 +69,13 @@ export const EntetePage = ({
           )}
         </div>
         {actions && (
-          <div className="ml-moyen flex shrink-0 items-center gap-petit max-ample:ml-0 max-ample:shrink max-ample:flex-wrap">
+          <div
+            className={cx(
+              "ml-moyen flex shrink-0 items-center gap-petit max-ample:mt-0 max-ample:ml-0 max-ample:shrink max-ample:flex-wrap",
+              // The title's own line high: a longer subtitle moves nothing.
+              sousTitre && "mt-bloc",
+            )}
+          >
             {actions}
           </div>
         )}
