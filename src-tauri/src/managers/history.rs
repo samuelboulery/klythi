@@ -259,8 +259,15 @@ impl HistoryManager {
     fn init_database(&self) -> Result<()> {
         info!("Initializing database at {:?}", self.db_path);
 
-        let mut conn = Connection::open(&self.db_path)?;
+        let mut conn = Self::open(&self.db_path)?;
         Self::check_integrity(&conn)?;
+        // Deleted before secure_delete: once, the free pages are dropped.
+        let free: i64 = conn.pragma_query_value(None, "freelist_count", |row| row.get(0))?;
+        if free > 0 {
+            if let Err(e) = conn.execute_batch("VACUUM") {
+                warn!("The history database was not compacted: {e}");
+            }
+        }
 
         // Handle migration from tauri-plugin-sql to rusqlite_migration
         // tauri-plugin-sql used _sqlx_migrations table, rusqlite_migration uses user_version pragma
@@ -392,7 +399,15 @@ impl HistoryManager {
     }
 
     pub(crate) fn get_connection(&self) -> Result<Connection> {
-        Ok(Connection::open(&self.db_path)?)
+        Self::open(&self.db_path)
+    }
+
+    /// Every connection zeroes what it deletes: a deleted dictation's text
+    /// must not stay readable in the file.
+    fn open(path: &Path) -> Result<Connection> {
+        let conn = Connection::open(path)?;
+        conn.pragma_update(None, "secure_delete", true)?;
+        Ok(conn)
     }
 
     fn map_history_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<HistoryEntry> {
