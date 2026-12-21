@@ -6,6 +6,8 @@ use log::{debug, info, warn};
 use std::time::Instant;
 use transcribe_cpp::Transcript;
 
+use crate::engine_supervisor::EngineError;
+
 use super::{
     agreed_language, engine_error, post_process_transcription_text, BatchContext,
     TranscriptionManager,
@@ -83,14 +85,21 @@ impl TranscriptionManager {
                 setup,
                 ..
             } = self.batch_context(audio, None)?;
+            // A dictation asking for the engine stops this run instead of
+            // waiting behind it, up to a whole stretch.
             let run = self.run_batch(
-                self.engine.background_mark(),
+                self.engine.live_mark(),
                 audio.to_vec(),
                 &setup.run_options,
                 &active_model,
             );
             let transcript = match run {
                 Ok(transcript) => transcript,
+                // Asked again once the dictation is done (`proceed`).
+                Err(EngineError::Yielded) => {
+                    info!("A live span gave way to a dictation");
+                    continue;
+                }
                 Err(e) if !reloaded && self.engine.loaded().is_none() => {
                     warn!("The model went away under a live span; loading it again: {e}");
                     reloaded = true;

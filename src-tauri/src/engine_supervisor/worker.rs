@@ -16,8 +16,8 @@ use std::path::Path;
 use std::sync::mpsc;
 use std::thread;
 use transcribe_cpp::{
-    Backend, BackendMask, DeviceType, ErrorKind, Feature, Model, ModelOptions, RunOptions, Session,
-    Stream,
+    Backend, BackendMask, CancelToken, DeviceType, ErrorKind, Feature, Model, ModelOptions,
+    RunOptions, Session, Stream,
 };
 
 /// Prefix on worker log lines so the parent can tell them apart from raw
@@ -51,9 +51,12 @@ pub fn run() -> i32 {
     init_logger();
 
     let (requests_tx, requests) = mpsc::channel();
+    // Set by a `Yield`, read by the run in progress.
+    let yielding = CancelToken::new();
+    let reader_yielding = yielding.clone();
     if let Err(e) = thread::Builder::new()
         .name("transcribe-worker-in".into())
-        .spawn(move || read_requests(requests_tx))
+        .spawn(move || read_requests(requests_tx, reader_yielding))
     {
         error!("Failed to start the request reader: {}", e);
         return 2;
@@ -124,8 +127,16 @@ pub fn run() -> i32 {
                     if inject_fault("run", info.on_gpu) {
                         injected_backend_error()
                     } else {
-                        match session.run(&pcm, &options) {
+                        // A yield read before this run was for the one
+                        // before: it came ahead of this request.
+                        yielding.reset();
+                        session.set_cancel_token(&yielding);
+                        let result = session.run(&pcm, &options);
+                        // Only runs give way: never a stream's feeds.
+                        session.clear_cancel_token();
+                        match result {
                             Ok(transcript) => Response::Transcript(transcript),
+                            Err(e) if e.kind() == ErrorKind::Aborted => Response::Yielded,
                             Err(e) => run_error(e),
                         }
                     }
@@ -156,6 +167,8 @@ pub fn run() -> i32 {
             Request::Feed | Request::Finalize { .. } | Request::StreamReset => {
                 Response::Error("no active stream".to_string())
             }
+            // The reader keeps it.
+            Request::Yield => continue,
         };
         if let Err(e) = write_message(&mut output, &response, None) {
             error!("Protocol write failed: {}", e);
@@ -225,14 +238,17 @@ fn run_apple_speech(pcm: &[f32], options: &RunOptions) -> Response {
 
 /// The stdin reader. Forwards requests to the main loop, and ends the
 /// process when the parent closes stdin (unload, quit, or the parent died).
-/// Cancels never reach the worker: the parent kills it instead. `_exit`
+/// Cancels never reach the worker: the parent kills it instead. A `Yield`
+/// stops the run in progress through `yielding`, without waiting behind it.
+/// `_exit`
 /// skips C++ static destructors, so a model still alive at that point can't
 /// trip ggml-metal's teardown asserts, and the OS reclaims its CPU and GPU
 /// memory.
-fn read_requests(requests: mpsc::Sender<Incoming>) -> ! {
+fn read_requests(requests: mpsc::Sender<Incoming>, yielding: CancelToken) -> ! {
     let mut input = BufReader::new(io::stdin().lock());
     loop {
         match read_message::<Request>(&mut input) {
+            Ok(Some((Request::Yield, _))) => yielding.cancel(),
             Ok(Some((request, pcm))) => {
                 if requests.send(Incoming { request, pcm }).is_err() {
                     exit_now(1);
