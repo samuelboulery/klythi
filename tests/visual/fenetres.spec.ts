@@ -490,11 +490,12 @@ const FORMES: {
     nom: "echec",
     shape: {
       shape: "failed",
-      message: "La transcription a échoué.",
+      message: "No text model is ready: none is chosen",
       openable: true,
-      code: null,
+      code: "no_text_model",
     },
-    texte: "La transcription a échoué.",
+    // The code in the app's words, never Rust's English (audit ET1).
+    texte: "Aucun modèle de texte n’est prêt",
     ambre: false,
   },
   {

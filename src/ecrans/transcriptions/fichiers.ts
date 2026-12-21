@@ -1,3 +1,4 @@
+import { phraseLocale } from "@/lib/erreurs";
 import { open } from "@tauri-apps/plugin-dialog";
 import { commands } from "@/bindings";
 import { appeler } from "./appel";
@@ -36,7 +37,7 @@ export const choisir = async (
     return { chemins: Array.isArray(choix) ? choix : [choix] };
   } catch (e) {
     console.error("open dialog failed:", e);
-    return { erreur: e instanceof Error ? e.message : String(e) };
+    return { erreur: phraseLocale("ouverture") };
   }
 };
 

@@ -64,7 +64,14 @@
     "attente": "En attente",
     "fini": "Transcription terminée",
     "annulee": "Transcription annulée",
-    "echec": "Échec\u00a0: {{message}}",
+    "echec": {
+      "unreadable": "Fichier illisible\u00a0: son format n’est peut-être pas pris en charge, ou il est abîmé.",
+      "empty": "Ce fichier ne contient aucun son.",
+      "transcription": "Le modèle de transcription a échoué. Réessayez, ou choisissez un autre modèle dans Modèles.",
+      "not_saved": "La transcription n’a pas pu être enregistrée\u00a0: vérifiez l’espace disque, puis réessayez.",
+      "other": "La transcription s’est arrêtée. Réessayez."
+    },
+    "reessayer": "Réessayer",
     "ouvrir": "Ouvrir",
     "retirer": "Retirer"
   },

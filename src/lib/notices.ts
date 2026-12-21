@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import type { NoticeCode } from "@/bindings";
+import { commands, type NoticeCode } from "@/bindings";
 import type { Rubrique } from "@/app/navigation";
 
 interface NoticeDisplay {
@@ -9,7 +9,20 @@ interface NoticeDisplay {
   explanation?: (t: TFunction) => string;
   /** The section where the user can fix it: the notice links to it. */
   rubrique?: Rubrique;
+  /**
+   * A command that settles it, when it isn't a section (audit ET7): the
+   * system's privacy settings, the library's folder.
+   */
+  commande?: { libelle: string; executer: () => Promise<unknown> };
+  /** The detail is for the user (file names), not a raw error: shown plain. */
+  detailLisible?: boolean;
 }
+
+/** The system's microphone privacy settings, wherever they are. */
+const confidentialiteMicro = () =>
+  platform() === "macos"
+    ? commands.openMacosPrivacySettings("microphone")
+    : commands.openMicrophonePrivacySettings();
 
 // See "Error notices" in AGENTS.md for how to add a code.
 const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
@@ -21,6 +34,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   PasteFailed: {
     title: "errors.pasteFailedTitle",
     explanation: (t) => t("errors.pasteFailed"),
+    rubrique: "dictees",
   },
   PasteBlockedElevated: {
     title: "errors.pasteBlockedElevatedTitle",
@@ -30,6 +44,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   NoMicrophone: {
     title: "errors.noInputDeviceTitle",
     explanation: (t) => t("errors.noInputDevice"),
+    rubrique: "reglages",
   },
   MicrophoneSilent: {
     title: "errors.microphoneSilentTitle",
@@ -42,6 +57,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
       t(`errors.micPermissionDenied.${platform()}`, {
         defaultValue: t("errors.micPermissionDenied.generic"),
       }),
+    commande: {
+      libelle: "errors.ouvrirConfidentialite",
+      executer: confidentialiteMicro,
+    },
   },
   RecordingFailed: {
     title: "errors.recordingFailedTitle",
@@ -80,6 +99,11 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   LibraryUnreadable: {
     title: "errors.libraryUnreadableTitle",
     explanation: (t) => t("errors.libraryUnreadable"),
+    commande: {
+      libelle: "errors.afficherDossier",
+      executer: () => commands.openLibraryFolder(),
+    },
+    detailLisible: true,
   },
   MeetingDiskFull: {
     title: "errors.meetingDiskFullTitle",

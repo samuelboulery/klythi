@@ -122,7 +122,9 @@
     "modelLoadFailedTitle": "Modèle non chargé",
     "noModelSelected": "Téléchargez ou choisissez un modèle de transcription dans Modèles.",
     "noModelSelectedTitle": "Aucun modèle choisi",
-    "modelDownloadFailed": "Téléchargement impossible",
+    "modelDownloadFailed": "Téléchargement de {{nom}} interrompu",
+    "modelDownloadFailedExplanation": "Vérifiez la connexion et l’espace disque, puis réessayez.",
+    "retry": "Réessayer",
     "pasteFailedTitle": "Collage impossible",
     "pasteFailed": "Le texte n’a pas pu être collé dans l’app au premier plan. Il reste dans Dictées.",
     "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
@@ -142,7 +144,9 @@
     "transcriptionFailed": "Rien n’a été collé. Réessayez\u00a0; si l’échec revient, choisissez un autre modèle de transcription.",
     "recordingFailed": "Klythi n’a pas pu ouvrir le micro. Vérifiez qu’aucune autre app ne l’occupe, ou choisissez-en un autre dans Réglages.",
     "fileTranscriptionFailed": "Le fichier n’a pas été transcrit. Vérifiez qu’il contient du son lisible, puis relancez-le depuis Transcriptions.",
-    "ouvrirRubrique": "Ouvrir {{rubrique}}"
+    "ouvrirRubrique": "Ouvrir {{rubrique}}",
+    "ouvrirConfidentialite": "Ouvrir les réglages de confidentialité",
+    "afficherDossier": "Afficher le dossier"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} bloque peut-être 1 raccourci",

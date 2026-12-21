@@ -183,7 +183,7 @@ test("erreur de lecture : la phrase du code, jamais le message de Rust", async (
 }) => {
   await ouvrir(page, "erreur");
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue dans Klythi.",
+    "Klythi n’a pas pu terminer. Réessayez",
   );
   await page.screenshot({ path: `${DOSSIER}/dictees-erreur.png` });
   await reglesDA(page);

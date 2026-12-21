@@ -1,3 +1,4 @@
+import { phraseLocale } from "@/lib/erreurs";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Dictation, type Mode } from "@/bindings";
@@ -67,7 +68,7 @@ export const DetailDictee = ({
       await navigator.clipboard.writeText(texte);
     } catch (e) {
       console.error("clipboard write failed:", e);
-      setAlerte(e instanceof Error ? e.message : String(e));
+      setAlerte(phraseLocale("pressePapiers"));
     }
   };
 

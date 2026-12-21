@@ -963,6 +963,24 @@ pub fn reveal_project_source(app: AppHandle, meetings: Meetings<'_>, id: String)
     })
 }
 
+/// Opens the library's folder in the file manager: where the files a
+/// `LibraryUnreadable` notice names lie. `Io` when it can't be opened.
+#[tauri::command]
+#[specta::specta]
+pub fn open_library_folder(app: AppHandle, meetings: Meetings<'_>) -> ApiResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = meetings.library().dir().to_path_buf();
+    app.opener()
+        .open_path(dir.to_string_lossy().into_owned(), None::<String>)
+        .map_err(|e| {
+            log::error!("opening the library folder failed: {e}");
+            ApiError::new(
+                ApiErrorCode::Io,
+                format!("Could not open the library folder: {e}"),
+            )
+        })
+}
+
 /// Seam for workstream P, not a command: replaces a project's segments
 /// from outside the editor (voices separated), saves it, pushes the state
 /// before on its undo stack when it is open (the Mac's "Distinguer les voix"

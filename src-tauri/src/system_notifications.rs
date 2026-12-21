@@ -545,7 +545,8 @@ mod tests {
             &strings(),
             &names,
             &FileJobState::Failed {
-                message: "x".to_string()
+                message: "x".to_string(),
+                reason: crate::api::files::FileFailure::Other,
             }
         )
         .is_some());

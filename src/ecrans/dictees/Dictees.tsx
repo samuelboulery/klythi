@@ -1,3 +1,4 @@
+import { phraseLocale } from "@/lib/erreurs";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -164,7 +165,7 @@ export const Dictees = () => {
       });
     } catch (e) {
       console.error("save dialog failed:", e);
-      return setErreurAction(e instanceof Error ? e.message : String(e));
+      return setErreurAction(phraseLocale("dialogue"));
     }
     if (!chemin) return;
     await agir(

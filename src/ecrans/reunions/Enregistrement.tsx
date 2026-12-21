@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@/app/navigation";
-import { copyToClipboard } from "@/lib/utils/clipboard";
+import { useJournalMoteur } from "@/app/JournalMoteur";
+import { phraseErreur } from "@/lib/erreurs";
 import {
   commands,
   type AppRef,
@@ -316,7 +317,7 @@ export const etapeDe = (
         valeur: e.total > 0 ? e.step / e.total : undefined,
       };
     case "failed":
-      return { libelle: e.message };
+      return { libelle: t("traitement.arrete") };
   }
 };
 
@@ -352,21 +353,24 @@ export const Traitements = ({
     j.step.state === "failed" && j.step.code === "no_transcription_model";
   const moteurTexte = (j: MeetingJob) =>
     j.step.state === "failed" && j.step.code === "text_engine_failed";
-  // The text engine's log, read by the app: in the Store version the file
-  // sits where Windows redirects it, out of the user's reach.
-  const [journal, setJournal] = useState<string | null>(null);
-  const voirJournal = async () => {
-    const r = await appeler(commands.textEngineLog());
-    if (!r.ok) surErreur(libelleErreur(t, r));
-    else setJournal(r.data);
-  };
+  const journal = useJournalMoteur(surErreur);
+  // The text model's own failures lead to Models too (audit ET1).
+  const versModeles = (j: MeetingJob) =>
+    sansModele(j) ||
+    (j.step.state === "failed" &&
+      (j.step.code === "no_text_model" || j.step.code === "missing_model"));
   const message = (j: MeetingJob) => {
     const titre = (j.title && titreProjet(j.title)) || t("sansTitre");
     if (sansModele(j)) return t("traitement.sansModele", { titre });
     if (moteurTexte(j)) return t("traitement.moteurTexte", { titre });
+    // Said in the app's words from the code; Rust's English stays in the
+    // folded detail (audit ET1).
     return t("traitement.echec", {
       titre,
-      message: j.step.state === "failed" ? j.step.message : "",
+      phrase: phraseErreur(
+        j.step.state === "failed" && j.step.code ? { code: j.step.code } : null,
+        "reunions",
+      ),
     });
   };
 
@@ -376,16 +380,21 @@ export const Traitements = ({
         <Bandeau
           key={j.id}
           message={message(j)}
+          detail={
+            j.step.state === "failed" && !sansModele(j) && !moteurTexte(j)
+              ? j.step.message
+              : null
+          }
           actions={
             <>
-              {sansModele(j) && (
+              {versModeles(j) && (
                 <Bouton onClick={() => aller("modeles")}>
                   {t("traitement.ouvrirModeles")}
                 </Bouton>
               )}
               {moteurTexte(j) && (
-                <Bouton onClick={() => void voirJournal()}>
-                  {t("traitement.voirJournal")}
+                <Bouton onClick={() => void journal.ouvrir()}>
+                  {journal.libelle}
                 </Bouton>
               )}
               <Bouton onClick={() => void agir(commands.retryMeetingJob(j.id))}>
@@ -432,28 +441,7 @@ export const Traitements = ({
           </Carte>
         </section>
       )}
-      <Dialogue
-        ouvert={journal !== null}
-        titre={t("traitement.journal.titre")}
-        texte={t("traitement.journal.texte")}
-        annuler={t("fermer")}
-        onFermer={() => setJournal(null)}
-        confirmer={{
-          libelle: t("traitement.journal.copier"),
-          desactive: !journal,
-          action: () => {
-            const texte = journal ?? "";
-            setJournal(null);
-            void copyToClipboard(texte).then((copie) => {
-              if (!copie) surErreur(t("traitement.journal.copieImpossible"));
-            });
-          },
-        }}
-      >
-        <pre className="max-h-55 select-text overflow-auto whitespace-pre-wrap rounded-controle bg-surface-repos p-moyen text-corps text-encre-corps">
-          {journal || t("traitement.journal.vide")}
-        </pre>
-      </Dialogue>
+      {journal.dialogue}
       <Dialogue
         ouvert={aAbandonner !== null}
         titre={t("traitement.abandon.titre", {

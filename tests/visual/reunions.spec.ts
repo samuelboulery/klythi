@@ -127,8 +127,9 @@ test("état vide", async ({ page }) => {
 
 test("erreur de lecture : le message, et Réessayer", async ({ page }) => {
   await ouvrir(page, "erreur");
+  // The rejection's code is kept: its sentence, not the general one (ET10).
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue dans Klythi.",
+    "Un fichier n’a pas pu être lu ou écrit",
   );
   await page.screenshot({ path: `${DOSSIER}/reunions-erreur.png` });
   await reglesDA(page);
@@ -181,9 +182,20 @@ test("traitement en cours : progression, reprise, échec", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Transcrire", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("alert").first()).toContainText(
-    "Débrief : The text model did not answer",
+  // Rust's English never in the sentence: the app's words for its code,
+  // the way to Models, and the detail folded (audit ET1).
+  const debrief = page.getByRole("alert").filter({ hasText: "Débrief" });
+  await expect(debrief).toContainText(
+    "Débrief : le traitement s’est arrêté. Aucun modèle de texte n’est prêt",
   );
+  await expect(
+    debrief.getByRole("button", { name: "Ouvrir Modèles" }),
+  ).toBeVisible();
+  const detail = debrief.getByText("No text model is ready: none is chosen");
+  await expect(detail).toBeHidden();
+  await debrief.getByText("Détails techniques").click();
+  await expect(detail).toBeVisible();
+  await debrief.getByText("Détails techniques").click();
   // No model: said in the app's words, with the way to Models; the raw
   // English never shows.
   const sansModele = page

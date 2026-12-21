@@ -291,7 +291,8 @@ Kept (`meetings::commands`): `get_meetings_state`, `stop_meeting_recording`,
 and `MeetingsState { recording, jobs, revision }`. The contract adds
 `RecordingStatus.paused` and `MeetingStep` `pending`,
 `separating_voices { percent }` (already in `meetings/mod.rs`, unused), and
-`code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode` or null.
+`code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode`, `io` or
+`internal` when no other fits (always set since the UX audit; the type keeps null).
 `no_transcription_model` when the recording was to be transcribed with no
 model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
 `text_engine_failed` (or another code of the text model) when the summary
@@ -394,6 +395,7 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `restore_project(file) -> string`                    | back in the library, returns the id; `file` is a `TrashedItem`'s                                                                           | `not_found`, `invalid_input`, `io`         | Transcriptions, Meetings |
 | `purge_project(file)`                                | erased for good, with a meeting's recording in `enregistrements` unless another project points at it; a user's media is never touched      | `not_found`, `io`                          | Transcriptions, Meetings |
 | `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
+| `open_library_folder()`                              | the library's folder in the file manager, where a `LibraryUnreadable` notice's files lie                                                   | `io`                                       | notices                  |
 
 `EditOp` (tag `op`): `set_text { index, text }`, `merge_with_next { index }`,
 `split { index, at_char }` (time pro rata of characters, speaker and favorite
@@ -411,16 +413,19 @@ and `rename_meeting_speaker`, which answer a `MeetingDetail`. Seam for P:
 
 ## Files (`files.rs`, L)
 
-| Command                                      | Does                                     | Errors                                    | Emits             | Called from                            |
-| -------------------------------------------- | ---------------------------------------- | ----------------------------------------- | ----------------- | -------------------------------------- |
-| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions (button, drag and drop) |
-| `list_file_jobs() -> FileJob[]`              |                                          |                                           |                   | Transcriptions                         |
-| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                               | `FileJobsChanged` | Transcriptions                         |
-| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                       | `FileJobsChanged` | Transcriptions                         |
+| Command                                      | Does                                     | Errors                                                 | Emits             | Called from                            |
+| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ | ----------------- | -------------------------------------- |
+| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model`              | `FileJobsChanged` | Transcriptions (button, drag and drop) |
+| `list_file_jobs() -> FileJob[]`              |                                          |                                                        |                   | Transcriptions                         |
+| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                                            | `FileJobsChanged` | Transcriptions                         |
+| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                                    | `FileJobsChanged` | Transcriptions                         |
+| `retry_file_job(id)`                         | failed or cancelled ones, same files     | `not_found`, `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions                         |
 
 Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 `transcribing { percent }`, `done { project_id }`, `cancelled`,
-`failed { message }`. Accepted: `FILE_EXTENSIONS`.
+`failed { message, reason }` (`reason`: `unreadable`, `empty`,
+`transcription`, `not_saved`, `other`, worded by the interface; `message`
+is English, a folded detail). Accepted: `FILE_EXTENSIONS`.
 
 ## Export (`export.rs`, L)
 
@@ -671,7 +676,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-209 commands, 202 called by the interface. Generated from
+211 commands, 204 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -693,6 +698,7 @@ open) or is to retire.
 | `api::files`           | `dismiss_file_job`                           | yes                     |
 | `api::files`           | `list_file_jobs`                             | yes                     |
 | `api::files`           | `queue_files`                                | yes                     |
+| `api::files`           | `retry_file_job`                             | yes                     |
 | `api::history`         | `copy_dictation`                             | yes                     |
 | `api::history`         | `empty_dictation_trash`                      | yes                     |
 | `api::history`         | `export_dictations`                          | yes                     |
@@ -709,6 +715,7 @@ open) or is to retire.
 | `api::library`         | `list_library`                               | yes                     |
 | `api::library`         | `list_library_tags`                          | yes                     |
 | `api::library`         | `list_trashed_projects`                      | yes                     |
+| `api::library`         | `open_library_folder`                        | yes                     |
 | `api::library`         | `open_project`                               | yes                     |
 | `api::library`         | `purge_project`                              | yes                     |
 | `api::library`         | `restore_project`                            | yes                     |

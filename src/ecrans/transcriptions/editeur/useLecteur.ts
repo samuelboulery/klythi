@@ -1,3 +1,4 @@
+import { phraseLocale } from "@/lib/erreurs";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MeetingTrackFile } from "@/bindings";
@@ -74,7 +75,7 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
         setLecture(true);
       } catch (e) {
         console.error("playback failed:", e);
-        setErreur(e instanceof Error ? e.message : String(e));
+        setErreur(phraseLocale("lecture"));
         setLecture(false);
       }
     },

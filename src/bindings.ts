@@ -1690,6 +1690,18 @@ async revealProjectSource(id: string) : Promise<Result<null, ApiError>> {
 }
 },
 /**
+ * Opens the library's folder in the file manager: where the files a
+ * `LibraryUnreadable` notice names lie. `Io` when it can't be opened.
+ */
+async openLibraryFolder() : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_library_folder") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Adds files to the queue and returns their jobs. One job per file; with
  * `as_tracks`, one job for all of them, each file a track labelled with its
  * name and merged in time order (what the Mac does for several files
@@ -1723,6 +1735,19 @@ async listFileJobs() : Promise<Result<FileJob[], ApiError>> {
 async cancelFileJob(id: string) : Promise<Result<null, ApiError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("cancel_file_job", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Transcribes a failed or cancelled job again, with the same files.
+ * `NotFound`; `InvalidInput` for a job already done;
+ * `NoTranscriptionModel`. Emits `FileJobsChanged`.
+ */
+async retryFileJob(id: string) : Promise<Result<null, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("retry_file_job", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2834,6 +2859,31 @@ favorites_only: boolean;
  */
 with_words: boolean }
 /**
+ * Why a file job failed, for the interface to say it in its own words.
+ */
+export type FileFailure = 
+/**
+ * The file could not be decoded: a format the decoder doesn't know, or
+ * a damaged file.
+ */
+"unreadable" | 
+/**
+ * The file decoded to no sound at all.
+ */
+"empty" | 
+/**
+ * The transcription model failed on it.
+ */
+"transcription" | 
+/**
+ * The transcript could not be written to the library.
+ */
+"not_saved" | 
+/**
+ * Anything else.
+ */
+"other"
+/**
  * One request of the queue: one file, or several files as the tracks of one
  * project.
  */
@@ -2856,9 +2906,10 @@ export type FileJobState =
  */
 { state: "done"; project_id: string } | { state: "cancelled" } | 
 /**
- * Unreadable, empty, or the model failed; worded for the user.
+ * Unreadable, empty, or the model failed. The interface words it from
+ * `reason`; `message` is English, a detail for a bug report.
  */
-{ state: "failed"; message: string }
+{ state: "failed"; message: string; reason: FileFailure }
 /**
  * The whole queue, in order, on every change.
  */

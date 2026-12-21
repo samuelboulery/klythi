@@ -189,6 +189,22 @@ pub enum JobOutcome {
 #[derive(Debug)]
 struct NoTranscriptionModel;
 
+/// The code a failed job is told with, so the interface words it itself:
+/// no model, the text model's own (when the summary failed), a file, or
+/// `Internal`. Never `None`: the English message is only a detail.
+fn failure_code(e: &anyhow::Error) -> ApiErrorCode {
+    if e.is::<NoTranscriptionModel>() {
+        return ApiErrorCode::NoTranscriptionModel;
+    }
+    if let Some(api) = e.chain().find_map(|cause| cause.downcast_ref::<ApiError>()) {
+        return api.code;
+    }
+    if e.chain().any(|cause| cause.is::<std::io::Error>()) {
+        return ApiErrorCode::Io;
+    }
+    ApiErrorCode::Internal
+}
+
 impl std::fmt::Display for NoTranscriptionModel {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("No transcription model is chosen")
@@ -1137,14 +1153,7 @@ impl MeetingManager {
                 Err(e) => {
                     error!("Meeting job {id} failed: {e:#}");
                     let message = format!("{e:#}");
-                    let code = if e.is::<NoTranscriptionModel>() {
-                        Some(ApiErrorCode::NoTranscriptionModel)
-                    } else {
-                        // The text model's, when the summary failed.
-                        e.chain()
-                            .find_map(|cause| cause.downcast_ref::<ApiError>())
-                            .map(|api| api.code)
-                    };
+                    let code = Some(failure_code(&e));
                     self.set_step(
                         &id,
                         MeetingStep::Failed {
@@ -1524,6 +1533,21 @@ fn is_folder_name(id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_job_always_has_a_code() {
+        let none = anyhow::Error::new(NoTranscriptionModel);
+        assert_eq!(failure_code(&none), ApiErrorCode::NoTranscriptionModel);
+        let text = anyhow::Error::new(ApiError::new(ApiErrorCode::NoTextModel, "no model"))
+            .context("summary");
+        assert_eq!(failure_code(&text), ApiErrorCode::NoTextModel);
+        let disk = anyhow::Error::new(std::io::Error::other("disk")).context("write");
+        assert_eq!(failure_code(&disk), ApiErrorCode::Io);
+        assert_eq!(
+            failure_code(&anyhow::anyhow!("other")),
+            ApiErrorCode::Internal
+        );
+    }
     use klythi_core::{Project, Segment};
 
     #[test]

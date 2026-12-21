@@ -80,18 +80,11 @@
     "transcription": "Transcription de la piste {{piste}}",
     "voix": "Distinction des voix",
     "compteRendu": "Rédaction du compte rendu ({{etape}} sur {{total}})",
-    "echec": "{{titre}}\u00a0: {{message}}",
+    "echec": "{{titre}}\u00a0: le traitement s’est arrêté. {{phrase}}",
+    "arrete": "Traitement arrêté",
     "sansModele": "{{titre}} attend un modèle de transcription. L’audio est conservé\u00a0: installez un modèle, puis réessayez.",
     "ouvrirModeles": "Ouvrir Modèles",
     "moteurTexte": "{{titre}}\u00a0: le moteur de texte de Klythi n’a pas démarré, le compte rendu n’est pas rédigé. La transcription est conservée dans la bibliothèque.",
-    "voirJournal": "Voir le journal",
-    "journal": {
-      "titre": "Journal du moteur de texte",
-      "texte": "Ses dernières lignes disent pourquoi il s’est arrêté. Copiez-les pour les envoyer avec votre retour.",
-      "copier": "Copier",
-      "vide": "Le moteur de texte n’a rien écrit avant de s’arrêter.",
-      "copieImpossible": "Le journal n’a pas pu être copié."
-    },
     "abandon": {
       "titre": "Abandonner « {{titre}} »\u00a0?",
       "texte": "La réunion quitte cette liste et ne sera pas transcrite. Son audio reste dans le dossier des enregistrements.",

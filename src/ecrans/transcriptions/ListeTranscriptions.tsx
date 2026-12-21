@@ -157,6 +157,7 @@ export const ListeTranscriptions = () => {
         jobs={files.jobs}
         surAnnuler={(id) => void files.annuler(id)}
         surRetirer={(id) => void files.retirer(id)}
+        surReessayer={(id) => void files.reessayer(id)}
         surOuvrir={(projet, job) => {
           void files.retirer(job);
           ouvrir(projet);
