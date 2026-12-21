@@ -90,6 +90,7 @@ pub(crate) fn worth_saving(essential: bool, elapsed: Duration) -> bool {
 /// Windows formats of OLE that are left out of a snapshot: they describe a
 /// link to the program that copied, which a copy of their bytes doesn't
 /// restore, and asking Office for some of them can hang.
+#[cfg(any(target_os = "windows", test))]
 pub(crate) fn tied_to_its_program(format_name: &str) -> bool {
     [
         "DataObject",
