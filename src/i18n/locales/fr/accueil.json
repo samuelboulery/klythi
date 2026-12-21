@@ -12,11 +12,11 @@
       "reunions": "Réunions",
       "pret": "C’est prêt"
     },
-    "fait": "{{etape}}\u00a0: étape faite",
+    "fait": "{{etape}}, faite",
     "reste_one": "Encore {{count}} étape, 1\u00a0min",
     "reste_other": "Encore {{count}} étapes, {{minutes}}\u00a0min",
     "plusTard": "Terminer plus tard",
-    "passee": "{{etape}}\u00a0: étape passée",
+    "passee": "{{etape}}, passée",
     "reprendre": "Pour reprendre plus tard\u00a0: Réglages, À propos, Prise en main."
   },
   "pied": {
