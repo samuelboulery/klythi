@@ -161,6 +161,11 @@ impl VoiceActivityDetector for SmoothedVad {
         self.in_speech = false;
         self.temp_out.clear();
     }
+
+    fn start_over(&mut self) {
+        self.reset();
+        self.inner_vad.start_over();
+    }
 }
 
 #[cfg(test)]

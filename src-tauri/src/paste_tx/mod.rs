@@ -1,7 +1,12 @@
-//! Receipt-sequenced clipboard paste ("reliable paste", debug-gated).
+//! Receipt-sequenced clipboard paste ("reliable paste"): how a paste goes
+//! through the clipboard on macOS and Windows, unless it is turned off in the
+//! debug page.
 //!
-//! The legacy clipboard paste (`clipboard::paste_via_clipboard`) restores the
-//! previous clipboard after a fixed delay. The paste keystroke is only
+//! What the user had copied comes back whole (files, formatted text, images),
+//! and the transcript is marked so that clipboard histories leave it out.
+//!
+//! The legacy clipboard paste (`clipboard::paste_via_clipboard`) does neither,
+//! and restores the previous text after a fixed delay. The paste keystroke is only
 //! *enqueued* at that point — the target application reads the clipboard
 //! whenever its event loop gets to it, so any fixed delay can lose the race
 //! and the user gets their old clipboard pasted back (#502).
@@ -30,6 +35,10 @@
 //! transcript may occupy the clipboard; the failure mode is always "the
 //! transcript stays on the clipboard a bit longer", never "stale content gets
 //! pasted".
+//!
+//! A promise is kept once: when a third party read it before the chord, the
+//! target's own read is never reported. Such a paste counts as read, and the
+//! clipboard is restored `EARLY_READ_WAIT` after the chord.
 
 // The shared transaction state is compiled on all platforms (for the unit
 // tests), but only the macOS/Windows platform modules consume all of it.
@@ -50,7 +59,12 @@ use windows as platform;
 /// How long after the *last* observed read the transcript stays on the
 /// clipboard before restoring. Covers applications that read the clipboard
 /// several times per paste (e.g. Chromium probe-then-read).
+/// The user's "delay after paste" makes it longer, never shorter.
 pub(crate) const QUIET_PERIOD: Duration = Duration::from_millis(200);
+
+/// How long after the chord the clipboard is restored when the target's read
+/// can't be seen (a third party had the transcript rendered before).
+pub(crate) const EARLY_READ_WAIT: Duration = Duration::from_secs(1);
 
 /// Upper bound on how long the transcript may occupy the clipboard before we
 /// restore regardless of receipts. Long enough that a realistically loaded
@@ -61,6 +75,60 @@ pub(crate) const RESTORE_TIMEOUT: Duration = Duration::from_secs(8);
 /// When the chord could not be injected at all, no legitimate receipt can
 /// arrive, so restore quickly instead of waiting out the full timeout.
 pub(crate) const FAILED_INJECTION_TIMEOUT: Duration = Duration::from_millis(500);
+
+/// How long saving the previous clipboard may take: the app that holds it
+/// writes some formats out only when asked, one by one. Past it, only the
+/// `essential` ones are still asked for.
+const SNAPSHOT_BUDGET: Duration = Duration::from_millis(1500);
+
+/// Whether to save one more format of the previous clipboard, `elapsed`
+/// after the first. `essential`: the plain text and the files.
+pub(crate) fn worth_saving(essential: bool, elapsed: Duration) -> bool {
+    essential || elapsed < SNAPSHOT_BUDGET
+}
+
+/// Windows formats of OLE that are left out of a snapshot: they describe a
+/// link to the program that copied, which a copy of their bytes doesn't
+/// restore, and asking Office for some of them can hang.
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn tied_to_its_program(format_name: &str) -> bool {
+    [
+        "DataObject",
+        "Ole Private Data",
+        "Link Source",
+        "Link Source Descriptor",
+        "ObjectLink",
+        "OwnerLink",
+        "Native",
+        "Embed Source",
+    ]
+    .iter()
+    .any(|name| name.eq_ignore_ascii_case(format_name))
+}
+
+/// One paste to make.
+pub(crate) struct Request {
+    pub text: String,
+    pub paste_method: crate::settings::PasteMethod,
+    /// The key to send once the target read the transcript, if any.
+    pub submit: Option<crate::settings::AutoSubmitKey>,
+    /// Leave the transcript on the clipboard as plain text instead of
+    /// restoring what was there (`ClipboardHandling::CopyToClipboard`).
+    pub keep_transcript: bool,
+    /// Between the transcript being on the clipboard and the chord.
+    pub delay_before: Duration,
+    /// The least time the transcript stays after its last read.
+    pub delay_after: Duration,
+}
+
+/// Why nothing was pasted.
+#[derive(Debug)]
+pub(crate) enum NotPasted {
+    /// The clipboard is as it was: another way of pasting can be tried.
+    NotStarted(String),
+    /// The paste keys could not be sent. The clipboard is being restored.
+    KeysNotSent(String),
+}
 
 /// Shared, cross-thread record of one paste transaction.
 #[derive(Debug)]
@@ -73,33 +141,42 @@ pub(crate) struct TxState {
     pub injected_at: Option<Instant>,
     /// The chord could not be sent; short-circuit the wait.
     pub injection_failed: bool,
+    /// How long after the last read to restore.
+    pub quiet: Duration,
     /// Times at which a consumer requested the clipboard data.
     pub receipts: Vec<Instant>,
     /// Someone else took clipboard ownership (user copied elsewhere, ...).
     pub ownership_lost: bool,
-    /// A newer paste transaction settled this one early (see flush logic in
-    /// the platform modules).
+    /// Being settled, by its own wait or by a newer paste (see flush logic
+    /// in the platform modules).
     pub cancelled: bool,
-    /// The post-paste Enter (auto-submit) has been sent for this transaction.
-    /// (Read on Windows; the macOS path settles via `MacPending::settled`.)
-    #[allow(dead_code)]
-    pub auto_submit_sent: bool,
     /// First post-injection receipt has been logged.
     pub logged_receipt: bool,
 }
 
 impl TxState {
-    pub fn new() -> Self {
+    pub fn new(delay_after: Duration) -> Self {
         Self {
             published_at: Instant::now(),
             injected_at: None,
             injection_failed: false,
+            quiet: QUIET_PERIOD.max(delay_after),
             receipts: Vec::new(),
             ownership_lost: false,
             cancelled: false,
-            auto_submit_sent: false,
             logged_receipt: false,
         }
+    }
+
+    /// Notes that the chord is about to be sent. Refused once the clipboard
+    /// was given back (the main thread was busy that long): the chord would
+    /// paste what the user had copied.
+    pub fn begin_injection(&mut self) -> Result<(), String> {
+        if self.cancelled {
+            return Err("the paste keys came too late".to_string());
+        }
+        self.injected_at = Some(Instant::now());
+        Ok(())
     }
 
     /// Records a read receipt, logging the first one that counts as evidence.
@@ -126,6 +203,36 @@ impl TxState {
     pub fn any_receipt_after_injection(&self) -> bool {
         self.last_receipt_after_injection().is_some()
     }
+
+    /// The transcript was read before the chord, and the chord was sent: no
+    /// receipt can come any more.
+    fn read_early(&self) -> bool {
+        !self.receipts.is_empty()
+            && self.injected_at.is_some()
+            && !self.injection_failed
+            && !self.any_receipt_after_injection()
+    }
+
+    /// Whether to press the auto-submit key. Not after a paste nothing shows
+    /// the target read: it could submit stale content.
+    pub fn may_submit(&self) -> bool {
+        self.any_receipt_after_injection() || self.read_early()
+    }
+
+    /// Why the wait ended, for the log.
+    pub fn outcome(&self) -> &'static str {
+        if self.ownership_lost {
+            "clipboard ownership lost"
+        } else if self.any_receipt_after_injection() {
+            "reads went quiet"
+        } else if self.injection_failed {
+            "chord injection failed, restoring quickly"
+        } else if self.read_early() {
+            "read before the chord, restoring after a delay"
+        } else {
+            "no read within timeout, restoring anyway"
+        }
+    }
 }
 
 pub(crate) enum WaitDecision {
@@ -141,7 +248,11 @@ pub(crate) fn evaluate(state: &TxState, now: Instant) -> WaitDecision {
         return WaitDecision::Finish;
     }
     if let Some(last) = state.last_receipt_after_injection() {
-        if now.duration_since(last) >= QUIET_PERIOD {
+        if now.duration_since(last) >= state.quiet {
+            return WaitDecision::Finish;
+        }
+    } else if let Some(injected) = state.injected_at.filter(|_| state.read_early()) {
+        if now.duration_since(injected) >= EARLY_READ_WAIT.max(state.quiet) {
             return WaitDecision::Finish;
         }
     }
@@ -185,30 +296,15 @@ pub(crate) fn send_chord(
     }
 }
 
-/// Attempts the receipt-sequenced paste. Returns `Err` before anything has
-/// been published when the platform transaction cannot start, in which case
-/// the caller should fall back to the legacy paste path. On `Ok`, publishing
-/// and chord injection have completed and the guarded restore (plus
-/// auto-submit) finishes asynchronously.
+/// Attempts the receipt-sequenced paste, from a worker thread. On `Ok`, the
+/// transcript is on the clipboard and the chord was sent; the guarded restore
+/// (plus auto-submit) finishes asynchronously.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(crate) fn try_reliable_paste(
-    text: &str,
     app_handle: &tauri::AppHandle,
-    paste_method: &crate::settings::PasteMethod,
-    enigo: &mut enigo::Enigo,
-    auto_submit: bool,
-    auto_submit_key: crate::settings::AutoSubmitKey,
-    clipboard_handling: crate::settings::ClipboardHandling,
-) -> Result<(), String> {
-    platform::run(
-        text,
-        app_handle,
-        paste_method,
-        enigo,
-        auto_submit,
-        auto_submit_key,
-        clipboard_handling,
-    )
+    request: Request,
+) -> Result<(), NotPasted> {
+    platform::run(app_handle, request)
 }
 
 #[cfg(test)]
@@ -216,7 +312,7 @@ mod tests {
     use super::*;
 
     fn state_after_publish(published_ago: Duration) -> TxState {
-        let mut s = TxState::new();
+        let mut s = TxState::new(Duration::ZERO);
         s.published_at = Instant::now() - published_ago;
         s
     }
@@ -279,5 +375,69 @@ mod tests {
         let mut s = state_after_publish(Duration::from_millis(10));
         s.ownership_lost = true;
         assert!(matches!(evaluate(&s, Instant::now()), WaitDecision::Finish));
+    }
+
+    #[test]
+    fn a_transcript_read_before_the_chord_is_not_waited_for_in_vain() {
+        let now = Instant::now();
+        let mut s = state_after_publish(Duration::from_secs(2));
+        s.receipts.push(now - Duration::from_millis(1500));
+        // The chord is not sent yet: nothing to conclude.
+        assert!(!s.may_submit());
+        assert!(matches!(evaluate(&s, now), WaitDecision::KeepWaiting));
+
+        s.injected_at = Some(now - EARLY_READ_WAIT);
+        assert!(s.may_submit());
+        assert!(matches!(evaluate(&s, now), WaitDecision::Finish));
+        s.injected_at = Some(now - EARLY_READ_WAIT / 2);
+        assert!(matches!(evaluate(&s, now), WaitDecision::KeepWaiting));
+
+        s.injection_failed = true;
+        assert!(!s.may_submit());
+    }
+
+    #[test]
+    fn the_delay_after_paste_only_lengthens_the_wait() {
+        assert_eq!(TxState::new(Duration::from_millis(60)).quiet, QUIET_PERIOD);
+        let long = Duration::from_secs(3);
+        let mut s = TxState::new(long);
+        let now = Instant::now();
+        s.published_at = now - Duration::from_secs(4);
+        s.injected_at = Some(now - Duration::from_secs(4));
+        s.receipts.push(now - Duration::from_secs(2));
+        assert!(matches!(evaluate(&s, now), WaitDecision::KeepWaiting));
+        assert!(matches!(
+            evaluate(&s, now + Duration::from_secs(1)),
+            WaitDecision::Finish
+        ));
+    }
+
+    #[test]
+    fn no_chord_once_the_clipboard_was_given_back() {
+        let mut s = state_after_publish(RESTORE_TIMEOUT);
+        s.cancelled = true;
+        assert!(s.begin_injection().is_err());
+        assert!(s.injected_at.is_none());
+    }
+
+    #[test]
+    fn a_slow_snapshot_still_takes_the_text_and_the_files() {
+        assert!(worth_saving(false, Duration::ZERO));
+        assert!(!worth_saving(false, SNAPSHOT_BUDGET));
+        assert!(worth_saving(true, SNAPSHOT_BUDGET * 2));
+    }
+
+    #[test]
+    fn only_the_links_to_a_program_are_left_out() {
+        assert!(tied_to_its_program("Ole Private Data"));
+        for kept in [
+            "HTML Format",
+            "Rich Text Format",
+            "Shell IDList Array",
+            "Preferred DropEffect",
+            "PNG",
+        ] {
+            assert!(!tied_to_its_program(kept), "{kept}");
+        }
     }
 }

@@ -46,7 +46,7 @@ export const Debogage = () => {
             aide={t("settings.debug.reliablePaste.description")}
           >
             <Interrupteur
-              actif={settings.reliable_paste ?? false}
+              actif={settings.reliable_paste ?? true}
               onChange={(v) => void updateSetting("reliable_paste", v)}
             />
           </Rangee>

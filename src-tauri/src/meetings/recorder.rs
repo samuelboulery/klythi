@@ -814,7 +814,9 @@ impl Recording {
             }
         }
         let started_at = chrono::Local::now();
-        let stamp = started_at.format("%Y-%m-%d_%H-%M-%S").to_string();
+        let stamp = started_at
+            .format(klythi_core::leftovers::FOLDER_FORMAT)
+            .to_string();
         let clock: SharedClock = Arc::new(Mutex::new(Clock::new(Instant::now())));
         let stop = Arc::new(AtomicBool::new(false));
         let mut tracks = Vec::new();

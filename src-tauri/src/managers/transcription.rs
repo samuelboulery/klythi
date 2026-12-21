@@ -1,4 +1,6 @@
 use crate::audio_toolkit::chunking;
+use crate::audio_toolkit::vad::SmoothedVad;
+use crate::audio_toolkit::vad::VoiceActivityDetector;
 use crate::audio_toolkit::{
     detect_output_language, normalize_transcription_output, remove_filler_words,
     OutputLanguageEvidence,
@@ -18,6 +20,7 @@ use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::overlay;
 use crate::settings::{
     get_settings, AppSettings, ChineseScript, ModelUnloadTimeout, TranscribeAcceleratorSetting,
+    VadBackend,
 };
 use anyhow::Result;
 use chunked::{ChunkSetup, ChunkedDecode};
@@ -293,6 +296,10 @@ pub struct TranscriptionManager {
     /// klythi's spoken-language detector, loaded in this process on first
     /// use and unloaded with the model.
     language_detector: Arc<LanguageDetector>,
+    /// The voice detector that cuts the silence out before a language is
+    /// detected, kept from one detection to the next: a meeting's live
+    /// transcript detects at every stretch. Unloaded with the model.
+    detection_vad: Arc<Mutex<Option<(VadBackend, SmoothedVad)>>>,
 }
 
 impl TranscriptionManager {
@@ -317,6 +324,7 @@ impl TranscriptionManager {
             meeting_job_active: Arc::new(AtomicBool::new(false)),
             live_holds: Arc::new(AtomicUsize::new(0)),
             language_detector: Arc::new(LanguageDetector::default()),
+            detection_vad: Arc::new(Mutex::new(None)),
         };
 
         // Start the idle watcher
@@ -508,6 +516,7 @@ impl TranscriptionManager {
     fn begin_unload(&self) -> Unloading {
         let unloading = self.engine.unload();
         self.language_detector.unload();
+        *self.kept_detection_vad() = None;
         {
             let mut current_model = self
                 .current_model_id
@@ -1256,18 +1265,34 @@ impl TranscriptionManager {
     /// The first window of speech in `audio`: silence is always cut out by
     /// VAD first, whatever `vad_enabled` says, so the window is all speech.
     fn detection_speech(&self, settings: &AppSettings, audio: &[f32]) -> Vec<f32> {
-        create_smoothed_detector(settings.vad_backend, &self.app_handle)
-            .and_then(|mut vad| {
-                speech_head(
-                    &mut vad,
-                    audio,
-                    settings.language_detection_window_samples(),
-                )
-            })
-            .unwrap_or_else(|e| {
-                warn!("Language detection: VAD failed: {e:#}");
-                Vec::new()
-            })
+        let backend = settings.vad_backend;
+        // Taken out, not held: a dictation doesn't wait for a meeting's.
+        let kept = self.kept_detection_vad().take();
+        let vad = match kept {
+            Some((made_for, mut vad)) if made_for == backend => {
+                vad.start_over();
+                Ok(vad)
+            }
+            _ => create_smoothed_detector(backend, &self.app_handle),
+        };
+        vad.and_then(|mut vad| {
+            let speech = speech_head(
+                &mut vad,
+                audio,
+                settings.language_detection_window_samples(),
+            )?;
+            // One that failed is not kept.
+            *self.kept_detection_vad() = Some((backend, vad));
+            Ok(speech)
+        })
+        .unwrap_or_else(|e| {
+            warn!("Language detection: VAD failed: {e:#}");
+            Vec::new()
+        })
+    }
+
+    fn kept_detection_vad(&self) -> MutexGuard<'_, Option<(VadBackend, SmoothedVad)>> {
+        self.detection_vad.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn transcribe_cpp(

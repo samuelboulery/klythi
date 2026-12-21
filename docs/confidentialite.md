@@ -21,7 +21,8 @@ sélectionné et le presse-papiers.
 
 Dans son dossier de données, sur votre ordinateur :
 
-- l'audio des dictées et des réunions ;
+- l'audio des dictées et des réunions. Celui d'une réunion abandonnée avant sa
+  transcription est gardé 30 jours, puis effacé au lancement suivant ;
 - les transcriptions, les comptes rendus, vos notes ;
 - l'historique des dictées, avec le nom de l'app où le texte a été écrit ;
 - les **empreintes vocales** des personnes que vous nommez dans une réunion,
@@ -151,7 +152,8 @@ selected text and the clipboard.
 
 In its data folder, on your computer:
 
-- the audio of dictations and meetings;
+- the audio of dictations and meetings. That of a meeting discarded before it
+  was transcribed is kept 30 days, then erased at the next launch;
 - transcripts, summaries and your notes;
 - the dictation history, with the name of the app the text was typed into;
 - the **voiceprints** of the people you name in a meeting, to recognize them

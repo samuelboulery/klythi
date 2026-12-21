@@ -22,7 +22,7 @@ static PASTE_LOCK: Mutex<()> = Mutex::new(());
 
 /// Runs `f` with the shared Enigo on the main thread (macOS TIS APIs require it)
 /// and waits for the result. Runs inline if already on the main thread, so no deadlock.
-fn with_enigo<T: Send + 'static>(
+pub(crate) fn with_enigo<T: Send + 'static>(
     app_handle: &AppHandle,
     f: impl FnOnce(&mut Enigo) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
@@ -932,34 +932,28 @@ fn paste_as_configured(
             )?;
         }
         PasteMethod::CtrlV | PasteMethod::CtrlShiftV | PasteMethod::ShiftInsert => {
-            // Debug-gated receipt-sequenced paste (#502): restore the clipboard
-            // after the target actually reads the transcript, not on a timer.
-            // On success it fully handles the paste (including auto-submit and
-            // clipboard handling) asynchronously; on failure fall through to
-            // the legacy path untouched.
+            // Receipt-sequenced paste (#502): the clipboard comes back whole,
+            // after the target actually read the transcript, not on a timer.
+            // On success it fully handles the paste (including auto-submit
+            // and clipboard handling) asynchronously; if it can't start,
+            // fall through to the legacy path.
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             if settings.reliable_paste {
-                // Runs entirely on the main thread, as it requires.
-                let (text, app) = (text.clone(), app_handle.clone());
-                let (auto_submit, auto_submit_key, clipboard_handling) = (
-                    settings.auto_submit,
-                    settings.auto_submit_key,
-                    settings.clipboard_handling,
-                );
-                let reliable_result = with_enigo(&app_handle, move |enigo| {
-                    crate::paste_tx::try_reliable_paste(
-                        &text,
-                        &app,
-                        &paste_method,
-                        enigo,
-                        auto_submit,
-                        auto_submit_key,
-                        clipboard_handling,
-                    )
-                });
-                match reliable_result {
+                use crate::paste_tx::{try_reliable_paste, NotPasted, Request};
+                let request = Request {
+                    text: text.clone(),
+                    paste_method,
+                    submit: should_send_auto_submit(settings.auto_submit, paste_method)
+                        .then_some(settings.auto_submit_key),
+                    keep_transcript: settings.clipboard_handling
+                        == ClipboardHandling::CopyToClipboard,
+                    delay_before: Duration::from_millis(paste_delay_ms),
+                    delay_after: Duration::from_millis(paste_delay_after_ms),
+                };
+                match try_reliable_paste(&app_handle, request) {
                     Ok(()) => return Ok(()),
-                    Err(e) => {
+                    Err(NotPasted::KeysNotSent(e)) => return Err(e),
+                    Err(NotPasted::NotStarted(e)) => {
                         log::warn!("Reliable paste unavailable ({e}); falling back to legacy paste")
                     }
                 }

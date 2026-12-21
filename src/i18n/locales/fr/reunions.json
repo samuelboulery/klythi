@@ -87,7 +87,7 @@
     "moteurTexte": "{{titre}}\u00a0: le modèle de texte n’a pas démarré, le compte rendu n’est pas rédigé. La transcription est gardée\u00a0: réessayez depuis la réunion, ou choisissez un autre modèle de texte dans Modèles.",
     "abandon": {
       "titre": "Abandonner « {{titre}} »\u00a0?",
-      "texte": "La réunion quitte cette liste et ne sera pas transcrite. Son audio reste dans le dossier des enregistrements.",
+      "texte": "La réunion quitte cette liste et ne sera pas transcrite. Son audio reste 30\u00a0jours dans le dossier des enregistrements, puis Klythi l’efface.",
       "confirmer": "Abandonner"
     }
   },

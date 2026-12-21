@@ -65,6 +65,12 @@ pub trait VoiceActivityDetector: Send + Sync {
     }
 
     fn reset(&mut self) {}
+
+    /// `reset`, and forgets what is kept from one recording to the next: as
+    /// a detector just made, for audio of another source.
+    fn start_over(&mut self) {
+        self.reset();
+    }
 }
 
 /// A detector's own speech probabilities, before any threshold or smoothing:
