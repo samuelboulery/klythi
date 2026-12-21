@@ -47,7 +47,7 @@ test("liste et éditeur du mode actif", async ({ page }) => {
   const liste = page.getByRole("button", { name: /^Mode (?!actif$)/ });
   await expect(liste).toHaveCount(7);
   await expect(
-    page.getByRole("button", { name: /^Mode Voix brute par défaut/ }),
+    page.getByRole("button", { name: /^Mode Voix brute actif/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByText("Dans l’ordre de « mode suivant »"),
@@ -166,7 +166,7 @@ test("ajouter, dupliquer, ordre, activer, supprimer", async ({ page }) => {
   await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: /^Mode Nouveau mode \(copie\) par défaut/,
+      name: /^Mode Nouveau mode \(copie\) actif/,
     }),
   ).toBeVisible();
 

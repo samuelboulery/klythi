@@ -13,7 +13,7 @@
       "detail": "Le début de la liste lui est donné, dans l’ordre. Klythi corrige ce qu’il écrit encore mal juste après la dictée."
     },
     "apres": {
-      "titre": "{{modele}} : correction juste après la dictée",
+      "titre": "{{modele}}\u00a0: correction juste après la dictée",
       "detail": "Ce modèle ne reçoit pas la liste. Klythi rapproche son texte de vos termes par le son, en français, et par les prononciations que vous indiquez."
     },
     "aucun": {
@@ -40,14 +40,14 @@
       "titre": "Aucun terme",
       "texte": "Ajoutez les noms, sigles et mots de métier que le modèle de transcription écrit mal. Klythi les corrigera après chaque dictée."
     },
-    "aucunResultat": "Aucun terme ne correspond à « {{q}} ».",
+    "aucunResultat": "Aucun résultat pour «\u00a0{{q}}\u00a0».",
     "trop": "{{n}} termes, {{max}} au plus\u00a0: rien n’est gardé.",
-    "importe_one": "{{count}} terme ajouté, {{ecartes}} déjà présent(s) écarté(s).",
-    "importe_other": "{{count}} termes ajoutés, {{ecartes}} déjà présent(s) écarté(s).",
+    "importe_one": "{{count}} terme ajouté. Déjà présents, écartés\u00a0: {{ecartes}}.",
+    "importe_other": "{{count}} termes ajoutés. Déjà présents, écartés\u00a0: {{ecartes}}.",
     "retire": "{{forme}} retiré du vocabulaire, avec ses prononciations.",
     "aucunTerme": "Aucun terme dans {{nom}}.",
     "illisible": "Fichier illisible ({{nom}}).",
-    "echec": "Sauvegarde impossible\u00a0: {{detail}}"
+    "echec": "Sauvegarde impossible. {{detail}}"
   },
   "fiche": {
     "forme": "S’écrit",
@@ -68,8 +68,8 @@
     "exemple": "j’ai fait l’audit R G A A de clitie avec madame lefebvre",
     "ecrit": "Ce que Klythi écrit",
     "aucun": "Aucun terme reconnu.",
-    "corriges_one": "{{count}} terme corrigé : {{termes}}.",
-    "corriges_other": "{{count}} termes corrigés : {{termes}}.",
+    "corriges_one": "{{count}} terme corrigé\u00a0: {{termes}}.",
+    "corriges_other": "{{count}} termes corrigés\u00a0: {{termes}}.",
     "note": "Ce que fait Klythi après un modèle qui n’a pas reçu la liste."
   },
   "remplacements": {
@@ -87,32 +87,32 @@
     "exporter": "Exporter…",
     "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus.",
     "trop": "{{n}} règles après ajout, {{max}} au plus : rien n’est ajouté.",
-    "ajoutees_one": "{{count}} règle ajoutée, {{ecartees}} déjà présente(s) écartée(s).",
-    "ajoutees_other": "{{count}} règles ajoutées, {{ecartees}} déjà présente(s) écartée(s).",
-    "importees_one": "{{count}} règle ajoutée, {{ignorees}} ignorée(s).",
-    "importees_other": "{{count}} règles ajoutées, {{ignorees}} ignorée(s).",
+    "ajoutees_one": "{{count}} règle ajoutée. Déjà présentes, écartées\u00a0: {{ecartees}}.",
+    "ajoutees_other": "{{count}} règles ajoutées. Déjà présentes, écartées\u00a0: {{ecartees}}.",
+    "importees_one": "{{count}} règle ajoutée. Ignorées\u00a0: {{ignorees}}.",
+    "importees_other": "{{count}} règles ajoutées. Ignorées\u00a0: {{ignorees}}.",
     "exportees_one": "{{count}} règle exportée.",
     "exportees_other": "{{count}} règles exportées.",
     "import": {
-      "echec": "Import de {{nom}} impossible : {{detail}}"
+      "echec": "Import de {{nom}} impossible. {{detail}}"
     },
     "export": {
-      "echec": "Export impossible : {{detail}}"
+      "echec": "Export impossible. {{detail}}"
     },
-    "intro": "Une expression dite devient un autre texte : abréviations, signatures, ponctuation dictée. Appliqué après le vocabulaire."
+    "intro": "Une expression dite devient un autre texte\u00a0: abréviations, signatures, ponctuation dictée. Appliqué après le vocabulaire."
   },
   "capture": {
-    "selection": "Sélection : « {{entendu}} »",
+    "selection": "Sélection\u00a0: «\u00a0{{entendu}}\u00a0»",
     "ajouter": "Ajouter au vocabulaire",
     "ici": "Corriger aussi cette dictée",
-    "ajoute": "{{forme}} est dans le vocabulaire : Klythi l’écrira ainsi aux prochaines dictées.",
+    "ajoute": "{{forme}} est dans le vocabulaire\u00a0: Klythi l’écrira ainsi aux prochaines dictées.",
     "astuce": "Sélectionnez un mot mal écrit pour l’ajouter au vocabulaire.",
     "corrigerMot": "Corriger un mot"
   },
   "packs": {
     "onglet_one": "Packs · {{count}} actif",
     "onglet_other": "Packs · {{count}} actifs",
-    "intro": "Un pack ajoute le vocabulaire d’un métier. Ses termes sont corrigés tels qu’écrits, sans rapprochement par le son ; vos propres termes passent toujours devant.",
+    "intro": "Un pack ajoute le vocabulaire d’un métier. Ses termes sont corrigés tels qu’écrits, sans rapprochement par le son\u00a0; vos propres termes passent toujours devant.",
     "fichiersAide": "Importer un pack ajoute et active un fichier .klythipack reçu. Partager écrit vos termes dans un .klythipack, pour une autre personne.",
     "importer": "Importer un pack…",
     "partager": "Partager mes termes…",
@@ -123,13 +123,13 @@
     "importeSource_other": "Importé · {{count}} termes",
     "activer": "Activer le pack {{nom}}",
     "retirer": "Retirer",
-    "importe_one": "{{nom}} importé et activé : {{count}} terme.",
-    "importe_other": "{{nom}} importé et activé : {{count}} termes.",
-    "importEchec": "Import impossible : {{detail}}",
+    "importe_one": "{{nom}} importé et activé\u00a0: {{count}} terme.",
+    "importe_other": "{{nom}} importé et activé\u00a0: {{count}} termes.",
+    "importEchec": "Import impossible. {{detail}}",
     "partage_one": "{{count}} terme partagé dans le fichier.",
     "partage_other": "{{count}} termes partagés dans le fichier.",
-    "partageEchec": "Partage impossible : {{detail}}",
-    "note": "Un pack ne contient que des mots et reste sur cet ordinateur. Klythi demande la liste à klythi.app quand vous ouvrez cet onglet ; rien de ce que vous dictez n’est envoyé.",
+    "partageEchec": "Partage impossible. {{detail}}",
+    "note": "Un pack ne contient que des mots et reste sur cet ordinateur. Klythi demande la liste à klythi.app quand vous ouvrez cet onglet\u00a0; rien de ce que vous dictez n’est envoyé.",
     "telechargeSource_one": "Téléchargé · {{count}} terme",
     "telechargeSource_other": "Téléchargé · {{count}} termes",
     "enLigne": "Sur klythi.app",
@@ -137,8 +137,8 @@
     "horsLigne": "klythi.app ne répond pas. Les packs déjà là marchent sans réseau.",
     "reessayer": "Réessayer",
     "toutEstLa": "Tous les packs proposés sont déjà là, à jour.",
-    "offre_one": "{{count}} terme · {{ko}} Ko",
-    "offre_other": "{{count}} termes · {{ko}} Ko",
+    "offre_one": "{{count}} terme · {{ko}}\u00a0Ko",
+    "offre_other": "{{count}} termes · {{ko}}\u00a0Ko",
     "versionNeuve_one": "Version {{version}} · {{count}} terme",
     "versionNeuve_other": "Version {{version}} · {{count}} termes",
     "telecharger": "Télécharger",
@@ -146,10 +146,10 @@
     "telechargement": "Téléchargement…",
     "telechargerNom": "Télécharger le pack {{nom}}",
     "mettreAJourNom": "Mettre à jour le pack {{nom}}",
-    "telecharge_one": "{{nom}} téléchargé et activé : {{count}} terme.",
-    "telecharge_other": "{{nom}} téléchargé et activé : {{count}} termes.",
-    "misAJour_one": "{{nom}} passe en version {{version}} : {{count}} terme.",
-    "misAJour_other": "{{nom}} passe en version {{version}} : {{count}} termes.",
+    "telecharge_one": "{{nom}} téléchargé et activé\u00a0: {{count}} terme.",
+    "telecharge_other": "{{nom}} téléchargé et activé\u00a0: {{count}} termes.",
+    "misAJour_one": "{{nom}} passe en version {{version}}\u00a0: {{count}} terme.",
+    "misAJour_other": "{{nom}} passe en version {{version}}\u00a0: {{count}} termes.",
     "telechargementEchec": "{{nom}} n’a pas pu être téléchargé. Réessayez plus tard."
   },
   "fichier": {
@@ -170,8 +170,8 @@
     "rienDeNeuf": "Import terminé\u00a0: tout était déjà là.",
     "ignores_one": "{{count}} élément déjà là ou plus ancien est laissé de côté.",
     "ignores_other": "{{count}} éléments déjà là ou plus anciens sont laissés de côté.",
-    "exportEchec": "Export impossible\u00a0: {{detail}}",
-    "importEchec": "Import impossible\u00a0: {{detail}}"
+    "exportEchec": "Export impossible. {{detail}}",
+    "importEchec": "Import impossible. {{detail}}"
   },
   "erreurs": {
     "invalid_input": "Terme refusé\u00a0: il est vide ou dépasse 80 caractères, il a plus de 8 prononciations, ou la liste dépasse 200 termes.",

@@ -206,7 +206,10 @@ export const Menu = ({
         aria-label={icone ? titre : undefined}
         onClick={() => (ouvert ? setOuvert(false) : ouvrir())}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          // The focus reaches the list a frame after it opens: until then
+          // the button is the one that hears Escape.
+          if (ouvert && e.key === "Escape") naviguer(e);
+          else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
             ouvrir(e.key === "ArrowUp");
           }

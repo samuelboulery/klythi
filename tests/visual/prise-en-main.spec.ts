@@ -43,7 +43,7 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Comment choisir ?" }).click();
   await expect(
-    page.getByText(/environ 5 min avec Parakeet Ultra/),
+    page.getByText(/environ 5\smin avec Parakeet Ultra/),
   ).toBeVisible();
   await capturer(page, "2-modele");
   await precis.check();
@@ -172,7 +172,9 @@ test("premier lancement, macOS : les autorisations après la bienvenue", async (
 }) => {
   await page.goto("/?priseenmain&plateforme=macos&autorisations=manquantes");
   await page.getByRole("button", { name: "Commencer" }).click();
-  await expect(titre(page, "Deux autorisations, une fois")).toBeVisible();
+  await expect(
+    titre(page, "Les autorisations, une fois pour toutes"),
+  ).toBeVisible();
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await page

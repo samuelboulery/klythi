@@ -1,6 +1,6 @@
-Pendant une réunion, le carnet a maintenant un onglet **En direct**. Ce que vous dites (Moi) et ce que disent les autres participants (Autres) s'y écrit au fil de l'eau, environ 10 secondes après la parole. Vos notes et vos repères s'y glissent à leur moment. Le deuxième onglet, **Notes et repères**, les garde à part comme avant.
+Pendant une réunion, le carnet a maintenant un onglet **En direct**. Ce que vous dites (Moi) et ce que disent les autres personnes (Autres) s'y écrit au fil de l'eau, environ 10 secondes après la parole. Vos notes et vos repères s'y glissent à leur moment. Le deuxième onglet, **Notes et repères**, les garde à part comme avant.
 
-Le direct est un aperçu. À l'arrêt, Klythi retranscrit la réunion en entier depuis l'enregistrement, voix séparées, et c'est ce texte qui entre dans la bibliothèque. Une dictée lancée pendant la réunion passe devant. Si l'ordinateur prend du retard, un passage est sauté dans le carnet, jamais dans la transcription finale. Réglages, Réunions, **Transcrire en direct pendant l'enregistrement** le coupe.
+Le direct est un aperçu. À l'arrêt, Klythi retranscrit la réunion en entier depuis l'enregistrement, voix distinguées, et c'est ce texte qui entre dans Réunions. Une dictée lancée pendant la réunion passe devant. Si l'ordinateur prend du retard, un passage est sauté dans le carnet, jamais dans la transcription finale. Réglages, Réunions, **Transcrire en direct pendant l'enregistrement** le coupe.
 
 **Choisir son modèle**
 
@@ -13,7 +13,7 @@ Le direct est un aperçu. À l'arrêt, Klythi retranscrit la réunion en entier 
 
 Chaque carte donne trois chiffres : la part de mots à corriger dans votre langue, le temps pour 30 secondes de dictée et la taille du téléchargement. « Comment choisir ? » explique le reste, dont la durée d'une heure de réunion avec chaque modèle. Les chiffres viennent des mesures du catalogue de modèles : jeu de test FLEURS, portable de 2020 sans carte graphique.
 
-L'écran Modèles parle maintenant de la même façon : « 1 mot sur 21 à reprendre » et « 30 s prêtes en 2,3 s » remplacent « très précis » et « rapide », qui étaient mesurés sur l'anglais.
+L'écran Modèles parle maintenant de la même façon : « 1 mot sur 21 à reprendre » et « 30 s de dictée transcrites en 2,3 s » remplacent « très précis » et « rapide », qui étaient mesurés sur l'anglais.
 
 **Corrigé**
 

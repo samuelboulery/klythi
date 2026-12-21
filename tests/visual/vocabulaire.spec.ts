@@ -48,7 +48,7 @@ test("vocabulaire : ajouter, modifier, retirer un terme", async ({ page }) => {
 
   await page.getByRole("button", { name: "Modifier Figma" }).click();
   await page.screenshot({ path: `${DOSSIER}/vocabulaire-fiche.png` });
-  await page.getByRole("button", { name: "Retirer" }).click();
+  await page.getByRole("button", { name: "Retirer", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Modifier Figma" }),
   ).toHaveCount(0);
@@ -90,7 +90,9 @@ test("vocabulaire : remplacements, ponctuation, import et export", async ({
   await page.screenshot({ path: `${DOSSIER}/vocabulaire-remplacements.png` });
   await page.getByRole("button", { name: "Importer…" }).click();
   await expect(
-    page.locator("[data-notices]").getByText(/règles? ajoutées?, \d+ ignorée/),
+    page
+      .locator("[data-notices]")
+      .getByText(/règles? ajoutées?\. Ignorées\s: \d+/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Exporter…" }).click();
   await expect(page.getByText(/règles exportées\./)).toBeVisible();

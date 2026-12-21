@@ -267,7 +267,7 @@ test("dépôt de fichiers : un seul, puis plusieurs", async ({ page }) => {
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-depot-plusieurs.png`,
   });
-  await d.getByText("Les pistes d’un même projet").click();
+  await d.getByText("Les pistes d’une même transcription").click();
   await d.getByRole("button", { name: "Transcrire" }).click();
   await expect(page.getByText("2 pistes : moi.wav, autres.wav")).toBeVisible();
 });
@@ -436,7 +436,7 @@ test("éditeur : exports, copie, aperçu, mots", async ({ page }) => {
   await page.screenshot({ path: `${DOSSIER}/transcriptions-menu-export.png` });
   await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
   await expect(page.locator("p[role=status]")).toContainText(
-    "Écrit dans /exports/Entretien de saison.srt",
+    "Exporté dans /exports/Entretien de saison.srt",
   );
   await page.getByRole("button", { name: "Exporter" }).click();
   await page

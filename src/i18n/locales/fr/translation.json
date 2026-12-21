@@ -7,7 +7,7 @@
     "model": "Modèle de transcription",
     "quit": "Quitter",
     "cancel": "Annuler",
-    "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
+    "secureInputWarning": "⚠ Raccourcis bloqués par la saisie sécurisée de macOS",
     "language": "Langue",
     "autoLanguage": "Automatique",
     "otherLanguages": "Autres langues",
@@ -32,8 +32,8 @@
     "notificationMeetingReady": "Compte rendu prêt",
     "notificationMeetingFailed": "Réunion non traitée",
     "notificationMeetingFailedBody": "Ouvrez Klythi pour voir ce qui s’est passé.",
-    "notificationFileDone": "Transcription terminée",
-    "notificationFileFailed": "Transcription échouée",
+    "notificationFileDone": "Fichier transcrit",
+    "notificationFileFailed": "Fichier non transcrit",
     "notificationTest": "Les notifications de Klythi fonctionnent",
     "notificationTestBody": "Elles arrivent quand la fenêtre de Klythi n’est pas au premier plan."
   },
@@ -41,7 +41,7 @@
     "general": {
       "shortcut": {
         "errors": {
-          "set": "Échec de la définition du raccourci\u00a0: {{error}}"
+          "set": "Enregistrement du raccourci impossible\u00a0: {{error}}"
         }
       }
     },
@@ -88,7 +88,7 @@
       },
       "commandLineControl": {
         "title": "Contrôle en ligne de commande",
-        "description": "Laisse un autre programme démarrer ou arrêter une dictée avec klythi --toggle-transcription ou le signal SIGUSR2. Éteint, seul --cancel répond : un programme sans accès au micro ne peut pas enregistrer avec celui de Klythi."
+        "description": "Laisse un autre programme démarrer ou arrêter une dictée avec klythi --toggle-transcription ou le signal SIGUSR2. Éteint, seul --cancel répond\u00a0: un programme sans accès au micro ne peut pas enregistrer avec celui de Klythi."
       },
       "reliablePaste": {
         "title": "Collage fiable (bêta)",
@@ -157,13 +157,13 @@
     "postProcessFailedTitle": "Collé sans le mode",
     "postProcessFailed": "Le modèle de texte n’a pas répondu\u00a0: la dictée a été collée telle que reconnue. Vérifiez le modèle de texte dans Modèles.",
     "instructionNotAppliedTitle": "Consigne non appliquée",
-    "instructionNotApplied": "Le modèle de texte n’a pas répondu : rien n’a été collé, la sélection est restée telle quelle.",
+    "instructionNotApplied": "Le modèle de texte n’a pas répondu\u00a0: rien n’a été collé, la sélection est restée telle quelle.",
     "selectionTooLongTitle": "Sélection trop longue",
-    "selectionTooLong": "Une consigne travaille sur 2 000 caractères au plus : rien n’a été collé, la sélection est restée telle quelle.",
+    "selectionTooLong": "Une consigne porte sur 2\u00a0000 caractères au plus. Rien n’a été collé\u00a0: sélectionnez un passage plus court, puis recommencez.",
     "libraryUnreadableTitle": "Transcriptions illisibles",
-    "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de la bibliothèque. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
+    "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de transcription. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
     "settingsRestoredTitle": "Réglages restaurés",
-    "settingsRestored": "Le fichier des réglages était illisible. Klythi l’a mis de côté et a repris la copie du dernier lancement : les changements faits depuis sont perdus.",
+    "settingsRestored": "Le fichier des réglages était illisible. Klythi l’a mis de côté et a repris la copie du dernier lancement\u00a0: les changements faits depuis sont perdus.",
     "settingsResetTitle": "Réglages remis à zéro",
     "settingsReset": "Le fichier des réglages était illisible, sans copie lisible. Klythi l’a mis de côté dans le même dossier et repart des réglages par défaut.",
     "settingsLockedTitle": "Réglages inaccessibles",
@@ -190,7 +190,7 @@
     "blockedNoCulprit_other": "macOS bloque temporairement {{count}} raccourcis",
     "recorderBlockedWithCulprit": "{{name}} bloque peut-être la modification des raccourcis",
     "recorderBlockedNoCulprit": "macOS bloque temporairement la modification des raccourcis",
-    "recorderBlocked": "Impossible de capter un raccourci pour l’instant\u00a0: Secure Input de macOS bloque les touches. Réglez d’abord l’avertissement Secure Input.",
-    "dismiss": "Ignorer"
+    "recorderBlocked": "Impossible de capter un raccourci pour l’instant\u00a0: la saisie sécurisée de macOS (Secure Input) bloque les touches. Fermez le champ de mot de passe ouvert, ou quittez l’app nommée dans l’avertissement, puis réessayez.",
+    "dismiss": "Écarter"
   }
 }

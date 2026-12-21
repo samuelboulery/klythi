@@ -174,7 +174,7 @@ test("tout mettre à la corbeille : confirmation", async ({ page }) => {
 test("état vide", async ({ page }) => {
   await ouvrir(page, "vide");
   await expect(
-    page.getByText("Les textes dictés apparaîtront ici."),
+    page.getByText(/^Appuyez sur le raccourci de dictée et parlez/),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-vide.png` });
   await reglesDA(page);
