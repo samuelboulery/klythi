@@ -47,7 +47,7 @@ export const Essai = ({ termes }: { termes: VocabularyTerm[] }) => {
               key={i}
               className={cx(
                 s.corrige &&
-                  "rounded-[4px] bg-surface-selection px-fin text-encre-titre",
+                  "rounded-touche bg-surface-selection px-fin text-encre-titre",
               )}
             >
               {s.texte}

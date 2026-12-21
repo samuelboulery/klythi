@@ -156,7 +156,7 @@ const Illustration = () => {
           <Icone symbole="person.2" cote={30} />
         </span>
       </div>
-      <div className="absolute top-[52px] right-[52px] flex w-44 animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
+      <div className="absolute top-13 right-13 flex w-44 animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
         <span className="text-corps text-encre-titre">
           {t("reunions.detectee")}
         </span>

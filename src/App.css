@@ -5,10 +5,9 @@
 @import "./styles/tokens.css";
 
 :root {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 400;
+  /* text-corps, whatever its size on this platform: a text without a role
+     reads as body text. */
+  font: 400 var(--text-corps) / var(--text-corps--line-height) var(--font-sans);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;

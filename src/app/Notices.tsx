@@ -163,7 +163,7 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         if (!card.current?.contains(event.relatedTarget as Node | null))
           setFocused(false);
       }}
-      className={`surface-taillee fixed inset-auto ${position} end-4 z-[60] m-0 max-h-[60vh] w-80 overflow-y-auto rounded-carte p-0 text-corps text-encre-corps shadow-flottant motion-safe:animate-flottant [&>*+*]:border-t [&>*+*]:border-arete-filet`}
+      className={`surface-taillee fixed inset-auto ${position} end-4 z-notice m-0 max-h-[60vh] w-80 overflow-y-auto rounded-carte p-0 text-corps text-encre-corps shadow-flottant motion-safe:animate-flottant [&>*+*]:border-t [&>*+*]:border-arete-filet`}
     >
       {children}
     </div>,

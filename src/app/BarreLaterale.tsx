@@ -55,7 +55,7 @@ export const BarreLaterale = () => {
                   aller(r);
                 }}
                 className={cx(
-                  "focus-contour mouvement-doux group flex h-rangee-rubrique w-full cursor-pointer items-center gap-petit rounded-controle px-[10px] text-corps transition-colors",
+                  "focus-contour mouvement-doux group flex h-rangee-rubrique w-full cursor-pointer items-center gap-petit rounded-controle px-petit text-corps transition-colors",
                   actif
                     ? "bg-surface-choisie font-medium text-encre-titre"
                     : "text-encre-corps hover:bg-surface-effleuree",
@@ -117,7 +117,7 @@ const Pied = () => {
   }, [setPiedAffiche]);
 
   return (
-    <div className="flex flex-col items-start gap-petit px-[20px] pt-moyen pb-large max-ample:px-[18px]">
+    <div className="flex flex-col items-start gap-petit px-large pt-moyen pb-large">
       {alertes > 0 && (
         <button
           type="button"

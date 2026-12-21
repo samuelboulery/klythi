@@ -763,10 +763,15 @@ const Niveau = ({
   return (
     <span className="flex items-center gap-demi">
       {libelle}
-      <span aria-hidden className="flex h-[18px] items-center gap-fin">
+      <span
+        aria-hidden
+        data-jauge
+        className="flex h-[18px] items-center gap-fin"
+      >
         {BARRES.map((h, i) => (
           <span
             key={i}
+            data-eteinte={i >= allumees || undefined}
             className={cx(
               "w-[3px] rounded-full",
               i < allumees ? teinte : "bg-surface-piste",

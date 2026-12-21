@@ -56,7 +56,7 @@ export const FileDropOverlay = (_props: FileDropOverlayProps) => {
   return (
     <>
       {survol && (
-        <div className="pointer-events-none fixed inset-0 z-50 bg-fond-obsidienne/85 p-moyen">
+        <div className="pointer-events-none fixed inset-0 z-depot bg-fond-obsidienne/85 p-moyen">
           <div className="flex size-full flex-col items-center justify-center gap-petit rounded-carte border-2 border-dashed border-accent-obsidienne text-center">
             <Icone
               symbole="waveform"
@@ -71,7 +71,7 @@ export const FileDropOverlay = (_props: FileDropOverlayProps) => {
         </div>
       )}
       {erreur && (
-        <div className="fixed inset-x-page top-titre z-50 mt-petit">
+        <div className="fixed inset-x-page top-titre z-depot mt-petit">
           <Bandeau
             message={erreur}
             actions={

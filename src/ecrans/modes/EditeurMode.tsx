@@ -329,7 +329,7 @@ export const EditeurMode = ({
 
       {/* Stuck to the bottom of the window: "Valider" is in sight whatever
           the scroll, "Abandonner" next to it (audit UX-PE08). */}
-      <div className="surface-taillee sticky bottom-moyen z-10 flex items-center gap-moyen rounded-carte px-large py-petit shadow-flottant">
+      <div className="surface-taillee sticky bottom-moyen z-colle flex items-center gap-moyen rounded-carte px-large py-petit shadow-flottant">
         <p
           role={faute ? "alert" : undefined}
           className={cx(

@@ -27,7 +27,7 @@ export const Interrupteur = ({
     aria-checked={actif}
     onClick={() => onChange(!actif)}
     className={cx(
-      "focus-contour group flex h-6 w-[34px] shrink-0 cursor-pointer items-center rounded-full disabled:pointer-events-none disabled:opacity-42",
+      "focus-contour group flex h-6 w-[34px] shrink-0 cursor-pointer items-center rounded-full disabled:pointer-events-none disabled:opacity-desactive",
       className,
     )}
     {...rest}
@@ -41,7 +41,7 @@ export const Interrupteur = ({
       <span
         className={cx(
           "mouvement-vif size-[14px] rounded-full transition-[translate,background-color]",
-          actif ? "translate-x-4 bg-blanc" : "bg-pouce-eteint",
+          actif ? "translate-x-4 bg-encre-sur-plein" : "bg-pouce-eteint",
         )}
       />
     </span>
