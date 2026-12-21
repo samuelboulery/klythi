@@ -87,7 +87,7 @@ fn merged(
 /// `InvalidInput` for a relative path, a folder, a file over 1 MiB, not
 /// UTF-8, bad JSON, or a list that would pass 200 rules (nothing changes
 /// then); `Io`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn import_replacements(app: AppHandle, path: String) -> ApiResult<ReplacementsImport> {
     let path = absolute_file(&path)?;
@@ -113,7 +113,7 @@ pub fn import_replacements(app: AppHandle, path: String) -> ApiResult<Replacemen
 /// Writes the list to `path`, picked in a save dialog (which asked before
 /// replacing), as the Mac's JSON. Returns the number of rules written.
 /// `InvalidInput` for a relative path or a folder; `Io`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_replacements(app: AppHandle, path: String) -> ApiResult<u32> {
     let path = absolute_file(&path)?;

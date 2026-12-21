@@ -114,7 +114,7 @@ pub fn list_dictations(app: AppHandle, query: DictationQuery) -> ApiResult<Dicta
 }
 
 /// One dictation. `NotFound`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn get_dictation(app: AppHandle, id: i64) -> ApiResult<Dictation> {
     let hm = manager(&app);
@@ -124,7 +124,7 @@ pub fn get_dictation(app: AppHandle, id: i64) -> ApiResult<Dictation> {
 
 /// Moves dictations to the trash (sets `deleted_at`). Unknown ids are
 /// skipped. Emits `DictationHistoryChanged::Updated` for each, or `Reset`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn trash_dictations(app: AppHandle, ids: Vec<i64>) -> ApiResult<()> {
     let hm = manager(&app);
@@ -135,7 +135,7 @@ pub fn trash_dictations(app: AppHandle, ids: Vec<i64>) -> ApiResult<()> {
 }
 
 /// Moves the whole history to the trash. Emits `Reset`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn trash_all_dictations(app: AppHandle) -> ApiResult<()> {
     let hm = manager(&app);
@@ -146,7 +146,7 @@ pub fn trash_all_dictations(app: AppHandle) -> ApiResult<()> {
 }
 
 /// Takes a dictation out of the trash. `NotFound`. Emits `Updated`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn restore_dictation(app: AppHandle, id: i64) -> ApiResult<Dictation> {
     let hm = manager(&app);
@@ -162,7 +162,7 @@ pub fn restore_dictation(app: AppHandle, id: i64) -> ApiResult<Dictation> {
 
 /// Deletes a trashed dictation for good, with its audio. `NotFound`;
 /// `InvalidInput` when it is not in the trash. Emits `Purged`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn purge_dictation(app: AppHandle, id: i64) -> ApiResult<()> {
     let hm = manager(&app);
@@ -177,7 +177,7 @@ pub fn purge_dictation(app: AppHandle, id: i64) -> ApiResult<()> {
 }
 
 /// Deletes everything in the trash for good. Emits `Reset`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn empty_dictation_trash(app: AppHandle) -> ApiResult<()> {
     let hm = manager(&app);
@@ -264,7 +264,7 @@ fn reprocess(app: &AppHandle, id: i64, mode_id: &str) -> ApiResult<String> {
 /// Replaces a dictation's text ("Remplacer dans l'historique"); the text
 /// before goes to `raw_text` when it has none. `NotFound`; `InvalidInput`
 /// for an empty text. Emits `Updated`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn set_dictation_text(app: AppHandle, id: i64, text: String) -> ApiResult<Dictation> {
     let text = text.trim();
@@ -293,7 +293,7 @@ pub enum DictationExportFormat {
 
 /// Writes every dictation matching `query` (all pages, `cursor` and `limit`
 /// ignored) to `path`, picked in a save dialog. `Io`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_dictations(
     app: AppHandle,

@@ -324,7 +324,7 @@ fn suggested_name(project: &Project, format: ExportFormat, with_words: bool) -> 
 /// The project as text in `format`, for the clipboard or a preview.
 /// `NotFound`; `InvalidInput` for `Docx`, or for `with_words` on an edited
 /// text.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_project_text(
     meetings: State<'_, Arc<MeetingManager>>,

@@ -3577,7 +3577,7 @@ export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedEl
  * The history's database couldn't be opened nor made again: this
  * session's dictations are not kept.
  */
-"HistoryUnavailable"
+"HistoryUnavailable" | "MeetingDiskFull"
 export type NoticeLevel = 
 /**
  * Nothing came out, or klythi can't do its job.
@@ -3600,7 +3600,11 @@ export type NoticeSource = "dictation" | "file" | "model" |
 /**
  * The dictation history's database, opened at launch.
  */
-"history"
+"history" | 
+/**
+ * A meeting being recorded, or one that could not start.
+ */
+"meeting"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.

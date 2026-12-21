@@ -101,6 +101,11 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.historyUnavailableTitle",
     explanation: (t) => t("errors.historyUnavailable"),
   },
+  MeetingDiskFull: {
+    title: "errors.meetingDiskFullTitle",
+    explanation: (t) => t("errors.meetingDiskFull"),
+    rubrique: "reunions",
+  },
 };
 
 export const noticeDisplay = (code: NoticeCode) => NOTICE_DISPLAY[code];

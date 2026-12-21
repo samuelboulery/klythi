@@ -38,6 +38,8 @@ pub enum NoticeSource {
     Settings,
     /// The dictation history's database, opened at launch.
     History,
+    /// A meeting being recorded, or one that could not start.
+    Meeting,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -70,6 +72,7 @@ pub enum NoticeCode {
     /// The history's database couldn't be opened nor made again: this
     /// session's dictations are not kept.
     HistoryUnavailable,
+    MeetingDiskFull,
 }
 
 impl NoticeCode {
@@ -88,7 +91,8 @@ impl NoticeCode {
             | Self::SelectionTooLong
             | Self::FileTranscriptionFailed
             | Self::SettingsLocked
-            | Self::HistoryUnavailable => NoticeLevel::Error,
+            | Self::HistoryUnavailable
+            | Self::MeetingDiskFull => NoticeLevel::Error,
             Self::PostProcessFailed
             | Self::LibraryUnreadable
             | Self::SettingsRestored
@@ -119,6 +123,7 @@ impl NoticeCode {
             Self::SettingsLocked => &strings.settings_locked_title,
             Self::HistoryReset => &strings.history_reset_title,
             Self::HistoryUnavailable => &strings.history_unavailable_title,
+            Self::MeetingDiskFull => &strings.meeting_disk_full_title,
         }
     }
 }

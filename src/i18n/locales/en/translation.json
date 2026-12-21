@@ -148,6 +148,8 @@
     "historyReset": "The dictation database couldn't be read. Klythi set it aside with its recordings, in the same folder, and started a new history.",
     "historyUnavailableTitle": "History unavailable",
     "historyUnavailable": "Klythi could neither open nor recreate the dictation database. This session's dictations won't be kept.",
+    "meetingDiskFullTitle": "Disk full",
+    "meetingDiskFull": "There isn't enough space left on the disk to record a meeting. If one is under way, its recording has stopped: stop it to transcribe what was already recorded, then free up some space.",
     "fileTranscriptionFailedTitle": "File not transcribed",
     "transcriptionFailedTitle": "Transcription failed",
     "transcriptionFailed": "Nothing was pasted. Try again; if it fails again, choose another transcription model.",
