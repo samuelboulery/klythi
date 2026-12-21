@@ -48,7 +48,7 @@ export interface ChoixProps<T extends string> extends Omit<
 }
 
 /** The one look of "this option is chosen", whatever the shape (DS-04). */
-const CHOISI = "border-accent-obsidienne bg-surface-choisie text-encre-titre";
+const CHOISI = "border-accent bg-surface-choisie text-encre-titre";
 const LIBRE = "border-arete-controle hover:border-arete-survol";
 
 const FORMES: Record<
@@ -90,7 +90,7 @@ const Pastille = ({ choisi }: { choisi: boolean }) => (
         : "border-arete-champ bg-surface-repos",
     )}
   >
-    {choisi && <span className="size-1.5 rounded-full bg-blanc" />}
+    {choisi && <span className="size-1.5 rounded-full bg-encre-sur-plein" />}
   </span>
 );
 
@@ -156,7 +156,7 @@ export const Choix = <T extends string>({
         onClick={() => !option.desactive && onChange(option.valeur)}
         onKeyDown={(e) => deplacer(e, option)}
         className={cx(
-          "focus-contour mouvement-doux cursor-pointer transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-42",
+          "focus-contour mouvement-doux cursor-pointer transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-desactive",
           f.base,
           forme === "carte" &&
             (compacte
@@ -176,13 +176,13 @@ export const Choix = <T extends string>({
               className={cx(
                 "mouvement-doux relative flex h-14 overflow-hidden rounded-ligne border transition-colors",
                 choisi
-                  ? "border-accent-obsidienne shadow-[inset_0_0_0_1px_var(--color-accent-obsidienne)]"
+                  ? "border-accent shadow-[inset_0_0_0_1px_var(--color-accent-obsidienne)]"
                   : "border-arete-controle group-hover:border-arete-survol",
               )}
             >
               {option.contenu}
               {choisi && (
-                <span className="absolute top-serre right-serre grid size-4 place-items-center rounded-full bg-accent-plein text-blanc">
+                <span className="absolute top-serre right-serre grid size-4 place-items-center rounded-full bg-accent-plein text-encre-sur-plein">
                   <Icone symbole="checkmark" cote={11} epaisseur={3} />
                 </span>
               )}

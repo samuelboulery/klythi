@@ -76,12 +76,23 @@ if [ -n "$interligne" ]; then
   status=1
 fi
 
-# 7. every token of tokens.css's @theme is named in docs/interface.md, in
+# 7. depth and dimming are named too: z-titre, opacity-desactive... `opacity-0`
+#    and `opacity-100` show or hide, they do not dim.
+magiques=$(grep -rnoE "(^|[^-a-z])(z-(\[[^] ]*\]|[0-9]+)|opacity-(\[[^] ]*\]|[0-9]+))" \
+  src/ui src/app src/ecrans src/fenetres src/overlay src/components 2>/dev/null \
+  | grep -vE "opacity-(0|100)$")
+if [ -n "$magiques" ]; then
+  echo "check:da: hand-set depth or opacity (use a z-* or opacity-* token):"
+  echo "$magiques"
+  status=1
+fi
+
+# 8. every token of tokens.css's @theme is named in docs/interface.md, in
 #    backticks as a screen writes it (DS-07): a new one comes with its role.
-manquants=$(awk '/@theme static/{f=1} f&&/^}/{exit} f' src/styles/tokens.css \
-  | grep -oE "^ *--(color|spacing|radius|text|ease|animate|shadow)-[a-z0-9-]+:" \
+manquants=$(awk '/^@theme/{f=1} f&&/^}/{f=0} f' src/styles/tokens.css \
+  | grep -oE "^ *--(color|spacing|radius|text|ease|animate|shadow|z-index)-[a-z0-9-]+:" \
   | grep -vE -- "--text-[a-z-]+--|--color-voix-[2-5]:" | tr -d ' :' \
-  | sed -E 's/^--color-//; s/^--spacing-//; s/^--radius-/rounded-/; s/^--(text|ease|animate|shadow)-/\1-/' \
+  | sed -E 's/^--color-//; s/^--spacing-//; s/^--radius-/rounded-/; s/^--z-index-/z-/; s/^--(text|ease|animate|shadow)-/\1-/' \
   | while read -r jeton; do
       grep -qF "\`$jeton\`" docs/interface.md || echo "$jeton"
     done)

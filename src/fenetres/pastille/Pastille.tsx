@@ -240,8 +240,10 @@ const Piste = ({
         </svg>
         <span
           aria-hidden
-          className="mouvement-doux size-2 rounded-full bg-current transition-[opacity]"
-          style={{ opacity: v > 0 ? 1 : 0.35 }}
+          className={cx(
+            "mouvement-doux size-2 rounded-full bg-current transition-[opacity]",
+            v === 0 && "opacity-attente",
+          )}
         />
       </span>
       <span className="text-mention text-encre-second">{nom}</span>
@@ -805,7 +807,7 @@ export const Pastille = () => {
           ? "rounded-[28px] border"
           : haut
             ? cx(
-                "rounded-b-[22px] px-[10px] pb-petit pt-demi",
+                "rounded-b-[22px] px-petit pb-petit pt-demi",
                 !encoche && "border-x border-b",
               )
             : cote === "right"

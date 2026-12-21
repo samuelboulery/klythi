@@ -64,12 +64,14 @@ const Jauge = ({
       aria-valuenow={Math.round(niveau * 100)}
       className="flex h-5 items-center gap-fin"
       data-hud="jauge"
+      data-jauge
     >
       {CLOCHE.map((plafond, rang) => {
         const v = onde[rang] ?? 0;
         return fixe ? (
           <span
             key={rang}
+            data-eteinte={rang >= allumees || undefined}
             className={cx(
               "w-fin rounded-full",
               rang < allumees ? "bg-ambre-repli" : "bg-surface-piste",
@@ -360,7 +362,7 @@ export const Hud = () => {
                 data-choisi={rang === choisi || undefined}
                 aria-current={rang === choisi || undefined}
                 className={cx(
-                  "relative flex items-center gap-petit rounded-controle py-demi pl-[10px] pr-petit",
+                  "relative flex items-center gap-petit rounded-controle py-demi px-petit",
                   rang === choisi && "bg-surface-choisie",
                 )}
               >
@@ -407,7 +409,7 @@ export const Hud = () => {
           aria-label={t("hud.miseEnForme")}
           className="h-1 overflow-hidden rounded-full bg-surface-selection"
         >
-          <div className="h-full w-1/3 animate-barre rounded-full bg-accent-obsidienne motion-reduce:w-full motion-reduce:opacity-40" />
+          <div className="h-full w-1/3 animate-barre rounded-full bg-accent-obsidienne motion-reduce:w-full motion-reduce:opacity-attente" />
         </div>
       );
     }

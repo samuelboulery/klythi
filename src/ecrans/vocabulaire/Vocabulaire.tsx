@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { commands } from "@/bindings";
 import { appeler } from "@/ecrans/vocabulaire/appel";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
-import { Bandeau, Bouton, Onglets, Page, Roue } from "@/ui";
+import { Bandeau, Bouton, Onglets, Page, PanneauOnglet, Roue } from "@/ui";
 import { Fichier } from "./Fichier";
 import { Moteur } from "./Moteur";
 import { Packs } from "./Packs";
@@ -24,6 +24,7 @@ export const Vocabulaire = () => {
   const { settings, refreshSettings } = useSettings();
   const { termes, erreur, enregistrer, relire } = useVocabulaire();
   const [onglet, setOnglet] = useState<Onglet>("termes");
+  const idOnglets = useId();
   const [ajout, setAjout] = useState(false);
   const [actifs, setActifs] = useState<number | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
@@ -67,6 +68,7 @@ export const Vocabulaire = () => {
       <Moteur nombre={termes?.length ?? 0} />
       <Resultat bilan={bilan} />
       <Onglets
+        id={idOnglets}
         aria-label={t("onglets.nom")}
         valeur={onglet}
         onChange={setOnglet}
@@ -85,27 +87,33 @@ export const Vocabulaire = () => {
           },
         ]}
       />
-      {onglet === "termes" ? (
-        termes ? (
-          <Termes
-            termes={termes}
-            enregistrer={enregistrer}
-            ajout={ajout}
-            setAjout={setAjout}
-          />
+      <PanneauOnglet
+        id={idOnglets}
+        valeur={onglet}
+        className="flex flex-col gap-large"
+      >
+        {onglet === "termes" ? (
+          termes ? (
+            <Termes
+              termes={termes}
+              enregistrer={enregistrer}
+              ajout={ajout}
+              setAjout={setAjout}
+            />
+          ) : (
+            !erreur && <Roue />
+          )
+        ) : onglet === "packs" ? (
+          <Packs key={lecture} surChange={setActifs} />
         ) : (
-          !erreur && <Roue />
-        )
-      ) : onglet === "packs" ? (
-        <Packs key={lecture} surChange={setActifs} />
-      ) : (
-        <div className="flex max-w-[calc(var(--spacing-colonne))] flex-col gap-moyen">
-          <p className="text-corps text-encre-second">
-            {t("remplacements.intro")}
-          </p>
-          <Remplacements />
-        </div>
-      )}
+          <div className="flex max-w-colonne flex-col gap-moyen">
+            <p className="text-corps text-encre-second">
+              {t("remplacements.intro")}
+            </p>
+            <Remplacements />
+          </div>
+        )}
+      </PanneauOnglet>
     </Page>
   );
 };

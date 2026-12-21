@@ -6,7 +6,7 @@
 // (`meeting.live_transcript`), a first tab shows what Moi and Autres say, a
 // few seconds behind, among the notes and markers: a preview, the meeting
 // is transcribed again after the stop.
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
   commands,
@@ -17,12 +17,15 @@ import {
   type NotebookLine,
   type PastilleState,
 } from "@/bindings";
-import { Bandeau, Icone, Onglets, cx } from "@/ui";
+import { Bandeau, ChampTexte, Icone, Onglets, PanneauOnglet, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
 import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
 import { suivreDirect } from "./direct";
 import { horloge } from "@/lib/duree";
+
+/** Between the header and the field: the lines, whatever the view. */
+const CORPS = "flex min-h-0 flex-1 flex-col px-large";
 
 export const Carnet = () => {
   const { t, i18n } = useTranslation("fenetres");
@@ -34,6 +37,7 @@ export const Carnet = () => {
   const [etat, setEtat] = useState<PastilleState | null>(null);
   const [direct, setDirect] = useState<LiveTranscript | null>(null);
   const [onglet, setOnglet] = useState<"direct" | "notes">("direct");
+  const idVues = useId();
   const champ = useRef<HTMLInputElement>(null);
   const fin = useRef<HTMLLIElement>(null);
   const mac = estMac();
@@ -168,6 +172,67 @@ export const Carnet = () => {
     </li>
   );
 
+  const corps = (
+    <>
+      {vue === "notes" && lignes.length === 0 && (
+        <p className="py-bloc text-center text-second text-encre-second">
+          {t("carnet.invite")}
+        </p>
+      )}
+      {vue === "direct" && fil.length === 0 && !enAttente && (
+        <p className="py-bloc text-center text-second text-encre-second">
+          {t("carnet.directInvite")}
+        </p>
+      )}
+      {vue === "direct" && direct?.failed && (
+        <div className="pb-petit">
+          <Bandeau message={t("carnet.directEchec")} />
+        </div>
+      )}
+      <ol
+        aria-label={vue === "direct" ? t("carnet.direct") : t("carnet.lignes")}
+        className={cx(
+          "flex min-h-0 flex-1 flex-col overflow-y-auto pb-petit",
+          vue === "direct" ? "gap-moyen" : "gap-petit",
+        )}
+      >
+        {vue === "notes" && lignes.map(ligneCarnet)}
+        {vue === "direct" &&
+          fil.map((entree) =>
+            entree.genre === "carnet" ? (
+              ligneCarnet(entree.ligne)
+            ) : (
+              <LigneParole
+                key={`p${entree.ligne.id}`}
+                qui={entree.ligne.track}
+                texte={entree.ligne.text}
+                ms={entree.ligne.start_ms}
+              />
+            ),
+          )}
+        {vue === "direct" && direct?.behind && (
+          <li className="text-mention text-encre-second">
+            {t("carnet.directRetard")}
+          </li>
+        )}
+        {vue === "direct" && enAttente && (
+          <li
+            data-attente
+            className="flex items-center gap-petit text-mention text-encre-second"
+          >
+            <span aria-hidden className="flex gap-serre">
+              <span className="size-1 rounded-full bg-encre-second" />
+              <span className="size-1 rounded-full bg-encre-second" />
+              <span className="size-1 rounded-full bg-encre-second" />
+            </span>
+            {t("carnet.directAttente")}
+          </li>
+        )}
+        <li ref={fin} aria-hidden className="h-0" />
+      </ol>
+    </>
+  );
+
   return (
     <div
       data-fenetre="carnet"
@@ -215,6 +280,7 @@ export const Carnet = () => {
       {avecDirect && (
         <div className="px-large pb-petit">
           <Onglets
+            id={idVues}
             aria-label={t("carnet.vues")}
             valeur={vue}
             onChange={setOnglet}
@@ -228,80 +294,28 @@ export const Carnet = () => {
           />
         </div>
       )}
-      <div className="flex min-h-0 flex-1 flex-col px-large">
-        {vue === "notes" && lignes.length === 0 && (
-          <p className="py-bloc text-center text-second text-encre-second">
-            {t("carnet.invite")}
-          </p>
-        )}
-        {vue === "direct" && fil.length === 0 && !enAttente && (
-          <p className="py-bloc text-center text-second text-encre-second">
-            {t("carnet.directInvite")}
-          </p>
-        )}
-        {vue === "direct" && direct?.failed && (
-          <div className="pb-petit">
-            <Bandeau message={t("carnet.directEchec")} />
-          </div>
-        )}
-        <ol
-          aria-label={
-            vue === "direct" ? t("carnet.direct") : t("carnet.lignes")
-          }
-          className={cx(
-            "flex min-h-0 flex-1 flex-col overflow-y-auto pb-petit",
-            vue === "direct" ? "gap-moyen" : "gap-petit",
-          )}
-        >
-          {vue === "notes" && lignes.map(ligneCarnet)}
-          {vue === "direct" &&
-            fil.map((entree) =>
-              entree.genre === "carnet" ? (
-                ligneCarnet(entree.ligne)
-              ) : (
-                <LigneParole
-                  key={`p${entree.ligne.id}`}
-                  qui={entree.ligne.track}
-                  texte={entree.ligne.text}
-                  ms={entree.ligne.start_ms}
-                />
-              ),
-            )}
-          {vue === "direct" && direct?.behind && (
-            <li className="text-mention text-encre-second">
-              {t("carnet.directRetard")}
-            </li>
-          )}
-          {vue === "direct" && enAttente && (
-            <li
-              data-attente
-              className="flex items-center gap-petit text-mention text-encre-second"
-            >
-              <span aria-hidden className="flex gap-serre">
-                <span className="size-1 rounded-full bg-encre-second" />
-                <span className="size-1 rounded-full bg-encre-second" />
-                <span className="size-1 rounded-full bg-encre-second" />
-              </span>
-              {t("carnet.directAttente")}
-            </li>
-          )}
-          <li ref={fin} aria-hidden className="h-0" />
-        </ol>
-      </div>
+      {avecDirect ? (
+        <PanneauOnglet id={idVues} valeur={vue} className={CORPS}>
+          {corps}
+        </PanneauOnglet>
+      ) : (
+        <div className={CORPS}>{corps}</div>
+      )}
       {echec && (
         <div className="px-large pb-petit">
           <Bandeau message={echec} />
         </div>
       )}
       <div className="flex items-center gap-demi border-t border-arete-filet px-moyen py-moyen">
-        <input
+        <ChampTexte
           ref={champ}
+          compacte
           value={saisie}
           onChange={(e) => setSaisie(e.target.value)}
           onKeyDown={touche}
           aria-label={t("carnet.note")}
           placeholder={t("carnet.noteInvite")}
-          className="focus-contour h-controle min-w-0 flex-1 rounded-controle bg-surface-repos px-petit text-second text-encre-corps placeholder:text-encre-second"
+          className="min-w-0 flex-1 text-second"
         />
         <BoutonPastille
           symbole="flag"

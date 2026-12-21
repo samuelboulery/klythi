@@ -31,7 +31,7 @@ test("capture galerie", async ({ page }) => {
   });
 
   await page
-    .locator('[data-galerie="Onglets, Menu"]')
+    .locator('[data-galerie="Onglets, PanneauOnglet, Menu"]')
     .getByRole("button", { name: "Exporter", exact: true })
     .click();
   await expect(page.getByRole("menu")).toBeVisible();

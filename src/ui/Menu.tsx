@@ -57,9 +57,6 @@ const ORIGINES = {
 
 /** Room kept between the list and the edge that would cut it. */
 const MARGE = 8;
-/** Height of one entry, for the estimate made before the list exists. */
-const HAUTEUR_ENTREE = 30;
-
 /**
  * The list opens under its button, or above when the room under it is too
  * short for its entries and there is more above. The edge is the window's,
@@ -68,7 +65,7 @@ const HAUTEUR_ENTREE = 30;
  */
 const poser = (
   bouton: HTMLElement,
-  entrees: number,
+  elements: ElementMenu[],
   alignement: "gauche" | "droite",
   forcerHaut = false,
 ): Pose => {
@@ -91,18 +88,22 @@ const poser = (
   }
   const dessous = bas - r.bottom - MARGE;
   const dessus = r.top - haut - MARGE;
-  const besoin = entrees * HAUTEUR_ENTREE + MARGE;
+  // The list does not exist yet. An entry is a control high, as the button
+  // (28, 32 on Windows), and one with a help line about twice that.
+  const entree = r.height;
+  const lignes = elements.reduce((n, e) => n + (e.aide ? 2 : 1), 0);
+  const besoin = lignes * entree + MARGE;
   const versLeHaut = forcerHaut || (dessous < besoin && dessus > dessous);
   return {
     versLeHaut,
-    hauteur: Math.max(versLeHaut ? dessus : dessous, HAUTEUR_ENTREE * 2),
+    hauteur: Math.max(versLeHaut ? dessus : dessous, entree * 2),
     // A long entry wraps rather than leave the window (the tray panel's
     // ⋯, right-aligned near its left edge).
     largeur: Math.max(
       alignement === "droite"
         ? r.right - gauche - MARGE
         : droite - r.left - MARGE,
-      HAUTEUR_ENTREE * 4,
+      entree * 4,
     ),
   };
 };
@@ -155,7 +156,7 @@ export const Menu = ({
     );
   const ouvrir = (dernier = false) => {
     if (bouton.current)
-      setPose(poser(bouton.current, elements.length, alignement, versLeHaut));
+      setPose(poser(bouton.current, elements, alignement, versLeHaut));
     setOuvert(true);
     requestAnimationFrame(() => {
       const liste = entrees();
@@ -241,7 +242,7 @@ export const Menu = ({
           aria-label={titre}
           onKeyDown={naviguer}
           className={cx(
-            "surface-taillee absolute z-40 flex min-w-45 animate-flottant flex-col overflow-y-auto rounded-ligne p-serre shadow-flottant",
+            "surface-taillee absolute z-menu flex min-w-45 animate-flottant flex-col overflow-y-auto rounded-ligne p-serre shadow-flottant",
             pose.versLeHaut
               ? "bottom-[calc(100%+var(--spacing-serre))]"
               : "top-[calc(100%+var(--spacing-serre))]",
@@ -279,7 +280,7 @@ export const Menu = ({
                   fermer();
                   element.action();
                 }}
-                className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
+                className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-desactive"
               >
                 {element.icone}
                 {element.aide ? (

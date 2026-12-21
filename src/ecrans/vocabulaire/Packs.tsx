@@ -228,9 +228,9 @@ export const Packs = ({
         aria-labelledby="packs-en-ligne"
         className="flex flex-col gap-petit"
       >
-        <h3 id="packs-en-ligne" className="text-corps text-encre-titre">
+        <h2 id="packs-en-ligne" className="text-corps text-encre-titre">
           {t("packs.enLigne")}
-        </h3>
+        </h2>
         {enLigne.etat === "attente" && (
           <p className="text-corps text-encre-second">{t("packs.recherche")}</p>
         )}

@@ -27,6 +27,7 @@
     "check:catalog": "node scripts/sync-catalog.ts --check",
     "dev:mock": "vite --mode mock --port 1477 --strictPort",
     "check:da": "sh scripts/check-da.sh",
+    "check:contrastes": "node scripts/check-contrastes.mjs",
     "check:fixtures": "node scripts/check-fixtures.mjs",
     "check:contrat": "node scripts/check-contrat.mjs",
     "notes": "node scripts/notes-version.mjs",
@@ -35,7 +36,7 @@
     "check:notes": "node scripts/notes-version.mjs && git diff --exit-code -- src/app/notesVersion.gen.ts site/nouveautes site/sitemap.xml && test -z \"$(git status --porcelain -- site/nouveautes site/sitemap.xml)\"",
     "test:ui": "playwright test",
     "test:ui:references": "sh scripts/references.sh",
-    "verifier": "tsc --noEmit && pnpm lint && pnpm check:format && pnpm check:da && pnpm check:translations && pnpm check:notes && pnpm check:packs && pnpm check:catalog && pnpm check:model-languages && node scripts/fetch-sidecars.mjs --self-test && node scripts/fetch-sherpa.mjs --self-test && pnpm check:fixtures && pnpm check:contrat && pnpm test:unit"
+    "verifier": "tsc --noEmit && pnpm lint && pnpm check:format && pnpm check:da && pnpm check:contrastes && pnpm check:translations && pnpm check:notes && pnpm check:packs && pnpm check:catalog && pnpm check:model-languages && node scripts/fetch-sidecars.mjs --self-test && node scripts/fetch-sherpa.mjs --self-test && pnpm check:fixtures && pnpm check:contrat && pnpm test:unit"
   },
   "dependencies": {
     "@handy-computer/models": "0.2.3",

@@ -15,12 +15,12 @@ export interface BoutonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  "focus-contour mouvement-doux inline-flex h-controle shrink-0 cursor-pointer select-none items-center justify-center gap-demi whitespace-nowrap rounded-controle text-corps transition-[background-color,border-color,color,opacity,scale] active:scale-97 active:opacity-78 disabled:pointer-events-none disabled:opacity-42";
+  "focus-contour mouvement-doux inline-flex h-controle shrink-0 cursor-pointer select-none items-center justify-center gap-demi whitespace-nowrap rounded-controle text-corps transition-[background-color,border-color,color,opacity,scale] active:scale-97 active:opacity-appui disabled:pointer-events-none disabled:opacity-desactive";
 
 const VARIANTES: Record<VarianteBouton, string> = {
   doux: "border border-arete-controle bg-surface-bouton px-moyen text-encre-corps hover:border-arete-survol hover:bg-surface-selection hover:text-encre-titre",
   plein:
-    "border border-transparent bg-accent-plein px-moyen font-medium text-blanc hover:bg-accent-plein-survol",
+    "border border-transparent bg-accent-plein px-moyen font-medium text-encre-sur-plein hover:bg-accent-plein-survol",
   fantome:
     "border border-transparent px-serre text-encre-second hover:text-encre-titre",
   icone:

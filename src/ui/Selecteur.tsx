@@ -6,15 +6,15 @@ import {
 } from "react";
 import { Icone } from "./icones/Icone";
 
-/** Room around the label in the control: 10 px on the left, 28 for the
- * chevron, 2 for its border and 4 that the native control keeps. */
-const BORDS = 10 + 28 + 2 + 4;
+/** Room the native control keeps around its label, inside its padding. */
+const RETRAIT_NATIF = 4;
 /** A picker never grows past this: past it, the label is cut. */
 const PLAFOND = 320;
 
-/** Width of the longest label, in the control's own font, measured in the
- * page (a canvas would not resolve the system font stack). */
-const plusLongue = (select: HTMLSelectElement, libelles: string[]) => {
+/** Width the control needs for its longest label: the label in the control's
+ * own font, measured in the page (a canvas would not resolve the system font
+ * stack), and the padding and border it is drawn with. */
+const largeurVoulue = (select: HTMLSelectElement, libelles: string[]) => {
   const s = getComputedStyle(select);
   const sonde = document.createElement("span");
   Object.assign(sonde.style, {
@@ -33,7 +33,13 @@ const plusLongue = (select: HTMLSelectElement, libelles: string[]) => {
     max = Math.max(max, sonde.getBoundingClientRect().width);
   }
   sonde.remove();
-  return max;
+  const bords = [
+    s.paddingLeft,
+    s.paddingRight,
+    s.borderLeftWidth,
+    s.borderRightWidth,
+  ].reduce((somme, v) => somme + parseFloat(v), RETRAIT_NATIF);
+  return Math.ceil(max + bords);
 };
 
 export interface OptionSelecteur<T extends string> {
@@ -66,8 +72,8 @@ export const Selecteur = <T extends string>({
   const cle = options.map((o) => o.libelle).join("\n");
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const texte = Math.ceil(plusLongue(ref.current, cle.split("\n")));
-    setLargeurUtile(Math.min(PLAFOND, Math.max(largeur, texte + BORDS)));
+    const voulue = largeurVoulue(ref.current, cle.split("\n"));
+    setLargeurUtile(Math.min(PLAFOND, Math.max(largeur, voulue)));
   }, [cle, largeur]);
   return (
     <span
@@ -78,7 +84,7 @@ export const Selecteur = <T extends string>({
         ref={ref}
         value={valeur}
         onChange={(e) => onChange(e.target.value as T)}
-        className="focus-contour mouvement-doux h-controle w-full cursor-pointer appearance-none truncate rounded-controle border border-arete-champ bg-surface-repos pr-[28px] pl-[10px] text-corps text-encre-corps transition-colors hover:border-encre-second hover:bg-surface-survol disabled:pointer-events-none disabled:opacity-42"
+        className="focus-contour mouvement-doux h-controle w-full cursor-pointer appearance-none truncate rounded-controle border border-arete-champ bg-surface-repos pr-7 pl-petit text-corps text-encre-corps transition-colors hover:border-encre-second hover:bg-surface-survol disabled:pointer-events-none disabled:opacity-desactive"
         {...rest}
       >
         {options.map((option) => (

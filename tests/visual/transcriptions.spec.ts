@@ -110,9 +110,9 @@ test("liste : chargée, recherche, filtres", async ({ page }) => {
   });
   await page.getByRole("searchbox").fill("");
 
-  await page.getByRole("tab", { name: "Favoris" }).click();
+  await page.getByRole("button", { name: "Favoris", exact: true }).click();
   await expect(page.getByText("Mémo vocal du lundi")).toHaveCount(0);
-  await page.getByRole("tab", { name: "Tout" }).click();
+  await page.getByRole("button", { name: "Tout", exact: true }).click();
   await page.getByLabel("Étiquette", { exact: true }).selectOption("saison");
   await expect(page.getByText("Conférence d'ouverture")).toHaveCount(0);
   await page.getByLabel("Type").selectOption("meeting");

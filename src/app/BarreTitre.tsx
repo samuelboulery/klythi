@@ -9,6 +9,19 @@ const BOUTON =
   "focus-contour mouvement-doux grid h-full w-[46px] cursor-default place-items-center text-encre-second transition-colors hover:bg-surface-survol hover:text-encre-titre";
 
 /**
+ * Windows draws its caption glyphs 10px wide with a 1px line. Lucide's fill
+ * their 24-unit box unequally (14 units for the dash, 18 for the square, 12
+ * for the cross, 20 for the two sheets): each box is sized so that all of
+ * them come out at 10 (UI audit HV-18).
+ */
+const COTES = { reduire: 17, agrandir: 13, restaurer: 12, fermer: 20 };
+const TRAIT = {
+  strokeWidth: 1,
+  absoluteStrokeWidth: true,
+  "aria-hidden": true,
+} as const;
+
+/**
  * Top strip of the undecorated window: the whole strip drags the window. On
  * Windows it carries minimize, maximize and close; on macOS the native traffic
  * lights stay (titleBarStyle "Overlay") and nothing is drawn. The buttons only
@@ -60,7 +73,7 @@ export const BarreTitre = () => {
     <div
       data-tauri-drag-region
       data-coquille="barre-titre"
-      className="absolute inset-x-0 top-0 z-30 flex h-titre justify-end"
+      className="absolute inset-x-0 top-0 z-titre flex h-titre justify-end"
     >
       {boutons && (
         <div className="flex h-full">
@@ -70,7 +83,7 @@ export const BarreTitre = () => {
             onClick={agir(() => fenetre().minimize())}
             className={BOUTON}
           >
-            <Minus size={14} strokeWidth={1.25} aria-hidden="true" />
+            <Minus size={COTES.reduire} {...TRAIT} />
           </button>
           <button
             type="button"
@@ -82,13 +95,12 @@ export const BarreTitre = () => {
           >
             {agrandie ? (
               <Copy
-                size={12}
-                strokeWidth={1.25}
-                aria-hidden="true"
+                size={COTES.restaurer}
+                {...TRAIT}
                 className="-scale-x-100"
               />
             ) : (
-              <Square size={11} strokeWidth={1.25} aria-hidden="true" />
+              <Square size={COTES.agrandir} {...TRAIT} />
             )}
           </button>
           <button
@@ -97,7 +109,7 @@ export const BarreTitre = () => {
             onClick={agir(() => fenetre().close())}
             className={`${BOUTON} hover:bg-surface-selection`}
           >
-            <X size={15} strokeWidth={1.25} aria-hidden="true" />
+            <X size={COTES.fermer} {...TRAIT} />
           </button>
         </div>
       )}
