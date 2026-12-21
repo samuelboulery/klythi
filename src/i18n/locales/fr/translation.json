@@ -100,12 +100,9 @@
     }
   },
   "common": {
-    "resetSetting": "Rétablir la valeur par défaut de {{setting}}",
-    "loading": "Chargement…",
     "close": "Fermer",
     "copy": "Copier",
-    "clear": "Effacer",
-    "noOptionsFound": "Aucune option trouvée"
+    "clear": "Effacer"
   },
   "errors": {
     "loadDirectory": "Dossier illisible\u00a0: {{error}}",

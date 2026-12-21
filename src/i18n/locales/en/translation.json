@@ -100,12 +100,9 @@
     }
   },
   "common": {
-    "resetSetting": "Reset {{setting}} to default",
-    "loading": "Loading…",
     "close": "Close",
     "copy": "Copy",
-    "clear": "Clear",
-    "noOptionsFound": "No options found"
+    "clear": "Clear"
   },
   "errors": {
     "loadDirectory": "Unreadable folder: {{error}}",
