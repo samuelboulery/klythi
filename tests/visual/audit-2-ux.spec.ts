@@ -52,7 +52,7 @@ test("DS-01 : un thème clair dessine les contrôles natifs en clair", async ({
     .getByRole("navigation", { name: "Sections des réglages" })
     .getByRole("button", { name: /^Langue et apparence/ })
     .click();
-  await page.locator("label", { hasText: "Porcelaine" }).click();
+  await page.getByRole("radio", { name: "Porcelaine" }).click();
   await expect(html).toHaveAttribute("data-theme", "porcelaine");
   expect(await schema()).toBe("light");
 });

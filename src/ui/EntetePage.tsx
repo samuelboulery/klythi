@@ -60,7 +60,7 @@ export const EntetePage = ({
             {titre}
           </h1>
           {sousTitre && (
-            <p className="max-w-150 text-corps leading-[19px] text-encre-second">
+            <p className="max-w-150 text-chapeau text-encre-second">
               {sousTitre}
             </p>
           )}

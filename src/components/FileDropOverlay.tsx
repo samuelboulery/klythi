@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useNavigation } from "@/app/navigation";
 import { mettreEnFile } from "@/ecrans/transcriptions/fichiers";
-import { Bandeau, Bouton, Dialogue, Icone } from "@/ui";
+import { Bandeau, Bouton, Choix, Dialogue, Icone } from "@/ui";
 
 interface FileDropOverlayProps {
   /** Kept for the shell, which still passes it: the overlay now goes to Transcriptions itself. */
   onDropped?: () => void;
 }
 
-type Choix = "projets" | "pistes";
+type Depot = "projets" | "pistes";
 
 /**
  * Files dropped anywhere on the window join the transcription queue (Mac:
@@ -23,7 +23,7 @@ export const FileDropOverlay = (_props: FileDropOverlayProps) => {
   const aller = useNavigation((s) => s.aller);
   const [survol, setSurvol] = useState(false);
   const [attente, setAttente] = useState<string[] | null>(null);
-  const [choix, setChoix] = useState<Choix>("projets");
+  const [choix, setChoix] = useState<Depot>("projets");
   const [erreur, setErreur] = useState<string | null>(null);
 
   const lancer = async (chemins: string[], pistes: boolean) => {
@@ -94,29 +94,26 @@ export const FileDropOverlay = (_props: FileDropOverlayProps) => {
           },
         }}
       >
-        <fieldset className="flex flex-col gap-petit pt-petit">
-          <legend className="sr-only">{t("depot.question")}</legend>
-          {(["projets", "pistes"] as const).map((c) => (
-            <label
-              key={c}
-              className="flex cursor-pointer items-start gap-petit text-corps text-encre-corps"
-            >
-              <input
-                type="radio"
-                name="depot"
-                checked={choix === c}
-                onChange={() => setChoix(c)}
-                className="mt-[3px] accent-accent-obsidienne"
-              />
-              <span className="flex flex-col">
-                {t(`depot.${c}`)}
-                <span className="text-second text-encre-second">
+        <Choix
+          aria-label={t("depot.question")}
+          compacte
+          className="flex flex-col gap-petit pt-petit"
+          valeur={choix}
+          onChange={setChoix}
+          options={(["projets", "pistes"] as const).map((c) => ({
+            valeur: c,
+            contenu: (
+              <span className="flex flex-col gap-fin">
+                <span className="text-corps text-encre-titre">
+                  {t(`depot.${c}`)}
+                </span>
+                <span className="text-corps text-encre-second">
                   {t(`depot.${c}Aide`)}
                 </span>
               </span>
-            </label>
-          ))}
-        </fieldset>
+            ),
+          }))}
+        />
       </Dialogue>
     </>
   );

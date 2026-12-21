@@ -26,7 +26,7 @@ const enLigne = (segments: Segment[]): ReactNode[] =>
         {s.gras}
       </strong>
     ) : (
-      <code key={i} className="font-mono text-[0.92em]">
+      <code key={i} className="font-mono">
         {s.code}
       </code>
     ),

@@ -15,6 +15,7 @@ import {
   Carte,
   ChampRecherche,
   ChampTexte,
+  Choix,
   Dialogue,
   EntetePage,
   EtatVide,
@@ -84,6 +85,8 @@ const Galerie = () => {
   const [onglet, setOnglet] = useState("general");
   const [dialogue, setDialogue] = useState(false);
   const [theme, setTheme] = useState<ColorTheme>(themeDemande);
+  const [geste, setGeste] = useState("maintenir");
+  const [glyphe, setGlyphe] = useState("mic");
 
   return (
     <div className="flex h-screen bg-fond-obsidienne text-corps text-encre-corps">
@@ -281,6 +284,58 @@ const Galerie = () => {
               valeur={0.7}
               detail="3 min restantes"
             />
+          </Section>
+
+          <Section titre="Choix">
+            <Choix
+              aria-label="Geste"
+              compacte
+              className="grid grid-cols-3 gap-petit"
+              valeur={geste}
+              onChange={setGeste}
+              options={[
+                [
+                  "maintenir",
+                  "Maintenir",
+                  "Parlez tant que la touche est enfoncée.",
+                ],
+                [
+                  "appuyer",
+                  "Appuyer",
+                  "Un appui pour commencer, un pour finir.",
+                ],
+                [
+                  "desactive",
+                  "Indisponible",
+                  "Une option qu’on ne peut pas choisir.",
+                ],
+              ].map(([valeur, nom, aide]) => ({
+                valeur,
+                desactive: valeur === "desactive",
+                contenu: (
+                  <span className="flex flex-col gap-fin">
+                    <span className="text-corps text-encre-titre">{nom}</span>
+                    <span className="text-corps text-encre-second">{aide}</span>
+                  </span>
+                ),
+              }))}
+            />
+            <Ligne>
+              <Choix
+                aria-label="Icône"
+                forme="icone"
+                className="flex gap-fin"
+                valeur={glyphe}
+                onChange={setGlyphe}
+                options={(
+                  ["mic", "wand.and.sparkles", "envelope"] as const
+                ).map((v) => ({
+                  valeur: v,
+                  libelle: v,
+                  contenu: <Icone symbole={v} cote={16} />,
+                }))}
+              />
+            </Ligne>
           </Section>
 
           <Section titre="Carte, EtatVide">

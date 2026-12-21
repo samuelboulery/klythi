@@ -163,7 +163,7 @@ export const LigneSegment = ({
             ),
           );
         }}
-        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-corps leading-[20px] text-encre-corps"
+        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-lecture text-encre-corps"
       />
       <button
         type="button"

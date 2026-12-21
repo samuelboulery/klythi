@@ -19,6 +19,12 @@ export {
   type SelecteurProps,
   type OptionSelecteur,
 } from "./Selecteur";
+export {
+  Choix,
+  type ChoixProps,
+  type FormeChoix,
+  type OptionChoix,
+} from "./Choix";
 export { Onglets, type OngletsProps, type OptionOnglet } from "./Onglets";
 export { EtatVide, type EtatVideProps } from "./EtatVide";
 export { Bandeau, type BandeauProps } from "./Bandeau";

@@ -106,3 +106,21 @@ export const libellesDe = (section: SectionReglages, macos: boolean) =>
 /** Case, accents and spacing ignored (Bibliotheque.plier). */
 export const plier = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+/**
+ * Whether a setting answers a search: its label, or one of the words people
+ * use for it, which the label does not say ("sombre" for the theme, "coller"
+ * for the paste method, UX-PE11). The words are `motsCles.<key>` in the
+ * `reglages` namespace, comma separated; `texte` answers "" for a missing key.
+ */
+export const repond = (
+  cle: string,
+  cherche: string,
+  texte: (cle: string) => string,
+) => {
+  const c = plier(cherche);
+  if (!c) return false;
+  return [texte(cle), ...texte(`motsCles.${cle}`).split(",")].some(
+    (mot) => mot.trim() !== "" && plier(mot).includes(c),
+  );
+};

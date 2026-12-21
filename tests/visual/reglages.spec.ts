@@ -131,7 +131,7 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
     ["Nuit", "nuit"],
     ["Porcelaine", "porcelaine"],
   ] as const) {
-    await page.locator("label", { hasText: nom }).click();
+    await page.getByRole("radio", { name: nom }).click();
     await expect(html).toHaveAttribute("data-theme", theme);
     await expect(page.getByRole("radio", { name: nom })).toBeChecked();
     await attendreStable(page);

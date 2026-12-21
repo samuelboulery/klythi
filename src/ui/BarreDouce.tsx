@@ -33,7 +33,7 @@ export const BarreDouce = ({ valeur, libelle, detail }: BarreDouceProps) => {
       >
         <div
           style={{ width: `${fraction * 100}%` }}
-          className="h-full rounded-full bg-accent-obsidienne transition-[width] duration-200 ease-linear"
+          className="h-full rounded-full bg-accent-obsidienne mouvement-lineaire transition-[width]"
         />
       </div>
       {detail && (

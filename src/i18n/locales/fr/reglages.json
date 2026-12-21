@@ -359,5 +359,87 @@
       "installeurAide": "Cet installeur ne se met pas à jour seul. Pour une nouvelle version, retéléchargez-le sur klythi.app et lancez-le.",
       "installeurOuvrir": "Télécharger"
     }
+  },
+  "motsCles": {
+    "dictee": {
+      "langue": {
+        "langue": "langue parlée, français, anglais, reconnaissance"
+      },
+      "pendant": {
+        "hesitations": "euh, hum, tics de langage, nettoyer",
+        "sons": "bip, signal sonore, son",
+        "couperSon": "muet, silence, volume, musique"
+      },
+      "micro": {
+        "micro": "microphone, entrée audio, casque, périphérique",
+        "sortie": "haut-parleurs, casque, sortie audio"
+      },
+      "fenetre": {
+        "fenetre": "bulle, indicateur, overlay, HUD"
+      },
+      "audio": {
+        "garder": "enregistrement, fichier audio, réécouter"
+      },
+      "session": {
+        "ouvrir": "démarrage, lancer au démarrage, ouverture de session, connexion"
+      },
+      "permissions": {
+        "titre": "accès, microphone, accessibilité, confidentialité"
+      }
+    },
+    "raccourcis": {
+      "dicter": "raccourci, touche, clavier, appuyer pour parler",
+      "declenchement": "maintenir, appuyer, double appui, bascule",
+      "suivant": "raccourci, changer de mode"
+    },
+    "texte": {
+      "collage": {
+        "apres": "presse-papiers, coller, copier, Ctrl+V"
+      }
+    },
+    "avance": {
+      "collage": "coller, Ctrl+V, Cmd+V, frappe, saisie",
+      "acceleration": {
+        "titre": "GPU, carte graphique, Vulkan, Metal, processeur, vitesse"
+      },
+      "icone": "barre des tâches, barre des menus, tray"
+    },
+    "apparence": {
+      "theme": "clair, sombre, mode sombre, couleur, apparence, nuit",
+      "familles": {
+        "contraste": "accessibilité, lisibilité"
+      },
+      "langue": {
+        "libelle": "français, anglais, langue de l’app, traduction"
+      }
+    },
+    "apropos": {
+      "maj": {
+        "titre": "mise à jour, mettre à jour, nouvelle version, Store",
+        "auto": "mise à jour automatique, vérifier"
+      }
+    },
+    "notifications": {
+      "majs": "mise à jour",
+      "essaiLibelle": "tester, alerte"
+    },
+    "historique": {
+      "garder": "conserver, sauvegarder",
+      "vider": "effacer, supprimer, vider",
+      "corbeille": "supprimer, restaurer"
+    },
+    "reunions": {
+      "detecter": "Teams, Zoom, Meet, visio, appel, détection",
+      "gabarit": "modèle, résumé, structure",
+      "position": "pastille, emplacement"
+    },
+    "fichiers": {
+      "export": {
+        "format": "SRT, VTT, sous-titres, export"
+      },
+      "fin": {
+        "dossier": "emplacement, enregistrer, chemin"
+      }
+    }
   }
 }

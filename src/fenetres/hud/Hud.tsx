@@ -406,7 +406,7 @@ export const Hud = () => {
           aria-label={t("hud.miseEnForme")}
           className="h-1 overflow-hidden rounded-full bg-surface-selection"
         >
-          <div className="h-full w-1/3 animate-[barre-indeterminee_1.4s_ease-in-out_infinite] rounded-full bg-accent-obsidienne motion-reduce:w-full motion-reduce:opacity-40" />
+          <div className="h-full w-1/3 animate-barre rounded-full bg-accent-obsidienne motion-reduce:w-full motion-reduce:opacity-40" />
         </div>
       );
     }

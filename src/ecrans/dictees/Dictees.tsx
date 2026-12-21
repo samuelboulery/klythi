@@ -547,7 +547,7 @@ const DerniereDictee = ({
             {t("derniere.mots", { count: motsDe(entree.text) })}
           </span>
         </div>
-        <p className="select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-titre">
+        <p className="select-text whitespace-pre-wrap text-lecture text-encre-titre">
           {entree.text}
         </p>
         <div className="flex gap-moyen">

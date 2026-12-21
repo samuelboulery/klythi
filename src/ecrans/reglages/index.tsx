@@ -1,10 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
 import { ChampRecherche, cx, Page } from "@/ui";
-import { SECTIONS, libellesDe, plier, type SectionReglages } from "./recherche";
+import {
+  SECTIONS,
+  libellesDe,
+  plier,
+  repond,
+  type SectionReglages,
+} from "./recherche";
 import { APropos } from "./sections/APropos";
 import { Apparence } from "./sections/Apparence";
 import { Avance } from "./sections/Avance";
@@ -94,25 +107,28 @@ export const EcranReglages = () => {
     setCourante(choisie as SectionReglages);
   };
 
+  /** A label or its search words; "" for a setting without words. */
+  const texte = useCallback((cle: string) => t(cle, { defaultValue: "" }), [t]);
+
   const trouvees = useMemo(() => {
     const c = plier(cherche);
     return visibles.flatMap((s) => {
       if (!c) return [{ id: s, reglages: [] as string[] }];
       const reglages = libellesDe(s, os === "macos")
-        .map((cle) => t(cle))
-        .filter((libelle) => plier(libelle).includes(c));
+        .filter((cle) => repond(cle, c, texte))
+        .map((cle) => t(cle));
       return reglages.length || plier(t(`sections.${s}.nom`)).includes(c)
         ? [{ id: s, reglages }]
         : [];
     });
-  }, [cherche, t, visibles, os]);
+  }, [cherche, t, texte, visibles, os]);
 
   const surRecherche = (valeur: string) => {
     setCherche(valeur);
     const c = plier(valeur);
     if (!c) return;
     const premiere = visibles.find((s) =>
-      libellesDe(s, os === "macos").some((cle) => plier(t(cle)).includes(c)),
+      libellesDe(s, os === "macos").some((cle) => repond(cle, c, texte)),
     );
     if (premiere) aller(premiere);
   };
