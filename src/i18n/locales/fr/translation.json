@@ -11,6 +11,22 @@
     "language": "Langue",
     "autoLanguage": "Automatique",
     "otherLanguages": "Autres langues",
+    "menuAbout": "À propos de Klythi",
+    "menuHide": "Masquer Klythi",
+    "menuHideOthers": "Masquer les autres",
+    "menuShowAll": "Tout afficher",
+    "menuQuit": "Quitter Klythi",
+    "menuEdit": "Édition",
+    "menuUndo": "Annuler",
+    "menuRedo": "Rétablir",
+    "menuCut": "Couper",
+    "menuCopy": "Copier",
+    "menuPaste": "Coller",
+    "menuSelectAll": "Tout sélectionner",
+    "menuWindow": "Fenêtre",
+    "menuMinimize": "Placer dans le Dock",
+    "menuZoom": "Réduire/agrandir",
+    "menuClose": "Fermer la fenêtre",
     "notificationUpdate": "Klythi {{version}} est disponible",
     "notificationUpdateBody": "Ouvrez Klythi pour l’installer.",
     "notificationMeetingReady": "Compte rendu prêt",
@@ -69,6 +85,10 @@
       "holdThreshold": {
         "title": "Seuil de maintien",
         "description": "Seulement pour «\u00a0{{geste}}\u00a0»\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
+      },
+      "commandLineControl": {
+        "title": "Contrôle en ligne de commande",
+        "description": "Laisse un autre programme démarrer ou arrêter une dictée avec klythi --toggle-transcription ou le signal SIGUSR2. Éteint, seul --cancel répond : un programme sans accès au micro ne peut pas enregistrer avec celui de Klythi."
       },
       "reliablePaste": {
         "title": "Collage fiable (bêta)",

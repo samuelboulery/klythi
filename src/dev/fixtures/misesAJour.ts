@@ -1,8 +1,8 @@
-// Klythi's own update on the simulated backend. Off macOS nothing shows
-// (`supported: false`). `?plateforme=macos` reads "up to date" once checked;
-// `&maj=disponible` starts with a newer version waiting. On Windows the
-// install is the Store's package; `?installation=nsis` the NSIS installer
-// of the GitHub betas, which never updates itself.
+// Klythi's own update on the simulated backend. `?plateforme=macos` reads
+// "up to date" once checked; `&maj=disponible` starts with a newer version
+// waiting. On Windows the install is the Store's package, which the Store
+// updates (`supported: false`); `?installation=nsis` the NSIS installer of
+// the GitHub betas, which updates itself like macOS.
 import type { UpdateState } from "@/bindings";
 
 const parametres = () =>
@@ -16,7 +16,8 @@ export const lireMiseAJour = (): UpdateState => {
   if (!etat) {
     const p = parametres();
     etat = {
-      supported: p.get("plateforme") === "macos",
+      supported:
+        p.get("plateforme") === "macos" || p.get("installation") === "nsis",
       store_package:
         p.get("plateforme") !== "macos" && p.get("installation") !== "nsis",
       current_version: "1.0.0-beta.12",

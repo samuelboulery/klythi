@@ -68,19 +68,15 @@ test("Windows : le Store se cherche depuis À propos", async ({ page }) => {
   await expect(store).toBeVisible();
 });
 
-test("Windows hors Store : l’installeur dit où trouver une nouvelle version", async ({
+test("Windows hors Store : l’installeur se met à jour seul, comme sur Mac", async ({
   page,
 }) => {
   await ouvrir(page, "installation=nsis");
   await allerA(page, "Réglages");
-  const telecharger = page.getByRole("button", { name: "Télécharger" });
-  await telecharger.scrollIntoViewIfNeeded();
-  await expect(telecharger).toBeVisible();
-  await expect(
-    page.getByText("Cet installeur ne se met pas à jour seul", {
-      exact: false,
-    }),
-  ).toBeVisible();
+  const rechercher = page.getByRole("button", { name: "Rechercher" });
+  await rechercher.scrollIntoViewIfNeeded();
+  await expect(rechercher).toBeVisible();
+  await expect(page.getByText("Rechercher automatiquement")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Ouvrir le Store" }),
   ).toHaveCount(0);
@@ -102,11 +98,21 @@ test("notifications : trois réglages sur macOS, un essai", async ({ page }) => 
   await verifierDA(page, "main");
 });
 
-test("notifications : pas de version sur Windows", async ({ page }) => {
+test("notifications : pas de version dans le paquet du Store", async ({
+  page,
+}) => {
   await ouvrir(page, "");
   await allerA(page, "Réglages");
   await expect(page.getByText("Compte rendu de réunion prêt")).toHaveCount(1);
   await expect(page.getByText("Nouvelle version disponible")).toHaveCount(0);
+});
+
+test("notifications : la version sur Windows hors Store", async ({ page }) => {
+  await ouvrir(page, "installation=nsis");
+  await allerA(page, "Réglages");
+  const titre = page.getByText("Nouvelle version disponible");
+  await titre.scrollIntoViewIfNeeded();
+  await expect(titre).toBeVisible();
 });
 
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {

@@ -156,7 +156,7 @@ impl StreamRouter {
     fn open(&self) -> (mpsc::Receiver<StreamCmd>, Arc<AtomicBool>) {
         let (tx, rx) = mpsc::channel::<StreamCmd>();
         let cancelled = Arc::new(AtomicBool::new(false));
-        *self.route.lock().unwrap() = Some(Route {
+        *self.route.lock().unwrap_or_else(|e| e.into_inner()) = Some(Route {
             tx,
             cancelled: Arc::clone(&cancelled),
         });
@@ -168,14 +168,14 @@ impl StreamRouter {
     /// can send the final `Finalize`/`Cancel` command.
     fn take(&self) -> Option<Route> {
         self.open.store(false, Ordering::Relaxed);
-        self.route.lock().unwrap().take()
+        self.route.lock().unwrap_or_else(|e| e.into_inner()).take()
     }
 
     /// Drop the channel and mark closed without sending a final command (used
     /// when the worker exits without a finalize/cancel handshake).
     fn clear(&self) {
         self.open.store(false, Ordering::Relaxed);
-        *self.route.lock().unwrap() = None;
+        *self.route.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
 
     /// Forward a 16 kHz frame to the active streaming worker. Cheap no-op (a
@@ -184,7 +184,12 @@ impl StreamRouter {
         if !self.open.load(Ordering::Relaxed) {
             return;
         }
-        if let Some(route) = self.route.lock().unwrap().as_ref() {
+        if let Some(route) = self
+            .route
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+        {
             let _ = route.tx.send(StreamCmd::Feed(frame.to_vec()));
         }
     }
@@ -382,7 +387,10 @@ impl TranscriptionManager {
                 }
                 debug!("Idle watcher thread shutting down gracefully");
             });
-            *manager.watcher_handle.lock().unwrap() = Some(handle);
+            *manager
+                .watcher_handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()) = Some(handle);
         }
 
         Ok(manager)
@@ -408,6 +416,22 @@ impl TranscriptionManager {
         self.engine.retry_gpu(reason);
     }
 
+    /// klythi: whether the model runs on a graphics card: the one it is
+    /// loaded on, or else whether the settings and this machine let it.
+    /// Lists the devices once if no worker has yet.
+    pub fn runs_on_gpu(&self) -> bool {
+        if let Some(info) = self.engine.loaded() {
+            return info.on_gpu;
+        }
+        let accelerator = get_settings(&self.app_handle).transcribe_accelerator;
+        effective_transcribe_accelerator(accelerator, transcribe_gpu_disabled_for_host())
+            != TranscribeAcceleratorSetting::Cpu
+            && transcribe_compute_devices(&self.engine)
+                .unwrap_or_default()
+                .iter()
+                .any(DeviceInfo::is_gpu)
+    }
+
     /// The engine gives up on a model by itself when its worker can't be
     /// restarted (e.g. the file is gone, or it crashes on CPU too). Keep the
     /// loaded model id and the UI in step, so the next use loads the model
@@ -417,7 +441,10 @@ impl TranscriptionManager {
             return;
         }
         {
-            let mut current_model = self.current_model_id.lock().unwrap();
+            let mut current_model = self
+                .current_model_id
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
             if current_model.as_deref() != Some(model_id) {
                 return;
             }
@@ -443,7 +470,7 @@ impl TranscriptionManager {
     /// clear the flag and wake waiters. Returns `None` if a load is already in
     /// progress.
     pub fn try_start_loading(&self) -> Option<LoadingGuard> {
-        let mut is_loading = self.is_loading.lock().unwrap();
+        let mut is_loading = self.is_loading.lock().unwrap_or_else(|e| e.into_inner());
         if *is_loading {
             return None;
         }
@@ -482,7 +509,10 @@ impl TranscriptionManager {
         let unloading = self.engine.unload();
         self.language_detector.unload();
         {
-            let mut current_model = self.current_model_id.lock().unwrap();
+            let mut current_model = self
+                .current_model_id
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
             *current_model = None;
         }
 
@@ -502,8 +532,9 @@ impl TranscriptionManager {
     fn now_ms() -> u64 {
         SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64
+            // A clock set before 1970 reads as 0: the idle timer only
+            // compares two readings, it must not panic.
+            .map_or(0, |d| d.as_millis() as u64)
     }
 
     /// Reset the idle timer to now.
@@ -616,7 +647,10 @@ impl TranscriptionManager {
         // Clear the id before loading: if the new load fails, status should
         // read "no loaded model", not the model the worker is replacing.
         {
-            let mut current_model = self.current_model_id.lock().unwrap();
+            let mut current_model = self
+                .current_model_id
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
             *current_model = None;
         }
 
@@ -686,7 +720,10 @@ impl TranscriptionManager {
 
         // Update the current model ID
         {
-            let mut current_model = self.current_model_id.lock().unwrap();
+            let mut current_model = self
+                .current_model_id
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
             *current_model = Some(model_id.to_string());
         }
 
@@ -723,7 +760,7 @@ impl TranscriptionManager {
     /// loading, and returns whether it did. Only a dictation sets
     /// `raise_notice`: file jobs and Settings report their own failures.
     pub fn initiate_model_load(&self, raise_notice: bool) -> bool {
-        let mut is_loading = self.is_loading.lock().unwrap();
+        let mut is_loading = self.is_loading.lock().unwrap_or_else(|e| e.into_inner());
         if *is_loading {
             return false;
         }
@@ -748,7 +785,10 @@ impl TranscriptionManager {
                     self_clone.raise_model_load_failed(&settings.selected_model, &e);
                 }
             }
-            let mut is_loading = self_clone.is_loading.lock().unwrap();
+            let mut is_loading = self_clone
+                .is_loading
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
             *is_loading = false;
             self_clone.loading_condvar.notify_all();
         });
@@ -794,7 +834,10 @@ impl TranscriptionManager {
     }
 
     pub fn get_current_model(&self) -> Option<String> {
-        let current_model = self.current_model_id.lock().unwrap();
+        let current_model = self
+            .current_model_id
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         current_model.clone()
     }
 
@@ -906,9 +949,12 @@ impl TranscriptionManager {
         // Wait for any in-progress model load to finish (start_stream races the
         // background load kicked off when recording starts).
         {
-            let mut is_loading = self.is_loading.lock().unwrap();
+            let mut is_loading = self.is_loading.lock().unwrap_or_else(|e| e.into_inner());
             while *is_loading {
-                is_loading = self.loading_condvar.wait(is_loading).unwrap();
+                is_loading = self
+                    .loading_condvar
+                    .wait(is_loading)
+                    .unwrap_or_else(|e| e.into_inner());
             }
         }
 
@@ -1131,9 +1177,12 @@ impl TranscriptionManager {
     /// run (see `with_language`).
     fn batch_context(&self, audio: &[f32], language: Option<&str>) -> Result<BatchContext> {
         {
-            let mut is_loading = self.is_loading.lock().unwrap();
+            let mut is_loading = self.is_loading.lock().unwrap_or_else(|e| e.into_inner());
             while *is_loading {
-                is_loading = self.loading_condvar.wait(is_loading).unwrap();
+                is_loading = self
+                    .loading_condvar
+                    .wait(is_loading)
+                    .unwrap_or_else(|e| e.into_inner());
             }
         }
         let Some(info) = self.engine.loaded() else {
@@ -1275,7 +1324,7 @@ impl TranscriptionManager {
         self.engine
             .transcribe_since(mark, pcm, run_options.clone())
             .inspect_err(|e| {
-                if !matches!(e, EngineError::Cancelled) {
+                if !matches!(e, EngineError::Cancelled | EngineError::Yielded) {
                     self.forget_model_if_engine_dropped(active_model, &e.to_string());
                 }
             })
@@ -2066,7 +2115,7 @@ fn transcribe_compute_devices(engine: &EngineSupervisor) -> Result<Vec<DeviceInf
         .ok_or_else(|| anyhow::anyhow!("compute devices could not be listed (see the log for why)"))
 }
 
-fn available_transcribe_accelerators(gpu_disabled: bool) -> Vec<String> {
+pub(crate) fn available_transcribe_accelerators(gpu_disabled: bool) -> Vec<String> {
     if gpu_disabled {
         vec!["cpu".to_string()]
     } else {

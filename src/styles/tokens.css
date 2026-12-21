@@ -102,6 +102,12 @@
   --spacing-colonne: 720px; /* reading width of a page */
   --spacing-libelle: 160px; /* narrowest label of a row: below it, the control moves under */
 
+  /* Below this width the window is compact (`max-ample:`): the sidebar
+     keeps its icons and headers tighten. Windows' text size is a zoom of
+     the page, so at 150 % or more the default window is already narrower
+     than this (audit A11Y-01). */
+  --breakpoint-ample: 720px;
+
   /* Jeton: radii. */
   --radius-touche: 5px;
   --radius-icone: 7px;
@@ -233,6 +239,8 @@
   --text-lecture: 14px;
   --text-lecture--line-height: 23px;
   --spacing-controle: 32px;
+  /* Windows 11 draws its caption buttons 32 high (audit MW-10). */
+  --spacing-titre: 32px;
 }
 
 :root {

@@ -327,7 +327,9 @@ export const EditeurMode = ({
         </div>
       </Groupe>
 
-      <div className="flex items-center gap-moyen">
+      {/* Stuck to the bottom of the window: "Valider" is in sight whatever
+          the scroll, "Abandonner" next to it (audit UX-PE08). */}
+      <div className="surface-taillee sticky bottom-moyen z-10 flex items-center gap-moyen rounded-carte px-large py-petit shadow-flottant">
         <p
           role={faute ? "alert" : undefined}
           className={cx(
@@ -350,6 +352,17 @@ export const EditeurMode = ({
         </p>
         {/* Shown with "Modifications non enregistrées", never greyed out
             with nothing to say why (UI audit N4). */}
+        {modifie && !enCours && (
+          <Bouton
+            variante="fantome"
+            onClick={() => {
+              setFaute(null);
+              setBrouillon(mode);
+            }}
+          >
+            {t("pied.abandonner")}
+          </Bouton>
+        )}
         {(modifie || enCours) && (
           <Bouton disabled={enCours} onClick={() => void enregistrer()}>
             {t("pied.enregistrer")}

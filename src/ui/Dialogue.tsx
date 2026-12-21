@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useOsType } from "@/hooks/useOsType";
 import { Bouton } from "./Bouton";
 
 export interface DialogueProps {
@@ -16,7 +17,12 @@ export interface DialogueProps {
   onFermer: () => void;
 }
 
-/** Confirmation, on the native `<dialog>`: focus is trapped, Escape closes. */
+/**
+ * Confirmation, on the native `<dialog>`: focus is trapped, Escape closes,
+ * and the focus starts on the button that closes without acting. The Mac
+ * sets the action last, on the right; Windows (Fluent's ContentDialog) sets
+ * it first, the closing button last (audit MW-07).
+ */
 export const Dialogue = ({
   ouvert,
   titre,
@@ -27,15 +33,35 @@ export const Dialogue = ({
   onFermer,
 }: DialogueProps) => {
   const ref = useRef<HTMLDialogElement>(null);
+  const refAnnuler = useRef<HTMLButtonElement>(null);
+  const refAction = useRef<HTMLButtonElement>(null);
+  const windows = useOsType() === "windows";
   const idTitre = useId();
   const idTexte = useId();
 
   useEffect(() => {
     const dialogue = ref.current;
     if (!dialogue) return;
-    if (ouvert && !dialogue.open) dialogue.showModal();
+    if (ouvert && !dialogue.open) {
+      dialogue.showModal();
+      // showModal focuses the first control: a field of the content when
+      // there is one, else the action on Windows, where it comes first.
+      if (document.activeElement === refAction.current)
+        refAnnuler.current?.focus();
+    }
     if (!ouvert && dialogue.open) dialogue.close();
   }, [ouvert]);
+
+  const action = (
+    <Bouton
+      ref={refAction}
+      variante="plein"
+      disabled={confirmer.desactive}
+      onClick={confirmer.action}
+    >
+      {confirmer.libelle}
+    </Bouton>
+  );
 
   return (
     <dialog
@@ -59,14 +85,11 @@ export const Dialogue = ({
         )}
         {children}
         <div className="flex justify-end gap-petit pt-moyen">
-          <Bouton onClick={onFermer}>{annuler}</Bouton>
-          <Bouton
-            variante="plein"
-            disabled={confirmer.desactive}
-            onClick={confirmer.action}
-          >
-            {confirmer.libelle}
+          {windows && action}
+          <Bouton ref={refAnnuler} onClick={onFermer}>
+            {annuler}
           </Bouton>
+          {!windows && action}
         </div>
       </div>
     </dialog>

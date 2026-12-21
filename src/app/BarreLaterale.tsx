@@ -32,7 +32,7 @@ export const BarreLaterale = () => {
     <nav
       aria-label={t("rubriques.nom")}
       data-coquille="barre-laterale"
-      className="flex w-barre shrink-0 flex-col border-r border-arete-filet pt-titre"
+      className="flex w-barre shrink-0 flex-col overflow-y-auto border-r border-arete-filet pt-titre max-ample:w-auto"
     >
       <ul className="relative flex flex-1 flex-col gap-fin px-petit pt-moyen">
         <li
@@ -48,6 +48,7 @@ export const BarreLaterale = () => {
             <li key={r}>
               <button
                 type="button"
+                title={t(`rubriques.${r}.titre`)}
                 aria-current={actif ? "page" : undefined}
                 onClick={() => {
                   setChoisie(r);
@@ -70,7 +71,10 @@ export const BarreLaterale = () => {
                       : "text-encre-second group-hover:text-encre-corps",
                   )}
                 />
-                {t(`rubriques.${r}.titre`)}
+                {/* Compact window: the icon alone, the name still read. */}
+                <span className="max-ample:sr-only">
+                  {t(`rubriques.${r}.titre`)}
+                </span>
               </button>
             </li>
           );
@@ -113,7 +117,7 @@ const Pied = () => {
   }, [setPiedAffiche]);
 
   return (
-    <div className="flex flex-col items-start gap-petit px-[20px] pt-moyen pb-large">
+    <div className="flex flex-col items-start gap-petit px-[20px] pt-moyen pb-large max-ample:px-[18px]">
       {alertes > 0 && (
         <button
           type="button"
@@ -123,12 +127,19 @@ const Pied = () => {
           className="focus-contour flex h-6 cursor-pointer items-center gap-demi rounded-controle text-corps text-encre-titre underline underline-offset-2"
         >
           <Icone symbole="exclamationmark.triangle" cote={12} />
-          {t("alertes", { count: alertes })}
+          <span className="max-ample:sr-only">
+            {t("alertes", { count: alertes })}
+          </span>
         </button>
       )}
-      {maj && majVisible(maj) && <MiseAJourBarre maj={maj} />}
+      {/* Compact window: Settings, About still offers the update. */}
+      {maj && majVisible(maj) && (
+        <div className="contents max-ample:hidden">
+          <MiseAJourBarre maj={maj} />
+        </div>
+      )}
       {raccourci && (
-        <p className="flex items-center gap-petit text-corps text-encre-second">
+        <p className="flex items-center gap-petit text-corps text-encre-second max-ample:hidden">
           <span
             className="inline-flex items-center gap-serre"
             aria-hidden="true"
@@ -145,7 +156,7 @@ const Pied = () => {
   );
 };
 
-/** The sidebar speaks of an update from the moment one is found (macOS). */
+/** The sidebar speaks of an update from the moment one is found. */
 const majVisible = (maj: UpdateState) =>
   maj.supported &&
   (maj.phase.phase === "available" ||

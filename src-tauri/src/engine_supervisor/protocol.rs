@@ -1,6 +1,7 @@
 //! Wire protocol between klythi and its transcribe.cpp worker process.
 //!
-//! Strict request/response: every [`Request`] gets exactly one [`Response`].
+//! Strict request/response: every [`Request`] gets exactly one [`Response`],
+//! except [`Request::Yield`], which only shortens the run in progress.
 //! Each message is one frame: `[u32 json_len][json][u32 pcm_len][pcm bytes]`
 //! (lengths little-endian, PCM as little-endian f32). JSON (not bincode) is
 //! deliberate: transcribe-cpp's serde impls round-trip NaN confidences through
@@ -50,6 +51,12 @@ pub enum Request {
         want_language: bool,
     },
     StreamReset,
+    /// klythi: the run in progress gives way (a dictation is waiting behind
+    /// a live transcript's stretch): it stops as soon as the model allows
+    /// and answers [`Response::Yielded`]. Read by the worker's stdin reader,
+    /// beside the queue, and never answered itself. Too late (the run
+    /// already answered), it is forgotten: the next run starts afresh.
+    Yield,
 }
 
 /// How the worker should pick the device for a [`Request::Load`]. Device
@@ -84,6 +91,8 @@ pub enum Response {
         language: Option<String>,
     },
     Ok,
+    /// klythi: the run stopped on a [`Request::Yield`], without a transcript.
+    Yielded,
     Error(String),
     /// A run, feed or finalize failed in the compute backend (e.g. a lost
     /// GPU device). The worker answered, but its backend may be unusable.

@@ -182,31 +182,19 @@ pub fn change_binding(
     let mut settings = settings::get_settings(&app);
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
-    let binding_to_modify = match settings.bindings.get(&id) {
-        Some(binding) => binding.clone(),
-        None => {
-            // Try to get the default binding for this id
-            let default_settings = settings::get_default_settings();
-            match default_settings.bindings.get(&id) {
-                Some(default_binding) => {
-                    warn!(
-                        "Binding '{}' not found in settings, creating from defaults",
-                        id
-                    );
-                    default_binding.clone()
-                }
-                None => {
-                    let error_msg = format!("Binding with id '{}' not found in defaults", id);
-                    warn!("change_binding error: {}", error_msg);
-                    return Ok(BindingResponse {
-                        success: false,
-                        binding: None,
-                        error: Some(error_msg),
-                    });
-                }
+    let binding_to_modify =
+        match binding_to_change(&settings, &settings::get_default_settings(), &id) {
+            Some(binding) => binding,
+            None => {
+                let error_msg = format!("Binding with id '{}' not found in defaults", id);
+                warn!("change_binding error: {}", error_msg);
+                return Ok(BindingResponse {
+                    success: false,
+                    binding: None,
+                    error: Some(error_msg),
+                });
             }
-        }
-    };
+        };
 
     // If this is the cancel binding, just update the settings and return
     // It's managed dynamically, so we don't register/unregister here
@@ -234,9 +222,7 @@ pub fn change_binding(
     // Validate the new shortcut for the current keyboard implementation, and
     // refuse a lone key, which would be swallowed in every app (the cancel
     // binding, Escape, is registered only while recording and left above).
-    if let Err(e) = refuse_bare_key(&binding).and_then(|()| {
-        validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    }) {
+    if let Err(e) = check_new_binding(&binding, settings.keyboard_implementation) {
         warn!("change_binding validation error: {}", e);
         restore_registration(&app, &binding_to_modify);
         return Err(e);
@@ -272,6 +258,32 @@ pub fn change_binding(
         binding: Some(updated_binding),
         error: None,
     })
+}
+
+/// The binding `change_binding` starts from: the stored one, else the
+/// default of that id (a binding added since the settings were written),
+/// else none, and the change is refused.
+fn binding_to_change(
+    stored: &settings::AppSettings,
+    defaults: &settings::AppSettings,
+    id: &str,
+) -> Option<ShortcutBinding> {
+    stored.bindings.get(id).cloned().or_else(|| {
+        let default = defaults.bindings.get(id).cloned();
+        if default.is_some() {
+            warn!(
+                "Binding '{}' not found in settings, creating from defaults",
+                id
+            );
+        }
+        default
+    })
+}
+
+/// A new shortcut is kept only if it is not a lone key and the keyboard
+/// implementation can register it; otherwise the previous one is restored.
+fn check_new_binding(raw: &str, implementation: KeyboardImplementation) -> Result<(), String> {
+    refuse_bare_key(raw).and_then(|()| validate_shortcut_for_implementation(raw, implementation))
 }
 
 /// Best-effort re-register of the previous binding after a failed change,
@@ -1299,8 +1311,9 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
     settings.app_language = language.clone();
     settings::write_settings(&app, settings);
 
-    // Refresh the tray menu with the new language
+    // Refresh the tray menu and the menu bar with the new language
     tray::update_tray_menu(&app);
+    crate::app_menu::install(&app);
 
     // Every window (HUD, small windows) follows, not only the one that asked.
     let _ = app.emit(
@@ -1378,7 +1391,15 @@ pub async fn get_available_accelerators(
         crate::managers::transcription::get_available_accelerators(&tm)
     })
     .await
-    .expect("get_available_accelerators panicked")
+    .unwrap_or_else(|e| {
+        // The GPU probe loads native libraries: if it panics, the settings
+        // still open, with the processor only.
+        error!("get_available_accelerators panicked: {e}");
+        crate::managers::transcription::AvailableAccelerators {
+            transcribe: crate::managers::transcription::available_transcribe_accelerators(true),
+            gpu_devices: Vec::new(),
+        }
+    })
 }
 
 #[cfg(test)]
@@ -1406,6 +1427,77 @@ mod tests {
             assert_eq!(super::refuse_bare_key(raw), Ok(()), "{raw} refused");
         }
         assert!(super::refuse_bare_key("f25").is_err());
+    }
+
+    #[test]
+    fn a_change_starts_from_the_stored_binding_then_the_default() {
+        let defaults = crate::settings::get_default_settings();
+        let mut stored = defaults.clone();
+        let mut mine = stored.bindings["transcribe"].clone();
+        mine.current_binding = "ctrl+shift+d".into();
+        stored.bindings.insert("transcribe".into(), mine);
+
+        let found = super::binding_to_change(&stored, &defaults, "transcribe");
+        assert_eq!(
+            found.map(|b| b.current_binding).as_deref(),
+            Some("ctrl+shift+d")
+        );
+
+        // Written before this binding existed: its default is the start.
+        stored.bindings.remove("cancel");
+        let found = super::binding_to_change(&stored, &defaults, "cancel");
+        assert_eq!(
+            found.map(|b| b.current_binding),
+            Some(defaults.bindings["cancel"].current_binding.clone())
+        );
+
+        assert!(super::binding_to_change(&stored, &defaults, "nothing").is_none());
+    }
+
+    #[test]
+    fn a_new_binding_is_checked_for_the_implementation_in_use() {
+        use crate::settings::KeyboardImplementation::{HandyKeys, None, Tauri};
+        for implementation in [Tauri, HandyKeys, None] {
+            assert_eq!(
+                super::check_new_binding("ctrl+space", implementation),
+                Ok(())
+            );
+            // A lone key is refused whatever registers it.
+            assert!(super::check_new_binding("a", implementation).is_err());
+        }
+        // Modifiers alone and the fn key: handy-keys only.
+        for raw in ["ctrl+shift", "fn+space"] {
+            assert!(super::check_new_binding(raw, Tauri).is_err(), "{raw}");
+            assert_eq!(super::check_new_binding(raw, HandyKeys), Ok(()), "{raw}");
+        }
+        assert!(super::check_new_binding("ctrl+nokey", HandyKeys).is_err());
+        assert!(super::check_new_binding("ctrl+nokey", Tauri).is_err());
+    }
+
+    #[test]
+    fn an_unknown_keyboard_implementation_falls_back_to_tauri() {
+        use crate::settings::KeyboardImplementation::{HandyKeys, None, Tauri};
+        assert_eq!(super::parse_keyboard_implementation("tauri"), Tauri);
+        assert_eq!(
+            super::parse_keyboard_implementation("handy_keys"),
+            HandyKeys
+        );
+        assert_eq!(super::parse_keyboard_implementation("none"), None);
+        assert_eq!(super::parse_keyboard_implementation("rdev"), Tauri);
+        assert_eq!(super::parse_keyboard_implementation(""), Tauri);
+    }
+
+    #[test]
+    fn side_modifiers_count_as_modifiers() {
+        for key in ["ctrl_left", "shift_right", "option", "command", "win"] {
+            assert!(super::is_modifier(key), "{key}");
+        }
+        for key in ["a", "space", "ctrl_middle", "f1"] {
+            assert!(!super::is_modifier(key), "{key}");
+        }
+        assert!(super::is_function_key("f12"));
+        assert!(!super::is_function_key("f0"));
+        assert!(!super::is_function_key("fx"));
     }
 
     #[test]

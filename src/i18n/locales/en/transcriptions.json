@@ -5,7 +5,7 @@
   "chargement": "Loading…",
   "recherche": {
     "ouvrir": "Search",
-    "aide": "Search and replace ({{touches}})",
+    "aide": "Find and replace ({{touches}})",
     "chercher": "Search",
     "remplacerPar": "Replace with",
     "aucun": "0 results",
@@ -26,7 +26,7 @@
     "choisir": "Transcribe a file",
     "choisirAide": "An audio or video file to transcribe on this computer",
     "pistes": "Transcribe several tracks…",
-    "pistesAide": "One file per person, transcribed then merged in time order, each line labelled",
+    "pistesAide": "One file per person, transcribed then merged in time order, each line labeled",
     "filtre": "Audio and video"
   },
   "filtres": {
@@ -46,14 +46,14 @@
     "created": "Date created",
     "title": "Title"
   },
-  "decompte_one": "{{count}} transcription",
-  "decompte_other": "{{count}} transcriptions",
+  "decompte_one": "{{count}} transcript",
+  "decompte_other": "{{count}} transcripts",
   "aucunResultat": {
     "titre": "No results",
-    "texte": "No transcription matches these filters."
+    "texte": "No transcript matches these filters."
   },
   "vide": {
-    "titre": "No transcriptions",
+    "titre": "No transcripts",
     "texte": "Choose an audio or video file, or drop it here."
   },
   "file": {
@@ -64,12 +64,12 @@
     "transcription": "Transcribing {{nom}}…",
     "attente": "Waiting",
     "fini": "Transcription finished",
-    "annulee": "Transcription cancelled",
+    "annulee": "Transcription canceled",
     "echec": {
-      "unreadable": "Unreadable file: its format may not be supported, or it is damaged.",
-      "empty": "This file holds no sound.",
+      "unreadable": "Unreadable file: its format may not be supported, or it’s damaged.",
+      "empty": "This file has no sound.",
       "transcription": "The transcription model failed. Try again, or choose another model in Models.",
-      "not_saved": "The transcript could not be saved: check the disk space, then try again.",
+      "not_saved": "The transcript couldn’t be saved: check the disk space, then try again.",
       "other": "The transcription stopped. Try again."
     },
     "reessayer": "Try again",
@@ -95,26 +95,27 @@
     "exemple": "budget, client X"
   },
   "renommer": {
-    "titre": "Rename the transcription",
+    "titre": "Rename the transcript",
     "action": "Rename",
     "champ": "Title"
   },
   "corbeille": {
     "titre": "Move “{{titre}}” to the trash?",
-    "texte": "The transcription goes to the library's trash. The transcribed media is not touched.",
+    "texte": "The transcript goes to the trash. The transcribed file isn’t touched.",
     "action": "Move to trash",
     "afficher_one": "Show the trash ({{count}} item)",
     "afficher_other": "Show the trash ({{count}} items)",
     "masquer": "Hide the trash",
     "groupe": "Trash",
     "note": "What is here can be restored, or deleted for good.",
+    "abime": "Damaged file: {{fichier}}",
     "restaurer": "Restore",
     "restaurerNom": "Restore “{{titre}}”",
     "supprimer": "Delete permanently",
     "supprimerNom": "Delete “{{titre}}” permanently",
     "confirmer": {
       "titre": "Delete “{{titre}}” permanently?",
-      "texte": "Its text is erased from this computer, with the recording if it is a meeting. A transcribed media file is not touched. This can't be undone.",
+      "texte": "Its text is erased from this computer, with the recording if it’s a meeting. A transcribed audio or video file isn’t touched. This can’t be undone.",
       "annuler": "Cancel"
     }
   },
@@ -124,9 +125,9 @@
     "invalid_input": "Not possible: the file cannot be read, or there is nothing to change."
   },
   "ouverture": {
-    "echec": "Cannot open the transcription"
+    "echec": "Can’t open the transcript"
   },
-  "occupe": "This project is being processed: it stays read only until it is done.",
+  "occupe": "This transcript is being processed: it stays read-only until it’s done.",
   "details": {
     "transcritEn": "transcribed in {{duree}}"
   },
@@ -152,6 +153,7 @@
   "edition": {
     "phrases": "Merge into sentences",
     "nettoyer": "Clean up the text",
+    "nettoyerAide": "Removes annotations ([laughter], *music*), segments repeated in a row and words said three times in a row.",
     "decaler": "Shift everything by {{decalage}}",
     "annuler": "Undo the edit",
     "annulerAide": "Undo the last edit ({{touches}})"
@@ -172,7 +174,8 @@
     "fin": "End {{decalage}}",
     "inserer": "Add a segment after",
     "supprimer": "Delete the segment",
-    "supprimerTout": "Delete all occurrences",
+    "supprimerTout": "Delete identical segments",
+    "supprimerToutAide": "This one and every one with the same text, ignoring case and accents.",
     "lireDepuis": "Play from {{heure}}",
     "champ": "Segment {{rang}}",
     "locuteur": "Person",
@@ -183,7 +186,8 @@
     "apercu": "Preview the custom format…",
     "apercuTitre": "Custom format preview",
     "apercuAide": "Custom format set in Settings, Files.",
-    "aCote": "Write next to the media",
+    "aCote": "Export as .txt next to the media",
+    "aCoteAide": "In the custom format, in the media’s folder, without replacing any file.",
     "mots": "Segments and timed words .json",
     "ecrit": "Written to {{chemin}}",
     "copie": "Transcript copied.",
@@ -198,10 +202,10 @@
     "plusieurs_one": "{{count}} file dropped",
     "plusieurs_other": "{{count}} files dropped",
     "question": "How to transcribe them?",
-    "projets": "One project per file",
-    "projetsAide": "Each file gets its own transcription.",
-    "pistes": "The tracks of one project",
-    "pistesAide": "One file per person, merged in time order, each line labelled.",
+    "projets": "One transcript per file",
+    "projetsAide": "Each file gets its own transcript.",
+    "pistes": "Tracks of one transcript",
+    "pistesAide": "One file per person, merged in time order, each line labeled.",
     "transcrire": "Transcribe"
   },
   "rechercheInvite": "Title, tag or text"

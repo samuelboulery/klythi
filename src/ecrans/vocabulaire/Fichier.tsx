@@ -94,8 +94,16 @@ export const Fichier = ({
       icone={<Icone symbole="ellipsis.circle" cote={14} />}
       alignement="droite"
       elements={[
-        { libelle: t("fichier.exporter"), action: () => void exporter() },
-        { libelle: t("fichier.importer"), action: () => void importer() },
+        {
+          libelle: t("fichier.exporter"),
+          aide: t("fichier.exporterAide"),
+          action: () => void exporter(),
+        },
+        {
+          libelle: t("fichier.importer"),
+          aide: t("fichier.importerAide"),
+          action: () => void importer(),
+        },
       ]}
     />
   );

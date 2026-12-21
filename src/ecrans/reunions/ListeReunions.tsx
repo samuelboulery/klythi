@@ -18,10 +18,12 @@ import {
   EtatVide,
   Groupe,
   Icone,
+  LigneListe,
   Menu,
   Page,
   Roue,
 } from "@/ui";
+import { useDirect } from "@/hooks/useDirect";
 import { appeler, lire } from "./appel";
 import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
 import {
@@ -61,6 +63,7 @@ export const ListeReunions = () => {
   const [enregistrer, setEnregistrer] = useState(false);
   const [aRenommer, setARenommer] = useState<MeetingListItem | null>(null);
   const [aSupprimer, setASupprimer] = useState<MeetingListItem | null>(null);
+  const direct = useDirect(reglages?.meeting.live_transcript);
 
   useEffect(() => {
     const attente = setTimeout(
@@ -166,7 +169,7 @@ export const ListeReunions = () => {
         <CarteEnregistrement
           enregistrement={enregistrement}
           traitementAuto={reglages?.meeting.process_after_stop ?? true}
-          direct={reglages?.meeting.live_transcript ?? false}
+          direct={direct}
           surErreur={setErreurAction}
         />
       )}
@@ -193,7 +196,11 @@ export const ListeReunions = () => {
               ]}
             />
           </div>
-          <QuestionATous surOuvrir={ouvrir} />
+          {/* Its own group, a page's gap under the search that filters
+              the list (UI audit HV-06). */}
+          <div className="pt-petit">
+            <QuestionATous surOuvrir={ouvrir} />
+          </div>
         </>
       ) : null}
 
@@ -258,31 +265,11 @@ export const ListeReunions = () => {
             })}
           >
             {groupe.reunions.map((r) => (
-              <div key={r.id} className="group relative">
-                <button
-                  type="button"
-                  onClick={() => ouvrir(r.id)}
-                  {...attributLigne(r.id)}
-                  aria-label={t("ligne.ouvrir", {
-                    titre: (r.title && titreProjet(r.title)) || t("sansTitre"),
-                    heure: heure(r.started_at),
-                  })}
-                  className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
-                >
-                  <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
-                    {heure(r.started_at)}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                    <span className="truncate text-nom text-encre-titre">
-                      {(r.title && titreProjet(r.title)) || t("sansTitre")}
-                    </span>
-                    <span className="truncate text-corps text-encre-second">
-                      {sousTitre(r)}
-                    </span>
-                  </span>
-                  <span className="w-controle shrink-0" aria-hidden="true" />
-                </button>
-                <div className="pointer-events-none absolute inset-y-0 right-large flex items-center opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 mouvement-doux transition-opacity">
+              <LigneListe
+                key={r.id}
+                onClick={() => ouvrir(r.id)}
+                {...attributLigne(r.id)}
+                actions={
                   <Menu
                     titre={t("ligne.actions", {
                       titre:
@@ -301,8 +288,21 @@ export const ListeReunions = () => {
                       },
                     ]}
                   />
-                </div>
-              </div>
+                }
+              >
+                <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
+                  {heure(r.started_at)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-fin">
+                  <span className="truncate text-nom text-encre-titre">
+                    {(r.title && titreProjet(r.title)) || t("sansTitre")}
+                  </span>
+                  <span className="truncate text-corps text-encre-second">
+                    {sousTitre(r)}
+                  </span>
+                </span>
+                <span className="w-controle shrink-0" aria-hidden="true" />
+              </LigneListe>
             ))}
           </Groupe>
         ))

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
+import { useMiseAJour } from "@/app/useMiseAJour";
 import { useOsType } from "@/hooks/useOsType";
 import { Bandeau, Bouton, Groupe, Interrupteur, Rangee } from "@/ui";
 import { Erreur } from "../BandeauErreur";
@@ -14,6 +15,7 @@ import { useKlythi } from "../useKlythi";
 export const Notifications = () => {
   const { t } = useTranslation("reglages");
   const os = useOsType();
+  const maj = useMiseAJour();
   const { reglages, erreur, modifier } = useKlythi();
   const [echec, setEchec] = useState<string | null>(null);
   if (!reglages) return <Erreur erreur={erreur} />;
@@ -35,8 +37,9 @@ export const Notifications = () => {
       <Erreur erreur={erreur} />
       {echec && <Bandeau message={echec} />}
       <Groupe intro={t("notifications.aide")}>
-        {/* The Store updates Windows: no version is ever found there. */}
-        {os === "macos" && (
+        {/* Only where Klythi updates itself: the Store's package never
+            finds a version. */}
+        {maj?.supported && (
           <Rangee
             libelle={t("notifications.majs")}
             aide={t("notifications.majsAide")}

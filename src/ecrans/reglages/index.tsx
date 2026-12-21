@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
-import { ChampRecherche, cx, Page } from "@/ui";
+import { ChampRecherche, cx, Page, Selecteur } from "@/ui";
 import {
   SECTIONS,
   libellesDe,
@@ -140,12 +140,14 @@ export const EcranReglages = () => {
       large
       fixe
     >
-      <div className="flex min-h-0 flex-1 gap-page">
+      {/* Narrow (large text on Windows, a small window): the contents
+          becomes a picker above the sections (audit A11Y-01). */}
+      <div className="flex min-h-0 flex-1 gap-page @max-[640px]:flex-col @max-[640px]:gap-moyen">
         <nav
           aria-label={t("sommaire.nom")}
-          className="flex min-h-0 w-53 shrink-0 flex-col gap-fin overflow-y-auto"
+          className="flex min-h-0 w-53 shrink-0 flex-col gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"
         >
-          <div className="pb-petit">
+          <div className="pb-petit @max-[640px]:pb-0">
             <ChampRecherche
               valeur={cherche}
               onChange={surRecherche}
@@ -153,6 +155,20 @@ export const EcranReglages = () => {
               largeur={212}
             />
           </div>
+          {trouvees.length > 0 && (
+            <span className="hidden @max-[640px]:contents">
+              <Selecteur
+                aria-label={t("sommaire.section")}
+                valeur={courante}
+                onChange={(v) => aller(v)}
+                options={trouvees.map(({ id }) => ({
+                  valeur: id,
+                  libelle: t(`sections.${id}.nom`),
+                }))}
+                largeur={160}
+              />
+            </span>
+          )}
           {trouvees.length === 0 && (
             <p className="px-[10px] py-[7px] text-corps text-encre-second">
               {t("sommaire.aucun")}
@@ -167,7 +183,7 @@ export const EcranReglages = () => {
                 aria-current={active ? "true" : undefined}
                 onClick={() => aller(id)}
                 className={cx(
-                  "focus-contour mouvement-doux flex w-full cursor-pointer flex-col items-start rounded-controle px-[10px] py-[7px] text-start",
+                  "focus-contour mouvement-doux flex w-full cursor-pointer flex-col items-start rounded-controle px-[10px] py-[7px] text-start @max-[640px]:hidden",
                   active ? "bg-surface-choisie" : "hover:bg-surface-effleuree",
                 )}
               >

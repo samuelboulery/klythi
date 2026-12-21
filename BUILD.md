@@ -53,6 +53,11 @@ Sous Windows ARM64, `klythi-voix` se construit en x64
 (`--target x86_64-pc-windows-msvc`, exécuté émulé) et l'installeur embarque
 aussi `llama/win-x64`. Le détail est dans `crates/klythi-voix/README.md`.
 
+Les deux cibles Windows prennent la build Vulkan de llama.cpp : elle porte aussi
+les backends processeur, chargés quand aucun pilote Vulkan ne répond. Si
+llama-server plante avec la carte graphique, Klythi le relance sur le processeur
+(`--device none`) jusqu'à la fin de la session (`text_model/server.rs`).
+
 Sous Windows, `fetch-sidecars.mjs` renomme `ggml.dll` et `ggml-base.dll` de
 llama.cpp en `lgml.dll` et `lgml-base.dll`, et réécrit leurs imports. Dans le
 paquet du Store, Windows cherche une DLL à la racine du paquet avant le dossier
@@ -167,28 +172,36 @@ Le job signe d'abord chaque Mach-O de `src-tauri/resources/` (llama-server et
 ses dylib, klythi-voix) avec le runtime renforcé, sans quoi Apple refuse la
 notarisation, puis Tauri signe l'app et la notarise.
 
-### Mises à jour macOS
+### Mises à jour (macOS, Windows hors Store)
 
-L'app macOS se met à jour seule depuis les versions GitHub (Réglages, À
-propos, et une vérification au lancement puis toutes les 6 heures, qu'on peut
-couper). Windows n'a pas d'updater : le Store s'en charge, et le plugin n'est
-même pas lié au build Windows.
+L'app macOS et l'app Windows installée par l'installeur NSIS des versions
+GitHub se mettent à jour seules (Réglages, À propos, et une vérification au
+lancement puis toutes les 6 heures, qu'on peut couper). Sur Windows, le
+nouvel installeur tourne en mode passif (une barre de progression, aucune
+question) et relance Klythi. Le paquet du Store ne s'en sert jamais : le
+Store le met à jour.
 
-- La clé publique est dans `src-tauri/tauri.macos.conf.json`, avec l'adresse
+- La clé publique est dans `src-tauri/tauri.conf.json`, avec l'adresse
   lue : `https://github.com/samuelboulery/klythi/releases/latest/download/latest.json`.
+- `latest.json` porte trois plateformes : `darwin-aarch64` (l'archive
+  `Klythi-macOS.app.tar.gz`), `windows-x86_64` et `windows-aarch64` (les
+  installeurs `Klythi-Windows-x64.exe` et `Klythi-Windows-ARM64.exe`, signés
+  par la même clé). Une installation Windows de la bêta 20 ou d'avant ne se met pas
+  à jour seule : il faut lui installer une fois la nouvelle version à la main.
 - Avec « publier », le job macOS donne à l'app la version de la release,
   `<version>-beta.<N>` : l'updater compare des versions semver, et
-  `1.0.0-beta.12` passe après `1.0.0-beta.11`. Attention aux anciennes
+  `1.0.0-beta.12` passe après `1.0.0-beta.11` (les installeurs Windows
+  aussi). Attention aux anciennes
   versions `-test.` : semver compare les étiquettes en ASCII, `beta` passe
   avant `test`, et `1.0.0-beta.N` reste plus petit que `1.0.0-test.M`. Une
   bêta ne passe après une `-test.` que si son `x.y.z` est plus grand ; sinon
   le Mac qui l'a installée ne voit pas la bêta (un dmg à la main). Le job macOS fait aussi l'archive
-  `Klythi.app.tar.gz` et sa signature, que le job « publier » dépose avec
-  `latest.json`.
+  `Klythi.app.tar.gz` et sa signature, les jobs Windows la signature de leur
+  installeur, que le job « publier » dépose avec `latest.json`.
 - Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`
   produit par `pnpm tauri signer generate -w ~/.tauri/klythi-maj.key`) et
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Sans la clé, « publier » échoue
-  plutôt que de sortir une version que les Mac installés ne verraient pas.
+  plutôt que de sortir une version que les Mac et PC installés ne verraient pas.
 - Perdre la clé privée, c'est perdre la mise à jour des Mac déjà installés :
   il faudrait leur redonner un dmg à la main.
 - Une version publiée doit toujours porter `latest.json` : l'app lit celui de

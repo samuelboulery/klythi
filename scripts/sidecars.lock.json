@@ -5,12 +5,12 @@
     "license": "MIT",
     "targets": {
       "win-arm64": {
-        "file": "llama-b12752-bin-win-cpu-arm64.zip",
-        "sha256": "2d52d2aa802ade5f0066ae1bd30504ad6e6ac9834f1165c395c1bfa165dbaefa"
+        "file": "llama-b12752-bin-win-vulkan-arm64.zip",
+        "sha256": "bf5c91247ee8fc3f2728379d757fdb9f48c1f12b32b2e39e2a8cabe120cd5ba8"
       },
       "win-x64": {
-        "file": "llama-b12752-bin-win-cpu-x64.zip",
-        "sha256": "30bd52fcb55679398d122598361a5e63a680e95537c24280dc40d8130db77611"
+        "file": "llama-b12752-bin-win-vulkan-x64.zip",
+        "sha256": "2bf750ffdbe4528beb5d2c42693c6558e68197cd0ef3cb8f3551dcc085952bbe"
       },
       "macos-arm64": {
         "file": "llama-b12752-bin-macos-arm64.tar.gz",

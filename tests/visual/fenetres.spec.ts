@@ -319,6 +319,8 @@ test.describe("HUD", () => {
 
   test("aperçu, transcription, mise en forme, erreur", async ({ page }) => {
     await ouvrir(page, "hud");
+    // What is drawn, without the screen reader's status, which repeats it.
+    const dessin = page.locator('[data-fenetre="hud"] > div');
     await emettre(
       page,
       "hud-state",
@@ -340,7 +342,7 @@ test.describe("HUD", () => {
       "hud-state",
       hud({ state: "transcribing" }, { audio_ms: 12_000 }),
     );
-    await expect(page.getByText("Transcription…")).toBeVisible();
+    await expect(dessin.getByText("Transcription…")).toBeVisible();
     await expect(page.getByText("0:12 de son")).toBeVisible();
     await capturer(page, "hud-transcription", false);
 
@@ -349,7 +351,7 @@ test.describe("HUD", () => {
       "hud-state",
       hud({ state: "formatting" }, { audio_ms: 12_000 }),
     );
-    await expect(page.getByText("Message…")).toBeVisible();
+    await expect(dessin.getByText("Message…")).toBeVisible();
     await expect(page.getByRole("progressbar")).toBeVisible();
     await capturer(page, "hud-mise-en-forme", false);
 
@@ -364,8 +366,15 @@ test.describe("HUD", () => {
         { mode_name: null },
       ),
     );
-    await expect(page.getByText("Micro perdu.", { exact: true })).toBeVisible();
-    await expect(page.getByText("Rebranchez-le puis réessayez.")).toBeVisible();
+    await expect(
+      dessin.getByText("Micro perdu.", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      dessin.getByText("Rebranchez-le puis réessayez."),
+    ).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText(
+      "Micro perdu. Rebranchez-le puis réessayez.",
+    );
     await capturer(page, "hud-erreur", false);
 
     await emettre(

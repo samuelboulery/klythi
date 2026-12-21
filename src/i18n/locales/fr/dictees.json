@@ -34,7 +34,6 @@
     "copierAide": "Copier la dictée",
     "supprimer": "Mettre à la corbeille",
     "supprimerAide": "Mettre la dictée à la corbeille",
-    "ouvrir": "Détails de la dictée de {{heure}}\u00a0: {{texte}}",
     "copiee": "Copié"
   },
   "corbeille": {
@@ -47,6 +46,9 @@
     "efface_one": "Supprimée dans {{count}} jour",
     "efface_other": "Supprimée dans {{count}} jours",
     "restaurer": "Restaurer",
+    "misEnCorbeille": "Dictée mise à la corbeille",
+    "annulerCorbeille": "Annuler",
+    "restauree": "Dictée remise dans l’historique",
     "restaurerAide": "Remettre dans l’historique",
     "supprimerDefinitivement": "Supprimer définitivement",
     "confirmer": {

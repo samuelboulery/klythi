@@ -15,7 +15,7 @@ import {
 import { useSettings } from "@/hooks/useSettings";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, BarreDouce, Choix, Icone, cx } from "@/ui";
+import { Bandeau, BarreDouce, Choix, Etiquette, Icone, cx } from "@/ui";
 
 /** Above this wait, the graphics card's time is told too. */
 const ATTENTE_LONGUE_S = 5;
@@ -74,9 +74,7 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
           </span>
           {profil === "precis" && (
             // A label, not a link: neutral, the accent is for what acts (COU-12).
-            <span className="rounded-full bg-surface-selection px-demi py-fin text-corps text-encre-titre">
-              {t("modele.conseille")}
-            </span>
+            <Etiquette>{t("modele.conseille")}</Etiquette>
           )}
           {!systeme && (
             <span className="text-corps text-encre-second">{info.name}</span>

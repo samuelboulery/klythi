@@ -519,3 +519,30 @@ pub fn stop_handy_keys_recording(app: AppHandle) -> Result<(), String> {
     super::resume_all_shortcuts(&app);
     result
 }
+
+#[cfg(test)]
+mod tests {
+    use handy_keys::Modifiers;
+
+    #[test]
+    fn modifiers_are_named_as_the_settings_store_them() {
+        assert!(super::modifiers_to_strings(Modifiers::empty()).is_empty());
+        let all =
+            Modifiers::CTRL | Modifiers::OPT | Modifiers::SHIFT | Modifiers::CMD | Modifiers::FN;
+        #[cfg(target_os = "macos")]
+        let expected = ["ctrl", "option", "shift", "command", "fn"];
+        #[cfg(not(target_os = "macos"))]
+        let expected = ["ctrl", "alt", "shift", "super", "fn"];
+        assert_eq!(super::modifiers_to_strings(all), expected);
+    }
+
+    #[test]
+    fn handy_keys_takes_modifiers_alone_but_not_an_empty_or_unknown_key() {
+        for raw in ["ctrl+space", "fn", "option_right", "ctrl+shift"] {
+            assert_eq!(super::validate_shortcut(raw), Ok(()), "{raw}");
+        }
+        for raw in ["", "   ", "ctrl+nokey"] {
+            assert!(super::validate_shortcut(raw).is_err(), "{raw:?}");
+        }
+    }
+}

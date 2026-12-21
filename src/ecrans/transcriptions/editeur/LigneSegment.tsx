@@ -105,14 +105,18 @@ export const LigneSegment = ({
     ),
     { libelle: t("segment.inserer"), action: actions.inserer },
     { libelle: t("segment.supprimer"), action: actions.supprimer },
-    { libelle: t("segment.supprimerTout"), action: actions.supprimerTout },
+    {
+      libelle: t("segment.supprimerTout"),
+      aide: t("segment.supprimerToutAide"),
+      action: actions.supprimerTout,
+    },
   ];
 
   return (
     <div
       data-rang={rang}
       className={cx(
-        "group relative flex items-start gap-moyen px-large py-moyen",
+        "group relative flex items-start gap-moyen px-large py-petit",
         ton === "vise" && "bg-accent-obsidienne/45",
         ton === "entendu" && "bg-accent-obsidienne/20",
         ton === "trouve" && "bg-accent-obsidienne/10",
@@ -122,7 +126,7 @@ export const LigneSegment = ({
         type="button"
         onClick={actions.lireDepuis}
         aria-label={t("segment.lireDepuis", { heure })}
-        className="focus-contour mouvement-doux h-6 w-14 shrink-0 cursor-pointer rounded-controle text-left text-corps text-encre-second tabular-nums hover:text-encre-titre"
+        className="focus-contour mouvement-doux -my-fin h-6 w-14 shrink-0 cursor-pointer rounded-controle text-left text-corps leading-5 text-encre-second tabular-nums hover:text-encre-titre"
       >
         {heure}
       </button>
@@ -136,7 +140,7 @@ export const LigneSegment = ({
                 teinteVoix(segment.speaker),
               )}
             />
-            <span className="truncate text-corps font-medium text-encre-titre">
+            <span className="truncate text-corps leading-5 font-medium text-encre-titre">
               {nomVoix(segment.speaker)}
             </span>
           </>
@@ -165,36 +169,41 @@ export const LigneSegment = ({
         }}
         className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-lecture text-encre-corps"
       />
-      <button
-        type="button"
-        disabled={lectureSeule}
-        onClick={actions.favori}
-        aria-label={favoriLibelle}
-        aria-pressed={segment.favorite}
-        title={favoriLibelle}
-        className={cx(
-          "focus-contour mouvement-doux grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle hover:text-encre-titre disabled:pointer-events-none",
-          segment.favorite ? "text-accent-obsidienne" : "text-encre-second",
+      {/* The controls stand on the text's first line: 20 high, the buttons
+          overflow it into the row's padding, so a one-line segment is 36
+          high, not 56 (UI audit HV-05). */}
+      <div className="flex h-5 shrink-0 items-center gap-serre">
+        <button
+          type="button"
+          disabled={lectureSeule}
+          onClick={actions.favori}
+          aria-label={favoriLibelle}
+          aria-pressed={segment.favorite}
+          title={favoriLibelle}
+          className={cx(
+            "focus-contour mouvement-doux grid size-6 shrink-0 cursor-pointer place-items-center rounded-controle hover:text-encre-titre disabled:pointer-events-none",
+            segment.favorite ? "text-accent-obsidienne" : "text-encre-second",
+          )}
+        >
+          <Icone symbole="star" cote={14} plein={segment.favorite} />
+        </button>
+        {!lectureSeule && (
+          <div className="flex shrink-0 items-center gap-serre opacity-0 mouvement-doux transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+            <Menu
+              titre={t("segment.locuteur")}
+              icone={<Icone symbole="person.2" cote={14} />}
+              elements={locuteurs}
+              alignement="droite"
+            />
+            <Menu
+              titre={t("segment.plus")}
+              icone={<Icone symbole="ellipsis.circle" cote={14} />}
+              elements={plus}
+              alignement="droite"
+            />
+          </div>
         )}
-      >
-        <Icone symbole="star" cote={14} plein={segment.favorite} />
-      </button>
-      {!lectureSeule && (
-        <div className="flex shrink-0 gap-serre opacity-0 mouvement-doux transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-          <Menu
-            titre={t("segment.locuteur")}
-            icone={<Icone symbole="person.2" cote={14} />}
-            elements={locuteurs}
-            alignement="droite"
-          />
-          <Menu
-            titre={t("segment.plus")}
-            icone={<Icone symbole="ellipsis.circle" cote={14} />}
-            elements={plus}
-            alignement="droite"
-          />
-        </div>
-      )}
+      </div>
     </div>
   );
 };

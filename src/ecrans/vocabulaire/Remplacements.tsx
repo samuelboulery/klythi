@@ -11,6 +11,7 @@ import {
   fusionner,
   type Remplacement,
 } from "@/ecrans/reglages/dictionnaire";
+import { notify } from "@/stores/noticeStore";
 import { Resultat, type Bilan } from "./Resultat";
 
 /**
@@ -43,6 +44,22 @@ export const Remplacements = () => {
     );
   };
 
+  /**
+   * The toast of rules added in one go, with its "Undo": the list as it was
+   * goes back (audit UX-PE07).
+   */
+  const annoncer = (titre: string, avant: Remplacement[]) => {
+    setBilan(null);
+    notify({
+      level: "info",
+      title: titre,
+      action: {
+        label: t("annuler"),
+        onClick: () => enregistrer(avant),
+      },
+    });
+  };
+
   const ajouter = (nouvelles: Remplacement[]) => {
     const { regles, ecartees } = fusionner(lignes, nouvelles);
     if (regles.length > MAX_REMPLACEMENTS) {
@@ -55,14 +72,15 @@ export const Remplacements = () => {
       });
       return;
     }
+    const avant = lignes;
     enregistrer(regles);
-    setBilan({
-      message: t("remplacements.ajoutees", {
+    annoncer(
+      t("remplacements.ajoutees", {
         count: nouvelles.length - ecartees,
         ecartees,
       }),
-      erreur: false,
-    });
+      avant,
+    );
   };
 
   // The system pickers, and the file itself is read and written by the
@@ -75,6 +93,7 @@ export const Remplacements = () => {
         filters: [{ name: "JSON, CSV", extensions: ["json", "csv", "txt"] }],
       });
       if (typeof choisi !== "string") return;
+      const avant = lignes.filter((r) => r.from.trim());
       const nom = choisi.split(/[\\/]/).pop() ?? choisi;
       const r = await commands.importReplacements(choisi);
       if (r.status === "error") {
@@ -89,13 +108,13 @@ export const Remplacements = () => {
         return;
       }
       await refreshSettings();
-      setBilan({
-        message: t("remplacements.importees", {
+      annoncer(
+        t("remplacements.importees", {
           count: r.data.added,
           ignorees: r.data.ignored,
         }),
-        erreur: false,
-      });
+        avant,
+      );
     } catch (e) {
       console.error("replacements import failed:", e);
       setBilan({
@@ -146,6 +165,31 @@ export const Remplacements = () => {
 
   return (
     <Groupe note={t("remplacements.note", { max: MAX_REMPLACEMENTS })}>
+      {/* The file and the dictated punctuation at the top: their result,
+          and the toast's "Undo", stay in sight after a long list grew. */}
+      <div className="flex flex-col gap-petit px-large py-moyen">
+        <div className="flex flex-wrap items-center gap-petit">
+          <p className="min-w-0 flex-1 text-corps text-encre-second">
+            {t("remplacements.fichiersAide")}
+          </p>
+          <Bouton
+            title={t("remplacements.ponctuationAide")}
+            onClick={() => ajouter(PONCTUATION_FR)}
+          >
+            {t("remplacements.ponctuation")}
+          </Bouton>
+          <Bouton onClick={() => void importer()}>
+            {t("remplacements.importer")}
+          </Bouton>
+          <Bouton
+            disabled={lignes.length === 0}
+            onClick={() => void exporter()}
+          >
+            {t("remplacements.exporter")}
+          </Bouton>
+        </div>
+        <Resultat bilan={bilan} />
+      </div>
       {lignes.length === 0 && (
         <p className="px-large py-moyen text-corps text-encre-second">
           {t("remplacements.aucun")}
@@ -180,32 +224,13 @@ export const Remplacements = () => {
           />
         </div>
       ))}
-      <div className="flex flex-col gap-petit px-large py-moyen">
-        <div className="flex flex-wrap items-center gap-petit">
-          <Bouton
-            disabled={lignes.length >= MAX_REMPLACEMENTS}
-            onClick={() => setLignes((l) => [...l, { from: "", to: "" }])}
-          >
-            {t("remplacements.ajouter")}
-          </Bouton>
-          <span className="flex-1" />
-          <Bouton
-            title={t("remplacements.ponctuationAide")}
-            onClick={() => ajouter(PONCTUATION_FR)}
-          >
-            {t("remplacements.ponctuation")}
-          </Bouton>
-          <Bouton onClick={() => void importer()}>
-            {t("remplacements.importer")}
-          </Bouton>
-          <Bouton
-            disabled={lignes.length === 0}
-            onClick={() => void exporter()}
-          >
-            {t("remplacements.exporter")}
-          </Bouton>
-        </div>
-        <Resultat bilan={bilan} />
+      <div className="px-large py-moyen">
+        <Bouton
+          disabled={lignes.length >= MAX_REMPLACEMENTS}
+          onClick={() => setLignes((l) => [...l, { from: "", to: "" }])}
+        >
+          {t("remplacements.ajouter")}
+        </Bouton>
       </div>
     </Groupe>
   );

@@ -21,7 +21,7 @@ const ouvrir = async (page: Page, scenario?: string) => {
 const ouvrirFiche = async (page: Page, titre: string, scenario?: string) => {
   await ouvrir(page, scenario);
   await page
-    .getByRole("button", { name: new RegExp(`Ouvrir la réunion ${titre}`) })
+    .getByRole("button", { name: new RegExp(`^\\S+(\\s[AP]M)? ${titre}`) })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: titre }),
@@ -475,7 +475,7 @@ test("clavier : ouvrir une réunion, revenir, menu d'export", async ({
 }) => {
   await ouvrir(page);
   const ligne = page.getByRole("button", {
-    name: /Ouvrir la réunion Atelier de cadrage/,
+    name: /^\S+(\s[AP]M)? Atelier de cadrage/,
   });
   await ligne.focus();
   await page.keyboard.press("Enter");
@@ -510,7 +510,7 @@ test("en anglais : les voix numérotées et les pistes suivent l'interface", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await allerA(page, "Meetings");
   await page
-    .getByRole("button", { name: /Open the meeting Atelier de cadrage/ })
+    .getByRole("button", { name: /^\S+(\s[AP]M)? Atelier de cadrage/ })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Atelier de cadrage" }),

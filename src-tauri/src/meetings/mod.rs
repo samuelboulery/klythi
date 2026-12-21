@@ -459,7 +459,7 @@ impl MeetingManager {
         let device = settings.selected_microphone;
         // A live transcript that can't start leaves the meeting without one.
         let mut direct_failed = false;
-        let (direct, tap) = if settings.klythi.meeting.live_transcript {
+        let (direct, tap) = if direct::wanted(&self.app) {
             match direct::Direct::start(&self.app) {
                 Ok((direct, tap)) => (Some(direct), Some(tap)),
                 Err(e) => {
@@ -882,6 +882,13 @@ impl MeetingManager {
                 discarded.reason
             );
         }
+        for skipped in &found.skipped {
+            warn!(
+                "A meeting's recovery note is left for the next launch ({}): {}",
+                skipped.note.display(),
+                skipped.reason
+            );
+        }
         // Without `process_after_stop` they wait for "Transcrire"; the
         // pastille offers the latest (`reprendreReunions`).
         let process = get_settings(&self.app).klythi.meeting.process_after_stop;
@@ -1226,12 +1233,20 @@ impl MeetingManager {
             return Err(NoTranscriptionModel.into());
         }
         let started = Instant::now();
-        let found = recovery::read_all(&self.recordings)
-            .map_err(|e| anyhow!("{e}"))?
+        let all = recovery::read_all(&self.recordings).map_err(|e| anyhow!("{e}"))?;
+        let skipped = all
+            .skipped
+            .iter()
+            .find(|skipped| skipped.note.parent() == Some(dir))
+            .map(|skipped| skipped.reason.clone());
+        let found = all
             .recoveries
             .into_iter()
             .find(|found| found.dir == dir)
-            .ok_or_else(|| anyhow!("The recording's tracks are missing or empty"))?;
+            .ok_or_else(|| match skipped {
+                Some(reason) => anyhow!("The recording could not be read: {reason}"),
+                None => anyhow!("The recording's tracks are missing or empty"),
+            })?;
         let tm = self
             .app
             .try_state::<Arc<TranscriptionManager>>()

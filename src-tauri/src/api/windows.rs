@@ -417,9 +417,10 @@ fn ensure(app: &AppHandle, label: &str) -> ApiResult<WebviewWindow> {
         .skip_taskbar(true)
         .maximizable(false)
         .minimizable(false)
-        // Hidden from screen capture, as on the Mac (`sharingType = .none`):
-        // the panneau too, which shows the text of the last dictations.
-        .content_protected(true)
+        // Hidden from screen capture, as on the Mac (`sharingType = .none`),
+        // but the panneau, kept in screen shares and captures on purpose to
+        // show a problem, though it lists the last dictations.
+        .content_protected(label != PANNEAU_LABEL)
         // On a Mac, a click in a window that is not the key one is
         // otherwise swallowed: the pastille never becomes key, so without
         // this neither its rail (moving it) nor its buttons get the click.

@@ -56,6 +56,23 @@ pub fn set_klythi_settings(app: AppHandle, settings: KlythiSettings) -> ApiResul
         .collect();
     let mut settings = normalized(settings);
     validate(&settings, &bindings)?;
+    // A folder or a model file the webview names anew comes from a dialog.
+    let auto_export_dir = settings
+        .files
+        .auto_export_dir
+        .as_deref()
+        .filter(|dir| !dir.trim().is_empty());
+    if let Some(dir) = auto_export_dir {
+        if stored.klythi.files.auto_export_dir.as_deref() != Some(dir) {
+            super::picked::picked(&app, std::path::Path::new(dir))?;
+        }
+    }
+    let local_model = std::path::Path::new(&settings.text_model.local_model);
+    if local_model.is_absolute()
+        && stored.klythi.text_model.local_model != settings.text_model.local_model
+    {
+        super::picked::picked(&app, local_model)?;
+    }
     settings.vocabulary = stored.klythi.vocabulary.clone();
     settings.vocabulary_packs = stored.klythi.vocabulary_packs.clone();
     settings.close_explained = stored.klythi.close_explained;
@@ -97,6 +114,10 @@ fn normalized(mut s: KlythiSettings) -> KlythiSettings {
     s.meeting.notebook_shortcut = clean(s.meeting.notebook_shortcut.take());
     s.text_model.local_model = s.text_model.local_model.trim().to_string();
     s.text_model.ollama_url = s.text_model.ollama_url.trim().to_string();
+    s.zoom = s.zoom.clamp(
+        *crate::klythi_settings::ZOOM_RANGE.start(),
+        *crate::klythi_settings::ZOOM_RANGE.end(),
+    );
     // An app taken off both lists takes its name with it.
     s.meeting.forget_unlisted_app_names();
     s
@@ -208,6 +229,20 @@ mod tests {
         let e = validate(s, &["ctrl+space".to_string()]).unwrap_err();
         assert_eq!(e.code, ApiErrorCode::InvalidInput);
         assert!(e.message.contains(field), "{} lacks {field}", e.message);
+    }
+
+    #[test]
+    fn the_zoom_is_brought_within_its_range() {
+        let zoom = |z| {
+            normalized(KlythiSettings {
+                zoom: z,
+                ..Default::default()
+            })
+            .zoom
+        };
+        assert_eq!(zoom(0), 80);
+        assert_eq!(zoom(125), 125);
+        assert_eq!(zoom(900), 200);
     }
 
     #[test]

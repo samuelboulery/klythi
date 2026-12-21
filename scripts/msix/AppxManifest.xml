@@ -47,9 +47,11 @@
       Id="klythi"
       Executable="klythi.exe"
       EntryPoint="Windows.FullTrustApplication">
+      <!-- Description en deux langues : une description localisée
+           (ms-resource:) demanderait un resources.pri que le paquet n'a pas. -->
       <uap:VisualElements
         DisplayName="Klythi"
-        Description="Dictée et notes de réunion, sur cet ordinateur"
+        Description="Dictée et notes de réunion, sur cet ordinateur / Dictation and meeting notes, on this computer"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png" />

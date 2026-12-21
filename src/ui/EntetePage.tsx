@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { cx } from "./cx";
 import { Icone } from "./icones/Icone";
 
 export interface EntetePageProps {
@@ -33,15 +34,19 @@ export const EntetePage = ({
     if (detail) refTitre.current?.focus({ preventScroll: true });
   }, [detail]);
   return (
-    <header data-entete-page className="shrink-0 px-page pt-chapitre pb-page">
+    <header
+      data-entete-page
+      className="shrink-0 px-page pt-chapitre pb-page max-ample:pt-bloc max-ample:pb-large"
+    >
+      {/* Compact window: the actions go under the title instead of
+          squeezing it into a column of single words. */}
       <div
-        className={
-          large
-            ? "relative flex items-end"
-            : "relative flex max-w-colonne items-end"
-        }
+        className={cx(
+          "relative flex items-end max-ample:flex-wrap max-ample:gap-y-moyen",
+          !large && "max-w-colonne",
+        )}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-serre">
+        <div className="flex min-w-0 flex-1 flex-col gap-serre max-ample:basis-full">
           {retour && (
             <button
               type="button"
@@ -66,7 +71,7 @@ export const EntetePage = ({
           )}
         </div>
         {actions && (
-          <div className="ml-moyen flex shrink-0 items-center gap-petit">
+          <div className="ml-moyen flex shrink-0 items-center gap-petit max-ample:ml-0 max-ample:shrink max-ample:flex-wrap">
             {actions}
           </div>
         )}

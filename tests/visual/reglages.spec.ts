@@ -176,3 +176,33 @@ test("réglages : la langue de l'interface change tout de suite", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   expect(erreurs).toEqual([]);
 });
+
+test("réglages : chaque interrupteur s'écrit et revient, sans commande manquante", async ({
+  page,
+}) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+  await ouvrirCoquille(page);
+  await allerA(page, "Réglages");
+  const sommaire = page.getByRole("navigation", {
+    name: "Sections des réglages",
+  });
+  for (const nom of SECTIONS) {
+    await sommaire.getByRole("button", { name: new RegExp(`^${nom}`) }).click();
+    await attendreStable(page);
+  }
+  const interrupteurs = page.locator("main").getByRole("switch");
+  const total = await interrupteurs.count();
+  expect(total).toBeGreaterThan(5);
+  for (let i = 0; i < total; i++) {
+    const inter = interrupteurs.nth(i);
+    if (!(await inter.isEnabled())) continue;
+    const avant = await inter.getAttribute("aria-checked");
+    await inter.click();
+    await expect(inter).not.toHaveAttribute("aria-checked", avant ?? "");
+    await inter.click();
+    await expect(inter).toHaveAttribute("aria-checked", avant ?? "");
+  }
+  expect(await commandesSansFixture(page)).toEqual([]);
+  expect(erreurs).toEqual([]);
+});

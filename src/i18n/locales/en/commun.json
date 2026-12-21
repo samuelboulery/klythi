@@ -1,7 +1,10 @@
 {
   "autorisations": {
     "manquantes": "Klythi lacks some macOS permissions: without the microphone and Accessibility, dictation does not work.",
-    "voir": "See the permissions"
+    "voir": "See the permissions",
+    "microRefuseWindows": "Windows denies Klythi the microphone: dictation and meetings record nothing until it is allowed in the privacy settings.",
+    "ouvrirParametres": "Open microphone settings",
+    "parametresEchec": "Windows settings did not open"
   },
   "rubriques": {
     "nom": "Sections",
@@ -33,7 +36,7 @@
     },
     "modeles": {
       "titre": "Models",
-      "sousTitre": "Three families of models: transcription listens, text writes, voices tell who speaks. All run on this computer."
+      "sousTitre": "Three kinds of models: transcription listens, text writes, voices tell who’s speaking. All run on this computer."
     }
   },
   "ecran": {
@@ -59,7 +62,7 @@
   },
   "enCours": "In progress",
   "erreurs": {
-    "reglageRefuse": "Setting refused",
+    "reglageRefuse": "Setting not saved",
     "not_implemented": "Not available in this version yet.",
     "not_found": "Not found: it may have been deleted.",
     "invalid_input": "This value is not accepted: check the field, then try again.",
@@ -71,7 +74,7 @@
     "text_engine_failed": "The text engine did not start. Try again, or choose another text model in Models.",
     "permission_denied": "The system denied access: allow Klythi in the privacy settings, then try again.",
     "unsupported": "Not available on this system.",
-    "cancelled": "Cancelled.",
+    "cancelled": "Canceled.",
     "io": "A file could not be read or written: check that the folder exists and that you can write to it.",
     "network": "The network does not answer.",
     "internal": "Klythi could not finish. Try again; if it happens again, quit and reopen Klythi.",
@@ -95,7 +98,7 @@
     "copieImpossible": "The log could not be copied."
   },
   "nouveautes": {
-    "titre": "What's new",
+    "titre": "What’s new",
     "compris": "Got it",
     "voir": "Show",
     "image": "Image {{n}}",
@@ -103,7 +106,7 @@
     "suivante": "Next",
     "autres_one": "and {{count}} more",
     "autres_other": "and {{count}} more",
-    "toutes": "All the news"
+    "toutes": "What’s new in every version"
   },
   "modesLivres": {
     "brut": "Raw voice",
@@ -115,7 +118,7 @@
   },
   "gabarits": {
     "general": "Short summary",
-    "decisions": "Minutes and actions",
+    "decisions": "Decisions and actions",
     "equipe": "Team update",
     "entretien": "Interview",
     "cours": "Lecture",
@@ -146,7 +149,7 @@
     "barreMenus": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the menu bar.",
     "zoneNotification": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the notification area, next to the clock.",
     "dock": "The window closes, but dictation and meeting detection go on. To open Klythi again, click its icon in the Dock; to quit it, press ⌘Q.",
-    "pastille": "The window closes, but the meeting recording goes on: stop it from the pill.",
+    "pastille": "The window closes, but the meeting recording goes on: stop it from the meeting pill.",
     "fermer": "Close the window",
     "annuler": "Cancel"
   },
