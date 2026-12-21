@@ -401,9 +401,7 @@ test("éditeur : nettoyer, phrases, décaler, favoris seuls", async ({
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-menu-affichage.png`,
   });
-  await page
-    .getByRole("menuitem", { name: "Nettoyer le texte" })
-    .click();
+  await page.getByRole("menuitem", { name: "Nettoyer le texte" }).click();
   await expect(
     page.getByRole("button", { name: "Annuler la modification" }),
   ).toBeEnabled();

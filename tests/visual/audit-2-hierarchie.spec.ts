@@ -83,7 +83,7 @@ test("PE14 : libellés de l'éditeur, deux groupes dans Affichage et édition", 
 
   await page.getByRole("button", { name: "Exporter" }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Exporter en .txt à côté du média" }),
+    page.getByRole("menuitem", { name: "Exporter en .txt à côté du fichier" }),
   ).toHaveAccessibleDescription(/format personnalisé/);
   await page.keyboard.press("Escape");
 
