@@ -24,23 +24,23 @@
     "texte": "Check the spelling or try another word."
   },
   "ligne": {
-    "ouvrir": "Open the meeting {{titre}} of {{heure}}",
+    "ouvrir": "Open the meeting {{titre}} at {{heure}}",
     "renommer": "Rename…",
     "supprimer": "Move to trash…",
     "actions": "Actions for {{titre}}"
   },
   "sous": {
-    "actions_one": "{{count}} action",
-    "actions_other": "{{count}} actions",
+    "actions_one": "{{count}} action item",
+    "actions_other": "{{count}} action items",
     "sansCompteRendu": "no summary"
   },
   "question": {
-    "libelle": "Ask a question to all your meetings",
+    "libelle": "Ask all your meetings a question",
     "invite": "What did we decide about the budget?",
     "manque": "Type a question first.",
     "demander": "Ask",
-    "aide": "By the local model, from the passages that hold the words of the question.",
-    "enCours": "Answer by the local model…",
+    "aide": "Answered by the text model, from passages that contain words from your question.",
+    "enCours": "The text model is answering…",
     "ouvrir": "Open the meeting",
     "compteRendu": "Summary",
     "effacer": "Clear the answer"
@@ -49,14 +49,14 @@
     "titre": "Record a meeting",
     "source": "Source",
     "enregistrer": "Record",
-    "toutLeSon": "All the computer's sound",
+    "toutLeSon": "All of the computer’s sound",
     "micro": "Add my microphone, on a separate track (“Me”)",
     "reunion": "Meeting",
     "titreChamp": "Title",
     "facultatif": "Optional",
-    "sansMicro": "Without the microphone, the recording is kept as a transcription, not as a meeting.",
+    "sansMicro": "Without the microphone, the recording is kept as a transcript, not as a meeting.",
     "confirmer": "Record",
-    "sansModele": "No transcription model is installed: the meeting couldn't be transcribed.",
+    "sansModele": "No transcription model is installed: the meeting couldn’t be transcribed.",
     "ouvrirModeles": "Open Models"
   },
   "enCours": {
@@ -76,14 +76,14 @@
     "attente": "Waiting",
     "aTranscrire": "Recording to transcribe",
     "transcrire": "Transcribe",
-    "abandonner": "Give up",
+    "abandonner": "Discard",
     "transcription": "Transcribing the {{piste}} track",
-    "voix": "Telling the voices apart",
+    "voix": "Identifying speakers",
     "compteRendu": "Writing the summary ({{etape}} of {{total}})",
     "echec": "{{titre}}: {{message}}",
     "sansModele": "{{titre}} is waiting for a transcription model. The audio is kept: install a model, then try again.",
     "ouvrirModeles": "Open Models",
-    "moteurTexte": "{{titre}}: Klythi's text engine did not start, so the summary was not written. The transcript is kept in the library.",
+    "moteurTexte": "{{titre}}: Klythi’s text engine didn’t start, so the summary wasn’t written. The transcript is kept.",
     "voirJournal": "View the log",
     "journal": {
       "titre": "Text engine log",
@@ -93,9 +93,9 @@
       "copieImpossible": "The log could not be copied."
     },
     "abandon": {
-      "titre": "Give up “{{titre}}”?",
-      "texte": "The meeting leaves this list and won't be transcribed. Its audio stays in the recordings folder.",
-      "confirmer": "Give up"
+      "titre": "Discard “{{titre}}”?",
+      "texte": "The meeting leaves this list and won’t be transcribed. Its audio stays in the recordings folder.",
+      "confirmer": "Discard"
     }
   },
   "renommer": {
@@ -105,7 +105,7 @@
   },
   "supprimer": {
     "titre": "Move “{{titre}}” to the trash?",
-    "texte": "The meeting goes to the library's trash folder. The audio stays in the recordings folder.",
+    "texte": "The meeting goes to the trash. The audio stays in the recordings folder.",
     "confirmer": "Move to the trash"
   },
   "fiche": {
@@ -135,19 +135,19 @@
     "ouvrirModeles": "Open Models",
     "question": {
       "libelle": "Ask a question about this meeting",
-      "invite": "Who takes care of the next step?",
+      "invite": "Who’s handling the next steps?",
       "demander": "Ask",
-      "enCours": "Answer by the local model…",
+      "enCours": "The text model is answering…",
       "effacer": "Clear the answer"
     },
     "refaireTitre": "Redo the summary?",
-    "refaireTexte": "The current summary and its ticked actions are replaced by a new one, with the {{nom}} template.",
+    "refaireTexte": "The current summary and its checked action items are replaced by a new one, with the {{nom}} template.",
     "refaireAction": "Redo",
     "refaireAnnuler": "Cancel"
   },
   "voix": {
     "titre": "Who was talking?",
-    "aide": "Give a voice a name: it applies everywhere, in the transcript, the summary and the actions.",
+    "aide": "Give a voice a name: it applies everywhere, in the transcript, the summary and the action items.",
     "parole": "{{duree}} of speech",
     "ecouter": "Listen to {{voix}}",
     "ecouterCourt": "Listen",
@@ -156,16 +156,16 @@
     "valider": "Name",
     "dejaConnu": "Already known",
     "plusTard": "Later",
-    "sansPiste": "This meeting's sound is no longer on disk.",
+    "sansPiste": "This meeting’s sound is no longer on disk.",
     "lectureImpossible": "This excerpt could not be played.",
     "personnes": "People",
     "personnesAide": "An existing name merges the two people.",
     "renommer": "Rename {{nom}}",
-    "distinguer": "Tell the voices apart",
-    "distinguerAction": "Tell the voices apart",
-    "distinguerAide": "Separates the people of the others' track, on this computer.",
-    "outilAbsent": "The voice separation tool is missing from this installation.",
-    "desactive": "Voice recognition is off in Models.",
+    "distinguer": "Identify speakers",
+    "distinguerAction": "Identify speakers",
+    "distinguerAide": "Finds the different people in the computer’s sound, on this computer.",
+    "outilAbsent": "The speaker identification tool is missing from this installation.",
+    "desactive": "Speaker identification is off in Models.",
     "modelesAbsents": "The voice models are not downloaded.",
     "ouvrirModeles": "Open Models"
   },
@@ -180,7 +180,7 @@
     "lire": "Play the {{piste}} track",
     "pause": "Pause the {{piste}} track",
     "position": "Position in the {{piste}} track",
-    "erreur": "Cannot play."
+    "erreur": "Can’t play."
   },
   "transcription": {
     "titre": "Transcript",
@@ -192,6 +192,6 @@
   "erreurs": {
     "missing_model": "A voice model is missing: download it in Models.",
     "busy": "Something else is running on this meeting: try again when it is done.",
-    "not_found": "This meeting is no longer in the library."
+    "not_found": "This meeting no longer exists."
   }
 }

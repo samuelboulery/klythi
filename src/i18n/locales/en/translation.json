@@ -3,7 +3,7 @@
     "settings": "Settings…",
     "checkUpdates": "Check for updates…",
     "copyLastTranscript": "Copy the last dictation",
-    "unloadModel": "Free the transcription model",
+    "unloadModel": "Unload the transcription model",
     "model": "Transcription model",
     "quit": "Quit",
     "cancel": "Cancel",
@@ -13,13 +13,13 @@
     "otherLanguages": "Other languages",
     "notificationUpdate": "Klythi {{version}} is available",
     "notificationUpdateBody": "Open Klythi to install it.",
-    "notificationMeetingReady": "Meeting notes ready",
+    "notificationMeetingReady": "Meeting summary ready",
     "notificationMeetingFailed": "Meeting not processed",
     "notificationMeetingFailedBody": "Open Klythi to see what happened.",
     "notificationFileDone": "Transcription done",
     "notificationFileFailed": "Transcription failed",
     "notificationTest": "Klythi’s notifications work",
-    "notificationTestBody": "They arrive when Klythi’s window is not in front."
+    "notificationTestBody": "They arrive when Klythi’s window isn’t in the foreground."
   },
   "settings": {
     "general": {
@@ -38,11 +38,11 @@
       "title": "Debug",
       "logLevel": {
         "title": "Log level",
-        "description": "How much the logs say"
+        "description": "How detailed the logs are"
       },
       "liveLogs": {
         "title": "Live logs",
-        "description": "Klythi's logs as they come, to diagnose without opening the file. Only logs written while this panel is open show, at the level chosen above.",
+        "description": "Klythi’s logs as they’re written, to diagnose a problem without opening the file. Only logs written while this panel is open appear, at the level chosen above.",
         "live": "Live",
         "paused": "Paused",
         "pause": "Pause",
@@ -50,12 +50,12 @@
         "copied": "Copied",
         "lineCount_one": "{{count}} line",
         "lineCount_other": "{{count}} lines",
-        "empty": "Waiting for logs… They show here as they come."
+        "empty": "Waiting for logs… They appear here as they’re written."
       },
       "soundTheme": {
         "label": "Sound theme",
         "description": "Choose a sound theme for recording start and stop feedback",
-        "ecouter": "Play the start then the stop"
+        "ecouter": "Play the start and stop sounds"
       },
       "clamshellMicrophone": {
         "title": "Microphone with the lid closed",
@@ -119,30 +119,30 @@
     "noInputDeviceTitle": "No microphone found",
     "noInputDevice": "No microphone is connected. Connect a microphone or a headset, then try again.",
     "microphoneSilentTitle": "The microphone is silent",
-    "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
-    "recordingFailedTitle": "Can't record",
-    "modelLoadFailed": "Klythi couldn't load this model. Try again or choose a different one.",
+    "microphoneSilent": "Your microphone sent only silence. Check that it isn’t muted, or choose a different microphone in Settings.",
+    "recordingFailedTitle": "Can’t record",
+    "modelLoadFailed": "Klythi couldn’t load this model. Try again or choose a different one.",
     "modelLoadFailedTitle": "Model not loaded",
     "noModelSelected": "Download or choose a transcription model in Models.",
     "noModelSelectedTitle": "No model chosen",
     "modelDownloadFailed": "Download failed",
-    "pasteFailedTitle": "Can't paste",
-    "pasteFailed": "The text could not be pasted into the app in front. It stays in Dictations.",
-    "pasteBlockedElevatedTitle": "Can't paste into an admin app",
-    "pasteBlockedElevated": "The app in front runs as administrator: Klythi can't paste into it. Copy the text from Dictations.",
+    "pasteFailedTitle": "Can’t paste",
+    "pasteFailed": "The text couldn’t be pasted into the frontmost app. It stays in Dictations.",
+    "pasteBlockedElevatedTitle": "Can’t paste into an admin app",
+    "pasteBlockedElevated": "The frontmost app runs as administrator: Klythi can’t paste into it. Copy the text from Dictations.",
     "postProcessFailedTitle": "Pasted without the mode",
     "postProcessFailed": "The text model did not answer: the dictation was pasted as recognized. Check the text model in Models.",
     "instructionNotAppliedTitle": "Instruction not applied",
-    "instructionNotApplied": "The text model didn't answer: nothing was pasted and the selection was left as it was.",
+    "instructionNotApplied": "The text model didn’t answer: nothing was pasted and the selection was left as it was.",
     "selectionTooLongTitle": "Selection too long",
     "selectionTooLong": "An instruction works on 2,000 characters at most: nothing was pasted and the selection was left as it was.",
-    "libraryUnreadableTitle": "Unreadable transcriptions",
-    "libraryUnreadable": "Klythi couldn't read these library files. They stay in place, untouched, and don't appear in the list.",
+    "libraryUnreadableTitle": "Unreadable transcripts",
+    "libraryUnreadable": "Klythi couldn’t read these files. They stay in place, untouched, and don’t appear in the list.",
     "fileTranscriptionFailedTitle": "File not transcribed",
     "transcriptionFailedTitle": "Transcription failed",
     "transcriptionFailed": "Nothing was pasted. Try again; if it fails again, choose another transcription model.",
-    "recordingFailed": "Klythi could not open the microphone. Check that no other app holds it, or choose another one in Settings.",
-    "fileTranscriptionFailed": "The file was not transcribed. Check that it holds readable sound, then start it again from Transcriptions.",
+    "recordingFailed": "Klythi couldn’t open the microphone. Check that no other app is using it, or choose another one in Settings.",
+    "fileTranscriptionFailed": "The file wasn’t transcribed. Check that it contains readable audio, then start it again from Transcriptions.",
     "ouvrirRubrique": "Open {{rubrique}}"
   },
   "secureInput": {

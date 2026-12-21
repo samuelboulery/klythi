@@ -19,8 +19,8 @@
 ---
 
 Hold a shortcut, speak, release: the text is typed into the app you are using.
-In a meeting, the app records your microphone and the call's audio, transcribes,
-tells the voices apart and writes the summary. Speech recognition and the text
+In a meeting, the app records your microphone and the call’s audio, transcribes,
+identifies the speakers and writes the summary. Speech recognition and the text
 model run on the device, offline too once the models are downloaded.
 
 Version 1.0.0, in private beta on the Microsoft Store. The interface is in French
@@ -34,22 +34,22 @@ The history keeps each dictation with the name of the app it was typed into.
 **Modes.** A mode decides what happens to the dictation before it is pasted.
 Six come with the app: Raw voice (the text as spoken, punctuated), Cleanup
 (hesitations removed, punctuation restored), Message, Email, Note (as a list)
-and Instruction (an instruction applied to the selected text: "shorter", "in
-English"). More can be made with your own instructions. Each mode can have its
-own shortcut and switch on by itself when a given app is in front.
+and Instruction (an instruction applied to the selected text: “shorter”, “in
+English”). More can be made with your own instructions. Each mode can have its
+own shortcut and switch on by itself when a given app is frontmost.
 
-**Vocabulary.** The names, acronyms and trade terms the model gets wrong:
+**Vocabulary.** The names, acronyms and industry terms the model gets wrong:
 Klythi hands them to it while listening when it can take them, or corrects
 right after the dictation. Replacements turn one dictated word into another
-(spoken punctuation included), and ten trade packs (law, healthcare, software,
+(spoken punctuation included), and ten industry packs (law, healthcare, software,
 finance…) switch on in one click.
 
-**Meetings.** Two tracks are recorded, yours and everyone else's. The app can
+**Meetings.** Two tracks are recorded, yours and everyone else’s. The app can
 offer to record as soon as a video call app takes the microphone. When you
-stop, it transcribes, separates the speakers and remembers the voices you name
+stop, it transcribes, identifies the speakers and remembers the voices you name
 so it recognizes them next time. The summary, the action items and the answers
-to questions ("what did we decide about the budget?", asked of one meeting or
-all of them) come from the local text model.
+to questions (“what did we decide about the budget?”, asked of one meeting or
+all of them) come from the text model, on the computer.
 
 **Transcriptions.** Drop an audio or video file, or one file per speaker to be
 merged in time order. An editor fixes the text, the names and the timestamps.
@@ -78,7 +78,7 @@ text model used by modes and summaries (2.8 GB by default).
 
 ## Privacy
 
-Audio, transcripts, summaries and voiceprints stay in the app's data folder.
+Audio, transcripts, summaries and voiceprints stay in the app’s data folder.
 The network is used for four things: downloading a model when you ask
 (`huggingface.co`), reading the list of vocabulary packs
 on `klythi.app` when you open the Packs tab, looking for an update on
@@ -86,15 +86,15 @@ on `klythi.app` when you open the Packs tab, looking for an update on
 and reaching an Ollama server if you point it at another machine. The technical
 log holds no dictated text and no meeting title.
 
-Voiceprints are biometric data: "Delete", in Models, erases them. Tell the
+Voiceprints are biometric data: “Delete”, in Models, erases them. Tell the
 participants before you record a meeting. Details in
 [docs/confidentialite.md](docs/confidentialite.md) (English below the French).
 
 ## Requirements
 
-- **Windows 10 or 11** on x64, **Windows 11** on ARM64, where speaker separation
+- **Windows 10 or 11** on x64, **Windows 11** on ARM64, where speaker identification
   runs under x64 emulation.
-- **macOS 11 or later**, Apple Silicon. Recording other apps' audio needs
+- **macOS 11 or later**, Apple Silicon. Recording the computer’s sound needs
   macOS 14.2. Grant microphone, accessibility (to paste the text) and system
   audio recording.
 
@@ -108,7 +108,7 @@ pnpm tauri dev
 ```
 
 The helper binaries (`llama-server`, `klythi-voix`) are staged before building
-an installer. Per-OS prerequisites, NSIS and dmg installers, and the Store's
+an installer. Per-OS prerequisites, NSIS and dmg installers, and the Store’s
 MSIX package are covered in [BUILD.md](BUILD.md).
 
 ## Contributing

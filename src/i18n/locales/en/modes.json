@@ -6,13 +6,13 @@
   "nouveau": "New mode",
   "copie": "{{nom}} (copy)",
   "liste": {
-    "ordre": "In the order of “next mode”",
+    "ordre": "In “Next mode” order",
     "vide": "No modes. Without a mode, dictation is pasted as recognized.",
     "choisir": "Choose a mode on the left to edit it.",
-    "parDefaut": "default",
+    "parDefaut": "active",
     "nonEnregistre": "not saved",
-    "ariaMode": "Mode {{nom}}",
-    "ariaModeDefaut": "Mode {{nom}}, default",
+    "ariaMode": "{{nom}} mode",
+    "ariaModeDefaut": "{{nom}} mode, active",
     "apps_one": "{{count}} app",
     "apps_other": "{{count}} apps"
   },
@@ -30,8 +30,8 @@
   },
   "traitements": {
     "raw": {
-      "libelle": "Raw text",
-      "aide": "The recognized text is pasted as it is, without going through the text model. The fastest."
+      "libelle": "No formatting",
+      "aide": "The recognized text is pasted as is, without going through the text model. The fastest."
     },
     "cleanup": {
       "libelle": "Cleanup",
@@ -47,7 +47,7 @@
     },
     "note": {
       "libelle": "Note",
-      "aide": "A structured note: headings, bullets, decisions and actions pulled out."
+      "aide": "A structured note: headings, bullets, decisions and action items pulled out."
     },
     "custom": {
       "libelle": "My own instructions",
@@ -55,26 +55,26 @@
     },
     "instruction": {
       "libelle": "Instruction on the selection",
-      "aide": "Select a text, say what to do with it (“shorter”, “in English”): it is replaced. Without a selection, the dictation is pasted as it is."
+      "aide": "Select some text, say what to do with it (“shorter”, “in English”): it’s replaced. Without a selection, the dictation is pasted as is."
     }
   },
   "editeur": {
     "mode": "Mode",
     "nom": "Name",
     "icone": "Icon",
-    "teinte": "Tint",
+    "teinte": "Color",
     "raccourci": "Shortcut",
     "raccourciAide": "Starts a dictation in this mode from any app; a second press ends it.",
     "traitementGroupe": "What the text model does with the dictation",
     "traitement": "Processing",
-    "traitementNote": "Apart from “Raw text”, the dictation goes through the local text model before it is pasted: a few seconds more. Past {{secondes}} s or on a failure, the recognized text is pasted as it is.",
+    "traitementNote": "Except with “No formatting”, the dictation goes through the text model before it’s pasted: a few seconds more. Past {{secondes}} s or on a failure, the recognized text is pasted as is.",
     "instructions": "Mode instructions",
-    "instructionsExemple": "Put the text in short bullets, in the infinitive.",
+    "instructionsExemple": "Turn the text into short bullet points, each starting with a verb.",
     "compteur": "{{count}} of {{max}} characters.",
     "contexte": "Give the model the context",
-    "contexteAide": "The app in front, the selected text and the clipboard are attached to the dictation. Everything stays on this computer.",
+    "contexteAide": "The frontmost app, the selected text and the clipboard are attached to the dictation. Everything stays on this computer.",
     "apps": "Apps that switch this mode on",
-    "appsNote": "When one of these apps is in front, dictation takes this mode, whatever the active mode.",
+    "appsNote": "When one of these apps is frontmost, dictation uses this mode, whatever the active mode.",
     "ajouterApp": "Add an app…",
     "appsOuvertes": "Open apps",
     "aucuneApp": "No other app with a window is open.",
@@ -87,7 +87,7 @@
     "effacer": "Clear"
   },
   "pied": {
-    "langue": "Processing in {{langue}}, by the local text model.",
+    "langue": "Processing in {{langue}}, by the text model.",
     "nonEnregistre": "Unsaved changes.",
     "enregistrer": "Save",
     "activer": "Activate",
@@ -117,6 +117,6 @@
     "globe": "Globe"
   },
   "erreurs": {
-    "invalid_input": "Mode refused: its name is empty, or its shortcut is already taken."
+    "invalid_input": "Can’t save this mode: its name is empty, or its shortcut is already taken."
   }
 }
