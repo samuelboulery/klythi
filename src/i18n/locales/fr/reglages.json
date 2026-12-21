@@ -324,6 +324,10 @@
     "projet": "Voir le projet",
     "licences": "Licence",
     "licencesAide": "Klythi est sous licence MIT, comme Handy. Les modèles gardent leur propre licence.",
+    "licencesTierces": "Licences tierces",
+    "licencesTiercesAide": "Les bibliothèques que Klythi embarque, avec leurs licences.",
+    "licencesTiercesEchec": "Impossible d’ouvrir les licences tierces.",
+    "voirLicences": "Voir les licences",
     "voir": "Voir la licence",
     "lienEchec": "Le lien n’a pas pu s’ouvrir : {{url}}",
     "maj": {

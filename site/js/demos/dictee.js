@@ -294,7 +294,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   /* ------------------------------------------------------------- DOM */
   const cadre = el("div", "d-dictee");
-  cadre.setAttribute("role", "region");
+  cadre.setAttribute("role", "group");
   cadre.setAttribute("aria-label", "Démonstration de la dictée");
   if (fixe) cadre.classList.add("d-dictee--fixe");
   const grille = el("div", "d-dictee-grille");

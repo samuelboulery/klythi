@@ -178,23 +178,57 @@
   gap: calc(var(--d-hero-echelle) * 8px);
   height: calc(56px * var(--d-hero-echelle));
 }
+/* Une barre : deux bouts ronds et un milieu. La hauteur suit le niveau par
+   transform seulement (scaleY du milieu, translateY des bouts) : l'onde
+   tourne au compositeur, sans mise en page à chaque image. Longueur, en px
+   sans unité : max(3, h × échelle × (0.16 + 0.84 × niveau)). */
 .d-hero-barre-onde {
-  width: max(3px, calc(6px * var(--d-hero-echelle)));
-  border-radius: var(--rayon-plein);
-  background: var(--encre-titre);
-  height: max(
-    3px,
-    calc(
-      var(--d-hero-h) * 1px * var(--d-hero-echelle) *
-        (0.16 + 0.84 * var(--d-hero-niveau, 1))
-    )
-  );
+  --d-hero-plein: calc(var(--d-hero-h) * var(--d-hero-echelle));
+  --d-hero-large: max(3, 6 * var(--d-hero-echelle));
+  --d-hero-long: max(3, var(--d-hero-plein) * (0.16 + 0.84 * var(--d-hero-niveau, 1)));
+  --d-hero-ecart: max(0, var(--d-hero-long) - var(--d-hero-large));
+  --d-hero-duree: var(--duree-jauge);
+  --d-hero-courbe: var(--ease-jauge);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--d-hero-large) * 1px);
+  height: calc(var(--d-hero-plein) * 1px);
+  /* L'encre des titres (blanc à 94 %) posée en groupe : les bouts qui
+     chevauchent le milieu ne se voient pas. */
+  color: var(--blanc);
+  opacity: 0.94;
   transition:
-    height var(--duree-jauge) var(--ease-jauge),
-    background-color var(--duree-doux) var(--ease-doux);
+    color var(--duree-doux) var(--ease-doux),
+    opacity var(--duree-doux) var(--ease-doux);
+}
+.d-hero-barre-onde::before,
+.d-hero-barre-onde::after,
+.d-hero-barre-milieu {
+  grid-area: 1 / 1;
+  width: 100%;
+  background: currentColor;
+  transition: transform var(--d-hero-duree) var(--d-hero-courbe);
+}
+.d-hero-barre-onde::before,
+.d-hero-barre-onde::after {
+  content: "";
+  aspect-ratio: 1;
+  border-radius: var(--rayon-plein);
+}
+.d-hero-barre-onde::before {
+  transform: translateY(calc(var(--d-hero-ecart) * -0.5px));
+}
+.d-hero-barre-onde::after {
+  transform: translateY(calc(var(--d-hero-ecart) * 0.5px));
+}
+.d-hero-barre-milieu {
+  height: 100%;
+  transform: scaleY(calc(var(--d-hero-ecart) / var(--d-hero-plein)));
 }
 .d-hero-barre-onde--centre {
-  background: var(--accent-obsidienne);
+  color: var(--accent-obsidienne);
+  opacity: 1;
 }
 
 .d-hero-point,
@@ -214,13 +248,13 @@
 }
 .d-hero-pastille[data-etat="ecoute"] .d-hero-barre-onde,
 .d-hero-pastille[data-etat="transcription"] .d-hero-barre-onde {
-  background: var(--ambre-repli);
+  color: var(--ambre-repli);
+  opacity: 1;
 }
 /* Pendant l'onde, la hauteur suit le pas de 60 ms : la jauge reste vive. */
 .d-hero-pastille[data-etat="ecoute"] .d-hero-barre-onde {
-  transition:
-    height 120ms var(--ease-doux),
-    background-color var(--duree-doux) var(--ease-doux);
+  --d-hero-duree: 120ms;
+  --d-hero-courbe: var(--ease-doux);
 }
 
 /* ------------------------------------------------------- Bouton pause */
@@ -258,6 +292,8 @@
   display: none;
 }
 .d-hero--fixe *,
+.d-hero--fixe *::before,
+.d-hero--fixe *::after,
 .d-hero--fixe {
   animation: none;
   transition: none;
@@ -273,9 +309,14 @@
   .d-hero-barre-onde,
   .d-hero-curseur {
     forced-color-adjust: none;
+    color: CanvasText;
     background: CanvasText;
   }
+  .d-hero-barre-onde {
+    background: none;
+    opacity: 1;
+  }
   .d-hero-pastille[data-etat="ecoute"] .d-hero-barre-onde {
-    background: Highlight;
+    color: Highlight;
   }
 }
