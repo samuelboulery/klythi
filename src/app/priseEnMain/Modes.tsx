@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconeMode } from "@/ecrans/modes/IconeMode";
-import { Bandeau, Bouton, cx } from "@/ui";
+import { Bandeau, Bouton, Choix } from "@/ui";
 import { EnteteEtape } from "./Cadre";
 import { useModeleTexte } from "./ModeleEtape";
 
@@ -41,30 +41,22 @@ export const EtapeModes = ({
         texte={t("modes.texte")}
       />
       <div className="grid grid-cols-[200px_minmax(0,1fr)] gap-large">
-        <div
-          role="radiogroup"
+        <Choix
           aria-label={t("modes.liste")}
+          forme="ligne"
           className="surface-taillee flex flex-col gap-fin rounded-carte p-demi"
-        >
-          {MODES.map((m, i) => (
-            <button
-              key={m.cle}
-              type="button"
-              role="radio"
-              aria-checked={i === choisi}
-              onClick={() => setChoisi(i)}
-              className={cx(
-                "focus-contour mouvement-doux flex h-[34px] cursor-pointer items-center gap-petit rounded-controle px-petit text-left text-corps transition-colors",
-                i === choisi
-                  ? "bg-surface-choisie text-encre-titre"
-                  : "text-encre-corps hover:bg-surface-effleuree",
-              )}
-            >
-              <IconeMode icone={m.icone} teinte={m.teinte} cote={22} />
-              {t(`modes.exemples.${m.cle}.nom`)}
-            </button>
-          ))}
-        </div>
+          valeur={mode.cle}
+          onChange={(cle) => setChoisi(MODES.findIndex((m) => m.cle === cle))}
+          options={MODES.map((m) => ({
+            valeur: m.cle,
+            contenu: (
+              <>
+                <IconeMode icone={m.icone} teinte={m.teinte} cote={22} />
+                {t(`modes.exemples.${m.cle}.nom`)}
+              </>
+            ),
+          }))}
+        />
         <section
           aria-live="polite"
           className="surface-taillee flex flex-col gap-moyen rounded-carte p-large"

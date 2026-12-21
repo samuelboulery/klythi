@@ -45,5 +45,51 @@ if [ -n "$encres" ]; then
   status=1
 fi
 
+# 5. motion is named (tokens.css, Mouvement): no hand-set duration, curve,
+#    delay or animation in a class, and a transition always says which
+#    mouvement-* carries it (on the same line). No @keyframes, transition or
+#    animation outside tokens.css.
+dur=$(grep -rnoE "(^|[^-a-z])(duration|ease|delay)-(\[[^] ]*\]|[0-9]+|linear|in|out|in-out)\b|animate-\[[^] ]*\]|(transition|animation)(Duration|TimingFunction|Delay)?: *[\"'0-9]" \
+  src/ui src/app src/ecrans src/fenetres src/overlay src/components 2>/dev/null)
+nue=$(grep -rnE "(^|[^-a-z])transition(-[a-z]+|-\[[^] ]*\])?([^-a-z[]|$)" \
+  src/ui src/app src/ecrans src/fenetres src/overlay src/components \
+  --include='*.tsx' --include='*.ts' 2>/dev/null \
+  | grep -vE "mouvement-(vif|doux|ample|jauge|lineaire)" \
+  | grep -vE "^[^:]+:[0-9]+: *(//|\*|/\*)")
+css=$(grep -rnE "@keyframes|transition|animation|cubic-bezier" src --include='*.css' \
+  | grep -v '^src/styles/tokens.css:' | grep -vE "^[^:]+:[0-9]+: *(/\*|\*)")
+if [ -n "$dur$nue$css" ]; then
+  echo "check:da: hand-set motion (use a mouvement-* utility or an animate-* token):"
+  [ -n "$dur" ] && echo "$dur"
+  [ -n "$nue" ] && echo "$nue"
+  [ -n "$css" ] && echo "$css"
+  status=1
+fi
+
+# 6. a text role carries its line height: no leading-[...] nor a size in
+#    brackets (text-[13px], text-[0.9em]) in the app's code.
+interligne=$(grep -rnoE "(^|[^-a-z])(leading-\[[^] ]*\]|text-\[[0-9.]+(px|em|rem)\])" \
+  src/ui src/app src/ecrans src/fenetres src/overlay src/components 2>/dev/null)
+if [ -n "$interligne" ]; then
+  echo "check:da: hand-set line height or size (use a text role from tokens.css):"
+  echo "$interligne"
+  status=1
+fi
+
+# 7. every token of tokens.css's @theme is named in docs/interface.md, in
+#    backticks as a screen writes it (DS-07): a new one comes with its role.
+manquants=$(awk '/@theme static/{f=1} f&&/^}/{exit} f' src/styles/tokens.css \
+  | grep -oE "^ *--(color|spacing|radius|text|ease|animate|shadow)-[a-z0-9-]+:" \
+  | grep -vE -- "--text-[a-z-]+--|--color-voix-[2-5]:" | tr -d ' :' \
+  | sed -E 's/^--color-//; s/^--spacing-//; s/^--radius-/rounded-/; s/^--(text|ease|animate|shadow)-/\1-/' \
+  | while read -r jeton; do
+      grep -qF "\`$jeton\`" docs/interface.md || echo "$jeton"
+    done)
+if [ -n "$manquants" ]; then
+  echo "check:da: tokens missing from docs/interface.md (name them with their role):"
+  echo "$manquants"
+  status=1
+fi
+
 [ $status -eq 0 ] && echo "check:da ok"
 exit $status

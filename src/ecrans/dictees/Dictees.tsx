@@ -564,7 +564,7 @@ const DerniereDictee = ({
         </div>
         {/* Four lines at most: a long dictation would push the history
             under the fold; the detail shows it whole (audit UX-ET15). */}
-        <p className="line-clamp-4 select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-titre">
+        <p className="line-clamp-4 select-text whitespace-pre-wrap text-lecture text-encre-titre">
           {entree.text}
         </p>
         <div className="flex gap-moyen">

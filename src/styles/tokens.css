@@ -49,7 +49,9 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12); /* switch track, off */
-  --color-surface-contour: rgb(91 140 255 / 0.6); /* focus outline */
+  --color-surface-contour: rgb(
+    91 140 255 / 0.6
+  ); /* accent veil: the edge of a field that has focus or listens */
   --color-pouce-eteint: rgb(255 255 255 / 0.7); /* switch thumb, off */
   --color-voile: rgb(0 0 0 / 0.5); /* behind a dialog */
 
@@ -135,6 +137,12 @@
   --text-nom--line-height: 20px;
   --text-corps: 13px;
   --text-corps--line-height: 18px;
+  /* The sentence under a page's or a step's title: body size, more air. */
+  --text-chapeau: 13px;
+  --text-chapeau--line-height: 19px;
+  /* Long text read as such: a dictation, a transcript's segment. */
+  --text-lecture: 13px;
+  --text-lecture--line-height: 21px;
   --text-second: 12px;
   --text-second--line-height: 16px;
   --text-legende: 11px;
@@ -155,11 +163,20 @@
   --ease-ample: cubic-bezier(0.34, 1.36, 0.64, 1);
   --ease-jauge: cubic-bezier(0.3, 1.6, 0.5, 1);
 
-  --animate-roue: roue 0.9s linear infinite;
-  --animate-derive: derive 12s ease-in-out infinite alternate;
-  --animate-ecran: ecran 420ms var(--ease-ample) both;
-  --animate-comete: comete 600ms ease-in-out both;
-  --animate-flottant: flottant 180ms var(--ease-vif) both;
+  /* A gauge that follows a stream of values (a download): steady, no spring. */
+  --ease-lineaire: linear;
+  /* What loops or runs once at its own pace: a turn, a drift, a sweep. */
+  --ease-balance: ease-in-out;
+
+  /* Every animation of the app; a screen never writes animate-[...]. */
+  --animate-roue: roue 0.9s var(--ease-lineaire) infinite;
+  --animate-derive: derive 12s var(--ease-balance) infinite alternate;
+  --animate-ecran: ecran var(--duree-ample) var(--ease-ample) both;
+  --animate-comete: comete 600ms var(--ease-balance) both;
+  --animate-flottant: flottant var(--duree-vif) var(--ease-vif) both;
+  /* ProgressView(.linear) without a value (Fenetre.swift, foot of
+     .traitement): a third of the track sweeps across. */
+  --animate-barre: barre-indeterminee 1.4s var(--ease-balance) infinite;
 
   @keyframes roue {
     to {
@@ -193,6 +210,14 @@
       opacity: 1;
     }
   }
+  @keyframes barre-indeterminee {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 300% 0;
+    }
+  }
   @keyframes flottant {
     from {
       opacity: 0;
@@ -209,6 +234,10 @@
   --text-nom--line-height: 22px;
   --text-corps: 14px;
   --text-corps--line-height: 20px;
+  --text-chapeau: 14px;
+  --text-chapeau--line-height: 21px;
+  --text-lecture: 14px;
+  --text-lecture--line-height: 23px;
   --spacing-controle: 32px;
   /* Windows 11 draws its caption buttons 32 high (audit MW-10). */
   --spacing-titre: 32px;
@@ -219,6 +248,7 @@
   --duree-doux: 260ms;
   --duree-ample: 420ms;
   --duree-jauge: 620ms;
+  --duree-lineaire: 200ms;
 
   /* Arete.taillee: light on top, shadow below. Four stops, not a ramp. */
   --arete-taillee: linear-gradient(
@@ -256,6 +286,11 @@
   transition-duration: var(--duree-jauge);
   transition-timing-function: var(--ease-jauge);
 }
+/* A value that keeps coming (a download's progress): steady, no overshoot. */
+@utility mouvement-lineaire {
+  transition-duration: var(--duree-lineaire);
+  transition-timing-function: var(--ease-lineaire);
+}
 
 /* One focus ring for every control: Surface.contour. */
 @utility focus-contour {
@@ -273,6 +308,7 @@
    gets a border and the system's colors. */
 @media (forced-colors: active) {
   [role="switch"],
+  [role="radio"],
   [role="checkbox"] > span:first-child,
   [role="tab"],
   [role="progressbar"],
@@ -295,6 +331,10 @@
   [role="meter"] > * {
     forced-color-adjust: none;
     background-color: Highlight;
+  }
+  /* A chosen option keeps its content's colors: its frame tells it. */
+  [role="radio"][aria-checked="true"] {
+    border: 2px solid Highlight;
   }
   :focus-visible {
     outline: 2px solid Highlight;

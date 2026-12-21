@@ -4,7 +4,6 @@
 import { lazy, StrictMode, Suspense, type ComponentType } from "react";
 import ReactDOM from "react-dom/client";
 import "../App.css";
-import "./fenetres.css";
 import "../i18n";
 import { suivreTheme } from "@/lib/theme";
 

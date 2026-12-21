@@ -240,7 +240,7 @@ const Piste = ({
         </svg>
         <span
           aria-hidden
-          className="size-2 rounded-full bg-current transition-[opacity]"
+          className="mouvement-doux size-2 rounded-full bg-current transition-[opacity]"
           style={{ opacity: v > 0 ? 1 : 0.35 }}
         />
       </span>

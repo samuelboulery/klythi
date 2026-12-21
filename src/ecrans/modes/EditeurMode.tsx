@@ -15,6 +15,7 @@ import {
   Selecteur,
   ZoneTexte,
   ChampTexte,
+  Choix,
   cx,
 } from "@/ui";
 import { adresseLocale } from "@/ecrans/modeles/format";
@@ -172,34 +173,18 @@ export const EditeurMode = ({
           />
         </Rangee>
         <LigneControle libelle={t("editeur.icone")}>
-          <div
-            role="radiogroup"
+          <Choix
             aria-label={t("editeur.icone")}
+            forme="icone"
             className="flex flex-wrap justify-end gap-fin"
-          >
-            {CLES_ICONES.map((cle) => {
-              const choisie = (brouillon.icon ?? "mic") === cle;
-              return (
-                <button
-                  key={cle}
-                  type="button"
-                  role="radio"
-                  aria-checked={choisie}
-                  aria-label={t(`symboles.${cle}`)}
-                  title={t(`symboles.${cle}`)}
-                  onClick={() => modifier({ icon: cle })}
-                  className={cx(
-                    "focus-contour mouvement-doux grid size-controle cursor-pointer place-items-center rounded-controle border transition-colors",
-                    choisie
-                      ? "border-arete-survol bg-surface-selection text-encre-titre"
-                      : "border-transparent text-encre-second hover:bg-surface-survol hover:text-encre-titre",
-                  )}
-                >
-                  <Icone symbole={ICONES[cle]} cote={16} />
-                </button>
-              );
-            })}
-          </div>
+            valeur={brouillon.icon ?? "mic"}
+            onChange={(cle) => modifier({ icon: cle })}
+            options={CLES_ICONES.map((cle) => ({
+              valeur: cle,
+              libelle: t(`symboles.${cle}`),
+              contenu: <Icone symbole={ICONES[cle]} cote={16} />,
+            }))}
+          />
         </LigneControle>
         <Rangee libelle={t("editeur.teinte")}>
           <IconeMode
