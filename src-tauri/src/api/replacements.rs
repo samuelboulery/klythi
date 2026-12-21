@@ -127,7 +127,8 @@ fn write_list(rules: &[TextReplacement], path: &Path) -> ApiResult<()> {
         .iter()
         .map(|r| Replacement::new(&r.from, &r.to))
         .collect();
-    std::fs::write(path, core::export_json(&rules)).map_err(|e| io("write", path, e))
+    klythi_core::library::write_atomic(path, core::export_json(&rules).as_bytes())
+        .map_err(|e| io("write", path, e))
 }
 
 #[cfg(test)]

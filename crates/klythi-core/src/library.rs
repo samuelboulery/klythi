@@ -699,7 +699,7 @@ fn folded_text(project: &Project) -> String {
 /// Writes through a temporary file of the same folder, then renames: a
 /// reader never sees a half-written file. The temporary name does not end
 /// in `.json`, so one left by a crash is not taken for a project.
-pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let dir = path
         .parent()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "path without a folder"))?;

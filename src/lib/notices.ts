@@ -81,6 +81,26 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.libraryUnreadableTitle",
     explanation: (t) => t("errors.libraryUnreadable"),
   },
+  SettingsRestored: {
+    title: "errors.settingsRestoredTitle",
+    explanation: (t) => t("errors.settingsRestored"),
+  },
+  SettingsReset: {
+    title: "errors.settingsResetTitle",
+    explanation: (t) => t("errors.settingsReset"),
+  },
+  SettingsLocked: {
+    title: "errors.settingsLockedTitle",
+    explanation: (t) => t("errors.settingsLocked"),
+  },
+  HistoryReset: {
+    title: "errors.historyResetTitle",
+    explanation: (t) => t("errors.historyReset"),
+  },
+  HistoryUnavailable: {
+    title: "errors.historyUnavailableTitle",
+    explanation: (t) => t("errors.historyUnavailable"),
+  },
   MeetingDiskFull: {
     title: "errors.meetingDiskFullTitle",
     explanation: (t) => t("errors.meetingDiskFull"),
