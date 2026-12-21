@@ -6,7 +6,10 @@
     "ouvrirParametres": "Ouvrir les paramètres du micro",
     "parametresEchec": "Les paramètres de Windows ne se sont pas ouverts"
   },
+  "marque": "Klythi",
   "rubriques": {
+    "bibliotheque": "Bibliothèque",
+    "configuration": "Configuration",
     "nom": "Rubriques",
     "dictees": {
       "titre": "Dictées",
@@ -16,7 +19,7 @@
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "Un mode décide du traitement du texte, et des apps ou du raccourci qui l’activent."
+      "sousTitre": "Choisissez le format de vos dictées et les apps qui l’activent."
     },
     "transcriptions": {
       "titre": "Transcriptions",

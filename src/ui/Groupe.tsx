@@ -4,6 +4,8 @@ import type { NiveauTitre } from "./niveau";
 
 export interface GroupeProps {
   titre?: string;
+  /** Flat library rows share the page background. */
+  liste?: boolean;
   /** `Rangee` children. A hairline is drawn between two of them. */
   children: ReactNode;
   /** Explanation under the group, in place of a footer. */
@@ -22,6 +24,7 @@ export interface GroupeProps {
  */
 export const Groupe = ({
   titre,
+  liste = false,
   children,
   note,
   intro,
@@ -48,7 +51,13 @@ export const Groupe = ({
         legende
       )}
       {intro && <p className="text-corps text-encre-second">{intro}</p>}
-      <div className="surface-taillee flex flex-col rounded-carte [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:top-0 [&>*+*]:before:right-0 [&>*+*]:before:left-large [&>*+*]:before:h-px [&>*+*]:before:bg-arete-filet">
+      <div
+        className={
+          liste
+            ? "flex flex-col divide-y divide-arete-filet border-b border-arete-filet"
+            : "surface-taillee flex flex-col rounded-carte [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:top-0 [&>*+*]:before:right-0 [&>*+*]:before:left-large [&>*+*]:before:h-px [&>*+*]:before:bg-arete-filet"
+        }
+      >
         {children}
       </div>
       {note && <p className="text-corps text-encre-second">{note}</p>}

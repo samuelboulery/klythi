@@ -32,7 +32,7 @@ export const ChampTexte = forwardRef<HTMLInputElement, ChampTexteProps>(
         SURFACE,
         "h-controle",
         !compacte && "text-corps",
-        invalide ? "border-encre-titre" : "border-arete-champ",
+        invalide ? "border-erreur" : "border-arete-champ",
         className,
       )}
       {...rest}
@@ -55,7 +55,7 @@ export const ZoneTexte = forwardRef<HTMLTextAreaElement, ZoneTexteProps>(
       className={cx(
         SURFACE,
         "w-full resize-y py-demi text-corps",
-        invalide ? "border-encre-titre" : "border-arete-champ",
+        invalide ? "border-erreur" : "border-arete-champ",
         className,
       )}
       {...rest}

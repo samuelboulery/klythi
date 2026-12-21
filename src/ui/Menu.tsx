@@ -216,7 +216,7 @@ export const Menu = ({
           }
         }}
         className={cx(
-          "focus-contour mouvement-doux inline-flex h-controle cursor-pointer items-center whitespace-nowrap rounded-controle border border-arete-controle bg-surface-repos text-corps transition-colors hover:border-arete-survol hover:bg-surface-survol",
+          "focus-contour mouvement-doux inline-flex h-controle cursor-pointer items-center whitespace-nowrap rounded-controle border border-arete-controle bg-surface-taillee text-corps font-medium transition-colors hover:border-arete-survol hover:bg-surface-survol",
           icone
             ? "w-controle justify-center text-encre-second"
             : "gap-petit pr-petit pl-moyen text-encre-corps",
@@ -228,7 +228,7 @@ export const Menu = ({
             {declencheur ?? titre}
             <Icone
               symbole="chevron.down"
-              cote={12}
+              cote={16}
               className="text-encre-second"
             />
           </>

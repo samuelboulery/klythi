@@ -17,7 +17,7 @@ export interface PageProps extends EntetePageProps {
 
 /**
  * A screen: header, then scrolling content at the same gutter, bounded to the
- * reading width (720px) unless `large`. The header always spans the window, so
+ * reading width (1070px) unless `large`. The header always spans the window, so
  * its actions keep their place from one screen to the next.
  */
 export const Page = ({
@@ -37,10 +37,10 @@ export const Page = ({
     >
       <div
         className={cx(
-          "flex flex-col gap-large px-page pb-page",
+          "flex flex-col gap-large px-gouttiere pb-page mx-auto w-full",
           fixe && "min-h-0 flex-1",
           !large &&
-            "max-w-[calc(var(--spacing-colonne)+2*var(--spacing-page))]",
+            "max-w-[calc(var(--spacing-colonne)+2*var(--spacing-gouttiere))]",
         )}
       >
         {children}

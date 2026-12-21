@@ -1,28 +1,4 @@
-// The drawn icons of the macOS app (murmur, the Swift app: Icones.swift), at rest, in
-// a 24-unit square. Paths are copied as they are; names are the SF Symbols
-// names the Swift code uses, so a screen ported from the Mac keeps its symbol.
-
-/** Eight teeth, tips on a circle of 8.6 and roots on a circle of 6.4. */
-const engrenage = (() => {
-  const centre = 12;
-  const pointe = 8.6;
-  const creux = 6.4;
-  const position = (degres: number, rayon: number) => {
-    const a = ((degres - 90) * Math.PI) / 180;
-    const x = centre + rayon * Math.cos(a);
-    const y = centre + rayon * Math.sin(a);
-    return `${x.toFixed(3)} ${y.toFixed(3)}`;
-  };
-  let d = `M${position(-10, pointe)}`;
-  for (let dent = 0; dent < 8; dent++) {
-    const base = dent * 45;
-    d += `A${pointe} ${pointe} 0 0 1 ${position(base + 10, pointe)}`;
-    d += `L${position(base + 16, creux)}`;
-    d += `A${creux} ${creux} 0 0 1 ${position(base + 29, creux)}`;
-    d += `L${position(base + 35, pointe)}`;
-  }
-  return `${d}Z`;
-})();
+// Trame glyphs in a 24-unit viewBox. Preserve symbol IDs stored in modes.
 
 const cerveau =
   "M5.04 12.49A2.7 2.7 0 0 1 6.8 7.38A2.82 2.82 0 0 1 12 5.2A2.82 2.82 0 0 1 17.2 7.38A2.7 2.7 0 0 1 18.96 12.49A7 6.6 0 1 1 5.04 12.49Z";
@@ -41,6 +17,8 @@ export interface Trace {
 }
 
 export const TRACES = {
+  "arrow.up": { traits: ["M12 20V4m-7 7 7-7 7 7"] },
+  "arrow.down": { traits: ["M12 4v16m-7-7 7 7 7-7"] },
   waveform: {
     traits: [
       "M4 9.5V14.5",
@@ -50,38 +28,18 @@ export const TRACES = {
       "M20 9.5V14.5",
     ],
   },
-  "doc.text": {
-    traits: [
-      "M6 3.2h7.5L18 7.7V20a0.8 0.8 0 0 1-0.8 0.8H6A0.8 0.8 0 0 1 5.2 20V4A0.8 0.8 0 0 1 6 3.2Z",
-      "M13.2 3.4v4.4H17.8",
-      "M8 12H15",
-      "M8 15H15",
-      "M8 18H12",
-    ],
-  },
+  "doc.text": { traits: ["M4 2h10l6 6v14H4z M14 2v6h6 M8 12h8 M8 16h6"] },
   "wand.and.sparkles": {
-    traits: ["M5.2 18.8 14.4 9.6", "M6.3 16.2 7.8 17.7"],
-    pleins: [
-      "M18.6 2.4Q19.26 4.74 21.6 5.4Q19.26 6.06 18.6 8.4Q17.94 6.06 15.6 5.4Q17.94 4.74 18.6 2.4Z",
-      "M20.3 10.1Q20.72 11.58 22.2 12Q20.72 12.42 20.3 13.9Q19.88 12.42 18.4 12Q19.88 11.58 20.3 10.1Z",
-      "M4.8 4.5Q5.17 5.83 6.5 6.2Q5.17 6.57 4.8 7.9Q4.43 6.57 3.1 6.2Q4.43 5.83 4.8 4.5Z",
-    ],
+    traits: ["M4 20 17 7l-3-3L1 17zM19 13v6M16 16h6M5 3v5M2.5 5.5h5"],
   },
   gearshape: {
-    traits: [engrenage, "M12 9.3A2.7 2.7 0 1 1 12 14.7A2.7 2.7 0 1 1 12 9.3Z"],
+    traits: [
+      "M10.4 2L13.6 2 14.06 4.58A7.7 7.7 0 0 1 15.79 5.3L17.94 3.8L20.2 6.06 18.7 8.21A7.7 7.7 0 0 1 19.42 9.94L22 10.4L22 13.6 19.42 14.06A7.7 7.7 0 0 1 18.7 15.79L20.2 17.94L17.94 20.2 15.79 18.7A7.7 7.7 0 0 1 14.06 19.42L13.6 22L10.4 22 9.94 19.42A7.7 7.7 0 0 1 8.21 18.7L6.06 20.2L3.8 17.94 5.3 15.79A7.7 7.7 0 0 1 4.58 14.06L2 13.6L2 10.4 4.58 9.94A7.7 7.7 0 0 1 5.3 8.21L3.8 6.06L6.06 3.8 8.21 5.3A7.7 7.7 0 0 1 9.94 4.58L10.4 2ZM12 8.6a3.4 3.4 0 1 1 0 6.8a3.4 3.4 0 1 1 0-6.8Z",
+    ],
   },
   cpu: {
     traits: [
-      "M7.2 7.2H16.8V16.8H7.2Z",
-      "M10 10H14V14H10Z",
-      "M9.6 4V7.2",
-      "M14.4 4V7.2",
-      "M9.6 16.8V20",
-      "M14.4 16.8V20",
-      "M4 9.6H7.2",
-      "M4 14.4H7.2",
-      "M16.8 9.6H20",
-      "M16.8 14.4H20",
+      "M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
     ],
   },
   globe: {
@@ -94,9 +52,7 @@ export const TRACES = {
   },
   mic: {
     traits: [
-      "M9.2 5.8A2.8 2.8 0 0 1 12 3A2.8 2.8 0 0 1 14.8 5.8V10.6A2.8 2.8 0 0 1 12 13.4A2.8 2.8 0 0 1 9.2 10.6Z",
-      "M6 11.4a6 6 0 0 0 12 0",
-      "M12 17.4V20.6",
+      "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3",
     ],
   },
   "bubble.left": {
@@ -117,12 +73,7 @@ export const TRACES = {
   },
   // Not in the Mac app: the Vocabulary section, a closed book with a letter.
   "character.book.closed": {
-    traits: [
-      "M6.4 3.4H18.6V17.4H6.4A2 2 0 0 0 4.4 19.4V5.4A2 2 0 0 1 6.4 3.4Z",
-      "M4.4 19.4A2 2 0 0 0 6.4 21.4H18.6V17.4",
-      "M9.4 13.4 11.6 7.2H12.2L14.4 13.4",
-      "M10.2 11.2H13.6",
-    ],
+    traits: ["M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"],
   },
   "note.text": {
     traits: [
@@ -161,19 +112,8 @@ export const TRACES = {
   },
   "person.2": {
     traits: [
-      "M9.2 4.9A3.3 3.3 0 1 1 9.2 11.5A3.3 3.3 0 1 1 9.2 4.9Z",
-      "M3.8 20.4v-1.3a5.4 5.4 0 0 1 10.8 0v1.3",
+      "M3 20v-2a5 5 0 0 1 10 0v2M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2",
     ],
-    derriere: {
-      traits: [
-        "M16.8 6.7A2.5 2.5 0 1 1 16.8 11.7A2.5 2.5 0 1 1 16.8 6.7Z",
-        "M21.6 20.4v-1.4a4.2 4.2 0 0 0-3.3-4",
-      ],
-      masque: [
-        "M9.2 3.6A4.6 4.6 0 1 1 9.2 12.8A4.6 4.6 0 1 1 9.2 3.6Z",
-        "M3.8 20.4v-1.3a5.4 5.4 0 0 1 10.8 0v1.3",
-      ],
-    },
   },
   "ellipsis.circle": {
     traits: ["M12 3.6A8.4 8.4 0 1 1 12 20.4A8.4 8.4 0 1 1 12 3.6Z"],
@@ -184,8 +124,8 @@ export const TRACES = {
     pleins: ["M12 16.5A1 1 0 1 1 12 18.5A1 1 0 1 1 12 16.5Z"],
   },
   flag: { traits: ["M6.2 3.6V20.6", "M6.2 4.8H17.4L14.6 9.2L17.4 13.6H6.2"] },
-  pause: { traits: ["M8.6 5.6V18.4", "M15.4 5.6V18.4"] },
-  play: { traits: ["M8.6 5.4 19 12 8.6 18.6Z"] },
+  pause: { traits: ["M8 4v16M16 4v16"] },
+  play: { traits: ["M6 3l14 9-14 9z"] },
   stop: {
     traits: [
       "M8 5.8H16A2.2 2.2 0 0 1 18.2 8V16A2.2 2.2 0 0 1 16 18.2H8A2.2 2.2 0 0 1 5.8 16V8A2.2 2.2 0 0 1 8 5.8Z",
@@ -193,15 +133,13 @@ export const TRACES = {
   },
   xmark: { traits: ["M6.8 6.8 17.2 17.2", "M17.2 6.8 6.8 17.2"] },
   minus: { traits: ["M6.4 12H17.6"] },
-  "chevron.down": { traits: ["M6.6 9.4 12 14.8 17.4 9.4"] },
+  "chevron.down": { traits: ["m1.5 4 4.5 4.5L10.5 4"] },
   "chevron.right": { traits: ["M9.4 6.6 14.8 12 9.4 17.4"] },
   // The interface's own controls, drawn like lucide (ISC), so a screen needs
   // no second icon set: lucide stays for the Windows title bar only.
-  checkmark: {
-    traits: ["M20 6 9 17l-5-5"],
-  },
+  checkmark: { traits: ["M4 13l5 5L21 5"] },
   magnifyingglass: {
-    traits: ["m21 21-4.34-4.34", "M11 3A8 8 0 1 1 11 19A8 8 0 1 1 11 3Z"],
+    traits: ["M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"],
   },
   "xmark.circle": {
     traits: [
@@ -219,12 +157,7 @@ export const TRACES = {
       "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
     ],
   },
-  "arrow.uturn.backward": {
-    traits: [
-      "M9 14 4 9l5-5",
-      "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11",
-    ],
-  },
+  "arrow.uturn.backward": { traits: ["M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"] },
   "arrow.counterclockwise": {
     traits: ["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5"],
   },
@@ -254,13 +187,7 @@ export const TRACES = {
       "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
     ],
   },
-  "square.and.arrow.down": {
-    traits: [
-      "M12 15V3",
-      "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
-      "m7 10 5 5 5-5",
-    ],
-  },
+  "square.and.arrow.down": { traits: ["M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"] },
   power: {
     traits: ["M12 2v10", "M18.4 6.6a9 9 0 1 1-12.77.04"],
   },

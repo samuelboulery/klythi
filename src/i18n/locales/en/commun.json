@@ -6,7 +6,10 @@
     "ouvrirParametres": "Open microphone settings",
     "parametresEchec": "Windows settings did not open"
   },
+  "marque": "Klythi",
   "rubriques": {
+    "bibliotheque": "Library",
+    "configuration": "Configuration",
     "nom": "Sections",
     "dictees": {
       "titre": "Dictations",
@@ -16,7 +19,7 @@
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "A mode sets how the text is processed, and the apps or shortcut that turn it on."
+      "sousTitre": "Choose the format of your dictations and the apps that activate it."
     },
     "transcriptions": {
       "titre": "Transcriptions",

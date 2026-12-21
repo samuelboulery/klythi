@@ -10,6 +10,8 @@ interface Commun<T extends string> {
   options: OptionOnglet<T>[];
   valeur: T;
   onChange: (valeur: T) => void;
+  /** Compact segmented tabs for the notebook. */
+  segmente?: boolean;
   /** Accessible name of the set. */
   "aria-label": string;
 }
@@ -33,6 +35,7 @@ export const Onglets = <T extends string>({
   onChange,
   id,
   filtre = false,
+  segmente = false,
   ...rest
 }: OngletsProps<T>) => {
   const liste = useRef<HTMLDivElement>(null);
@@ -57,10 +60,14 @@ export const Onglets = <T extends string>({
       ref={liste}
       role={filtre ? "group" : "tablist"}
       className={cx(
-        "flex w-fit shrink-0",
-        filtre
-          ? "h-controle items-stretch rounded-controle border border-arete-champ bg-surface-repos"
-          : "gap-serre",
+        "max-w-full shrink-0",
+        segmente
+          ? "grid w-full grid-cols-[2fr_3fr] rounded-ligne bg-surface-repos p-serre"
+          : "flex w-fit",
+        !segmente &&
+          (filtre
+            ? "h-controle items-stretch rounded-ligne border border-arete-champ bg-surface-repos p-serre"
+            : "flex-wrap gap-x-large border-b border-arete-filet"),
       )}
       {...rest}
     >
@@ -83,13 +90,19 @@ export const Onglets = <T extends string>({
                 })}
             onClick={() => onChange(option.valeur)}
             className={cx(
-              "focus-contour mouvement-vif cursor-pointer whitespace-nowrap px-moyen text-corps transition-colors hover:brightness-125",
-              filtre ? "rounded-icone" : "h-controle rounded-controle",
-              actif
-                ? "bg-surface-selection font-medium text-encre-titre"
+              "focus-contour mouvement-vif cursor-pointer whitespace-nowrap text-corps font-medium transition-colors hover:text-accent",
+              segmente
+                ? "h-8 rounded-controle"
                 : filtre
-                  ? "text-encre-second"
-                  : "bg-surface-onglet text-encre-second",
+                  ? "rounded-icone px-moyen"
+                  : "h-controle border-b-2",
+              actif
+                ? segmente
+                  ? "bg-surface-taillee font-semibold text-encre-titre"
+                  : filtre
+                    ? "bg-surface-taillee text-accent"
+                    : "border-accent text-accent"
+                : "border-transparent text-encre-second",
             )}
           >
             {option.libelle}

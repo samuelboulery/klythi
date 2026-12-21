@@ -39,12 +39,12 @@ export const EntetePage = ({
   return (
     <header
       data-entete-page
-      className="shrink-0 px-page pt-chapitre pb-page max-ample:pt-bloc max-ample:pb-large"
+      className="mx-auto w-full max-w-[calc(var(--spacing-colonne)+2*var(--spacing-gouttiere))] shrink-0 px-gouttiere pt-bloc pb-page max-ample:pb-large"
     >
       {/* Compact window: the actions go under the title instead of
           squeezing it into a column of single words. */}
       <div className="relative flex items-start max-ample:flex-wrap max-ample:gap-y-moyen">
-        <div className="flex min-w-0 flex-1 flex-col gap-serre max-ample:basis-full">
+        <div className="flex min-w-0 flex-1 flex-col gap-demi max-ample:basis-full">
           {retour && (
             <button
               type="button"
@@ -75,13 +75,7 @@ export const EntetePage = ({
           )}
         </div>
         {actions && (
-          <div
-            className={cx(
-              "ml-moyen flex shrink-0 items-center gap-petit max-ample:mt-0 max-ample:ml-0 max-ample:shrink max-ample:flex-wrap",
-              // The title's own line high: a longer subtitle moves nothing.
-              sousTitre && "mt-bloc",
-            )}
-          >
+          <div className="ml-moyen flex shrink-0 items-center gap-petit max-ample:ml-0 max-ample:shrink max-ample:flex-wrap">
             {actions}
           </div>
         )}
