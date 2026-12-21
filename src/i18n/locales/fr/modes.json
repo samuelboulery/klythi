@@ -73,6 +73,7 @@
     "compteur": "{{count}} sur {{max}} caractères.",
     "contexte": "Donner le contexte au modèle",
     "contexteAide": "L’app au premier plan, le texte sélectionné et le presse-papiers sont joints à la dictée. Tout reste sur cet ordinateur.",
+    "contexteAideDistant": "L’app au premier plan, le texte sélectionné et le presse-papiers sont joints à la dictée, et partent avec elle vers l’adresse Ollama choisie dans Modèles, qui n’est pas sur cet ordinateur.",
     "apps": "Apps qui activent ce mode",
     "appsNote": "Quand l’une de ces apps est au premier plan, la dictée prend ce mode, quel que soit le mode actif.",
     "ajouterApp": "Ajouter une app…",

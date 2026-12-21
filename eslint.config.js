@@ -26,9 +26,10 @@ export default [
     },
     rules: {
       // Hooks called in the same order on every render (audit Q12); a
-      // missing dependency is only flagged, the screens rely on stable refs.
+      // missing dependency fails, unless a comment says why it is left out
+      // (read once at mount, stable refs: audit TST11).
       "react-hooks/rules-of-hooks": "error",
-      "react-hooks/exhaustive-deps": "warn",
+      "react-hooks/exhaustive-deps": "error",
       // A promise is awaited, returned, or marked `void` on purpose.
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-unused-vars": [

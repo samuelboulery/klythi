@@ -215,6 +215,7 @@ pub fn change_binding(
             b.current_binding = binding;
             settings.bindings.insert(id.clone(), b.clone());
             settings::write_settings(&app, settings);
+            settings::announce_changed(&app, "bindings");
             crate::secure_input::reconcile_fallback(&app);
             return Ok(BindingResponse {
                 success: true,
@@ -259,6 +260,7 @@ pub fn change_binding(
 
     // Save the settings and synchronize any active Secure Input shadows.
     settings::write_settings(&app, settings);
+    settings::announce_changed(&app, "bindings");
     crate::secure_input::reconcile_fallback(&app);
 
     // Return the updated binding
@@ -598,6 +600,7 @@ pub fn change_shortcut_activation_setting(
     let mut settings = settings::get_settings(&app);
     settings.shortcut_activation = activation;
     settings::write_settings(&app, settings);
+    settings::announce_changed(&app, "shortcut_activation");
     Ok(())
 }
 
@@ -735,6 +738,7 @@ pub fn change_spoken_languages_setting(
     settings.spoken_languages = languages;
     settings::write_settings(&app, settings);
     tray::update_tray_menu(&app);
+    settings::announce_changed(&app, "spoken_languages");
     Ok(())
 }
 
@@ -755,6 +759,7 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
     };
     settings.overlay_position = parsed;
     settings::write_settings(&app, settings);
+    settings::announce_changed(&app, "overlay_position");
 
     // Whether the overlay shows at all is owned by overlay_style now; position
     // only ever toggles Top/Bottom, so the enabled cache is untouched here.
@@ -780,6 +785,7 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
     };
     settings.overlay_style = parsed;
     settings::write_settings(&app, settings);
+    settings::announce_changed(&app, "overlay_style");
 
     // Keep the cached overlay-enabled flag in sync so emit_levels stops (or
     // resumes) emitting on the next audio callback.

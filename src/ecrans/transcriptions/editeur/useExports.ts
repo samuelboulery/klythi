@@ -52,6 +52,7 @@ export const useExports = (
     return () => {
       vivant = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount
   }, []);
 
   const ici = useCallback(

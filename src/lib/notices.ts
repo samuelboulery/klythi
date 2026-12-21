@@ -81,6 +81,11 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.libraryUnreadableTitle",
     explanation: (t) => t("errors.libraryUnreadable"),
   },
+  MeetingDiskFull: {
+    title: "errors.meetingDiskFullTitle",
+    explanation: (t) => t("errors.meetingDiskFull"),
+    rubrique: "reunions",
+  },
 };
 
 export const noticeDisplay = (code: NoticeCode) => NOTICE_DISPLAY[code];

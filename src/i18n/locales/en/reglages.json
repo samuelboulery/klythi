@@ -118,6 +118,7 @@
       },
       "dossier": "Recordings folder",
       "afficher": "Show folder",
+      "afficherEchec": "The recordings folder couldn't be opened.",
       "note": "One file per dictation, on this computer only. Transcribing a file transcribes it again."
     },
     "session": {

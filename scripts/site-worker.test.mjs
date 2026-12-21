@@ -23,6 +23,7 @@ const {
   pageStats,
   notePubliee,
   ENTETES_SECURITE,
+  corpsBorne,
 } = await import("../site/_worker.js");
 
 const CLE = "une-cle-admin-assez-longue";
@@ -524,4 +525,192 @@ test("une note des nouveautés attend sa release", () => {
   // Sans release connue (GitHub injoignable), tout reste visible.
   assert.equal(notePubliee("2026-12-17", ""), true);
   assert.equal(notePubliee(null, "2026-12-14"), true);
+});
+
+/* ------------------------------------------------ Hôtes, cache, en-têtes (audit 2) */
+
+const fichier = (type, corps = "x", entetes = {}) => ({
+  ...ENV,
+  ASSETS: {
+    fetch: async () =>
+      new Response(corps, { headers: { "Content-Type": type, ...entetes } }),
+  },
+});
+
+test("www.klythi.app renvoie en 301 vers klythi.app, chemin et requête gardés", async () => {
+  const rep = await worker.fetch(
+    new Request("https://www.klythi.app/nouveautes/?a=1"),
+    ENV,
+  );
+  assert.equal(rep.status, 301);
+  assert.equal(
+    rep.headers.get("Location"),
+    "https://klythi.app/nouveautes/?a=1",
+  );
+  assertSecurise(rep);
+});
+
+test("hors de klythi.app, tout répond en noindex, sans redirection", async () => {
+  for (const hote of ["klythi.pages.dev", "abc123.klythi.pages.dev"]) {
+    const rep = await worker.fetch(
+      new Request(`https://${hote}/css/site.css`),
+      ENV,
+    );
+    assert.equal(rep.status, 200);
+    assert.equal(rep.headers.get("X-Robots-Tag"), "noindex");
+  }
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/css/site.css"),
+    ENV,
+  );
+  assert.equal(rep.headers.get("X-Robots-Tag"), null);
+});
+
+test("police et images gardent une semaine de cache, pas les scripts", async () => {
+  for (const [chemin, type] of [
+    ["/fonts/inter.woff2", "font/woff2"],
+    ["/assets/klythi-256.png", "image/png"],
+    ["/nouveautes/images/2026-12-19/vocabulaire.webp", "image/webp"],
+  ]) {
+    const rep = await worker.fetch(
+      new Request(`https://klythi.app${chemin}`),
+      fichier(type),
+    );
+    assert.equal(
+      rep.headers.get("Cache-Control"),
+      "public, max-age=604800",
+      chemin,
+    );
+  }
+  const js = await worker.fetch(
+    new Request("https://klythi.app/js/main.js"),
+    fichier("text/javascript"),
+  );
+  assert.equal(
+    js.headers.get("Cache-Control"),
+    "public, max-age=0, must-revalidate",
+  );
+});
+
+test("une image absente ne reçoit pas de cache long", async () => {
+  const env = {
+    ...ENV,
+    ASSETS: { fetch: async () => new Response("non", { status: 404 }) },
+  };
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/assets/absente.png"),
+    env,
+  );
+  assert.notEqual(rep.headers.get("Cache-Control"), "public, max-age=604800");
+});
+
+test("un téléchargement inconnu sert la page 404 du site", async () => {
+  const env = {
+    ...ENV,
+    ASSETS: {
+      fetch: async () =>
+        new Response("<h1>404</h1>", {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+    },
+  };
+  const rep = await visite("/telecharger/linux", env);
+  assert.equal(rep.status, 404);
+  assert.equal(await rep.text(), "<h1>404</h1>");
+});
+
+test("/telecharger/windows renvoie vers windows-x64", async () => {
+  const { env, points } = envMesure();
+  const rep = await visite("/telecharger/windows", env);
+  assert.equal(rep.status, 301);
+  assert.equal(
+    rep.headers.get("Location"),
+    "https://klythi.app/telecharger/windows-x64",
+  );
+  assert.equal(points.length, 0);
+});
+
+test("Permissions-Policy, COOP et CORP same-origin hors des packs", async () => {
+  assert.match(ENTETES_SECURITE["Permissions-Policy"], /microphone=\(\)/);
+  assert.match(ENTETES_SECURITE["Permissions-Policy"], /camera=\(\)/);
+  assert.equal(ENTETES_SECURITE["Cross-Origin-Opener-Policy"], "same-origin");
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/css/site.css"),
+    fichier("text/css", "body{}", { "Access-Control-Allow-Origin": "*" }),
+  );
+  assert.equal(rep.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
+  assert.equal(rep.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("les packs restent lisibles d'ailleurs, CORS * compris", async () => {
+  const rep = await worker.fetch(
+    new Request("https://klythi.app/packs/catalogue.json"),
+    fichier("application/json", "{}", { "Access-Control-Allow-Origin": "*" }),
+  );
+  assert.equal(rep.headers.get("Cross-Origin-Resource-Policy"), "cross-origin");
+  assert.equal(rep.headers.get("Access-Control-Allow-Origin"), "*");
+});
+
+test("GitHub en panne : délai court, page servie, échec gardé cinq minutes", async () => {
+  const mis = [];
+  const avant = globalThis.caches;
+  globalThis.caches = {
+    default: {
+      match: async () => undefined,
+      put: async (_cle, rep) => mis.push(rep),
+    },
+  };
+  let signal;
+  globalThis.fetch = async (_url, init) => {
+    signal = init?.signal;
+    throw new DOMException("délai dépassé", "TimeoutError");
+  };
+  const attentes = [];
+  try {
+    const rep = await worker.fetch(
+      new Request("https://klythi.app/", {
+        headers: { "User-Agent": NAVIGATEUR },
+      }),
+      fichier("text/html", "<p>page</p>"),
+      { waitUntil: (p) => attentes.push(p) },
+    );
+    await Promise.all(attentes);
+    assert.equal(rep.status, 200);
+    assert.equal(await rep.text(), "<p>page</p>");
+    assert.ok(signal instanceof AbortSignal);
+    assert.equal(mis.length, 1);
+    assert.equal(mis[0].headers.get("Cache-Control"), "public, max-age=300");
+  } finally {
+    globalThis.caches = avant;
+  }
+});
+
+test("un corps trop gros est coupé en flux, même sans Content-Length", async () => {
+  let lus = 0;
+  const flux = new ReadableStream({
+    pull(c) {
+      lus++;
+      c.enqueue(new Uint8Array(1024));
+      if (lus > 100) c.close();
+    },
+  });
+  const req = new Request("https://klythi.app/api/acces-beta", {
+    method: "POST",
+    body: flux,
+    duplex: "half",
+  });
+  assert.equal(await corpsBorne(req, 4096), null);
+  assert.ok(lus < 10, `${lus} morceaux lus`);
+  const annonce = new Request("https://klythi.app/api/acces-beta", {
+    method: "POST",
+    headers: { "Content-Length": "5000" },
+    body: "x",
+  });
+  assert.equal(await corpsBorne(annonce, 4096), null);
+  const petit = new Request("https://klythi.app/api/acces-beta", {
+    method: "POST",
+    body: "email=a%40exemple.fr",
+  });
+  assert.equal(await corpsBorne(petit, 4096), "email=a%40exemple.fr");
 });

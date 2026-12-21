@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   aPlat,
+  aUnDirect,
   barresAllumees,
   CLOCHE,
   filDirect,
@@ -34,6 +35,20 @@ const emettre = (page: Page, evenement: string, charge: unknown) =>
     evenement,
     charge,
   ] as const);
+
+/** Calls a command on the simulated backend, as another window would. */
+const invoquer = (page: Page, commande: string, args: object) =>
+  page.evaluate(
+    ([c, a]) =>
+      (
+        window as unknown as {
+          __TAURI_INTERNALS__: {
+            invoke: (c: string, a: object) => Promise<unknown>;
+          };
+        }
+      ).__TAURI_INTERNALS__.invoke(c as string, a as object),
+    [commande, args] as const,
+  );
 
 const ouvrir = async (page: Page, fenetre: keyof typeof TAILLES) => {
   await page.setViewportSize(TAILLES[fenetre]);
@@ -166,6 +181,21 @@ test("règles : carnet dans l'ordre du temps, repère d'abord", () => {
   expect(lignes.map((l) => l.id)).toEqual([2, 4, 3, 1]);
 });
 
+test("règles : le carnet suit l'état du direct, pas le réglage", () => {
+  const vide = {
+    lines: [],
+    pending: [],
+    behind: false,
+    running: false,
+    failed: false,
+  };
+  expect(aUnDirect(null)).toBe(false);
+  expect(aUnDirect(vide)).toBe(false);
+  expect(aUnDirect({ ...vide, running: true })).toBe(true);
+  expect(aUnDirect({ ...vide, failed: true })).toBe(true);
+  expect(aUnDirect({ ...vide, pending: ["Moi"] })).toBe(true);
+});
+
 test("règles : fil du direct, la parole avant la note du même instant", () => {
   const parole = (id: number, ms: number) => ({
     id,
@@ -232,6 +262,17 @@ test.describe("HUD", () => {
     await expect(page.getByText("Message", { exact: true })).toBeVisible();
     await expect(page.getByText("0:12")).toBeVisible();
     await capturer(page, "hud-ecoute", true);
+    expect(await commandesSansFixture(page)).toEqual([]);
+  });
+
+  test("suit les réglages changés ailleurs, sans redémarrer", async ({
+    page,
+  }) => {
+    await ouvrir(page, "hud");
+    await expect(page.getByText("Message", { exact: true })).toBeVisible();
+    // Minimal, chosen in the settings window: the mode name goes.
+    await invoquer(page, "change_overlay_style_setting", { style: "minimal" });
+    await expect(page.getByText("Message", { exact: true })).toBeHidden();
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
@@ -616,7 +657,8 @@ test.describe("carnet", () => {
 
   test("sans le direct : le carnet des notes seul", async ({ page }) => {
     await ouvrir(page, "carnet");
-    // The settings as the window read them, live transcript off.
+    // The setting, turned off during the meeting: the live transcript
+    // started with the meeting keeps its tab and what it wrote.
     await page.evaluate(async () => {
       const ipc = (
         window as unknown as {
@@ -632,6 +674,16 @@ test.describe("carnet", () => {
           meeting: { ...settings.meeting, live_transcript: false },
         },
       });
+    });
+    await expect(page.getByRole("tab", { name: "En direct" })).toBeVisible();
+    // A meeting without one (off when it started): the notes alone.
+    await emettre(page, "live-transcript", {
+      first: 0,
+      lines: [],
+      pending: [],
+      behind: false,
+      running: false,
+      failed: false,
     });
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(
@@ -659,6 +711,21 @@ test.describe("carnet", () => {
 // ---------------------------------------------------------------- panneau
 
 test.describe("panneau", () => {
+  test("suit la langue changée ailleurs, sans redémarrer", async ({ page }) => {
+    await ouvrir(page, "panneau");
+    await emettre(
+      page,
+      "hud-state",
+      hud({ state: "hidden" }, { mode_name: null }),
+    );
+    await expect(page.getByText("Prêt à dicter en français.")).toBeVisible();
+    await invoquer(page, "change_selected_language_setting", {
+      language: "en",
+    });
+    await expect(page.getByText("Prêt à dicter en anglais.")).toBeVisible();
+    expect(await commandesSansFixture(page)).toEqual([]);
+  });
+
   test("au repos, modes et dernière dictée", async ({ page }) => {
     await ouvrir(page, "panneau");
     await emettre(

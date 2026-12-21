@@ -30,17 +30,19 @@ const VISIBLES = 4;
 export { SYSTEME };
 
 /** Languages, speed and accuracy in words, to choose between models (audit
- * U18): the catalog's measurements in the spoken language where it has them
- * (as the getting-started says them), else the 0 to 1 scores. */
+ * U18): the catalog's measurements in the spoken language `parlee` where it
+ * has them (as the getting-started says them), else the 0 to 1 scores;
+ * names and numbers in the interface's `langue`. */
 export const apercuModele = (
   info: ModelInfo,
   langue: string,
+  parlee: string,
   t: TFunction<"modeles">,
 ) => {
   const base = (l: string) => l.split("-")[0].toLowerCase();
   const noms = new Intl.DisplayNames([langue], { type: "language" });
   const langues = [...new Set(info.supported_languages.map(base))];
-  const la = base(langue);
+  const la = base(parlee);
   const parle =
     langues.length === 0
       ? null
@@ -53,7 +55,7 @@ export const apercuModele = (
             })
           : t("transcription.langues", { count: langues.length });
   const cpu = attente(info);
-  const erreur = erreurDans(info, langue);
+  const erreur = erreurDans(info, parlee);
   const vitesse =
     cpu !== null
       ? t("transcription.pretEn", { duree: secondes(cpu, langue) })
@@ -78,9 +80,12 @@ export const Modele = ({
   info,
   courant,
   usage,
+  parlee,
 }: {
   info: ModelInfo;
   courant: boolean;
+  /** The spoken language the measurements are given in, as the cards'. */
+  parlee: string;
   /** Its use in the getting-started's cards, if it fills one: only the
    * "accurate and fast" one is recommended, so the word still means
    * something (FON-21, RED-09). */
@@ -178,7 +183,9 @@ export const Modele = ({
       <Ligne
         nom={systeme ? t("transcription.apple.nom") : info.name}
         detail={detail}
-        apercu={systeme ? undefined : apercuModele(info, i18n.language, t)}
+        apercu={
+          systeme ? undefined : apercuModele(info, i18n.language, parlee, t)
+        }
         bas={
           bas ??
           // Why there is no Delete, on its own line: not mixed with the
@@ -234,6 +241,7 @@ export const Transcription = () => {
             info={m}
             courant={m.id === courant}
             usage={usage(m)?.profil}
+            parlee={langue}
           />
         ))}
       </Groupe>
@@ -245,6 +253,7 @@ export const Transcription = () => {
               info={m}
               courant={false}
               usage={usage(m)?.profil}
+              parlee={langue}
             />
           ))}
           {autres.length > VISIBLES && (

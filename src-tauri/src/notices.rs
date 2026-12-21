@@ -34,6 +34,8 @@ pub enum NoticeSource {
     Dictation,
     File,
     Model,
+    /// A meeting being recorded, or one that could not start.
+    Meeting,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -53,6 +55,7 @@ pub enum NoticeCode {
     SelectionTooLong,
     FileTranscriptionFailed,
     LibraryUnreadable,
+    MeetingDiskFull,
 }
 
 impl NoticeCode {
@@ -69,7 +72,8 @@ impl NoticeCode {
             | Self::NoModelSelected
             | Self::InstructionNotApplied
             | Self::SelectionTooLong
-            | Self::FileTranscriptionFailed => NoticeLevel::Error,
+            | Self::FileTranscriptionFailed
+            | Self::MeetingDiskFull => NoticeLevel::Error,
             Self::PostProcessFailed | Self::LibraryUnreadable => NoticeLevel::Warning,
         }
     }
@@ -91,6 +95,7 @@ impl NoticeCode {
             Self::SelectionTooLong => &strings.selection_too_long_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::LibraryUnreadable => &strings.library_unreadable_title,
+            Self::MeetingDiskFull => &strings.meeting_disk_full_title,
         }
     }
 }
