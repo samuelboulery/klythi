@@ -4,6 +4,7 @@ import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { useModelStore } from "@/stores/modelStore";
+import { notify } from "@/stores/noticeStore";
 import { ListeAutorisations } from "@/app/Autorisations";
 import { useAutorisationsMac } from "@/app/useAutorisationsMac";
 import { Bandeau, Bouton, Groupe, Interrupteur, Rangee, Selecteur } from "@/ui";
@@ -243,7 +244,15 @@ export const Dictee = () => {
         </Rangee>
         <Rangee libelle={t("dictee.audio.dossier")} libre>
           <div>
-            <Bouton onClick={() => void commands.openRecordingsFolder()}>
+            <Bouton
+              onClick={() =>
+                void commands.openRecordingsFolder().then((r) => {
+                  if (r.status === "ok") return;
+                  console.error("open_recordings_folder failed:", r.error);
+                  notify({ title: t("dictee.audio.afficherEchec") });
+                })
+              }
+            >
               {t("dictee.audio.afficher")}
             </Bouton>
           </div>

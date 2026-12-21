@@ -91,6 +91,16 @@ impl ChunkControl for Quiet {
 
 /// Transcribes the recording in `dir` and saves it to the library.
 pub fn process(app: &AppHandle, dir: &Path, model: Option<&str>) -> i32 {
+    // The project keeps the audio's path: a relative one would only work
+    // from this shell's folder, and "Distinguer les voix" would fail later.
+    let dir = match std::path::absolute(dir) {
+        Ok(dir) => dir,
+        Err(e) => {
+            eprintln!("error: cannot resolve {}: {e}", dir.display());
+            return 2;
+        }
+    };
+    let dir = dir.as_path();
     let files: Vec<(&str, PathBuf)> = [OTHERS, ME]
         .into_iter()
         .filter_map(|label| Some((label, track_file(dir, label)?)))

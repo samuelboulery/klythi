@@ -73,6 +73,7 @@
     "compteur": "{{count}} of {{max}} characters.",
     "contexte": "Give the model the context",
     "contexteAide": "The app in front, the selected text and the clipboard are attached to the dictation. Everything stays on this computer.",
+    "contexteAideDistant": "The app in front, the selected text and the clipboard are attached to the dictation, and go with it to the Ollama address set in Models, which isn’t on this computer.",
     "apps": "Apps that switch this mode on",
     "appsNote": "When one of these apps is in front, dictation takes this mode, whatever the active mode.",
     "ajouterApp": "Add an app…",

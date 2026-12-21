@@ -32,6 +32,7 @@ export const Remplacements = () => {
         ? courantes
         : reglees.map((r) => ({ from: r.from, to: r.to })),
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the saved rules change, keyed by `cle`
   }, [cle]);
 
   const enregistrer = (suite: Remplacement[]) => {

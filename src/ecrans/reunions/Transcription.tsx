@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
 import { Bouton, Groupe } from "@/ui";
@@ -93,8 +94,13 @@ export const NotesEtReperes = ({
   );
 };
 
-/** Transcript with speaker and time (Mac: the segments of VueFichiers). */
-export const Transcription = ({
+/**
+ * Transcript with speaker and time (Mac: the segments of VueFichiers).
+ * Memoized: the page around it renders again at each meetings state, four
+ * times a second while anything records, and the segments of a long meeting
+ * cost to draw (audit PERF5).
+ */
+export const Transcription = memo(function Transcription({
   segments,
   voix,
   actif,
@@ -105,7 +111,7 @@ export const Transcription = ({
   /** Segment a note or a point just brought into view. */
   actif: number | null;
   surCopier: () => void;
-}) => {
+}) {
   const { t } = useTranslation("reunions");
   return (
     <Groupe titre={t("transcription.titre")}>
@@ -160,4 +166,4 @@ export const Transcription = ({
       )}
     </Groupe>
   );
-};
+});

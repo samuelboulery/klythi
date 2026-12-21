@@ -7,7 +7,10 @@
 //! and avid are left out. As on the Mac, a segment with a speaker always
 //! starts with "Name : " (`export::with_speakers`), and the layout options are
 //! one saved preference (`FileSettings::export_options`) that the screen
-//! passes back.
+//! passes back. What the export adds around the text (headings, labels, the
+//! names Klythi gives, the default title, the file name) follows the
+//! interface's language, read from the settings (`export_language`): the
+//! contract does not change.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -16,11 +19,17 @@ use klythi_core::export as core;
 use klythi_core::{DetailedSegment, Project};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::State;
+use tauri::{AppHandle, State};
 use uuid::Uuid;
 
 use super::{ApiError, ApiErrorCode, ApiResult};
 use crate::meetings::MeetingManager;
+use crate::settings::get_settings;
+
+/// The language of the exports: the interface's.
+pub(crate) fn export_language(app: &AppHandle) -> core::Language {
+    core::Language::of(&get_settings(app).app_language)
+}
 
 /// The export formats of the menus, with the Mac's raw values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
@@ -61,8 +70,8 @@ pub struct ExportOptions {
     pub chars_per_line: u32,
     /// With a cut: several lines per subtitle; off: one subtitle per line.
     pub multiple_lines: bool,
-    /// Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` between
-    /// braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
+    /// Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` (or
+    /// their English names, `ENGLISH_TEMPLATE_FIELDS`) between braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
     pub template: String,
     /// Only the favorite segments (the editor's "Favoris seuls" view).
     pub favorites_only: bool,
@@ -172,6 +181,7 @@ fn render_text(
     project: &Project,
     format: ExportFormat,
     options: &ExportOptions,
+    language: core::Language,
 ) -> ApiResult<String> {
     let Some(core_format) = core_format(format) else {
         return Err(invalid("docx is binary: only export_project writes it"));
@@ -191,13 +201,14 @@ fn render_text(
             .detailed
             .iter()
             .map(|d| DetailedSegment {
-                segment: core::with_speakers(std::slice::from_ref(&d.segment)).remove(0),
+                segment: core::with_speakers_in(std::slice::from_ref(&d.segment), language)
+                    .remove(0),
                 words: d.words.clone(),
             })
             .collect();
         return Ok(core::json(&detailed));
     }
-    let segments = core::with_speakers(&kept.segments);
+    let segments = core::with_speakers_in(&kept.segments, language);
     // A meeting's Markdown is the whole report; a file's is the transcript.
     if let (ExportFormat::Md, Some(info)) = (format, &project.meeting) {
         let mut report = kept.clone();
@@ -207,9 +218,10 @@ fn render_text(
             &report.title,
             info,
             &chrono::Local,
+            language,
         ));
     }
-    Ok(core::text(&segments, core_format, &layout))
+    Ok(core::text_in(&segments, core_format, &layout, language))
 }
 
 /// The bytes of the export, docx included.
@@ -217,12 +229,19 @@ pub(crate) fn render_bytes(
     project: &Project,
     format: ExportFormat,
     options: &ExportOptions,
+    language: core::Language,
 ) -> ApiResult<Vec<u8>> {
     if format != ExportFormat::Docx {
-        return render_text(project, format, options).map(String::into_bytes);
+        return render_text(project, format, options, language).map(String::into_bytes);
     }
     core_options(options)?;
-    core::docx(&selected(project, options), &project.title, &chrono::Local).map_err(|e| {
+    core::docx(
+        &selected(project, options),
+        &project.title,
+        &chrono::Local,
+        language,
+    )
+    .map_err(|e| {
         log::error!("docx export of {} failed: {e}", project.id);
         ApiError::new(ApiErrorCode::Internal, e.to_string())
     })
@@ -288,11 +307,19 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> ApiResult<()> {
 /// The save dialog's default name. A meeting: its date then its title, as the
 /// Mac's `Reunions.nomFichier`; a file: the media's name without its
 /// extension, as `VueFichiers.exporter`, and `-mots` with words. `-perso`
-/// for the custom format.
-fn suggested_name(project: &Project, format: ExportFormat, with_words: bool) -> String {
+/// for the custom format. In English: "Meeting", "Transcript", `-words` and
+/// `-custom`.
+fn suggested_name(
+    project: &Project,
+    format: ExportFormat,
+    with_words: bool,
+    language: core::Language,
+) -> String {
+    let english = language == core::Language::English;
     let stem = match &project.meeting {
         Some(info) => {
-            let name = core::markdown_file_name(&project.title, info.start, &chrono::Local);
+            let name =
+                core::markdown_file_name(&project.title, info.start, &chrono::Local, language);
             name.strip_suffix(".md").unwrap_or(&name).to_string()
         }
         None => {
@@ -303,20 +330,25 @@ fn suggested_name(project: &Project, format: ExportFormat, with_words: bool) -> 
             };
             let clean = core::safe_file_name(name);
             let clean = clean.trim_matches(|c: char| c == '.' || c.is_whitespace());
-            let clean = if clean.is_empty() {
-                "Transcription"
-            } else {
-                clean
+            let clean = match (clean.is_empty(), english) {
+                (false, _) => clean,
+                (true, false) => "Transcription",
+                (true, true) => "Transcript",
             };
-            format!("{clean}{}", if with_words { "-mots" } else { "" })
+            let words = match (with_words, english) {
+                (false, _) => "",
+                (true, false) => "-mots",
+                (true, true) => "-words",
+            };
+            format!("{clean}{words}")
         }
     };
     // The custom format writes a .txt too: without its own name it would
     // offer to overwrite the plain text export of the same project.
-    let own = if format == ExportFormat::Perso {
-        "-perso"
-    } else {
-        ""
+    let own = match (format == ExportFormat::Perso, english) {
+        (false, _) => "",
+        (true, false) => "-perso",
+        (true, true) => "-custom",
     };
     format!("{stem}{own}.{}", extension(format))
 }
@@ -324,15 +356,21 @@ fn suggested_name(project: &Project, format: ExportFormat, with_words: bool) -> 
 /// The project as text in `format`, for the clipboard or a preview.
 /// `NotFound`; `InvalidInput` for `Docx`, or for `with_words` on an edited
 /// text.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn export_project_text(
+    app: AppHandle,
     meetings: State<'_, Arc<MeetingManager>>,
     id: String,
     format: ExportFormat,
     options: ExportOptions,
 ) -> ApiResult<String> {
-    render_text(&project_of(&meetings, &id)?, format, &options)
+    render_text(
+        &project_of(&meetings, &id)?,
+        format,
+        &options,
+        export_language(&app),
+    )
 }
 
 /// Writes the project to `path`, which the user picked in a save dialog, and
@@ -343,6 +381,7 @@ pub fn export_project_text(
 #[tauri::command(async)]
 #[specta::specta]
 pub fn export_project(
+    app: AppHandle,
     meetings: State<'_, Arc<MeetingManager>>,
     id: String,
     format: ExportFormat,
@@ -350,7 +389,14 @@ pub fn export_project(
     options: ExportOptions,
 ) -> ApiResult<String> {
     let project = project_of(&meetings, &id)?;
-    write_export(&project, format, &path, &options, true)?;
+    write_export(
+        &project,
+        format,
+        &path,
+        &options,
+        true,
+        export_language(&app),
+    )?;
     Ok(path)
 }
 
@@ -363,6 +409,7 @@ pub fn export_project(
 #[tauri::command(async)]
 #[specta::specta]
 pub fn export_project_beside(
+    app: AppHandle,
     meetings: State<'_, Arc<MeetingManager>>,
     id: String,
     format: ExportFormat,
@@ -370,7 +417,14 @@ pub fn export_project_beside(
     options: ExportOptions,
 ) -> ApiResult<String> {
     let project = project_of(&meetings, &id)?;
-    let written = write_export(&project, format, &path, &options, false)?;
+    let written = write_export(
+        &project,
+        format,
+        &path,
+        &options,
+        false,
+        export_language(&app),
+    )?;
     Ok(written.to_string_lossy().into_owned())
 }
 
@@ -383,8 +437,9 @@ pub(crate) fn write_export(
     path: &str,
     options: &ExportOptions,
     replace: bool,
+    language: core::Language,
 ) -> ApiResult<PathBuf> {
-    let bytes = render_bytes(project, format, options)?;
+    let bytes = render_bytes(project, format, options, language)?;
     let path = Path::new(path);
     if replace {
         write_atomic(path, &bytes)?;
@@ -402,6 +457,7 @@ pub(crate) fn write_export(
 #[tauri::command]
 #[specta::specta]
 pub fn export_file_name(
+    app: AppHandle,
     meetings: State<'_, Arc<MeetingManager>>,
     id: String,
     format: ExportFormat,
@@ -411,6 +467,7 @@ pub fn export_file_name(
         &project_of(&meetings, &id)?,
         format,
         with_words,
+        export_language(&app),
     ))
 }
 
@@ -491,6 +548,7 @@ mod tests {
                 path.to_str().unwrap(),
                 &ExportOptions::default(),
                 true,
+                core::Language::French,
             )
             .unwrap();
             let bytes = std::fs::read(&path).unwrap();
@@ -514,13 +572,19 @@ mod tests {
     fn docx_is_refused_as_text_and_favorites_filter() {
         let project = file_project();
         let options = ExportOptions::default();
-        let error = render_text(&project, ExportFormat::Docx, &options).unwrap_err();
+        let error = render_text(
+            &project,
+            ExportFormat::Docx,
+            &options,
+            core::Language::French,
+        )
+        .unwrap_err();
         assert_eq!(error.code, ApiErrorCode::InvalidInput);
         let only = ExportOptions {
             favorites_only: true,
             ..options
         };
-        let text = render_text(&project, ExportFormat::Txt, &only).unwrap();
+        let text = render_text(&project, ExportFormat::Txt, &only, core::Language::French).unwrap();
         assert!(text.contains("Claire") && !text.contains("Première"));
     }
 
@@ -531,24 +595,42 @@ mod tests {
             with_words: true,
             ..ExportOptions::default()
         };
-        let json = render_text(&project, ExportFormat::Json, &with_words).unwrap();
+        let json = render_text(
+            &project,
+            ExportFormat::Json,
+            &with_words,
+            core::Language::French,
+        )
+        .unwrap();
         assert!(json.contains("\"mot\""), "{json}");
         project.segments[0].text = "Corrigée.".into();
-        let error = render_text(&project, ExportFormat::Json, &with_words).unwrap_err();
+        let error = render_text(
+            &project,
+            ExportFormat::Json,
+            &with_words,
+            core::Language::French,
+        )
+        .unwrap_err();
         assert_eq!(error.code, ApiErrorCode::InvalidInput);
     }
 
     #[test]
     fn a_meeting_markdown_is_the_report_and_options_are_checked() {
         let project = meeting_project();
-        let md = render_text(&project, ExportFormat::Md, &ExportOptions::default()).unwrap();
+        let md = render_text(
+            &project,
+            ExportFormat::Md,
+            &ExportOptions::default(),
+            core::Language::French,
+        )
+        .unwrap();
         assert!(md.starts_with("# Point produit"), "{md}");
         let long = ExportOptions {
             chars_per_line: 201,
             ..ExportOptions::default()
         };
         assert_eq!(
-            render_text(&project, ExportFormat::Srt, &long)
+            render_text(&project, ExportFormat::Srt, &long, core::Language::French)
                 .unwrap_err()
                 .code,
             ApiErrorCode::InvalidInput
@@ -557,7 +639,49 @@ mod tests {
             template: String::new(),
             ..ExportOptions::default()
         };
-        assert!(render_text(&project, ExportFormat::Perso, &empty).is_err());
+        assert!(render_text(
+            &project,
+            ExportFormat::Perso,
+            &empty,
+            core::Language::French
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn exports_and_names_in_english() {
+        let en = core::Language::English;
+        let mut project = meeting_project();
+        project.segments[1].speaker = Some("Intervenant 1".into());
+        project.segments[0].text = "Moi : Première phrase.".into();
+        let md = render_text(&project, ExportFormat::Md, &ExportOptions::default(), en).unwrap();
+        assert!(md.contains("## Transcript"), "{md}");
+        assert!(md.contains("Me: Première phrase."), "{md}");
+        assert!(md.contains("Speaker 1: Deuxième phrase."), "{md}");
+        let csv = render_text(&project, ExportFormat::Csv, &ExportOptions::default(), en).unwrap();
+        assert!(csv.starts_with("start,end,text\n"), "{csv}");
+        let template = ExportOptions {
+            template: "{speaker}|{text}".into(),
+            ..ExportOptions::default()
+        };
+        let custom = render_text(&project, ExportFormat::Perso, &template, en).unwrap();
+        assert!(
+            custom.contains("Speaker 1|Speaker 1: Deuxième phrase."),
+            "{custom}"
+        );
+        let mut odd = file_project();
+        odd.name = "...".into();
+        assert_eq!(
+            suggested_name(&odd, ExportFormat::Json, true, en),
+            "Transcript-words.json"
+        );
+        assert_eq!(
+            suggested_name(&odd, ExportFormat::Perso, false, en),
+            "Transcript-custom.txt"
+        );
+        project.title = String::new();
+        let name = suggested_name(&project, ExportFormat::Md, false, en);
+        assert!(name.ends_with(" Meeting.md"), "{name}");
     }
 
     #[test]
@@ -566,9 +690,16 @@ mod tests {
         let project = file_project();
         let options = ExportOptions::default();
         let refuse = |path: &str| {
-            write_export(&project, ExportFormat::Txt, path, &options, true)
-                .unwrap_err()
-                .code
+            write_export(
+                &project,
+                ExportFormat::Txt,
+                path,
+                &options,
+                true,
+                core::Language::French,
+            )
+            .unwrap_err()
+            .code
         };
         assert_eq!(refuse("relative/out.txt"), ApiErrorCode::InvalidInput);
         assert_eq!(
@@ -585,6 +716,7 @@ mod tests {
             path.to_str().unwrap(),
             &options,
             true,
+            core::Language::French,
         )
         .unwrap();
         assert!(std::fs::read_to_string(&path).unwrap().contains("Première"));
@@ -604,6 +736,7 @@ mod tests {
                 p.to_str().unwrap(),
                 &options,
                 false,
+                core::Language::French,
             )
         };
         let second = write(&path).unwrap();
@@ -623,20 +756,25 @@ mod tests {
     fn file_names_follow_the_mac_and_lose_windows_characters() {
         let file = file_project();
         assert_eq!(
-            suggested_name(&file, ExportFormat::Srt, false),
+            suggested_name(&file, ExportFormat::Srt, false, core::Language::French),
             "Entretien- A-B.srt"
         );
         assert_eq!(
-            suggested_name(&file, ExportFormat::Json, true),
+            suggested_name(&file, ExportFormat::Json, true, core::Language::French),
             "Entretien- A-B-mots.json"
         );
         let mut odd = file_project();
         odd.name = "...".into();
         assert_eq!(
-            suggested_name(&odd, ExportFormat::Docx, false),
+            suggested_name(&odd, ExportFormat::Docx, false, core::Language::French),
             "Transcription.docx"
         );
-        let name = suggested_name(&meeting_project(), ExportFormat::Md, false);
+        let name = suggested_name(
+            &meeting_project(),
+            ExportFormat::Md,
+            false,
+            core::Language::French,
+        );
         assert!(
             name.ends_with(" Point produit.md") && name.starts_with("2026-11-"),
             "{name}"

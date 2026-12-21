@@ -18,8 +18,13 @@
 
   color: var(--color-encre-corps);
   background-color: var(--color-fond-obsidienne);
+}
 
-  /* Dark only. Without this, Windows draws a <select> popup white. */
+/* Each theme in tokens.css carries its own color-scheme, so native controls
+   (radio buttons, the <select> popup on Windows) follow a light theme. Before
+   a theme is set, the default Obsidienne is dark: without this, Windows draws
+   a <select> popup white. */
+:root:not([data-theme]) {
   color-scheme: dark;
 }
 

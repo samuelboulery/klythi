@@ -320,6 +320,7 @@ const Ollama = ({
   useEffect(() => {
     void rafraichir(adresse);
     // Once per address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per address, not per render of `rafraichir`
   }, [adresse]);
 
   return (
@@ -438,7 +439,11 @@ export const ModeleTexte = () => {
             }}
             options={sources().map((s) => ({
               valeur: s,
-              libelle: t(`texte.sources.${s}`),
+              // An Ollama of another machine is not "on this computer".
+              libelle:
+                s === "ollama" && !adresseLocale(tm.ollama_url)
+                  ? t("texte.sources.ollamaDistant")
+                  : t(`texte.sources.${s}`),
             }))}
           />
         </Rangee>

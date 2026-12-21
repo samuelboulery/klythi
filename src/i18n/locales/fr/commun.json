@@ -1,5 +1,4 @@
 {
-  "marque": "Klythi",
   "autorisations": {
     "manquantes": "Klythi n’a pas toutes les autorisations de macOS : sans le micro et l’Accessibilité, la dictée ne marche pas.",
     "voir": "Voir les autorisations"
