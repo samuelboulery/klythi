@@ -49,7 +49,7 @@
   "decompte_other": "{{count}} transcriptions",
   "aucunResultat": {
     "titre": "Aucun résultat",
-    "texte": "Aucune transcription ne correspond à ces filtres."
+    "texte": "Aucune transcription ne correspond à ces filtres. Changez-les, ou effacez la recherche."
   },
   "vide": {
     "titre": "Aucune transcription",
@@ -64,7 +64,7 @@
     "attente": "En attente",
     "fini": "Transcription terminée",
     "annulee": "Transcription annulée",
-    "echec": "Échec\u00a0: {{message}}",
+    "echec": "Transcription impossible\u00a0: {{message}}",
     "ouvrir": "Ouvrir",
     "retirer": "Retirer"
   },
@@ -75,7 +75,7 @@
   "menu": {
     "ouvrir": "Ouvrir",
     "renommer": "Renommer…",
-    "reveler": "Afficher le média dans {{gestionnaire}}",
+    "reveler": "Afficher le fichier dans {{gestionnaire}}",
     "corbeille": "Mettre à la corbeille…",
     "actions": "Actions pour {{titre}}"
   },
@@ -93,7 +93,7 @@
   },
   "corbeille": {
     "titre": "Mettre «\u00a0{{titre}}\u00a0» à la corbeille\u00a0?",
-    "texte": "La transcription va dans la corbeille de la bibliothèque. Le média transcrit n’est pas touché.",
+    "texte": "Vous la retrouverez dans la corbeille de Transcriptions. Le fichier transcrit n’est pas touché.",
     "action": "Mettre à la corbeille",
     "afficher_one": "Afficher la corbeille ({{count}} élément)",
     "afficher_other": "Afficher la corbeille ({{count}} éléments)",
@@ -106,7 +106,7 @@
     "supprimerNom": "Supprimer «\u00a0{{titre}}\u00a0» définitivement",
     "confirmer": {
       "titre": "Supprimer «\u00a0{{titre}}\u00a0» définitivement\u00a0?",
-      "texte": "Son texte est effacé de cet ordinateur, avec l’enregistrement s’il s’agit d’une réunion. Un média transcrit n’est pas touché. Cette action ne s’annule pas.",
+      "texte": "Son texte est effacé de cet ordinateur, avec l’enregistrement s’il s’agit d’une réunion. Un fichier transcrit n’est pas touché. Cette action ne s’annule pas.",
       "annuler": "Annuler"
     }
   },
@@ -118,7 +118,7 @@
   "ouverture": {
     "echec": "Transcription impossible à ouvrir"
   },
-  "occupe": "Ce projet est en cours de traitement\u00a0: il reste en lecture seule jusqu’à la fin.",
+  "occupe": "Cette transcription est en cours de traitement\u00a0: elle reste en lecture seule jusqu’à la fin.",
   "details": {
     "transcritEn": "transcrit en {{duree}}"
   },
@@ -143,7 +143,7 @@
   },
   "edition": {
     "phrases": "Fusionner en phrases",
-    "nettoyer": "Nettoyer le texte",
+    "nettoyer": "Fusionner les segments répétés",
     "decaler": "Tout décaler de {{decalage}}",
     "annuler": "Annuler la modification",
     "annulerAide": "Annuler la dernière modification ({{touches}})"
@@ -164,7 +164,7 @@
     "fin": "Fin {{decalage}}",
     "inserer": "Ajouter un segment après",
     "supprimer": "Supprimer le segment",
-    "supprimerTout": "Supprimer toutes les occurrences",
+    "supprimerTout": "Supprimer tous les segments identiques",
     "lireDepuis": "Lire depuis {{heure}}",
     "champ": "Segment {{rang}}",
     "locuteur": "Personne",
@@ -175,9 +175,9 @@
     "apercu": "Aperçu du format personnalisé…",
     "apercuTitre": "Aperçu du format personnalisé",
     "apercuAide": "Format personnalisé réglé dans Réglages, Fichiers.",
-    "aCote": "Écrire à côté du média",
+    "aCote": "Écrire à côté du fichier",
     "mots": "Segments et mots horodatés .json",
-    "ecrit": "Écrit dans {{chemin}}",
+    "ecrit": "Exporté dans {{chemin}}",
     "copie": "Transcription copiée.",
     "copieEchec": "Copie impossible.",
     "rienAExporter": "Rien à exporter.",
@@ -190,9 +190,9 @@
     "plusieurs_one": "{{count}} fichier déposé",
     "plusieurs_other": "{{count}} fichiers déposés",
     "question": "Comment les transcrire\u00a0?",
-    "projets": "Un projet par fichier",
+    "projets": "Une transcription par fichier",
     "projetsAide": "Chaque fichier a sa transcription.",
-    "pistes": "Les pistes d’un même projet",
+    "pistes": "Les pistes d’une même transcription",
     "pistesAide": "Un fichier par personne, fusionnés dans l’ordre du temps, chaque ligne étiquetée.",
     "transcrire": "Transcrire"
   },

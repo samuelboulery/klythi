@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
 const INSECABLE = "\u00a0";
 const BRUT = /^<(script|style|pre|code|kbd)\b/i;
 
-const texte = (t, langue) => {
+/** One run of text, no tags: also checks the French JSON (check:translations). */
+export const texte = (t, langue) => {
   let s = t.replace(/(?<=\p{L})'(?=\p{L})/gu, "’");
   if (langue === "fr")
     s = s

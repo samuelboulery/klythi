@@ -1,7 +1,7 @@
 {
   "systemes": ["macos"],
   "fr": {
-    "titre": "Klythi se met à jour tout seul",
+    "titre": "Klythi se met à jour en un clic",
     "resume": "Quand une nouvelle version sort, Klythi la propose dans Réglages, À propos, et l'installe en un clic. Vos réglages et vos données restent en place."
   },
   "en": {

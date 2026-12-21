@@ -15,7 +15,7 @@
   "toutMettreCorbeille": "Tout mettre à la corbeille…",
   "vide": {
     "titre": "Aucune dictée",
-    "texte": "Les textes dictés apparaîtront ici."
+    "texte": "Appuyez sur le raccourci de dictée et parlez\u00a0: le texte s’écrit dans l’app ouverte, puis apparaît ici."
   },
   "aucunResultat": {
     "titre": "Aucun résultat pour «\u00a0{{recherche}}\u00a0»",
@@ -78,13 +78,13 @@
     "mots_other": "{{count}} mots",
     "caracteres_one": "{{count}} caractère",
     "caracteres_other": "{{count}} caractères",
-    "audio": "{{count}} s d’audio",
+    "audio": "{{count}}\u00a0s d’audio",
     "debit_one": "{{count}} mot par minute",
     "debit_other": "{{count}} mots par minute",
     "audioGarde": "Audio gardé\u00a0: {{fichier}}",
     "supprimer": "Mettre à la corbeille",
     "copier": "Copier",
-    "copierBrut": "Copier le brut",
+    "copierBrut": "Copier le texte reconnu",
     "copierBrutAide": "Le texte tel que reconnu, avant remplacements et traduction",
     "fermer": "Fermer",
     "retraiter": "Retraiter avec…",

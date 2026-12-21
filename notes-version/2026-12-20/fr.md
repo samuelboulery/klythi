@@ -10,7 +10,7 @@ Klythi reconnaît aussi son propre nom sans qu'on l'ajoute au vocabulaire.
 
 - Sur Mac, la pastille de réunion se laisse déplacer.
 - Le menu ⋯ du panneau de l'icône s'ouvre au-dessus de son bouton, sans être coupé.
-- Au survol d'une dictée ou d'une réunion, Copier et Supprimer prennent la place de l'app et du nombre de mots, sans plaque à part.
+- Au survol d'une dictée ou d'une réunion, Copier et Mettre à la corbeille prennent la place de l'app et du nombre de mots, sans plaque à part.
 - Avec l'interface en anglais, les voix numérotées, les pistes Moi et Autres et le titre par défaut d'une réunion s'affichent en anglais, réunions anciennes comprises.
 - La première fois que vous fermez la fenêtre, Klythi dit qu'il reste actif et où le retrouver.
 - Dans la corbeille, une réunion ou une transcription peut partir pour de bon.

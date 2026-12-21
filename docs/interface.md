@@ -102,6 +102,43 @@ removed: only these exist.
 - Every text through i18next: `useTranslation("reunions")`, keys in both
   `fr` and `en`. French is the default.
 
+## Glossary
+
+One name per thing, in both languages. A screen, a notice and a release note
+use these words; the code's own names (`projet`, `bibliothèque`, `overlay`)
+never show.
+
+| French                                    | English                                    | Not                                         |
+| ----------------------------------------- | ------------------------------------------ | ------------------------------------------- |
+| bulle de dictée (Bulle, Aucune)           | dictation bubble                           | fenêtre, pilule (the pill is the meeting's) |
+| pastille de réunion                       | meeting pill                               |                                             |
+| panneau de l’icône                        | icon panel                                 |                                             |
+| mode actif                                | active mode                                | par défaut                                  |
+| déclenchement (Maintenir, Deux appuis)    | trigger                                    | mode                                        |
+| Sans mise en forme (a mode’s processing)  | No formatting                              | Texte brut                                  |
+| modèle de transcription                   | transcription model                        |                                             |
+| modèle de texte                           | text model                                 | modèle local, moteur de texte               |
+| modèle embarqué (in Modèles only)         | bundled model                              |                                             |
+| Intégré à macOS                           | Built into macOS                           |                                             |
+| le son de l’ordinateur (the Autres track) | the computer’s sound                       | son du système, son des autres apps         |
+| distinguer les voix                       | identify speakers                          | séparer                                     |
+| Intervenant N, then the person’s name     | Speaker N                                  | participant                                 |
+| compte rendu                              | summary                                    |                                             |
+| Décisions et actions, Mes instructions    | Decisions and actions, My own instructions |                                             |
+| transcription                             | transcript (the document)                  | projet                                      |
+| fichier                                   | file                                       | média                                       |
+| Fusionner les segments répétés            | Merge repeated segments                    | Nettoyer le texte                           |
+| repère, poser un repère                   | marker, add a marker                       |                                             |
+| Écarter (an alert)                        | Dismiss                                    | Fermer, Ignorer                             |
+
+French texts: typographic apostrophe (’), a no-break space (`\u00a0`) before
+`: ; ? !`, inside `« »`, between a number and its unit (`10\u00a0s`) and in
+thousands; `pnpm check:translations` checks them. A failure reads
+`X impossible : detail` when the detail is a raw message and `X impossible.
+Detail.` when it is already a sentence; a success `Exporté dans {{chemin}}`. A
+button that opens a dialog ends with `…`; a row's help ends with a period, a
+tooltip doesn't. To catch a shortcut: « Appuyez sur le raccourci… ».
+
 ## Simulated backend
 
 `pnpm dev:mock` (port 1477) runs the UI in a browser with `src/dev/mock.ts`
@@ -124,7 +161,7 @@ commands go in `pluginFixtures` by full name (`"plugin:window|close"`).
 
 ```sh
 pnpm check:da            # no hard-coded color, no raw Tailwind color in new code
-pnpm check:translations  # same keys in fr and en, per namespace
+pnpm check:translations  # same keys in fr and en, per namespace; French typography
 pnpm test:unit           # logic tests, Node only (src/**/*.test.ts)
 pnpm test:ui             # headless Playwright: DA rules and captures
 pnpm test:ui:references  # the reference images, in Playwright's pinned Docker image
