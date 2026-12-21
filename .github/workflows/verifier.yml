@@ -243,6 +243,12 @@ jobs:
           toolchain: 1.100.1 # comme rust-toolchain.toml
           components: clippy, rustfmt
 
+      # Xcode épinglé : le défaut de macos-26 change avec l'image, et build.rs
+      # en dépend (FoundationModels). Le changer à dessein, comme les runners.
+      - name: Xcode épinglé (macOS)
+        if: needs.changements.outputs.code == 'true' && runner.os == 'macOS'
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
+
       # Chemins courts sous Windows (MSB3491, FTK1011), voir BUILD.md
       - name: Dossier cible court (Windows)
         if: needs.changements.outputs.code == 'true' && runner.os == 'Windows'
