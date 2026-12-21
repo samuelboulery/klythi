@@ -189,7 +189,9 @@ pub fn text(segments: &[Segment], format: Format, options: &ExportOptions) -> St
             )
         }
         Format::Csv => {
-            let mut lines = vec!["debut,fin,texte".to_string()];
+            // The byte order mark is what makes Excel read the file as
+            // UTF-8 (accents) rather than in the system's code page.
+            let mut lines = vec!["\u{FEFF}debut,fin,texte".to_string()];
             lines.extend(full.iter().map(|(s, t)| {
                 [
                     timestamp(s.start, "."),
@@ -284,24 +286,26 @@ pub fn fill_template(
             _ => return None,
         })
     };
+    // "\\n" and "\\t" of the template only: a dictated text keeps its own.
+    let literal = |text: &str| text.replace("\\n", "\n").replace("\\t", "\t");
     let mut out = String::new();
     let mut rest = template;
     while let Some(open) = rest.find('{') {
-        out.push_str(&rest[..open]);
+        out.push_str(&literal(&rest[..open]));
         let Some(close) = rest[open..].find('}') else {
-            out.push_str(&rest[open..]);
+            out.push_str(&literal(&rest[open..]));
             rest = "";
             break;
         };
         let name = &rest[open + 1..open + close];
         match value(name) {
             Some(v) => out.push_str(&v),
-            None => out.push_str(&rest[open..=open + close]),
+            None => out.push_str(&literal(&rest[open..=open + close])),
         }
         rest = &rest[open + close + 1..];
     }
-    out.push_str(rest);
-    out.replace("\\n", "\n").replace("\\t", "\t")
+    out.push_str(&literal(rest));
+    out
 }
 
 /// Subtitles from the options: without a cut, one per segment; with a cut,
@@ -397,6 +401,14 @@ pub fn short_timestamp(ms: i64, milliseconds: bool) -> String {
 }
 
 fn csv_field(field: &str) -> String {
+    // A text that starts like a formula is not run by the spreadsheet.
+    let guarded;
+    let field = if field.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+        guarded = format!("'{field}");
+        guarded.as_str()
+    } else {
+        field
+    };
     if field.contains(|c: char| c == ',' || c == '"' || is_newline(c)) {
         format!("\"{}\"", field.replace('"', "\"\""))
     } else {
@@ -411,14 +423,23 @@ fn escape_html(text: &str) -> String {
 }
 
 /// A dictated text that starts with "#" or "-" must not become a heading
-/// or a list.
+/// or a list, nor one with "*", "_", "`" or "<" anywhere emphasis, code or
+/// HTML.
 fn escape_markdown(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
     match text.chars().next() {
-        Some(c) if "#->*+".contains(c) || (c.is_numeric() && text.contains(". ")) => {
-            format!("\\{text}")
+        Some(c) if "#->+".contains(c) || (c.is_numeric() && text.contains(". ")) => {
+            out.push('\\');
         }
-        _ => text.to_string(),
+        _ => {}
     }
+    for c in text.chars() {
+        if "\\*_`<".contains(c) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// json: `{"segments":[{"debut":0,"fin":1250,"mots":[...],"texte":"..."}]}`,
@@ -602,7 +623,7 @@ pub fn meeting_markdown<Tz: TimeZone>(
     zone: &Tz,
 ) -> String {
     let mut lines = vec![
-        format!("# {title}"),
+        format!("# {}", escape_markdown(title)),
         String::new(),
         format!("- Date : {}", french_long_date(info.start, zone)),
     ];
@@ -610,10 +631,11 @@ pub fn meeting_markdown<Tz: TimeZone>(
         lines.push(format!("- Durée : {}", french_duration(duration)));
     }
     if let Some(app) = &info.app {
-        lines.push(format!("- App : {app}"));
+        lines.push(format!("- App : {}", escape_markdown(app)));
     }
     if !info.guests.is_empty() {
-        lines.push(format!("- Invités : {}", info.guests.join(", ")));
+        let guests: Vec<String> = info.guests.iter().map(|g| escape_markdown(g)).collect();
+        lines.push(format!("- Invités : {}", guests.join(", ")));
     }
     if let Some(summary) = &project.summary {
         lines.extend([
@@ -629,7 +651,7 @@ pub fn meeting_markdown<Tz: TimeZone>(
             notes
                 .split('\n')
                 .filter(|n| !n.is_empty())
-                .map(|n| format!("- {n}")),
+                .map(|n| format!("- {}", escape_markdown(n))),
         );
     }
     let transcription = text(&project.segments, Format::Md, &ExportOptions::default());
@@ -929,7 +951,7 @@ mod tests {
         );
         assert_eq!(
             text(&s, Format::Md, &defaults()),
-            "Bonjour à tous, voici le point.\n\n\\# Fish & <chips>\n"
+            "Bonjour à tous, voici le point.\n\n\\# Fish & \\<chips>\n"
         );
         assert_eq!(
             text(&s, Format::Html, &defaults()),
@@ -937,7 +959,7 @@ mod tests {
         );
         assert_eq!(
             text(&s, Format::Csv, &defaults()),
-            "debut,fin,texte\n00:00:01.250,00:00:03.900,\"Bonjour à tous, voici le point.\"\n00:01:01.000,00:01:02.500,# Fish & <chips>\n"
+            "\u{FEFF}debut,fin,texte\n00:00:01.250,00:00:03.900,\"Bonjour à tous, voici le point.\"\n00:01:01.000,00:01:02.500,# Fish & <chips>\n"
         );
         assert_eq!(
             text(&s, Format::Srt, &defaults()),
@@ -965,7 +987,12 @@ mod tests {
             assert_eq!(text(&s[..1], format, &defaults()), "", "{format:?}");
         }
         assert_eq!(text(&[], Format::Vtt, &defaults()), "WEBVTT\n");
-        assert_eq!(text(&[], Format::Csv, &defaults()), "debut,fin,texte\n");
+        assert_eq!(
+            text(&[], Format::Csv, &defaults()),
+            "\u{FEFF}debut,fin,texte\n"
+        );
+        assert_eq!(csv_field("=1+1"), "'=1+1");
+        assert_eq!(csv_field("-a, b"), "\"'-a, b\"");
         assert_eq!(
             text(&[], Format::Html, &defaults()),
             "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>Transcription</title></head><body>\n</body></html>\n"
@@ -1081,6 +1108,11 @@ mod tests {
                 &o
             ),
             "3\t0:00:01.250 0:00:03.900 0:00:02.650 Claire : Bonjour\n{inconnu} {ouvert"
+        );
+        // A dictated "\n" is text, not a line break.
+        assert_eq!(
+            fill_template("{texte}\\n", 1, &s, r"C:\notes\temp", &o),
+            "C:\\notes\\temp\n"
         );
         let named = with_speakers(&[s.clone(), Segment::new("Moi : Salut", 4000, 4500)]);
         assert_eq!(
