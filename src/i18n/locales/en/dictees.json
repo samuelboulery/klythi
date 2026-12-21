@@ -34,7 +34,6 @@
     "copierAide": "Copy the dictation",
     "supprimer": "Move to trash",
     "supprimerAide": "Move the dictation to the trash",
-    "ouvrir": "Details of the {{heure}} dictation: {{texte}}",
     "copiee": "Copied"
   },
   "corbeille": {
@@ -47,6 +46,9 @@
     "efface_one": "Deleted in {{count}} day",
     "efface_other": "Deleted in {{count}} days",
     "restaurer": "Restore",
+    "misEnCorbeille": "Dictation moved to the trash",
+    "annulerCorbeille": "Undo",
+    "restauree": "Dictation put back in the history",
     "restaurerAide": "Put back in the history",
     "supprimerDefinitivement": "Delete permanently",
     "confirmer": {

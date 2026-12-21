@@ -7,15 +7,22 @@ import {
   type NoticeSource,
 } from "@/bindings";
 
+/**
+ * `info` is the frontend's own: the result of a click that worked, such as
+ * a dictation put in the trash, with its "Undo".
+ */
+export type LocalLevel = NoticeLevel | "info";
+
 /** A message from the frontend, so the backend doesn't hold it. */
 export interface LocalNotice {
   id: string;
-  level: NoticeLevel;
+  level: LocalLevel;
   title: string;
   /** What to do, in the app's words: shown before the detail. */
   explanation?: string;
   /** Raw, for a bug report: folded under "Technical details". */
   detail?: string;
+  /** Its button. A click on it also ends the notice. */
   action?: { label: string; onClick: () => void };
   /** Waits in the footer after its toast, like a backend notice. */
   kept: boolean;
@@ -25,7 +32,7 @@ export interface NotifyOptions {
   title: string;
   explanation?: string;
   detail?: string;
-  level?: NoticeLevel;
+  level?: LocalLevel;
   action?: LocalNotice["action"];
   /**
    * Keeps the notice in the footer until it's dismissed or cleared with this

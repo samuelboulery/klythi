@@ -47,7 +47,7 @@ test("liste et éditeur du mode actif", async ({ page }) => {
   const liste = page.getByRole("button", { name: /^Mode (?!actif$)/ });
   await expect(liste).toHaveCount(7);
   await expect(
-    page.getByRole("button", { name: "Mode Voix brute, par défaut" }),
+    page.getByRole("button", { name: /^Mode Voix brute par défaut/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByText("Dans l’ordre de « mode suivant »"),
@@ -158,14 +158,16 @@ test("ajouter, dupliquer, ordre, activer, supprimer", async ({ page }) => {
   await page.getByRole("button", { name: "Monter" }).click();
   const noms = await page
     .getByRole("button", { name: /^Mode (?!actif$)/ })
-    .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
-  expect(noms.slice(-2)).toEqual(
-    ["Mode Nouveau mode (copie)", "Mode Nouveau mode"].reverse().reverse(),
-  );
+    .evaluateAll((els) =>
+      els.map((el) => el.querySelector(".text-nom")?.textContent),
+    );
+  expect(noms.slice(-2)).toEqual(["Nouveau mode (copie)", "Nouveau mode"]);
 
   await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Mode Nouveau mode (copie), par défaut" }),
+    page.getByRole("button", {
+      name: /^Mode Nouveau mode \(copie\) par défaut/,
+    }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();

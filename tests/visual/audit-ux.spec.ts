@@ -170,7 +170,7 @@ test("réunion : refaire le compte rendu demande, le résultat reste visible", a
   await ouvrirCoquille(page);
   await allerA(page, "Réunions");
   await page
-    .getByRole("button", { name: /Ouvrir la réunion Point hebdomadaire/ })
+    .getByRole("button", { name: /^\S+(\s[AP]M)? Point hebdomadaire/ })
     .click();
   await page.getByRole("button", { name: "Refaire", exact: true }).click();
   await page.getByRole("menuitem").first().click();

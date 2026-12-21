@@ -24,7 +24,6 @@
     "texte": "Check the spelling or try another word."
   },
   "ligne": {
-    "ouvrir": "Open the meeting {{titre}} at {{heure}}",
     "renommer": "Rename…",
     "supprimer": "Move to trash…",
     "actions": "Actions for {{titre}}"
