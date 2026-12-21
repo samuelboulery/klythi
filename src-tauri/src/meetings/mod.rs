@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, Utc};
+use klythi_core::leftovers;
 use klythi_core::recovery::{self, KeptTrack, RecoveryNote};
 use klythi_core::summary::Template;
 use klythi_core::{Library, MeetingInfo};
@@ -981,8 +982,8 @@ impl MeetingManager {
         Some((project.id, project.title.clone(), template))
     }
 
-    /// Forgets a failed or waiting job. Its audio stays on disk; its note goes, so the
-    /// next launch does not try it again.
+    /// Forgets a failed or waiting job. Its note goes, so the next launch
+    /// does not try it again; its audio stays a while (`erase_leftovers`).
     pub fn dismiss(&self, id: &str) {
         let failed = self.lock().jobs.iter().any(|job| {
             job.id == id && matches!(job.step, MeetingStep::Failed { .. } | MeetingStep::Pending)
@@ -992,8 +993,14 @@ impl MeetingManager {
         }
         let dir = self.recordings.join(id);
         if dir.join(recovery::FILE_NAME).is_file() {
-            if let Err(e) = recovery::remove(&dir) {
-                warn!("A recovery note could not be removed: {e}");
+            match recovery::remove(&dir) {
+                // Otherwise the next launch starts the time it is kept.
+                Ok(()) => {
+                    if let Err(e) = leftovers::mark(&dir, Utc::now()) {
+                        warn!("The day a meeting was discarded was not written: {e}");
+                    }
+                }
+                Err(e) => warn!("A recovery note could not be removed: {e}"),
             }
         }
         self.finish_job(id);
@@ -1168,8 +1175,31 @@ impl MeetingManager {
         self.touch_library();
     }
 
+    /// Erases the audio of the meetings discarded `KEPT_DAYS` ago or more.
+    /// Nothing when a file of the library or its trash can't be read: it may
+    /// be the one that points at a recording.
+    fn erase_leftovers(&self) {
+        let Some(in_use) = leftovers::names_in_use(&self.library()) else {
+            info!(
+                "Discarded recordings not looked for: the library is missing or not all readable"
+            );
+            return;
+        };
+        let swept = leftovers::sweep(&self.recordings, &in_use, Utc::now());
+        if swept.erased + swept.waiting > 0 {
+            info!(
+                "Discarded recordings: {} erased, {} kept for now",
+                swept.erased, swept.waiting
+            );
+        }
+        for e in &swept.errors {
+            warn!("A discarded recording was not looked at or erased: {e}");
+        }
+    }
+
     fn run(self: Arc<Self>) {
         self.load_library();
+        self.erase_leftovers();
         loop {
             let (id, work) = {
                 let mut inner = self.lock();
