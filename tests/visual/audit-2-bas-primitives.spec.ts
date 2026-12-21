@@ -134,8 +134,8 @@ test("couleurs forcées : pouce de l'interrupteur et jauge visibles", async ({
 });
 
 for (const [plateforme, taille, interligne, hauteur] of [
-  ["windows", "14px", "20px", 32],
-  ["macos", "13px", "18px", 28],
+  ["windows", "14px", "20px", 44],
+  ["macos", "14px", "20px", 44],
 ] as const) {
   test(`échelle (${plateforme}) : corps par défaut et marges sur la grille`, async ({
     page,

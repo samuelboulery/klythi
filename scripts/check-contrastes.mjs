@@ -62,7 +62,7 @@ const PAIRES = [
   },
   // Text written in a color: a link, a timer, a voice's name (the notebook).
   {
-    encres: ["accent-obsidienne", "ambre-repli", "voix-2"],
+    encres: ["accent-obsidienne", "ambre-repli", "voix-2", "succes", "erreur"],
     sur: SOCLES,
     texte: true,
   },

@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 
 /** The sections, by their French sidebar label, with a file-safe id. */
@@ -125,37 +123,51 @@ export const commandesSansFixture = (page: Page) =>
 export const figerHorloge = (page: Page) =>
   page.clock.setFixedTime(new Date("2026-12-18T10:00:00+01:00"));
 
-const POLICE = (poids: number) =>
-  readFileSync(
-    fileURLToPath(
-      import.meta.resolve(
-        `@fontsource/inter/files/inter-latin-${poids}-normal.woff2`,
-      ),
-    ),
-  ).toString("base64");
+// Trame ships the same three web fonts on all systems. Keep them in
+// the screenshots so a missing font or incorrect role breaks the check.
+export const figerRendu = figerHorloge;
 
-/**
- * Freezes what differs from one machine to the next before an image is
- * compared: the system font (Inter shipped with the tests instead) and the
- * date the fixtures count from. Call it before `ouvrirCoquille`.
- */
-export const figerRendu = async (page: Page) => {
-  await figerHorloge(page);
-  await page.addInitScript(
-    (polices: [number, string][]) => {
-      const style = document.createElement("style");
-      style.textContent =
-        polices
-          .map(
-            ([poids, donnees]) =>
-              `@font-face{font-family:"Klythi Test";font-weight:${poids};src:url(data:font/woff2;base64,${donnees}) format("woff2");}`,
+/** Only Trame’s error ink is allowed in a labelled alert, invalid field
+ * or destructive action. Check computed values, including SVGs and borders. */
+export const rougesHorsContexte = (page: Page, racine = "html") =>
+  page.evaluate((root) => {
+    const probe = document.createElement("i");
+    probe.style.color = "var(--color-erreur)";
+    document.body.append(probe);
+    const errorInk = getComputedStyle(probe).color;
+    probe.remove();
+    const violations = new Set<string>();
+    for (const base of document.querySelectorAll(root)) {
+      for (const el of [base, ...base.querySelectorAll("*")]) {
+        const styles = getComputedStyle(el);
+        for (const p of [
+          "color",
+          "background-color",
+          "outline-color",
+          "fill",
+          "stroke",
+          "border-top-color",
+          "border-bottom-color",
+          "border-left-color",
+          "border-right-color",
+        ]) {
+          const value = styles.getPropertyValue(p);
+          const m = value.match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);
+          if (!m || m[4] === "0") continue;
+          if (
+            value === errorInk &&
+            el.closest(
+              '[role="alert"], [aria-invalid="true"], [data-destructive]',
+            )
           )
-          .join("") +
-        '*,*::before,*::after{font-family:"Klythi Test" !important;}';
-      document.addEventListener("DOMContentLoaded", () =>
-        document.head.append(style),
-      );
-    },
-    [400, 500, 600, 700].map((p) => [p, POLICE(p)] as [number, string]),
-  );
-};
+            continue;
+          if (
+            value === errorInk ||
+            (+m[1] > 150 && +m[1] - Math.max(+m[2], +m[3]) > 80)
+          )
+            violations.add(el.tagName + " " + p + ": " + value);
+        }
+      }
+    }
+    return [...violations];
+  }, racine);

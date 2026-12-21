@@ -6,8 +6,8 @@ Guidance for AI coding assistants working in this repository.
 
 Klythi: local dictation and meeting notes for Windows and macOS, one Tauri 2
 app (Rust backend, React and TypeScript frontend). A fork of Handy 0.10.2; the
-macOS Swift app named murmur is the design reference and lives in another
-repository. Klythi was itself called murmur until version 1.0.0. The default
+Trame design system lives in this repository. The older Swift app named
+murmur lives in another repository. Klythi was itself called murmur until version 1.0.0. The default
 branch is `main` (`murmur` before, GitHub redirects); the repository is
 `samuelboulery/klythi` (`murmur-desktop` before, GitHub redirects).
 
@@ -43,7 +43,7 @@ src-tauri/src
   shortcut/           global shortcuts (dictation, modes, marker, notebook)
   klythi_settings.rs  everything Klythi adds to the settings, one struct
 src
-  styles/tokens.css   design tokens and the color themes (Obsidienne first)
+  styles/tokens.css   design tokens and the color themes (Trame, stable theme IDs)
   ui/                 primitives (Page, Carte, Rangee, Bouton, ...)
   app/                shell: title strip, sidebar, section routing
   ecrans/<rubrique>/  the seven screens: dictees, modes, transcriptions,
@@ -117,8 +117,9 @@ cd src-tauri && cargo clippy --locked --all-targets -- -D warnings && cargo fmt 
 - **Privacy**: no meeting text, title or name in the logs; test data is made
   up and neutral.
 - **Interface**: strict TypeScript, functional components, no hardcoded
-  strings in JSX (ESLint enforces it), path alias `@/` for `./src/`. One solid
-  blue button per page header, no red, no color outside the tokens
+  strings in JSX (ESLint enforces it), path alias `@/` for `./src/`. Trame uses
+  Geist, Schibsted Grotesk and IBM Plex Mono locally. Reserve red for errors
+  and destructive actions, use named color and motion tokens
   (`pnpm check:da`).
 - **Helper binaries** are staged, not committed: `llama-server` under
   `src-tauri/resources/llama/<target>/` by `node scripts/fetch-sidecars.mjs
