@@ -2885,6 +2885,17 @@ mod tests {
         let lock =
             |dir: &Path, mode| fs::set_permissions(dir, fs::Permissions::from_mode(mode)).unwrap();
 
+        // Root (a Linux container, CI) writes through a read-only directory:
+        // the permissions below would not block anything there.
+        let probe = TempDir::new().unwrap();
+        lock(probe.path(), 0o555);
+        let ignores_permissions = fs::write(probe.path().join("probe"), b"").is_ok();
+        lock(probe.path(), 0o755);
+        if ignores_permissions {
+            eprintln!("skipped: read-only directories don't bind this user (root)");
+            return;
+        }
+
         // Plain file (hf-hub's no-symlink layout) in a read-only snapshot.
         let cache = TempDir::new().unwrap();
         let file = add_cached_model(cache.path(), repo_id, revision, filename);
