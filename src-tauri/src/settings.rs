@@ -1027,15 +1027,19 @@ pub fn try_get_settings(app: &AppHandle) -> Result<AppSettings, tauri_plugin_sto
 
     // Settings reads also persist one-time migrations. Migration helpers are
     // idempotent, so this converges after the first read of an older store.
+    let mut retired_keys = false;
     let mut settings = if let Some(settings_value) = store.get("settings") {
-        let (mut settings, mut updated) =
-            match serde_json::from_value::<AppSettings>(settings_value.clone()) {
-                Ok(settings) => (settings, false),
-                Err(e) => {
-                    warn!("Failed to parse stored settings ({e}); salvaging valid fields");
-                    (salvage_settings(&settings_value), true)
-                }
-            };
+        retired_keys = settings_value
+            .as_object()
+            .is_some_and(|stored| stored.keys().any(|key| is_retired_key(key)));
+        // Read in place: the store's copy is the only one made.
+        let (mut settings, mut updated) = match AppSettings::deserialize(&settings_value) {
+            Ok(settings) => (settings, false),
+            Err(e) => {
+                warn!("Failed to parse stored settings ({e}); salvaging valid fields");
+                (salvage_settings(&settings_value), true)
+            }
+        };
 
         if apply_settings_migrations(&mut settings, &settings_value) {
             updated = true;
@@ -1064,11 +1068,7 @@ pub fn try_get_settings(app: &AppHandle) -> Result<AppSettings, tauri_plugin_sto
     // Handy's online post-processing is gone (audit C15): its settings,
     // API keys included, and its shortcut are written out of the store
     // the first time this version reads it.
-    let handy_leftovers = settings.bindings.remove(RETIRED_BINDING).is_some()
-        || store
-            .get("settings")
-            .and_then(|stored| stored.as_object().cloned())
-            .is_some_and(|stored| stored.keys().any(|key| is_retired_key(key)));
+    let handy_leftovers = settings.bindings.remove(RETIRED_BINDING).is_some() || retired_keys;
     if handy_leftovers {
         match serde_json::to_value(&settings) {
             Ok(value) => store.set("settings", value),
@@ -1091,30 +1091,117 @@ fn salvage_settings(stored: &serde_json::Value) -> AppSettings {
     };
 
     let mut merged = match serde_json::to_value(get_default_settings()) {
-        Ok(serde_json::Value::Object(map)) => map,
+        Ok(value @ serde_json::Value::Object(_)) => value,
         Ok(_) | Err(_) => {
             error!("The default settings are not a JSON object; nothing salvaged");
             return get_default_settings();
         }
     };
 
-    for (key, value) in stored_map {
-        let previous = merged.insert(key.clone(), value.clone());
-        let candidate = serde_json::Value::Object(merged.clone());
-        if serde_json::from_value::<AppSettings>(candidate).is_err() {
-            // Log only the key: values may hold secrets (e.g. API keys).
-            warn!("Dropping invalid settings field '{key}', keeping its default");
-            match previous {
-                Some(previous) => merged.insert(key.clone(), previous),
-                None => merged.remove(key),
+    let valid = |candidate: &serde_json::Value| {
+        serde_json::from_value::<AppSettings>(candidate.clone()).is_ok()
+    };
+    salvage_fields(&mut merged, &mut Vec::new(), stored_map, &valid);
+
+    serde_json::from_value(merged).unwrap_or_else(|e| {
+        warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
+        get_default_settings()
+    })
+}
+
+/// Copies the `stored` fields into the object at `path` of `merged`, each
+/// one only if `merged` stays `valid`. A broken object is salvaged field by
+/// field in turn (an unknown value in one of klythi's settings no longer
+/// resets the whole `klythi` block), and a broken list keeps its valid
+/// items. Only keys are logged: values may hold secrets.
+fn salvage_fields(
+    merged: &mut serde_json::Value,
+    path: &mut Vec<String>,
+    stored: &serde_json::Map<String, serde_json::Value>,
+    valid: &dyn Fn(&serde_json::Value) -> bool,
+) {
+    fn object_at<'a>(
+        value: &'a mut serde_json::Value,
+        path: &[String],
+    ) -> Option<&'a mut serde_json::Map<String, serde_json::Value>> {
+        path.iter()
+            .try_fold(value, |value, key| value.get_mut(key))?
+            .as_object_mut()
+    }
+    fn put(
+        merged: &mut serde_json::Value,
+        path: &[String],
+        key: &str,
+        value: Option<serde_json::Value>,
+    ) {
+        if let Some(object) = object_at(merged, path) {
+            match value {
+                Some(value) => object.insert(key.to_string(), value),
+                None => object.remove(key),
             };
         }
     }
 
-    serde_json::from_value(serde_json::Value::Object(merged)).unwrap_or_else(|e| {
-        warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
-        get_default_settings()
-    })
+    for (key, value) in stored {
+        let Some(previous) = object_at(merged, path).map(|o| o.get(key).cloned()) else {
+            return;
+        };
+        put(merged, path, key, Some(value.clone()));
+        if valid(merged) {
+            continue;
+        }
+        let name = path
+            .iter()
+            .chain(std::iter::once(key))
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(".");
+        match (previous, value) {
+            (Some(previous @ serde_json::Value::Object(_)), serde_json::Value::Object(fields)) => {
+                put(merged, path, key, Some(previous));
+                path.push(key.clone());
+                salvage_fields(merged, path, fields, valid);
+                path.pop();
+            }
+            (previous, serde_json::Value::Array(items)) => {
+                put(
+                    merged,
+                    path,
+                    key,
+                    Some(serde_json::Value::Array(Vec::new())),
+                );
+                if !valid(merged) {
+                    warn!("Dropping invalid settings field '{name}', keeping its default");
+                    put(merged, path, key, previous);
+                    continue;
+                }
+                let mut kept = Vec::new();
+                for item in items {
+                    kept.push(item.clone());
+                    put(
+                        merged,
+                        path,
+                        key,
+                        Some(serde_json::Value::Array(kept.clone())),
+                    );
+                    if !valid(merged) {
+                        kept.pop();
+                    }
+                }
+                if kept.len() < items.len() {
+                    warn!(
+                        "Dropping {} invalid item(s) of settings field '{name}'",
+                        items.len() - kept.len()
+                    );
+                }
+                put(merged, path, key, Some(serde_json::Value::Array(kept)));
+            }
+            (previous, _) => {
+                warn!("Dropping invalid settings field '{name}', keeping its default");
+                put(merged, path, key, previous);
+            }
+        }
+    }
 }
 
 fn apply_settings_migrations(
@@ -2231,6 +2318,26 @@ mod tests {
         );
         assert!(!path.exists(), "the store starts from the defaults");
         assert!(aside.exists(), "and the file is kept");
+    }
+
+    #[test]
+    fn an_unknown_value_in_klythi_resets_only_that_value() {
+        let mut stored = serde_json::to_value(get_default_settings()).unwrap();
+        let klythi = stored["klythi"].as_object_mut().unwrap();
+        // A theme from a newer beta, beside the person's own choices.
+        klythi.insert("theme".into(), serde_json::json!("aurore"));
+        klythi["dictation"]["keep_history"] = serde_json::json!(false);
+        klythi["dictation"]["history_days"] = serde_json::json!(30);
+        klythi.insert("vocabulary_packs".into(), serde_json::json!(["a", 7, "b"]));
+        stored["selected_model"] = serde_json::json!("parakeet-tdt-0.6b-v3");
+        assert!(serde_json::from_value::<AppSettings>(stored.clone()).is_err());
+
+        let salvaged = salvage_settings(&stored);
+        assert_eq!(salvaged.klythi.theme, Default::default());
+        assert!(!salvaged.klythi.dictation.keep_history);
+        assert_eq!(salvaged.klythi.dictation.history_days, 30);
+        assert_eq!(salvaged.klythi.vocabulary_packs, vec!["a", "b"]);
+        assert_eq!(salvaged.selected_model, "parakeet-tdt-0.6b-v3");
     }
 
     #[test]
