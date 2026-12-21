@@ -99,7 +99,7 @@
       "bad_ollama_url": "Invalid Ollama address. Expected: http://127.0.0.1:11434",
       "apple_needs_newer_macos": "Apple Intelligence needs macOS 26 or later.",
       "apple_not_eligible": "This Mac can't run Apple Intelligence. Choose the built-in model.",
-      "apple_turned_off": "Apple Intelligence is turned off: turn it on in System Settings, Apple Intelligence & Siri.",
+      "apple_turned_off": "Apple Intelligence is turned off: turn it on in System Settings > Apple Intelligence & Siri.",
       "apple_not_ready": "Apple Intelligence's model is still downloading. Try again in a few minutes."
     },
     "apple": {
@@ -130,6 +130,8 @@
   "confirmer": {
     "titre": "Delete {{nom}}?",
     "texte": "The file is erased from this computer. You will have to download it again to use it.",
+    "voixTitre": "Delete the voice models?",
+    "voixTexte": "Their files are erased from this computer. You will have to download them again to identify speakers.",
     "annuler": "Cancel"
   }
 }

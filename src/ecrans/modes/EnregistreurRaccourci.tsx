@@ -10,6 +10,7 @@ import {
   MODIFIERS,
   normalizeKey,
   onCaptureLeft,
+  modificateursPossibles,
 } from "@/lib/utils/keyboard";
 import { Bouton, Touches } from "@/ui";
 import { appeler } from "./appel";
@@ -38,7 +39,9 @@ export const EnregistreurRaccourci = ({
   const rappels = useRef({ onChange, onErreur });
   rappels.current = { onChange, onErreur };
   const refus = useRef("");
-  refus.current = t("raccourci.sansModificateur");
+  refus.current = t("commun:raccourcis.sansModificateur", {
+    modificateurs: modificateursPossibles(os === "macos", i18n.language),
+  });
 
   useEffect(() => {
     if (!ecoute) return;

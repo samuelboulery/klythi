@@ -293,7 +293,12 @@ export const Panneau = () => {
         return t("panneau.echecModele");
       default:
         return langue
-          ? t("panneau.pretEn", { langue: langue.toLowerCase() })
+          ? t("panneau.pretEn", {
+              // French writes a language in lower case, English capitalised.
+              langue: i18n.language.startsWith("fr")
+                ? langue.toLowerCase()
+                : langue,
+            })
           : t("panneau.pret");
     }
   })();

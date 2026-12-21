@@ -166,5 +166,11 @@
     "ignores_other": "{{count}} éléments déjà là ou plus anciens sont laissés de côté.",
     "exportEchec": "Export impossible\u00a0: {{detail}}",
     "importEchec": "Import impossible\u00a0: {{detail}}"
+  },
+  "erreurs": {
+    "invalid_input": "Terme refusé\u00a0: il est vide ou dépasse 80 caractères, il a plus de 8 prononciations, ou la liste dépasse 200 termes.",
+    "fichier": {
+      "invalid_input": "Ce fichier n’est pas un vocabulaire ou un pack Klythi valide."
+    }
   }
 }

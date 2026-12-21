@@ -257,9 +257,24 @@ export const onCaptureLeft = (leave: () => void): (() => void) => {
   };
 };
 
+/**
+ * The keys of a binding, split on "+": the "+" of the numeric keypad
+ * ("ctrl+numpad +") stays in its key.
+ */
+const separer = (binding: string): string[] =>
+  binding
+    .split("+")
+    .reduce<string[]>((cles, p) => {
+      if (p === "" && cles[cles.length - 1]?.endsWith("numpad "))
+        cles[cles.length - 1] += "+";
+      else cles.push(p);
+      return cles;
+    }, [])
+    .filter(Boolean);
+
 /** The keys in a binding, or in one still being captured ("option+space"). */
 export const bindingKeys = (binding: string | null | undefined): string[] =>
-  binding ? binding.split("+").filter(Boolean) : [];
+  binding ? separer(binding) : [];
 
 /** Only modifiers are held so far: the binding still needs a key. */
 export const isOnlyModifiers = (keys: string[]): boolean =>
@@ -280,9 +295,35 @@ const MAC_SYMBOLS: Record<string, string> = {
 const MAC_ORDER = "⌃⌥⇧⌘";
 
 // Key names that change with the language, Windows modifiers included.
+// Every key `getKeyName` stores whose French name differs from the English.
 const KEY_NAMES: Record<"fr" | "en", Record<string, string>> = {
-  fr: { shift: "Maj", space: "Espace" },
-  en: { shift: "Shift", space: "Space" },
+  fr: {
+    shift: "Maj",
+    space: "Espace",
+    enter: "Entrée",
+    esc: "Échap",
+    escape: "Échap",
+    backspace: "Retour arrière",
+    delete: "Suppr",
+    insert: "Inser",
+    tab: "Tab",
+    capslock: "Verr. Maj",
+    numlock: "Verr. Num",
+    scrolllock: "Arrêt défil",
+    printscreen: "Impr. écran",
+    pageup: "Page préc.",
+    pagedown: "Page suiv.",
+    home: "Début",
+    end: "Fin",
+    up: "Haut",
+    down: "Bas",
+    left: "Gauche",
+    right: "Droite",
+    menu: "Menu",
+    pause: "Pause",
+    numpad: "Pavé num.",
+  },
+  en: { shift: "Shift", space: "Space", esc: "Esc", escape: "Esc" },
 };
 const PC_NAMES: Record<string, string> = {
   ctrl: "Ctrl",
@@ -308,8 +349,7 @@ export const libelleRaccourci = (
 ): string | null => {
   if (!binding) return null;
   const noms = KEY_NAMES[langue.startsWith("fr") ? "fr" : "en"];
-  const parties = binding
-    .split("+")
+  const parties = separer(binding)
     .map((p) =>
       p
         .trim()
@@ -317,7 +357,11 @@ export const libelleRaccourci = (
         .replace(/_(left|right)$/, ""),
     )
     .filter(Boolean);
-  const nom = (p: string) => noms[p] ?? capitalizeKey(p);
+  const nom = (p: string) => {
+    const pave = /^numpad (.+)$/.exec(p);
+    if (pave) return `${noms.numpad ?? "Numpad"} ${pave[1].toUpperCase()}`;
+    return noms[p] ?? capitalizeKey(p);
+  };
   if (!macos) return parties.map((p) => PC_NAMES[p] ?? nom(p)).join("+");
   const mods = parties
     .filter((p) => MAC_SYMBOLS[p])
@@ -326,3 +370,21 @@ export const libelleRaccourci = (
   const touches = parties.filter((p) => !MAC_SYMBOLS[p]).map(nom);
   return [...new Set(mods)].join("") + touches.join("");
 };
+
+/**
+ * The modifiers a shortcut can take, as this system writes them: "⌃, ⌥, ⇧,
+ * ⌘" on macOS, "Ctrl, Alt, Maj, Win" elsewhere, in the interface's language.
+ */
+export const modificateursPossibles = (
+  macos: boolean,
+  langue: string,
+): string =>
+  (macos
+    ? [...MAC_ORDER]
+    : [
+        "Ctrl",
+        "Alt",
+        KEY_NAMES[langue.startsWith("fr") ? "fr" : "en"].shift,
+        "Win",
+      ]
+  ).join(", ");

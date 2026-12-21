@@ -83,7 +83,6 @@
   "raccourci": {
     "definir": "Set shortcut",
     "ecoute": "Press the combination…",
-    "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier (Ctrl, Alt, Shift, ⌘) or use a function key.",
     "effacer": "Clear"
   },
   "pied": {

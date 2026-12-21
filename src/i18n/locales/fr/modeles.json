@@ -99,7 +99,7 @@
       "bad_ollama_url": "Adresse d’Ollama invalide. Attendu\u00a0: http://127.0.0.1:11434",
       "apple_needs_newer_macos": "Apple Intelligence demande macOS 26 ou plus récent.",
       "apple_not_eligible": "Ce Mac ne peut pas faire tourner Apple Intelligence. Choisissez le modèle embarqué.",
-      "apple_turned_off": "Apple Intelligence est coupé\u00a0: activez-le dans Réglages Système, Apple Intelligence et Siri.",
+      "apple_turned_off": "Apple Intelligence est coupé\u00a0: activez-le dans Réglages Système > Apple Intelligence et Siri.",
       "apple_not_ready": "Le modèle d’Apple Intelligence se télécharge encore. Réessayez dans quelques minutes."
     },
     "apple": {
@@ -130,6 +130,8 @@
   "confirmer": {
     "titre": "Supprimer {{nom}}\u00a0?",
     "texte": "Le fichier est effacé de cet ordinateur. Il faudra le télécharger de nouveau pour s’en servir.",
+    "voixTitre": "Supprimer les modèles de voix\u00a0?",
+    "voixTexte": "Leurs fichiers sont effacés de cet ordinateur. Il faudra les télécharger de nouveau pour distinguer les voix.",
     "annuler": "Annuler"
   }
 }

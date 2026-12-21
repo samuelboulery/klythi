@@ -9,6 +9,7 @@ import { Erreur } from "../BandeauErreur";
 /** The Mac's "Raccourcis" section: keyboard. Links (klythi://) are the Mac's only. */
 export const Raccourcis = () => {
   const { t } = useTranslation("reglages");
+  const { t: tc } = useTranslation("commun");
   const os = useOsType();
   const { settings, updateSetting } = useSettings();
   const { reglages, erreur, modifier } = useKlythi();
@@ -34,7 +35,7 @@ export const Raccourcis = () => {
             onChange={(v) => void updateSetting("shortcut_activation", v)}
             options={(
               ["push_to_talk", "toggle", "hold_or_toggle"] as const
-            ).map((v) => ({ valeur: v, libelle: t(`raccourcis.modes.${v}`) }))}
+            ).map((v) => ({ valeur: v, libelle: tc(`gestes.${v}`) }))}
           />
         </Rangee>
         <Rangee

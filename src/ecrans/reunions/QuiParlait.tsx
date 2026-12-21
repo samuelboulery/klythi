@@ -43,7 +43,7 @@ export const QuiParlait = ({
   surChange: () => void;
   surErreur: (message: string) => void;
 }) => {
-  const { t } = useTranslation("reunions");
+  const { t, i18n } = useTranslation("reunions");
   const aller = useNavigation((s) => s.aller);
   const [statut, setStatut] = useState<VoicesStatus | null>(null);
   const [voix, setVoix] = useState<UnnamedVoice[]>([]);
@@ -125,7 +125,9 @@ export const QuiParlait = ({
                   {nomVoix(v.label)}
                 </span>
                 <span className="text-corps tabular-nums text-encre-second">
-                  {t("voix.parole", { duree: duree(v.speaking_ms / 1000) })}
+                  {t("voix.parole", {
+                    duree: duree(v.speaking_ms / 1000, i18n.language),
+                  })}
                 </span>
                 <Bouton
                   aria-label={t("voix.ecouter", { voix: nomVoix(v.label) })}

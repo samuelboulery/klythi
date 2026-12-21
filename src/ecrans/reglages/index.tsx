@@ -4,7 +4,7 @@ import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
 import { ChampRecherche, cx, Page } from "@/ui";
-import { LIBELLES, SECTIONS, plier, type SectionReglages } from "./recherche";
+import { SECTIONS, libellesDe, plier, type SectionReglages } from "./recherche";
 import { APropos } from "./sections/APropos";
 import { Apparence } from "./sections/Apparence";
 import { Avance } from "./sections/Avance";
@@ -98,21 +98,21 @@ export const EcranReglages = () => {
     const c = plier(cherche);
     return visibles.flatMap((s) => {
       if (!c) return [{ id: s, reglages: [] as string[] }];
-      const reglages = LIBELLES[s]
+      const reglages = libellesDe(s, os === "macos")
         .map((cle) => t(cle))
         .filter((libelle) => plier(libelle).includes(c));
       return reglages.length || plier(t(`sections.${s}.nom`)).includes(c)
         ? [{ id: s, reglages }]
         : [];
     });
-  }, [cherche, t, visibles]);
+  }, [cherche, t, visibles, os]);
 
   const surRecherche = (valeur: string) => {
     setCherche(valeur);
     const c = plier(valeur);
     if (!c) return;
     const premiere = visibles.find((s) =>
-      LIBELLES[s].some((cle) => plier(t(cle)).includes(c)),
+      libellesDe(s, os === "macos").some((cle) => plier(t(cle)).includes(c)),
     );
     if (premiere) aller(premiere);
   };
@@ -167,7 +167,12 @@ export const EcranReglages = () => {
                 </span>
                 {reglages.length === 0 ? (
                   <span className="text-corps text-encre-second">
-                    {t(`sections.${id}.detail`)}
+                    {/* Windows has no "Version" row under Notifications. */}
+                    {os === "macos"
+                      ? t(`sections.${id}.detail`)
+                      : t(`sections.${id}.detailWindows`, {
+                          defaultValue: t(`sections.${id}.detail`),
+                        })}
                   </span>
                 ) : (
                   reglages.slice(0, 3).map((r) => (
