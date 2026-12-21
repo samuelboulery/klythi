@@ -195,12 +195,6 @@ export const Modes = () => {
                       <button
                         type="button"
                         aria-pressed={selectionne}
-                        aria-label={t(
-                          parDefaut ? "liste.ariaModeDefaut" : "liste.ariaMode",
-                          {
-                            nom: nomMode(m.name),
-                          },
-                        )}
                         onClick={() => setChoisi(m.id)}
                         className={cx(
                           "focus-contour mouvement-doux relative flex min-h-12 w-full cursor-pointer gap-petit rounded-ligne px-moyen py-petit text-left transition-colors",
@@ -210,6 +204,9 @@ export const Modes = () => {
                             : "hover:bg-surface-effleuree",
                         )}
                       >
+                        {/* Named by what it shows, after "Mode": default,
+                            unsaved, apps and shortcut (audit A11Y-04). */}
+                        <span className="sr-only">{t("liste.prefixe")} </span>
                         {/* Centred on the name's line, not on name and
                             subtitle together. */}
                         <span className="flex h-(--text-nom--line-height) shrink-0 items-center">

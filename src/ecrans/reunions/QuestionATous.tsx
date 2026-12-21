@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type MeetingsAnswer } from "@/bindings";
-import { Bandeau, Bouton, Groupe, Roue } from "@/ui";
+import { Bandeau, Bouton, Groupe, LigneListe, Roue } from "@/ui";
 import { ChampQuestion } from "./ChampQuestion";
 import { appeler } from "./appel";
 import { libelleErreur } from "./erreurs";
@@ -59,12 +59,11 @@ export const QuestionATous = ({
             {reponse.answer}
           </p>
           {reponse.passages.map((p) => (
-            <button
+            <LigneListe
               key={p.number}
-              type="button"
+              compacte
               title={t("question.ouvrir")}
               onClick={() => surOuvrir(p.meeting_id)}
-              className="focus-contour mouvement-doux flex w-full cursor-pointer items-baseline gap-moyen px-large py-petit text-left hover:bg-surface-effleuree"
             >
               <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
                 [{p.number}]
@@ -77,7 +76,7 @@ export const QuestionATous = ({
                   ? t("question.compteRendu")
                   : horloge(p.position_ms / 1000)}
               </span>
-            </button>
+            </LigneListe>
           ))}
           <div className="px-large py-moyen">
             <Bouton onClick={() => setReponse(null)}>

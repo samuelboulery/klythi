@@ -177,9 +177,10 @@ export const Packs = ({
   return (
     <div className="flex flex-col gap-moyen">
       <div className="flex flex-wrap items-center gap-petit">
-        <p className="min-w-0 flex-1 text-corps text-encre-second">
-          {t("packs.intro")}
-        </p>
+        <div className="flex min-w-0 flex-1 flex-col gap-fin text-corps text-encre-second">
+          <p>{t("packs.intro")}</p>
+          <p>{t("packs.fichiersAide")}</p>
+        </div>
         <Bouton onClick={() => void importer()}>{t("packs.importer")}</Bouton>
         <Bouton onClick={() => void partager()}>{t("packs.partager")}</Bouton>
       </div>

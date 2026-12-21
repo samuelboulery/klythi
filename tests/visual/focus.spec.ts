@@ -17,7 +17,7 @@ test("feuille : fermée, le focus revient à ce qui l’a ouverte", async ({
 }) => {
   await ouvrir(page, "Dictées");
   const declencheur = page.getByRole("button", {
-    name: /Détails de la dictée .* La réunion de suivi/,
+    name: /^\d\d:\d\d La réunion de suivi/,
   });
   await declencheur.focus();
   await page.keyboard.press("Enter");
@@ -40,7 +40,7 @@ test("réunion : le titre du détail prend le focus, la ligne le reprend au reto
 }) => {
   await ouvrir(page, "Réunions");
   const ligne = page.getByRole("button", {
-    name: /Ouvrir la réunion Atelier de cadrage/,
+    name: /^\S+(\s[AP]M)? Atelier de cadrage/,
   });
   await ligne.focus();
   await page.keyboard.press("Enter");

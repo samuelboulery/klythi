@@ -15,6 +15,8 @@ export interface ElementMenu {
   action: () => void;
   icone?: ReactNode;
   desactive?: boolean;
+  /** One line under the label, in second ink: what the entry does to what. */
+  aide?: string;
 }
 
 export interface MenuProps {
@@ -263,7 +265,14 @@ export const Menu = ({
               className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
             >
               {element.icone}
-              {element.libelle}
+              {element.aide ? (
+                <span className="flex flex-col py-serre">
+                  {element.libelle}
+                  <span className="text-encre-second">{element.aide}</span>
+                </span>
+              ) : (
+                element.libelle
+              )}
             </button>
           ))}
         </div>
