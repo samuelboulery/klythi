@@ -6,16 +6,24 @@ import {
 import { cx } from "./cx";
 
 const SURFACE =
-  "focus-contour mouvement-doux rounded-controle border bg-surface-repos px-[10px] text-corps text-encre-corps transition-colors placeholder:text-encre-second disabled:opacity-42";
+  "focus-contour mouvement-doux rounded-controle border bg-surface-repos px-petit text-encre-corps transition-colors placeholder:text-encre-second disabled:opacity-desactive";
 
 export interface ChampTexteProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Refused entry: the edge turns to full ink. Say why next to the field. */
   invalide?: boolean;
+  /**
+   * The small windows (the notebook): the field takes their text role, given
+   * in `className`, in place of `text-corps`.
+   */
+  compacte?: boolean;
 }
 
 /** Single-line field on the control surface. Give it a width (`className="w-55"`). */
 export const ChampTexte = forwardRef<HTMLInputElement, ChampTexteProps>(
-  ({ invalide = false, className, type = "text", ...rest }, ref) => (
+  (
+    { invalide = false, compacte = false, className, type = "text", ...rest },
+    ref,
+  ) => (
     <input
       ref={ref}
       type={type}
@@ -23,6 +31,7 @@ export const ChampTexte = forwardRef<HTMLInputElement, ChampTexteProps>(
       className={cx(
         SURFACE,
         "h-controle",
+        !compacte && "text-corps",
         invalide ? "border-encre-titre" : "border-arete-champ",
         className,
       )}
@@ -45,7 +54,7 @@ export const ZoneTexte = forwardRef<HTMLTextAreaElement, ZoneTexteProps>(
       aria-invalid={invalide || undefined}
       className={cx(
         SURFACE,
-        "w-full resize-y py-demi",
+        "w-full resize-y py-demi text-corps",
         invalide ? "border-encre-titre" : "border-arete-champ",
         className,
       )}

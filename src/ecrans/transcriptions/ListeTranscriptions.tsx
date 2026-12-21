@@ -173,7 +173,7 @@ export const ListeTranscriptions = () => {
           largeur={200}
         />
         <Onglets
-          encadre
+          filtre
           aria-label={t("filtres.vue")}
           valeur={favoris ? "favoris" : "tout"}
           onChange={(v) => setFavoris(v === "favoris")}

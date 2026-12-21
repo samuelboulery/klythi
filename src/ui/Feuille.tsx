@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { NiveauTitres } from "./niveau";
 
 /**
  * A sheet over the window, on the native `<dialog>`: focus is trapped and
@@ -48,7 +49,7 @@ export const Feuille = ({
           : "surface-taillee m-auto w-[min(460px,calc(100vw-var(--spacing-chapitre)))] rounded-carte p-page text-encre-corps shadow-flottant backdrop:bg-voile open:animate-flottant"
       }
     >
-      {children}
+      <NiveauTitres value={3}>{children}</NiveauTitres>
     </dialog>
   );
 };

@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 
 export interface OptionOnglet<T extends string> {
@@ -6,28 +6,37 @@ export interface OptionOnglet<T extends string> {
   libelle: string;
 }
 
-export interface OngletsProps<T extends string> {
+interface Commun<T extends string> {
   options: OptionOnglet<T>[];
   valeur: T;
   onChange: (valeur: T) => void;
   /** Accessible name of the set. */
   "aria-label": string;
-  /**
-   * Drawn as one bordered control, the height of a picker: for a filter
-   * among pickers (UI audit RA8), where loose tabs read as another style.
-   */
-  encadre?: boolean;
 }
 
-/** Tabs: the active one is lighter, never of another color. Arrows move. */
+/**
+ * Two uses. With `id`, tabs: each one shows a view, wrapped in a
+ * `PanneauOnglet` of the same `id`. With `filtre`, buttons that narrow the
+ * list below: one bordered control, the height of a picker, among pickers
+ * (UI audit RA8). A filter has no panel, so it is not a tab (A11Y-11).
+ */
+export type OngletsProps<T extends string> = Commun<T> &
+  ({ id: string; filtre?: false } | { filtre: true; id?: undefined });
+
+const idOnglet = (id: string, valeur: string) => `${id}-onglet-${valeur}`;
+const idPanneau = (id: string) => `${id}-panneau`;
+
+/** Tabs or a filter: the active one is lighter, never of another color. */
 export const Onglets = <T extends string>({
   options,
   valeur,
   onChange,
-  encadre = false,
+  id,
+  filtre = false,
   ...rest
 }: OngletsProps<T>) => {
   const liste = useRef<HTMLDivElement>(null);
+  // Tabs are one stop, where arrows move; a filter's buttons are each one.
   const deplacer = (e: KeyboardEvent, index: number) => {
     const cibles: Record<string, number> = {
       ArrowRight: index + 1,
@@ -46,10 +55,10 @@ export const Onglets = <T extends string>({
   return (
     <div
       ref={liste}
-      role="tablist"
+      role={filtre ? "group" : "tablist"}
       className={cx(
         "flex w-fit shrink-0",
-        encadre
+        filtre
           ? "h-controle items-stretch rounded-controle border border-arete-champ bg-surface-repos"
           : "gap-serre",
       )}
@@ -61,17 +70,24 @@ export const Onglets = <T extends string>({
           <button
             key={option.valeur}
             type="button"
-            role="tab"
-            aria-selected={actif}
-            tabIndex={actif ? 0 : -1}
+            {...(id === undefined
+              ? { "aria-pressed": actif }
+              : {
+                  role: "tab",
+                  id: idOnglet(id, option.valeur),
+                  "aria-selected": actif,
+                  // Only the shown view exists: the others have no panel.
+                  "aria-controls": actif ? idPanneau(id) : undefined,
+                  tabIndex: actif ? 0 : -1,
+                  onKeyDown: (e: KeyboardEvent) => deplacer(e, index),
+                })}
             onClick={() => onChange(option.valeur)}
-            onKeyDown={(e) => deplacer(e, index)}
             className={cx(
               "focus-contour mouvement-vif cursor-pointer whitespace-nowrap px-moyen text-corps transition-colors hover:brightness-125",
-              encadre ? "rounded-icone" : "h-controle rounded-controle",
+              filtre ? "rounded-icone" : "h-controle rounded-controle",
               actif
                 ? "bg-surface-selection font-medium text-encre-titre"
-                : encadre
+                : filtre
                   ? "text-encre-second"
                   : "bg-surface-onglet text-encre-second",
             )}
@@ -83,3 +99,30 @@ export const Onglets = <T extends string>({
     </div>
   );
 };
+
+export interface PanneauOngletProps {
+  /** The `id` of its `Onglets`. */
+  id: string;
+  /** The tab shown. */
+  valeur: string;
+  /** Its layout: the panel stands where the view did. */
+  className?: string;
+  children: ReactNode;
+}
+
+/** The view of the active tab, named by it. */
+export const PanneauOnglet = ({
+  id,
+  valeur,
+  className,
+  children,
+}: PanneauOngletProps) => (
+  <div
+    role="tabpanel"
+    id={idPanneau(id)}
+    aria-labelledby={idOnglet(id, valeur)}
+    className={className}
+  >
+    {children}
+  </div>
+);
