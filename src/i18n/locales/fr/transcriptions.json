@@ -108,6 +108,7 @@
     "masquer": "Masquer la corbeille",
     "groupe": "Corbeille",
     "note": "Ce qui est ici se restaure, ou se supprime pour de bon.",
+    "abime": "Fichier abîmé\u00a0: {{fichier}}",
     "restaurer": "Restaurer",
     "restaurerNom": "Restaurer «\u00a0{{titre}}\u00a0»",
     "supprimer": "Supprimer définitivement",

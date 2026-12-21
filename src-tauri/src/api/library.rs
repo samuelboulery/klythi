@@ -112,9 +112,12 @@ pub struct LibraryItem {
 /// A project of the trash, as a row of its list.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 pub struct TrashedItem {
-    /// Name of its file in the trash: what `restore_project` takes.
+    /// Name of its file in the trash: what `restore_project` and
+    /// `purge_project` take.
     pub file: String,
-    pub item: LibraryItem,
+    /// `None` for a damaged file, which does not read as a project: it can
+    /// only be erased.
+    pub item: Option<LibraryItem>,
 }
 
 /// A segment as the editor shows it.
@@ -875,18 +878,23 @@ pub fn list_library_tags(meetings: Meetings<'_>) -> ApiResult<Vec<String>> {
 }
 
 /// The projects of the trash (the library's `corbeille` folder), most
-/// recently modified first. `Io`.
+/// recently modified first, then its damaged files (`item` is `None`). `Io`.
 // Disk work: off the main thread, which draws the windows.
 #[tauri::command(async)]
 #[specta::specta]
 pub fn list_trashed_projects(meetings: Meetings<'_>) -> ApiResult<Vec<TrashedItem>> {
-    let trashed = meetings.library().trashed().map_err(io_error)?;
+    let (trashed, unreadable) = meetings.library().trash().map_err(io_error)?;
     Ok(trashed
         .iter()
         .map(|trashed| TrashedItem {
             file: trashed.file.clone(),
-            item: item(&trashed.project),
+            item: Some(item(&trashed.project)),
         })
+        .chain(
+            unreadable
+                .into_iter()
+                .map(|file| TrashedItem { file, item: None }),
+        )
         .collect())
 }
 
@@ -911,16 +919,22 @@ pub fn restore_project(meetings: Meetings<'_>, file: String) -> ApiResult<String
 /// Erases a project of the trash for good. A meeting's recording, in
 /// Klythi's own `enregistrements` folder, goes with it unless another
 /// project still points at it; a transcribed media of the user's is never
-/// touched. `NotFound` when `file` is not in the trash; `Io`.
+/// touched. A damaged file is erased alone. `NotFound` when `file` is not in
+/// the trash; `Io`.
 #[tauri::command(async)]
 #[specta::specta]
 pub fn purge_project(meetings: Meetings<'_>, file: String) -> ApiResult<()> {
     let (id, recording) = {
         let mut library = meetings.library();
-        let project = library.purge(&file).map_err(|error| match error {
+        let purged = library.purge(&file).map_err(|error| match error {
             LibraryError::NotInTrash => ApiError::new(ApiErrorCode::NotFound, error.to_string()),
             other => io_error(other),
         })?;
+        let Some(project) = purged else {
+            drop(library);
+            meetings.touch_library();
+            return Ok(());
+        };
         let recording = project
             .source
             .filter(|source| !library.uses_source(source))
