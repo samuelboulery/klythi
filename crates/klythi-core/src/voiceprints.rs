@@ -453,6 +453,13 @@ impl Store {
         }
     }
 
+    /// Forgets the voices noted for a transcription that is deleted: those
+    /// never named are voiceprints of people nobody asked to keep. What a
+    /// named person learned there stays, under their name.
+    pub fn drop_project(&mut self, project: Uuid) {
+        self.projects.retain(|p| p.id != project);
+    }
+
     fn remove(&mut self, condition: impl Fn(&Learned) -> bool) {
         self.people.retain(|_, learned| {
             learned.retain(|one| !condition(one));
@@ -650,6 +657,21 @@ mod tests {
             segment(0, 1000, Some(first)),
             segment(1000, 2000, Some(second)),
         ]
+    }
+
+    #[test]
+    fn a_deleted_project_takes_its_unnamed_voices_along() {
+        let (project, other) = (Uuid::new_v4(), Uuid::new_v4());
+        let mut store = noted(project);
+        store.synchronize(project, &named("Claire", "Intervenant 2"), now());
+        store.note(other, vec![voice(0, &MARC, 0, None, false)], now());
+        store.drop_project(project);
+        assert_eq!(
+            store.projects.iter().map(|p| p.id).collect::<Vec<_>>(),
+            [other]
+        );
+        // A person named there is still known.
+        assert_eq!(store.known(), known(&[("Claire", &[&CLAIRE])]));
     }
 
     #[test]

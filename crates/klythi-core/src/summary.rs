@@ -533,7 +533,8 @@ pub fn summarize_in_steps<E>(
             &notes,
             &(instructions(language, template, custom) + &guide),
             &mut ask,
-        );
+        )
+        .map(|answer| clean_report(&answer));
     }
     // Template with an "Actions" part: collected in each chunk of the text,
     // then put back as they are under the report. Over an hour of meeting,
@@ -600,6 +601,7 @@ pub fn summarize_in_steps<E>(
             .collect::<Vec<_>>()
             .join("\n\n");
     }
+    let mut answer = clean_report(&answer);
     if cut {
         answer += if is_french(language) {
             "\n\n(Résumé partiel : le modèle local n'a pas assez condensé le texte.)"
@@ -657,6 +659,99 @@ pub fn clean_title(answer: &str) -> String {
     head[..end]
         .trim_end_matches(|c: char| ",;:".contains(c) || c.is_whitespace())
         .to_string()
+}
+
+static HEADING_MARKS: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^\s*#{1,6}\s+").expect("literal pattern is valid"));
+static BOLD: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"\*\*([^*\n]+)\*\*|__([^_\n]+)__").expect("literal pattern is valid"));
+static MARKDOWN_BULLET: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^(\s*)[*+\-](\s+)").expect("literal pattern is valid"));
+
+/// A line that only says there is nothing, bullet or not: "Rien", "* Aucune".
+fn says_nothing_line(line: &str) -> bool {
+    let line = trim_spaces(line);
+    let text = BULLET.find(line).map_or(line, |b| &line[b.end()..]);
+    let found = words(text);
+    !found.is_empty() && says_nothing(&found)
+}
+
+/// A line that reads as a part title: short, no bullet, no final stop, and
+/// not a "Rien" (the UI's `estTitre`).
+fn is_part_title(line: &str) -> bool {
+    let line = trim_spaces(line);
+    let text = trim_title_edges(line);
+    !text.is_empty()
+        && text.chars().count() <= 48
+        && !BULLET.is_match(line)
+        && !text.ends_with(['.', '!', '?', '\u{2026}', ',', ';'])
+        && !says_nothing_line(text)
+}
+
+/// "Décisions : Rien" on one line: a part with nothing in it.
+fn is_empty_part_on_one_line(line: &str) -> bool {
+    let line = trim_spaces(line);
+    let Some((title, rest)) = line.split_once(':') else {
+        return false;
+    };
+    !BULLET.is_match(line) && is_part_title(title) && says_nothing_line(rest)
+}
+
+/// The report as the screen shows it: the Markdown the local models write
+/// anyway ("**Décisions**", "### Actions", bullets in "*" or "-") becomes
+/// plain titles and "•" bullets, and a part with nothing in it ("Décisions"
+/// then "* Rien") is left out instead of showing "Rien" as a title.
+pub fn clean_report(answer: &str) -> String {
+    let plain: Vec<String> = lines(answer)
+        .into_iter()
+        .map(|line| {
+            let line = HEADING_MARKS.replace(line, "");
+            let line = BOLD.replace_all(&line, "$1$2");
+            MARKDOWN_BULLET.replace(&line, "${1}•${2}").into_owned()
+        })
+        .collect();
+    let mut kept: Vec<&str> = Vec::with_capacity(plain.len());
+    let mut rank = 0;
+    while rank < plain.len() {
+        let line = plain[rank].as_str();
+        if is_empty_part_on_one_line(line) {
+            rank += 1;
+            continue;
+        }
+        if is_part_title(line) {
+            let mut next = rank + 1;
+            let mut nothing = 0;
+            while let Some(after) = plain.get(next) {
+                if trim_spaces(after).is_empty() {
+                    next += 1;
+                } else if says_nothing_line(after) {
+                    nothing += 1;
+                    next += 1;
+                } else {
+                    break;
+                }
+            }
+            if nothing > 0 {
+                rank = next;
+                continue;
+            }
+        }
+        kept.push(line);
+        rank += 1;
+    }
+    // One blank line at most between two parts.
+    let mut out: Vec<&str> = Vec::with_capacity(kept.len());
+    for line in kept {
+        let blank = trim_spaces(line).is_empty();
+        if blank && out.last().is_none_or(|l| trim_spaces(l).is_empty()) {
+            continue;
+        }
+        out.push(if blank { "" } else { line.trim_end() });
+    }
+    while out.last().is_some_and(|l| l.is_empty()) {
+        out.pop();
+    }
+    out.join("\n")
 }
 
 static NUMBERING: Lazy<Regex> =
@@ -850,7 +945,7 @@ mod tests {
             |_, _| {},
         )
         .unwrap();
-        assert_eq!(answer, "In brief\nOne point.\n\nActions\nNone");
+        assert_eq!(answer, "In brief\nOne point.");
     }
 
     #[test]
@@ -1157,7 +1252,7 @@ mod tests {
             |_, _| {},
         )
         .unwrap();
-        assert_eq!(none, "En bref\nUn point.\n\nActions\nRien");
+        assert_eq!(none, "En bref\nUn point.");
     }
 
     #[test]
@@ -1206,6 +1301,23 @@ mod tests {
         );
         assert_eq!(notes, "• Budget revu");
         assert_eq!(found, ["Léa écrit", "Hugo relit"]);
+    }
+
+    #[test]
+    fn a_report_reads_without_markdown_or_empty_parts() {
+        let raw = "**En bref**\nLe budget est revu.\n\n### Sujets abordés\n* Budget **2027**\n  - Détail\n\nDécisions\n* Rien\n\n\nActions : aucune\nProchaine étape\n- Léa : envoyer le devis\n";
+        assert_eq!(
+            clean_report(raw),
+            "En bref\nLe budget est revu.\n\nSujets abordés\n• Budget 2027\n  • Détail\n\nProchaine étape\n• Léa : envoyer le devis"
+        );
+        let text = "Décisions\n• Budget validé\n\nActions\n• Léa envoie le devis";
+        assert_eq!(clean_report(text), text);
+        assert_eq!(clean_report("Actions\nRien"), "");
+        // Not a title: a sentence that starts with "Rien" stays.
+        assert_eq!(
+            clean_report("En bref\nUn point.\nRien de plus n'a été décidé ce jour-là."),
+            "En bref\nUn point.\nRien de plus n'a été décidé ce jour-là."
+        );
     }
 
     #[test]

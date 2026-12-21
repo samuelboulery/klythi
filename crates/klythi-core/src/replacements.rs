@@ -402,14 +402,45 @@ fn space_after_opening(text: &str) -> String {
     out
 }
 
+/// What the typography must not touch: an address ("https://x.fr"), a
+/// decimal, a time or a version ("3,5", "17:30", "1.2.3").
+static UNTOUCHED: Lazy<Regex> = Lazy::new(|| regex(r"\S*://\S*|\d+(?:[.,:]\d+)+"));
+
+/// First of the private-use characters standing for an untouched span
+/// while the text is typeset; a dictation never holds one.
+const STAND_IN: u32 = 0xF_0000;
+
+fn stand_in(c: char) -> Option<usize> {
+    (c as u32).checked_sub(STAND_IN).map(|i| i as usize)
+}
+
 /// Nothing before , . … ) nor around a line break, a space before ; : ! ? »,
 /// after « and (, punctuation doubled by the engine removed, a capital after
-/// the end of a sentence or a line break.
-// ponytail: applied to the whole text of the dictation, as on the Mac: a
-// time "17:30" dictated with it would take a space before ":".
+/// the end of a sentence or a line break. Applied to the whole text of the
+/// dictation, as on the Mac, except to addresses, decimals and times, which
+/// the Mac would cut ("3, 5", "17 : 30").
 fn typeset(text: &str) -> String {
+    let mut kept: Vec<String> = Vec::new();
+    let hidden = UNTOUCHED.replace_all(text, |found: &regex::Captures<'_>| {
+        let span = &found[0];
+        // A final stop after an address belongs to the sentence.
+        let span = if span.contains("://") {
+            span.trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '»', '…'])
+        } else {
+            span
+        };
+        let rest = &found[0][span.len()..];
+        let Some(c) = u32::try_from(kept.len())
+            .ok()
+            .and_then(|i| char::from_u32(STAND_IN + i))
+        else {
+            return found[0].to_string();
+        };
+        kept.push(span.to_string());
+        format!("{c}{rest}")
+    });
     let spaced = replace_all(
-        &space_after_opening(&replace_all(text, &BEFORE_OPENING[..])),
+        &space_after_opening(&replace_all(&hidden, &BEFORE_OPENING[..])),
         &AFTER_OPENING[..],
     );
     let mut out = String::with_capacity(spaced.len());
@@ -419,6 +450,11 @@ fn typeset(text: &str) -> String {
         if capital && c.is_alphabetic() {
             out.extend(c.to_uppercase());
             capital = false;
+            continue;
+        }
+        if let Some(span) = stand_in(c).and_then(|i| kept.get(i)) {
+            capital = false;
+            out.push_str(span);
             continue;
         }
         if c.is_alphabetic() || c.is_numeric() {
@@ -522,6 +558,24 @@ mod tests {
             "un, deux"
         );
         assert_eq!(apply(&[rule("stop", ".")], "fin stop suite"), "fin. Suite");
+    }
+
+    #[test]
+    fn typography_leaves_numbers_times_and_addresses() {
+        let comma = [rule("virgule", ",")];
+        assert_eq!(
+            apply(&comma, "3,5 % à 17:30 virgule voir https://x.fr/a?b=1."),
+            "3,5 % à 17:30, voir https://x.fr/a?b=1."
+        );
+        assert_eq!(
+            apply(&comma, "version 1.2.3 virgule ok"),
+            "version 1.2.3, ok"
+        );
+        // Around them, the typography still runs.
+        assert_eq!(
+            apply(&[rule("stop", ".")], "rendez-vous à 9:15 stop merci: oui"),
+            "rendez-vous à 9:15. Merci : oui"
+        );
     }
 
     #[test]
