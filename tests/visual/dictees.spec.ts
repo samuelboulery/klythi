@@ -126,7 +126,7 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   const ligne = page.locator(".group").filter({ hasText: "Réserver la salle" });
   await ligne.hover();
   await ligne
-    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .getByRole("button", { name: /^Mettre à la corbeille la dictée de/ })
     .click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 

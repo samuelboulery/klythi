@@ -30,11 +30,11 @@
     "copie": "Copié"
   },
   "ligne": {
-    "copier": "Copier",
+    "copier": "Copier la dictée de {{heure}}",
     "copierAide": "Copier la dictée",
-    "supprimer": "Mettre à la corbeille",
+    "supprimer": "Mettre à la corbeille la dictée de {{heure}}",
     "supprimerAide": "Mettre la dictée à la corbeille",
-    "copiee": "Copié"
+    "copiee": "Dictée de {{heure}} copiée"
   },
   "corbeille": {
     "groupe": "Corbeille",
@@ -94,7 +94,8 @@
     "modeRetraite": "Mode {{mode}}",
     "modeRetraiteGarde": "Mode {{mode}}, gardé dans l’historique",
     "remplacer": "Remplacer dans l’historique",
-    "copierCeTexte": "Copier ce texte"
+    "copierCeTexte": "Copier ce texte",
+    "ouvrirModeles": "Ouvrir Modèles"
   },
   "sansModele": {
     "message": "Aucun modèle de transcription n’est choisi\u00a0: rien ne peut être dicté.",

@@ -2,6 +2,7 @@ import { phraseLocale } from "@/lib/erreurs";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Dictation, type Mode } from "@/bindings";
+import { useNavigation } from "@/app/navigation";
 import { Bouton, Menu, Roue } from "@/ui";
 import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
@@ -33,7 +34,14 @@ export const DetailDictee = ({
   const idTitre = useId();
   const [modes, setModes] = useState<Mode[]>([]);
   const [enCours, setEnCours] = useState(false);
-  const [alerte, setAlerte] = useState<string | null>(null);
+  const aller = useNavigation((s) => s.aller);
+  const [alerte, setAlerteEtat] = useState<string | null>(null);
+  /** The failure is a missing text model: the way to Models goes with it. */
+  const [sansModele, setSansModele] = useState(false);
+  const setAlerte = (message: string | null, modeleAbsent = false) => {
+    setAlerteEtat(message);
+    setSansModele(modeleAbsent);
+  };
   const [retraite, setRetraite] = useState<{
     mode: string;
     texte: string;
@@ -82,7 +90,7 @@ export const DetailDictee = ({
     if (r.ok) setRetraite({ mode: nomMode(mode.name), texte: r.data });
     else {
       setRetraite(null);
-      setAlerte(r.message);
+      setAlerte(r.message, r.code === "no_text_model");
     }
   };
 
@@ -139,7 +147,7 @@ export const DetailDictee = ({
           ref={zoneTexte}
           onMouseUp={lireSelection}
           onKeyUp={lireSelection}
-          className="max-h-65 min-h-20 overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
+          className="max-h-65 overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
         >
           {entree.text}
         </div>
@@ -202,6 +210,11 @@ export const DetailDictee = ({
             >
               {alerte}
             </p>
+          )}
+          {sansModele && (
+            <Bouton onClick={() => aller("modeles")}>
+              {t("detail.ouvrirModeles")}
+            </Bouton>
           )}
         </div>
 
