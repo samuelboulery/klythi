@@ -960,6 +960,19 @@ impl MeetingManager {
         Ok(())
     }
 
+    /// Forgets the voices noted for a project deleted for good, whether the
+    /// recognition is on or not: they were noted when it was.
+    pub fn forget_project_voices(&self, id: Uuid) {
+        let forgotten = voices::memory_path(&self.app)
+            .map_err(|e| e.message)
+            .and_then(|path| {
+                voices::with_store(&path, |store| store.drop_project(id)).map_err(|e| e.to_string())
+            });
+        if let Err(e) = forgotten {
+            warn!("Voices of a deleted project not forgotten: {e}");
+        }
+    }
+
     /// `voix.empreintes` when `MeetingSettings::recognize_voices` is on.
     fn voices_memory(&self) -> Option<PathBuf> {
         if !get_settings(&self.app).klythi.meeting.recognize_voices {

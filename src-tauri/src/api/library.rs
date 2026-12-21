@@ -915,18 +915,20 @@ pub fn restore_project(meetings: Meetings<'_>, file: String) -> ApiResult<String
 #[tauri::command(async)]
 #[specta::specta]
 pub fn purge_project(meetings: Meetings<'_>, file: String) -> ApiResult<()> {
-    let recording = {
+    let (id, recording) = {
         let mut library = meetings.library();
         let project = library.purge(&file).map_err(|error| match error {
             LibraryError::NotInTrash => ApiError::new(ApiErrorCode::NotFound, error.to_string()),
             other => io_error(other),
         })?;
-        project
+        let recording = project
             .source
             .filter(|source| !library.uses_source(source))
-            .and_then(|source| recording_folder(meetings.recordings_dir(), Path::new(&source)))
+            .and_then(|source| recording_folder(meetings.recordings_dir(), Path::new(&source)));
+        (project.id, recording)
     };
     meetings.touch_library();
+    meetings.forget_project_voices(id);
     if let Some(folder) = recording {
         if let Err(e) = std::fs::remove_dir_all(&folder) {
             // Not the path: a folder's name is a date, but keep the habit.
