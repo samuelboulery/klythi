@@ -209,6 +209,7 @@ const Local = ({
             </Bouton>
           ) : modele.installed ? (
             <Bouton
+              aria-label={t("confirmer.supprimerNom", { nom: modele.label })}
               onClick={() =>
                 demander({
                   titre: t("confirmer.titre", { nom: modele.label }),

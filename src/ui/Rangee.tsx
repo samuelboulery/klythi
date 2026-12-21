@@ -117,6 +117,8 @@ export const Rangee = ({
   const seul =
     isValidElement<Record<string, unknown>>(children) &&
     children.type !== Fragment &&
+    // A plain value (the version) has no role: a name on it is not read.
+    children.type !== "span" &&
     !nomme(children.props)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
           id: (children.props.id as string | undefined) ?? idControle,

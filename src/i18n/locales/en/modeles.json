@@ -136,6 +136,8 @@
     "oublierTexte": "Klythi will no longer recognize this voice until you name it again in a meeting."
   },
   "confirmer": {
+    "supprimerNom": "Delete {{nom}}",
+    "supprimerVoix": "Delete the voice models",
     "titre": "Delete {{nom}}?",
     "texte": "The file is erased from this computer. You will have to download it again to use it.",
     "voixTitre": "Delete the voice models?",

@@ -323,3 +323,19 @@ test("raccourci de dictée : l’enregistrer, l’abandonner, revenir au défaut
   await expect(dicter).toHaveAttribute("aria-label", avant);
   expect(await commandesSansFixture(page)).toEqual([]);
 });
+
+test("A11Y-13 : dans Modèles, chaque « Supprimer » dit ce qu'il supprime", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await allerA(page, "Modèles");
+  const boutons = page.getByRole("button", { name: /^Supprimer / });
+  await expect(boutons.first()).toBeVisible();
+  const noms = await boutons.evaluateAll((liste) =>
+    liste.map((b) => b.getAttribute("aria-label")),
+  );
+  expect(new Set(noms).size).toBe(noms.length);
+  await expect(
+    page.getByRole("button", { name: "Supprimer", exact: true }),
+  ).toHaveCount(0);
+});

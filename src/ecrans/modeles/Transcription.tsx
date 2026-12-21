@@ -229,6 +229,7 @@ export const Modele = ({
             greyed-out button whose tooltip never shows (audit U18). */}
         {!courant && (
           <Bouton
+            aria-label={t("confirmer.supprimerNom", { nom: info.name })}
             onClick={() =>
               demander({
                 titre: t("confirmer.titre", { nom: info.name }),
