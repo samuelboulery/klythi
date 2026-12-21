@@ -2,160 +2,155 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
+    <title>Klythi</title>
     <style>
       @font-face {
-        font-family: "Aff";
-        src: url("../../site/fonts/bricolage-grotesque.woff2") format("woff2");
-        font-weight: 200 800;
+        font-family: "Schibsted Grotesk";
+        src: url("../../src/styles/fonts/SchibstedGrotesk.woff2")
+          format("woff2");
+        font-weight: 400 900;
+      }
+      @font-face {
+        font-family: Geist;
+        src: url("../../src/styles/fonts/Geist.woff2") format("woff2");
+        font-weight: 100 900;
       }
       * {
         margin: 0;
         box-sizing: border-box;
       }
-      html,
       body {
-        width: 560px;
-        height: 400px;
-        overflow: hidden;
-        background: #07080a;
-      }
-      /* FondOrganique de l'app (src/app/Shell.tsx), figé : obsidienne et
-         halo froid qui tombe d'en haut à droite. */
-      .fond {
         position: relative;
         width: 560px;
         height: 400px;
         overflow: hidden;
-        background: #07080a;
-        font-family:
-          Inter,
-          -apple-system,
+        background: #050a14;
+        color: #edf5ff;
+        text-align: center;
+        font:
+          400 16px/24px Geist,
           sans-serif;
       }
-      .halo {
+      body::before {
+        content: "";
         position: absolute;
-        top: -58%;
-        left: 15%;
-        width: 114%;
-        height: 96%;
-        background: radial-gradient(
-          closest-side,
-          rgb(46 70 130 / 0.4),
-          transparent
+        inset: auto 0 0 auto;
+        width: 320px;
+        height: 160px;
+        background: url("../../src/styles/art/grain-dark.png") right bottom /
+          640px 512px;
+        image-rendering: pixelated;
+        mask-image: radial-gradient(
+          ellipse 100% 100% at right bottom,
+          #000a,
+          #0004 46%,
+          transparent 98%
         );
+        z-index: -1;
       }
-      .titre {
-        position: absolute;
-        top: 52px;
-        left: 0;
-        right: 0;
-        text-align: center;
-        font-family: "Aff";
-        font-weight: 700;
-        font-size: 23px;
-        letter-spacing: -0.01em;
-        color: rgb(255 255 255 / 0.94);
+      h1 {
+        padding-top: 32px;
+        font:
+          600 32px/38px "Schibsted Grotesk",
+          sans-serif;
+        letter-spacing: -0.041em;
       }
-      .sous {
-        position: absolute;
-        top: 86px;
-        left: 0;
-        right: 0;
-        text-align: center;
-        font-size: 13px;
-        color: rgb(255 255 255 / 0.5);
+      p {
+        margin-top: 8px;
+        color: #a9bdd7;
       }
-      /* icônes de 128 px centrées en (150, 200) et (410, 200) */
       .fleche {
         position: absolute;
         left: 248px;
         top: 176px;
+        color: #77b7ff;
       }
-      /* aperçu seulement */
-      .ic {
+      /* Finder centres the 128 px icons at (150, 200) and (410, 200). */
+      .socle {
         position: absolute;
+        top: 120px;
+        width: 176px;
+        height: 184px;
+        border-radius: 16px;
+        background: #101d31;
+      }
+      .app {
+        left: 62px;
+      }
+      .applications {
+        left: 322px;
+      }
+      .nom {
+        position: absolute;
+        inset: 148px 0 0;
+        display: grid;
+        place-items: center;
+        border-radius: 0 0 16px 16px;
+        /* Finder draws its own labels, black or white. Both need 4.5:1. */
+        background: color-mix(in srgb, #a9bdd7 56%, #101d31);
+      }
+      /* Preview only. Neither images nor labels are baked into the TIFF. */
+      .icone {
+        margin: 16px auto;
         width: 128px;
         height: 128px;
-        top: 136px;
-        display: none;
-      }
-      .lab {
-        position: absolute;
-        top: 270px;
-        width: 184px;
-        text-align: center;
-        font:
-          16px/20px -apple-system,
-          Inter,
-          sans-serif;
-        display: none;
-      }
-      .apercu .ic,
-      .apercu .lab {
-        display: block;
-      }
-      .noir .lab {
-        color: #000;
-      }
-      .blanc .lab {
-        color: #fff;
       }
       .dossier {
+        margin-top: 32px;
+        height: 96px;
         border-radius: 10px;
         background: linear-gradient(#8cc8f4, #4d9ee6);
-        height: 96px;
-        top: 152px;
+      }
+      .icone,
+      .nom span {
+        display: none;
+      }
+      .apercu .icone,
+      .apercu .nom span {
+        display: block;
+      }
+      .nom span {
+        font:
+          16px/20px -apple-system,
+          sans-serif;
+      }
+      .noir .nom span {
+        color: #000;
+      }
+      .blanc .nom span {
+        color: #fff;
       }
     </style>
   </head>
   <body>
-    <div class="fond" id="f">
-      <div class="halo"></div>
-      <div class="titre">Glissez Klythi dans Applications</div>
-      <div class="sous">Drag Klythi to the Applications folder</div>
-      <svg
-        class="fleche"
-        width="64"
-        height="48"
-        viewBox="0 0 64 48"
-        fill="none"
-      >
-        <defs>
-          <linearGradient
-            id="g"
-            gradientUnits="userSpaceOnUse"
-            x1="6"
-            y1="0"
-            x2="54"
-            y2="0"
-          >
-            <stop offset="0" stop-color="#5b8cff" stop-opacity=".35" />
-            <stop offset="1" stop-color="#9db9ff" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M6 24 H54"
-          stroke="url(#g)"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-        <path
-          d="M44 13 L56 24 L44 35"
-          stroke="#9db9ff"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      <img class="ic" src="../icons/128x128@2x.png" style="left: 86px" />
-      <div class="ic dossier" style="left: 346px"></div>
-      <div class="lab" style="left: 58px">Klythi</div>
-      <div class="lab" style="left: 318px">Applications</div>
+    <h1>Glissez Klythi dans Applications</h1>
+    <p lang="en">Drag Klythi to the Applications folder</p>
+    <div class="socle app">
+      <img class="icone" src="../icons/128x128@2x.png" alt="" />
+      <div class="nom"><span>Klythi</span></div>
+    </div>
+    <svg
+      class="fleche"
+      width="64"
+      height="48"
+      viewBox="0 0 64 48"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 24H56M44 12L56 24L44 36" />
+    </svg>
+    <div class="socle applications">
+      <div class="icone dossier"></div>
+      <div class="nom"><span>Applications</span></div>
     </div>
     <script>
-      const p = new URLSearchParams(location.search);
-      if (p.get("apercu"))
-        document.getElementById("f").classList.add("apercu", p.get("apercu"));
+      const preview = new URLSearchParams(location.search).get("apercu");
+      if (preview === "blanc" || preview === "noir")
+        document.body.classList.add("apercu", preview);
     </script>
   </body>
 </html>
