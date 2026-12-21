@@ -185,6 +185,7 @@ export const Reunions = () => {
           aide={t("reunions.positionAide")}
         >
           <Selecteur
+            largeur={platform() === "macos" ? 300 : undefined}
             valeur={reunion.pastille_dock.edge}
             onChange={(v) =>
               void modifier((s) => {

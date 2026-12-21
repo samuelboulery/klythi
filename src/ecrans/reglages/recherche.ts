@@ -41,6 +41,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "raccourcis.carnet",
   ],
   texte: [
+    "texte.collage.methode",
     "texte.collage.apres",
     "texte.vocabulaire.titre",
     "texte.vocabulaire.deplace",
@@ -83,7 +84,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "apparence.theme",
     "apparence.familles.contraste",
   ],
-  avance: ["avance.collage", "avance.acceleration.titre", "avance.icone"],
+  avance: ["avance.acceleration.titre", "avance.icone"],
   apropos: [
     "apropos.version",
     "apropos.credit",
@@ -98,11 +99,14 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
 /** The rows only the Mac shows: Windows updates come from the Store. */
 const SEULEMENT_MAC = new Set(["notifications.majs", "apropos.maj.auto"]);
 
+/** The rows only Windows shows: the Mac offers no paste method. */
+const SEULEMENT_WINDOWS = new Set(["texte.collage.methode"]);
+
 /** The rows of a section the search can find on this system. */
 export const libellesDe = (section: SectionReglages, macos: boolean) =>
-  macos
-    ? LIBELLES[section]
-    : LIBELLES[section].filter((cle) => !SEULEMENT_MAC.has(cle));
+  LIBELLES[section].filter(
+    (cle) => !(macos ? SEULEMENT_WINDOWS : SEULEMENT_MAC).has(cle),
+  );
 
 /** Case, accents and spacing ignored (Bibliotheque.plier). */
 export const plier = (s: string) =>

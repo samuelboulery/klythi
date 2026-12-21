@@ -13,8 +13,8 @@ const encoder = (a: TranscribeAcceleratorSetting, gpu: string | null) =>
   a === "cpu" ? "cpu" : a === "gpu" && gpu !== null ? `gpu:${gpu}` : "auto";
 
 /**
- * What Windows needs and the Mac does not have: paste method, the
- * transcription's accelerator, the tray icon. Kept small on purpose.
+ * What Windows needs and the Mac does not have: the transcription's
+ * accelerator, the tray icon. Kept small on purpose.
  */
 export const Avance = () => {
   const { t, i18n } = useTranslation("reglages");
@@ -66,19 +66,6 @@ export const Avance = () => {
 
   return (
     <Groupe titre={t("avance.titre")} note={t("avance.note")}>
-      <Rangee libelle={t("avance.collage")} aide={t("avance.collageAide")}>
-        <Selecteur
-          largeur={240}
-          valeur={settings.paste_method ?? "ctrl_v"}
-          onChange={(v) => void updateSetting("paste_method", v)}
-          options={(
-            ["ctrl_v", "direct", "shift_insert", "ctrl_shift_v"] as const
-          ).map((v) => ({
-            valeur: v,
-            libelle: t(`avance.methodes.${v}`),
-          }))}
-        />
-      </Rangee>
       <Rangee
         libelle={t("avance.acceleration.titre")}
         aide={t("avance.acceleration.aide")}

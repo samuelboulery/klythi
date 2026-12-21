@@ -198,7 +198,15 @@ export const EcranReglages = () => {
                   {t(`sections.${id}.nom`)}
                 </span>
                 {reglages.length === 0 ? (
-                  <span className="text-corps text-encre-second">
+                  <span
+                    className={cx(
+                      "text-corps text-encre-second",
+                      // Windows' larger text and its one section more need
+                      // 806 px of window for two lines each: below, the
+                      // names alone, the rest still read (UX-MW-16).
+                      os !== "macos" && "[@media(max-height:805px)]:sr-only",
+                    )}
+                  >
                     {/* Windows has no "Version" row under Notifications. */}
                     {os === "macos"
                       ? t(`sections.${id}.detail`)
