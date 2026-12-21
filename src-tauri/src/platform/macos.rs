@@ -636,3 +636,8 @@ pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
         warn!("The pastille's level could not change: {e}");
     }
 }
+
+/// No Store package on macOS: Klythi updates itself there (`api::updates`).
+pub fn store_package() -> bool {
+    false
+}

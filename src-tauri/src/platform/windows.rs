@@ -478,3 +478,20 @@ pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> 
 
 /// The taskbar is at the bottom: on top, the pastille is a window like any.
 pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}
+
+/// True when the process has a package identity, that is when Windows runs
+/// Klythi from its MSIX package (the Microsoft Store). Asked with an empty
+/// buffer, `GetCurrentPackageFullName` answers `ERROR_INSUFFICIENT_BUFFER`
+/// inside a package and `APPMODEL_ERROR_NO_PACKAGE` outside one (the NSIS
+/// installer). Anything else counts as no package: the interface then says
+/// where to download a new version, which holds for any install.
+pub fn store_package() -> bool {
+    use ::windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS};
+    use ::windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+
+    let mut length: u32 = 0;
+    // SAFETY: a first call with no buffer asks for the length only; `length`
+    // lives for the call.
+    let status = unsafe { GetCurrentPackageFullName(&mut length, None) };
+    status == ERROR_INSUFFICIENT_BUFFER || status == ERROR_SUCCESS
+}

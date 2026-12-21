@@ -354,7 +354,10 @@
       "notesAide": "Every release, with its pictures, on klythi.app.",
       "store": "Through the Microsoft Store",
       "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",
-      "storeOuvrir": "Open the Store"
+      "storeOuvrir": "Open the Store",
+      "installeur": "New version",
+      "installeurAide": "This installer does not update itself. For a new version, download it again from klythi.app and run it.",
+      "installeurOuvrir": "Download"
     }
   }
 }
