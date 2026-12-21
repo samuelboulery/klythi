@@ -28,7 +28,7 @@ once_cell = "1"
 # The OS's preferred languages (macOS, Linux; Windows' fallback). Already
 # pulled in by tauri-plugin-os.
 sys-locale = "0.3"
-tauri = { version = "2.11.5", features = [
+tauri = { version = "2.12.7", features = [
   "protocol-asset",
   "macos-private-api",
   "tray-icon",
@@ -41,7 +41,7 @@ tauri-plugin-os = "2.3.2"
 tauri-plugin-clipboard-manager = "2.3.2"
 tauri-plugin-macos-permissions = "2.3.0"
 tauri-plugin-process = "2.3.1"
-rusqlite_migration = "2.3"
+rusqlite_migration = "2.9"
 tauri-plugin-fs = "2.4.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -77,7 +77,7 @@ regex = "1"
 whatlang = "0.16"
 isolang = "2"
 chrono = "0.4"
-rusqlite = { version = "0.37", features = ["bundled", "functions"] }
+rusqlite = { version = "0.43", features = ["bundled", "functions"] }
 sha2 = "0.10"
 libc = "0.2"
 # Every model runs through transcribe-cpp (GGUF/ggml, native backends).
@@ -190,8 +190,9 @@ objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSUUID", "NSB
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
 # Self-update from the GitHub releases (latest.json). macOS only: Windows
-# updates through the Microsoft Store. 2.12 is the last one on tauri 2.11.
-tauri-plugin-updater = "~2.12.0"
+# updates through the Microsoft Store. 2.14 needs tauri 2.12 and brings zip 9
+# (RUSTSEC zip 4 advisories).
+tauri-plugin-updater = "2.14.1"
 # System notifications (`system_notifications.rs`), as the Swift app's
 # FinTranscription.swift: UNUserNotificationCenter, its delegate and blocks.
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = [
@@ -219,26 +220,6 @@ transcribe-cpp = { version = "0.4.2", default-features = false, features = [
   "dynamic-backends",
   "vulkan",
 ] }
-
-# TEMPORARY: tao pinned past 0.35.3 for the Wayland client-side-decorations fix
-# (tao #1218, fixes tauri #11856 — dead titlebar buttons after visible(false) →
-# show()). Drop this once a tao release containing it lands in tauri.
-#
-# The rev is a cjpais/tao branch, not upstream: dev past 0.35.3 also carries
-# tao #1231 (removed window subclassing), which left the thread event target's
-# WNDPROC falling through to DefSubclassProc. On a no-longer-subclassed window
-# that returns 0, so WM_QUERYENDSESSION answered FALSE and vetoed Windows
-# shutdown (Handy #1710). `handy` = 07f3742b + a cherry-pick of tao #1274
-# (DefSubclassProc → DefWindowProcW). Repoint at upstream once #1274 merges.
-#
-# tao-macros must be patched to the SAME rev even though nothing here depends on
-# it directly: wry pulls tao-macros 0.1.3 from crates.io, so without this the
-# lockfile carries two tao-macros 0.1.3 entries (registry + git). cargo tolerates
-# that, but Nix's importCargoLock vendors both to the same `tao-macros-0.1.3`
-# dir and fails with a symlink collision. Unifying the source removes the dup.
-[patch.crates-io]
-tao = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6f8d4bde052b876" }
-tao-macros = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6f8d4bde052b876" }
 
 [dev-dependencies]
 tempfile = "3"
