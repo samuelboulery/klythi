@@ -438,7 +438,11 @@ export const ModeleTexte = () => {
             }}
             options={sources().map((s) => ({
               valeur: s,
-              libelle: t(`texte.sources.${s}`),
+              // An Ollama of another machine is not "on this computer".
+              libelle:
+                s === "ollama" && !adresseLocale(tm.ollama_url)
+                  ? t("texte.sources.ollamaDistant")
+                  : t(`texte.sources.${s}`),
             }))}
           />
         </Rangee>

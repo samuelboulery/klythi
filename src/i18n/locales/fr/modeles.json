@@ -51,6 +51,7 @@
     "sources": {
       "local": "Modèle embarqué (Gemma, Qwen…)",
       "ollama": "Ollama (sur cet ordinateur)",
+      "ollamaDistant": "Ollama (sur une autre machine)",
       "apple": "Apple Intelligence (sur ce Mac)"
     },
     "local": {
