@@ -4,7 +4,7 @@ import { Bouton } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
 import { ChoixLangue } from "./ChoixLangue";
 import { useNavigation } from "./navigation";
-import { ChoixModele } from "./priseEnMain/ChoixModele";
+import { ChoixModele, useChoixModele } from "./priseEnMain/ChoixModele";
 import { Fond } from "./Shell";
 
 /**
@@ -31,6 +31,7 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
   const { t } = useTranslation("accueil");
   const aller = useNavigation((s) => s.aller);
   const enRoute = useModeleEnRoute();
+  const choix = useChoixModele();
 
   return (
     <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
@@ -52,7 +53,7 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
               {t("relanceModele.texte")}
             </p>
           </header>
-          <ChoixModele />
+          <ChoixModele choisi={choix.id} onChoisir={choix.setSelection} />
           <p className="text-corps text-encre-second">
             {t("relanceModele.note")}
           </p>
@@ -72,8 +73,17 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
                   {t("pied.passer")}
                 </Bouton>
               )}
-              <Bouton variante="plein" disabled={!enRoute} onClick={onTerminer}>
-                {t("pied.continuer")}
+              <Bouton
+                variante="plein"
+                disabled={!choix.choisi}
+                onClick={() => {
+                  void choix.valider();
+                  onTerminer();
+                }}
+              >
+                {choix.aTelecharger
+                  ? t("pied.telechargerContinuer")
+                  : t("pied.continuer")}
               </Bouton>
             </div>
           </div>

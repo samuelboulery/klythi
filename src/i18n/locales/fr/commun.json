@@ -74,7 +74,25 @@
     "cancelled": "Annulé.",
     "io": "Un fichier n’a pas pu être lu ou écrit\u00a0: vérifiez que le dossier existe et que vous pouvez y écrire.",
     "network": "Le réseau ne répond pas\u00a0: vérifiez la connexion, puis réessayez.",
-    "internal": "Une erreur est survenue dans Klythi. Réessayez\u00a0; si elle revient, redémarrez Klythi."
+    "internal": "Klythi n’a pas pu terminer. Réessayez\u00a0; si ça revient, quittez puis relancez Klythi.",
+    "pressePapiers": "Le texte n’a pas pu être copié dans le presse-papiers.",
+    "dialogue": "La fenêtre d’enregistrement n’a pas pu s’ouvrir. Réessayez.",
+    "ouverture": "La fenêtre de choix de fichier n’a pas pu s’ouvrir. Réessayez.",
+    "lecture": "L’audio n’a pas pu être lu\u00a0: le fichier a peut-être été déplacé ou supprimé."
+  },
+  "detailTechnique": {
+    "titre": "Détails techniques",
+    "copier": "Copier le détail",
+    "copie": "Détail copié"
+  },
+  "journalMoteur": {
+    "voir": "Voir le journal",
+    "titre": "Journal du modèle de texte",
+    "texte": "Ses dernières lignes disent pourquoi il s’est arrêté. Copiez-les pour les envoyer avec votre retour.",
+    "copier": "Copier",
+    "fermer": "Fermer",
+    "vide": "Le modèle de texte n’a rien écrit avant de s’arrêter.",
+    "copieImpossible": "Le journal n’a pas pu être copié."
   },
   "nouveautes": {
     "titre": "Nouveautés",

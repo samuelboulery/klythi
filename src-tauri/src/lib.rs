@@ -345,8 +345,18 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     let tray = tray_builder
         .on_menu_event(|app, event| match event.id.as_ref() {
+            // klythi: "Réglages…" opens the Settings screen, not just the
+            // window on the last section seen (audit MW-04).
             "settings" => {
                 show_main_window(app);
+                let route = api::windows::MainRoute {
+                    screen: api::windows::MainScreen::Settings,
+                    project_id: None,
+                };
+                if let Err(e) = tauri_specta::Event::emit(&api::windows::NavigateTo { route }, app)
+                {
+                    log::warn!("Failed to emit NavigateTo: {e}");
+                }
             }
             "secure_input_warning" => {
                 // Full explanation lives in the settings-window banner
@@ -915,9 +925,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::library::restore_project,
             api::library::purge_project,
             api::library::reveal_project_source,
+            api::library::open_library_folder,
             api::files::queue_files,
             api::files::list_file_jobs,
             api::files::cancel_file_job,
+            api::files::retry_file_job,
             api::files::dismiss_file_job,
             api::export::export_project_text,
             api::export::export_project,

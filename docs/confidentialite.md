@@ -1,6 +1,6 @@
 # Politique de confidentialité de Klythi
 
-Dernière mise à jour : 18 décembre 2026.
+Dernière mise à jour : 21 décembre 2026.
 
 Klythi est une app de dictée et de notes de réunion. Elle fonctionne sur votre
 ordinateur : sans compte, sans télémétrie, sans rapport de plantage, sans
@@ -14,8 +14,8 @@ publicité.
   entendre vos interlocuteurs.
 
 Pour écrire le texte dicté, Klythi lit aussi le nom de l'app au premier plan
-et, si vous l'avez activé pour un mode, le texte sélectionné et le
-presse-papiers.
+et, pour le mode Consigne et pour les modes où vous l'avez activé, le texte
+sélectionné et le presse-papiers.
 
 ## Ce que Klythi garde, et où
 
@@ -26,7 +26,9 @@ Dans son dossier de données, sur votre ordinateur :
 - l'historique des dictées, avec le nom de l'app où le texte a été écrit ;
 - les **empreintes vocales** des personnes que vous nommez dans une réunion,
   pour les reconnaître à la suivante. C'est une donnée biométrique : elle ne
-  quitte pas votre ordinateur, et « Supprimer », dans la rubrique Modèles, l’efface ;
+  quitte pas votre ordinateur, et « Supprimer », dans la rubrique Modèles, l’efface.
+  Celles des voix restées sans nom partent avec leur réunion, quand elle est
+  supprimée de la corbeille ;
 - vos réglages et un journal technique, qui ne contient ni texte dicté ni
   titre de réunion.
 
@@ -38,7 +40,8 @@ désinstallation :
 - installée avec l'installeur direct sur Windows, le désinstalleur propose
   d'effacer aussi les données. La case n'est pas cochée par défaut ;
 - sur Mac, mettre Klythi à la corbeille laisse le dossier en place :
-  supprimez à la main `~/Library/Application Support/app.klythi.desktop`.
+  supprimez à la main `~/Library/Application Support/app.klythi.desktop` et
+  le dossier des journaux, `~/Library/Logs/app.klythi.desktop`.
 
 ## Ce qui sort de votre ordinateur
 
@@ -50,15 +53,23 @@ désinstallation :
   site voit votre adresse IP et le fichier demandé ; vos propres termes ne
   sont jamais envoyés.
 - **Ollama, si vous le choisissez** comme modèle de texte et lui donnez
-  l'adresse d'une autre machine : le texte à mettre en forme lui est alors
-  envoyé. Klythi vous prévient quand l'adresse n'est pas celle de votre
+  l'adresse d'une autre machine : tout le texte confié au modèle de texte lui
+  est alors envoyé. Ce sont vos dictées à mettre en forme, avec le texte
+  sélectionné et le presse-papiers quand le mode les lit, et les
+  transcriptions de réunion, pour en tirer le compte rendu, le titre et les
+  réponses à vos questions. Klythi vous prévient quand l'adresse n'est pas celle de votre
   ordinateur.
 - **La recherche de mises à jour, sur macOS** : au lancement puis toutes les
   6 heures, Klythi demande à `github.com` s'il existe une version plus
   récente. GitHub voit votre adresse IP et la version demandée, rien d'autre.
   Réglages, À propos, permet de couper cette recherche automatique.
 
-Rien d'autre : ni l'audio, ni les transcriptions, ni les empreintes vocales.
+Rien d'autre : ni l'audio ni les empreintes vocales ne sortent, et vos textes
+ne partent que vers le serveur Ollama que vous avez désigné.
+
+Sous macOS 26, si vous choisissez les modèles intégrés au système, c'est macOS
+qui les télécharge auprès d'Apple au premier usage, et Apple Intelligence doit
+être activé. Ils tournent ensuite sur votre ordinateur.
 
 ## Demande d'accès à la bêta Windows
 
@@ -94,8 +105,22 @@ la loi le demande ; Klythi vous le rappelle au début de chaque enregistrement.
 ## Contenu écrit par une IA
 
 Les comptes rendus, les titres et les réponses sont écrits par un modèle de
-langue qui tourne sur votre ordinateur. Ils peuvent contenir des erreurs :
+langue qui tourne sur votre ordinateur, ou sur le serveur Ollama que vous avez
+désigné. Ils peuvent contenir des erreurs :
 relisez-les.
+
+## Responsable et droits
+
+Le responsable des données du formulaire de la bêta et de la mesure d'audience
+est Samuel Boulery, éditeur de Klythi. Le formulaire repose sur votre demande
+et votre consentement ; la mesure d'audience, côté serveur et sans cookie, sur
+l'intérêt légitime à connaître la fréquentation du site. Hors des hébergeurs
+cités, seul Microsoft (Partner Center) reçoit les adresses de la bêta.
+
+Vous pouvez demander l'accès à vos données, leur rectification ou leur
+effacement, et vous opposer à leur traitement, en écrivant à l'adresse
+ci-dessous. Vous pouvez aussi adresser une réclamation à la
+[CNIL](https://www.cnil.fr/fr/adresser-une-plainte).
 
 ## Contact
 
@@ -106,7 +131,7 @@ Pour toute question ou pour signaler un contenu :
 
 # Klythi privacy policy
 
-Last updated: December 18, 2026.
+Last updated: December 21, 2026.
 
 Klythi is a dictation and meeting notes app. It runs on your computer: no
 account, no telemetry, no crash reports, no ads.
@@ -119,8 +144,8 @@ account, no telemetry, no crash reports, no ads.
   participants.
 
 To type the dictated text, Klythi also reads the name of the app you are
-using and, if you turned it on for a mode, the selected text and the
-clipboard.
+using and, for the Instruction mode and the modes you turned it on for, the
+selected text and the clipboard.
 
 ## What Klythi keeps, and where
 
@@ -142,7 +167,8 @@ uninstall:
 - installed with the direct installer on Windows, the uninstaller offers to
   erase the data too. The box is not checked by default;
 - on a Mac, moving Klythi to the Trash leaves the folder in place: delete
-  `~/Library/Application Support/app.klythi.desktop` by hand.
+  `~/Library/Application Support/app.klythi.desktop` and the log folder,
+  `~/Library/Logs/app.klythi.desktop`, by hand.
 
 ## What leaves your computer
 
@@ -152,14 +178,22 @@ uninstall:
   Packs tab, and the pack you choose to download. The site sees your IP
   address and the file requested; your own terms are never sent.
 - **Ollama, if you choose it** as the text model and give it the address of
-  another machine: the text to format is then sent to it. Klythi warns you
+  another machine: all the text given to the text model is then sent to it.
+  That means your dictations to format, with the selected text and the
+  clipboard when the mode reads them, and meeting transcripts, to write the
+  summary, the title and the answers to your questions. Klythi warns you
   when the address is not your own computer.
 - **Checking for updates, on macOS**: at launch and then every 6 hours,
   Klythi asks `github.com` whether a newer version exists. GitHub sees your
   IP address and the version requested, nothing else. Settings, About, turns
   this automatic check off.
 
-Nothing else: no audio, no transcript, no voiceprint.
+Nothing else: no audio and no voiceprint leaves, and your text goes only to
+the Ollama server you chose.
+
+On macOS 26, if you choose the models built into the system, macOS downloads
+them from Apple on first use, and Apple Intelligence must be turned on. They
+then run on your computer.
 
 ## Windows beta access requests
 
@@ -194,7 +228,20 @@ reminds you at the start of each recording.
 ## Content written by AI
 
 Summaries, titles and answers are written by a language model running on your
-computer. They may contain mistakes: read them over.
+computer, or on the Ollama server you chose. They may contain mistakes: read them over.
+
+## Controller and your rights
+
+The controller of the beta form data and of the visit counts is Samuel
+Boulery, Klythi's publisher. The form relies on your request and consent; the
+visit counts, kept on the server without cookies, on the legitimate interest in
+knowing how the site is visited. Apart from the hosts named above, only
+Microsoft (Partner Center) receives the beta addresses.
+
+You can ask to access, correct or erase your data, and object to its
+processing, by writing to the address below. You can also lodge a complaint
+with the [CNIL](https://www.cnil.fr/en/home), the French data protection
+authority.
 
 ## Contact
 

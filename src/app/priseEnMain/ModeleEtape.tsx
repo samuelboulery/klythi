@@ -12,7 +12,7 @@ import { useTelechargements } from "@/ecrans/modeles/telechargements";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { Bandeau, BarreDouce, Bouton, Groupe } from "@/ui";
 import { EnteteEtape } from "./Cadre";
-import { ChoixModele } from "./ChoixModele";
+import { ChoixModele, type useChoixModele } from "./ChoixModele";
 
 /** The text model as the modes see it: usable (`problem` null) or not. */
 export const useModeleTexte = () => {
@@ -154,7 +154,11 @@ const ModeleTexteFacultatif = () => {
  * The transcription model, required, chosen by use with the measurements
  * that tell them apart, and the text model, optional.
  */
-export const EtapeModele = () => {
+export const EtapeModele = ({
+  choix,
+}: {
+  choix: ReturnType<typeof useChoixModele>;
+}) => {
   const { t } = useTranslation("accueil");
   return (
     <>
@@ -163,7 +167,7 @@ export const EtapeModele = () => {
         titre={t("modele.titre")}
         texte={t("modele.texte")}
       />
-      <ChoixModele />
+      <ChoixModele choisi={choix.id} onChoisir={choix.setSelection} />
       <ModeleTexteFacultatif />
     </>
   );

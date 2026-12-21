@@ -11,6 +11,7 @@ import {
   type TextModelTest,
   type TextServerState,
 } from "@/bindings";
+import { useJournalMoteur } from "@/app/JournalMoteur";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { libelleErreur } from "@/ecrans/reglages/erreur";
 import {
@@ -18,6 +19,7 @@ import {
   BarreDouce,
   Bouton,
   ChampTexte,
+  DetailTechnique,
   Groupe,
   Icone,
   Rangee,
@@ -79,9 +81,7 @@ const EtatServeur = ({ serveur }: { serveur: TextServerState }) => {
     case "running":
       return <span>{t("texte.serveur.enMarche")}</span>;
     case "failed":
-      return (
-        <span>{t("texte.serveur.echec", { message: serveur.message })}</span>
-      );
+      return <span>{t("texte.serveur.echec")}</span>;
   }
 };
 
@@ -101,8 +101,16 @@ const Local = ({
 }) => {
   const { t, i18n } = useTranslation("modeles");
   const { demander, dialogue } = useConfirmation();
-  const { erreur, appeler } = useAppel();
+  const { erreur, setErreur, appeler } = useAppel();
   const { etats, demarre, oublie } = useTelechargements("text", recharger);
+  const journal = useJournalMoteur(setErreur);
+  const telecharger = async (id: string) => {
+    demarre(id);
+    const r = await appeler("download_text_model", () =>
+      commands.downloadTextModel(id),
+    );
+    if (r === undefined) oublie(id);
+  };
   const [serveur, setServeur] = useState<TextServerState | null>(null);
 
   useEffect(() => {
@@ -139,6 +147,7 @@ const Local = ({
   return (
     <>
       {dialogue}
+      {journal.dialogue}
       <Rangee libelle={t("texte.local.modele")}>
         <Selecteur
           largeur={280}
@@ -222,13 +231,7 @@ const Local = ({
               aria-label={t("texte.local.telechargerNom", {
                 nom: modele.label,
               })}
-              onClick={async () => {
-                demarre(modele.id);
-                const r = await appeler("download_text_model", () =>
-                  commands.downloadTextModel(modele.id),
-                );
-                if (r === undefined) oublie(modele.id);
-              }}
+              onClick={() => void telecharger(modele.id)}
             >
               {t("texte.local.telecharger")}
             </Bouton>
@@ -238,9 +241,15 @@ const Local = ({
       {telechargement?.state === "failed" && (
         <div className="px-large py-moyen">
           <Bandeau
-            message={t("texte.local.echec", {
-              message: telechargement.message,
-            })}
+            message={t("texte.local.echec", { nom: modele?.label ?? "" })}
+            detail={telechargement.message}
+            actions={
+              modele && (
+                <Bouton onClick={() => void telecharger(modele.id)}>
+                  {t("texte.local.reessayer")}
+                </Bouton>
+              )
+            }
           />
         </div>
       )}
@@ -249,7 +258,24 @@ const Local = ({
           {t("texte.local.choisir")}
         </Bouton>
       </Rangee>
-      <Ligne nom={t("texte.serveur.titre")} detail={undefined}>
+      <Ligne
+        nom={t("texte.serveur.titre")}
+        detail={undefined}
+        bas={
+          etatServeur.state === "failed" && (
+            <div className="flex flex-col items-start gap-serre">
+              <Bouton
+                variante="fantome"
+                className="px-0 underline underline-offset-2"
+                onClick={() => void journal.ouvrir()}
+              >
+                {journal.libelle}
+              </Bouton>
+              <DetailTechnique texte={etatServeur.message} />
+            </div>
+          )
+        }
+      >
         <span className="text-corps text-encre-second">
           <EtatServeur serveur={etatServeur} />
         </span>
@@ -394,7 +420,8 @@ export const ModeleTexte = () => {
   const { reglages, erreur: erreurReglages, modifier } = useKlythi();
   const { erreur, appeler } = useAppel();
   const [statut, setStatut] = useState<TextModelStatus | null>(null);
-  const [locaux, setLocaux] = useState<LocalTextModel[]>([]);
+  // null until read: no raw file name nor "choose a model" meanwhile (ET11).
+  const [locaux, setLocaux] = useState<LocalTextModel[] | null>(null);
   const [essai, setEssai] = useState<TextModelTest | "en cours" | null>(null);
 
   const recharger = useCallback(async () => {
@@ -403,7 +430,7 @@ export const ModeleTexte = () => {
       appeler("list_local_text_models", () => commands.listLocalTextModels()),
     ]);
     if (s) setStatut(s);
-    if (l) setLocaux(l);
+    setLocaux(l ?? []);
   }, [appeler]);
   useEffect(() => {
     void recharger();
@@ -447,7 +474,12 @@ export const ModeleTexte = () => {
             }))}
           />
         </Rangee>
-        {tm.source === "local" && (
+        {tm.source === "local" && locaux === null && (
+          <div className="px-large py-moyen">
+            <Roue libelle={t("transcription.chargement")} />
+          </div>
+        )}
+        {tm.source === "local" && locaux !== null && (
           <Local
             modeles={locaux}
             choisi={tm.local_model}
@@ -485,11 +517,13 @@ export const ModeleTexte = () => {
         <Ligne
           nom={t("texte.essai.titre")}
           detail={
-            essai === null
-              ? statut?.model
-                ? t("texte.essai.modele", { nom: statut.model })
-                : t("texte.essai.aucun")
-              : undefined
+            essai === null && statut === null
+              ? undefined
+              : essai === null
+                ? statut?.model
+                  ? t("texte.essai.modele", { nom: statut.model })
+                  : t("texte.essai.aucun")
+                : undefined
           }
           bas={
             essai === "en cours" ? (

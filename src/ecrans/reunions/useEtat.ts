@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { commands, events, type MeetingsState } from "@/bindings";
+import { phraseErreur } from "@/lib/erreurs";
 import { lire } from "./appel";
 
 /**
@@ -16,7 +17,7 @@ export const useEtatReunions = () => {
     void lire(commands.getMeetingsState()).then((r) => {
       if (!vivant || recu.current) return;
       if (r.ok) setEtat(r.data);
-      else setErreur(r.message);
+      else setErreur(phraseErreur(r, "reunions"));
     });
     const ecoute = events.meetingsState.listen(({ payload }) => {
       recu.current = true;

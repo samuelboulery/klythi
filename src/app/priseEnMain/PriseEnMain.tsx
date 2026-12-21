@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type } from "@tauri-apps/plugin-os";
 import { commands } from "@/bindings";
@@ -8,6 +8,7 @@ import { useModeleEnRoute } from "../PremierModele";
 import { Fond } from "../Shell";
 import { useNavigation } from "../navigation";
 import { necessaires, useAutorisationsMac } from "../useAutorisationsMac";
+import { useChoixModele } from "./ChoixModele";
 import { EtapeDictee } from "./Dictee";
 import {
   EtapeAutorisations,
@@ -63,9 +64,20 @@ export const PriseEnMain = ({
   const { t } = useTranslation("accueil");
   const cles = etapes(depart);
   const [i, setI] = useState(0);
+  // The furthest step reached: the rail leads back to any step up to it.
+  const [atteinte, setAtteinte] = useState(0);
+  // Where Continue leads back to after a detour to the model step.
+  const [retour, setRetour] = useState<number | null>(null);
   const [dicteeReussie, setDicteeReussie] = useState(false);
   const cle = cles[i];
   const aller = useNavigation((s) => s.aller);
+  const choix = useChoixModele();
+  const idReprendre = useId();
+
+  const allerA = (n: number) => {
+    setI(n);
+    setAtteinte((a) => Math.max(a, n));
+  };
 
   const autorisations = useAutorisationsMac(
     cle === "autorisations",
@@ -91,15 +103,43 @@ export const PriseEnMain = ({
     noterPriseEnMainVue();
     onTerminer();
   };
-  const suivant = () => (cle === "pret" ? terminer() : setI(i + 1));
+  const avancer = () => {
+    allerA(retour ?? i + 1);
+    setRetour(null);
+  };
+  const suivant = () => {
+    if (cle === "pret") return terminer();
+    if (cle === "modele") void choix.valider();
+    avancer();
+  };
+  const revenir = (n: number) => {
+    setRetour(null);
+    setI(n);
+  };
   const iModele = cles.indexOf("modele");
+  /** To the model step and back here, or to Models when it was left out. */
+  const versModele = () => {
+    if (iModele >= 0) {
+      setRetour(i);
+      setI(iModele);
+    } else {
+      aller("modeles");
+      terminer();
+    }
+  };
+
+  /** A step left behind without what it asks: skipped, not done (UX-PE05). */
+  const manque = (c: Cle) =>
+    (c === "autorisations" && !permissionsOk) ||
+    (c === "modele" && !modeleEnRoute) ||
+    (c === "dictee" && !dicteeReussie);
 
   const bloque =
     (cle === "autorisations" && !permissionsOk) ||
-    (cle === "modele" && !modeleEnRoute);
+    (cle === "modele" && !choix.choisi);
   const passer =
     (cle === "autorisations" && !permissionsOk) ||
-    (cle === "modele" && !modeleEnRoute) ||
+    (cle === "modele" && !choix.choisi) ||
     (cle === "dictee" && !dicteeReussie);
   const plusTard = i > iModele && cle !== "pret";
   const restantes = cles.length - 1 - i;
@@ -121,26 +161,30 @@ export const PriseEnMain = ({
           </div>
           <ol className="flex flex-col gap-fin">
             {cles.map((c, n) => {
-              const fait = n < i;
               const courant = n === i;
+              const vue = !courant && n <= atteinte;
+              const passee = vue && c !== "pret" && manque(c);
+              const fait = vue && c !== "pret" && !passee;
               return (
                 <li key={c}>
                   <button
                     type="button"
-                    disabled={!fait}
+                    disabled={!vue}
                     aria-current={courant ? "step" : undefined}
                     aria-label={
                       fait
                         ? t("rail.fait", { etape: t(`rail.etapes.${c}`) })
-                        : undefined
+                        : passee
+                          ? t("rail.passee", { etape: t(`rail.etapes.${c}`) })
+                          : undefined
                     }
-                    onClick={() => setI(n)}
+                    onClick={() => revenir(n)}
                     className={cx(
                       "focus-contour mouvement-doux flex h-8 w-full items-center gap-petit rounded-controle px-petit text-left text-corps transition-colors",
                       courant && "bg-surface-choisie text-encre-titre",
-                      fait &&
+                      vue &&
                         "cursor-pointer text-encre-corps hover:bg-surface-effleuree",
-                      !fait && !courant && "text-encre-second",
+                      !vue && !courant && "text-encre-second",
                     )}
                   >
                     <span
@@ -149,13 +193,19 @@ export const PriseEnMain = ({
                         "grid size-5 shrink-0 place-items-center rounded-full text-legende tabular-nums",
                         courant && "bg-accent-plein text-blanc",
                         fait && "bg-surface-selection text-accent-obsidienne",
+                        // Skipped: an open ring and a dash, no check.
+                        passee &&
+                          "border border-dashed border-arete-survol text-encre-second",
                         !fait &&
+                          !passee &&
                           !courant &&
                           "border border-arete-survol text-encre-second",
                       )}
                     >
                       {fait ? (
                         <Icone symbole="checkmark" cote={12} epaisseur={2.5} />
+                      ) : passee ? (
+                        <Icone symbole="minus" cote={10} epaisseur={2.5} />
                       ) : (
                         n + 1
                       )}
@@ -168,10 +218,22 @@ export const PriseEnMain = ({
           </ol>
           <div className="flex-1" />
           {plusTard && (
-            <div className="px-serre">
-              <Bouton variante="fantome" onClick={terminer}>
+            <div className="flex flex-col gap-fin px-serre">
+              <Bouton
+                variante="fantome"
+                onClick={terminer}
+                aria-describedby={idReprendre}
+                className="self-start"
+              >
                 {t("rail.plusTard")}
               </Bouton>
+              {/* Where to come back, said before leaving (UX-PE10). */}
+              <p
+                id={idReprendre}
+                className="px-petit text-legende text-encre-second"
+              >
+                {t("rail.reprendre")}
+              </p>
             </div>
           )}
           {restantes > 0 && (
@@ -187,13 +249,15 @@ export const PriseEnMain = ({
           <div className="flex min-h-0 flex-1 overflow-y-auto">
             <div
               key={cle}
-              className="m-auto flex w-full max-w-150 animate-ecran flex-col gap-page py-large"
+              // Pinned to the top: the title stays put from step to step,
+              // only the bottom moves (HV-08).
+              className="mx-auto mb-auto flex w-full max-w-150 animate-ecran flex-col gap-page pt-chapitre pb-large"
             >
               {cle === "bienvenue" && <EtapeBienvenue />}
               {cle === "autorisations" && (
                 <EtapeAutorisations autorisations={autorisations} />
               )}
-              {cle === "modele" && <EtapeModele />}
+              {cle === "modele" && <EtapeModele choix={choix} />}
               {cle === "raccourci" && <EtapeRaccourci />}
               {cle === "dictee" && (
                 <EtapeDictee
@@ -201,32 +265,27 @@ export const PriseEnMain = ({
                   onReussie={() => setDicteeReussie(true)}
                 />
               )}
-              {cle === "modes" && (
-                <EtapeModes
-                  onModeleTexte={() => {
-                    if (iModele >= 0) setI(iModele);
-                    else {
-                      aller("modeles");
-                      terminer();
-                    }
-                  }}
+              {cle === "modes" && <EtapeModes onModeleTexte={versModele} />}
+              {cle === "reunions" && <EtapeReunions />}
+              {cle === "pret" && (
+                <EtapePret
+                  dicteeReussie={dicteeReussie}
+                  onChoisirModele={versModele}
                 />
               )}
-              {cle === "reunions" && <EtapeReunions />}
-              {cle === "pret" && <EtapePret dicteeReussie={dicteeReussie} />}
             </div>
           </div>
           {/* A hairline parts the scrolling step from its buttons: a card cut
               by the footer no longer reads as stuck to it (ESP-06). */}
           <footer className="mx-auto flex w-full max-w-150 items-center gap-moyen border-t border-arete-filet pt-moyen">
             {i > 0 && cle !== "pret" && (
-              <Bouton variante="fantome" onClick={() => setI(i - 1)}>
+              <Bouton variante="fantome" onClick={() => revenir(i - 1)}>
                 {t("pied.retour")}
               </Bouton>
             )}
             <span className="flex-1" />
             {passer && (
-              <Bouton variante="fantome" onClick={() => setI(i + 1)}>
+              <Bouton variante="fantome" onClick={avancer}>
                 {t("pied.passer")}
               </Bouton>
             )}
@@ -240,7 +299,9 @@ export const PriseEnMain = ({
                 ? t("pied.commencer")
                 : cle === "pret"
                   ? t("pied.ouvrir")
-                  : t("pied.continuer")}
+                  : cle === "modele" && choix.aTelecharger
+                    ? t("pied.telechargerContinuer")
+                    : t("pied.continuer")}
             </Bouton>
           </footer>
         </main>

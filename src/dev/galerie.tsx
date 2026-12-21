@@ -5,6 +5,9 @@ import React, { useState } from "react";
 import ReactDOM from "react-dom/client";
 import "../App.css";
 import "../i18n";
+import type { ColorTheme } from "@/bindings";
+import { preparerDocument } from "@/lib/demarrage";
+import { appliquerTheme } from "@/lib/theme";
 import {
   Bandeau,
   BarreDouce,
@@ -31,6 +34,30 @@ import {
   ZoneTexte,
 } from "@/ui";
 
+// Started like the shell (boot.tsx): `?plateforme=macos` and `?theme=` of
+// the simulator apply here too.
+preparerDocument();
+
+const THEMES: ColorTheme[] = [
+  "obsidienne",
+  "nuit",
+  "ardoise",
+  "aubergine",
+  "lagune",
+  "porcelaine",
+  "sauge",
+  "glycine",
+  "lin",
+  "brume",
+  "contraste-sombre",
+  "contraste-clair",
+];
+
+const themeDemande = (): ColorTheme => {
+  const t = new URLSearchParams(location.search).get("theme");
+  return THEMES.find((x) => x === t) ?? "obsidienne";
+};
+
 const Section = ({
   titre,
   children,
@@ -56,6 +83,7 @@ const Galerie = () => {
   const [langue, setLangue] = useState("fr");
   const [onglet, setOnglet] = useState("general");
   const [dialogue, setDialogue] = useState(false);
+  const [theme, setTheme] = useState<ColorTheme>(themeDemande);
 
   return (
     <div className="flex h-screen bg-fond-obsidienne text-corps text-encre-corps">
@@ -65,6 +93,16 @@ const Galerie = () => {
           sousTitre="Chaque primitive de src/ui dans chacun de ses états, sur le fond de l'app."
           actions={
             <>
+              <Selecteur
+                aria-label="Thème"
+                largeur={150}
+                options={THEMES.map((valeur) => ({ valeur, libelle: valeur }))}
+                valeur={theme}
+                onChange={(t) => {
+                  setTheme(t);
+                  appliquerTheme(t);
+                }}
+              />
               <ChampRecherche
                 valeur={recherche}
                 onChange={setRecherche}

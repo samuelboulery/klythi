@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { phraseErreur } from "@/lib/erreurs";
 import {
   commands,
   type MeetingJob,
@@ -86,7 +87,17 @@ export const CompteRendu = ({
   const resume = projet.summary;
   const actions = projet.meeting?.actions ?? [];
   const enCours = tache?.step.state === "summarizing";
-  const echec = tache?.step.state === "failed" ? tache.step.message : null;
+  // The app's sentence for its code; Rust's English only folded (audit ET1).
+  const echec =
+    tache?.step.state === "failed"
+      ? {
+          phrase: phraseErreur(
+            tache.step.code ? { code: tache.step.code } : null,
+            "reunions",
+          ),
+          detail: tache.step.message,
+        }
+      : null;
   const gabarit = modeles.find((m) => m.id === projet.meeting?.template);
   const { avant, apres } = resume
     ? decouperCompteRendu(resume)
@@ -220,7 +231,7 @@ export const CompteRendu = ({
           }
         />
       )}
-      {echec && <Bandeau message={echec} />}
+      {echec && <Bandeau message={echec.phrase} detail={echec.detail} />}
     </div>
   );
 };

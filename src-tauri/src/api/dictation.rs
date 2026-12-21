@@ -12,8 +12,8 @@
 //! `shortcut::change_overlay_style_setting` place and shape the HUD.
 //!
 //! To retire once `HudState` and `HudLevel` are emitted: the untyped overlay
-//! events `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready` and
-//! `overlay-notice` of `overlay.rs`.
+//! events `show-overlay`, `hide-overlay`, `mic-level` and `recording-ready`
+//! of `overlay.rs`. A notice reaches the HUD in `HudPhase::Error`.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -30,6 +30,7 @@ use tauri_specta::Event;
 
 use super::modes::{self, AppRef, Mode, ModeProcessing};
 use super::ApiResult;
+use crate::notices::Notice;
 use crate::settings::{AppSettings, ShortcutActivation};
 
 /// How long an error stays on the HUD before it hides.
@@ -57,8 +58,13 @@ pub enum HudPhase {
     Formatting,
     /// A message already worded for the user, shown `HUD_ERROR_SECS`. As on
     /// the Mac, the HUD splits it at the first ". " into a title and a
-    /// detail line.
-    Error { message: String },
+    /// detail line. `notice`: the notice it words, when there is one: the
+    /// HUD then shows its translated title and explanation instead
+    /// (`src/lib/notices.ts`), the raw detail only without an explanation.
+    Error {
+        message: String,
+        notice: Option<Notice>,
+    },
 }
 
 /// Everything the HUD draws but the level. Emitted on every change, to every
@@ -205,11 +211,11 @@ pub(crate) fn hud_hidden(app: &AppHandle) {
 
 /// A message already worded for the user, for `HUD_ERROR_SECS`
 /// (`FenetreEtat.erreur`), then hidden unless something newer came.
-pub(crate) fn hud_error(app: &AppHandle, message: String) {
+pub(crate) fn hud_error(app: &AppHandle, message: String, notice: Option<Notice>) {
     let generation = ERROR_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     change(app, |s| {
         *s = HudState {
-            phase: HudPhase::Error { message },
+            phase: HudPhase::Error { message, notice },
             mode_name: s.mode_name.take(),
             mode_id: s.mode_id.take(),
             ..HudState::HIDDEN
@@ -467,6 +473,10 @@ pub(crate) fn begin(app: &AppHandle, settings: &AppSettings) {
         .as_ref()
         .filter(|m| wants_context(m))
         .map(|_| read_context(app, foreground.as_ref()));
+    // The text model starts while the user speaks (PERF8).
+    if reworks(mode.as_ref()) {
+        crate::api::text_model::warm_up(app);
+    }
     // A mode's shortcut is a toggle (`Coordinateur.basculer`).
     let locked = forced.is_some() || settings.shortcut_activation == ShortcutActivation::Toggle;
     *session() = Some(DictationTarget {
@@ -915,6 +925,7 @@ mod tests {
         let mut state = HudState {
             phase: HudPhase::Error {
                 message: "old".into(),
+                notice: None,
             },
             preview: Some("old".into()),
             audio_ms: Some(5),
@@ -968,6 +979,7 @@ mod tests {
         assert_eq!(mode_press(&HudPhase::Hidden), ModePress::Open);
         let error = HudPhase::Error {
             message: "x".into(),
+            notice: None,
         };
         assert_eq!(mode_press(&error), ModePress::Open);
         let listening = HudPhase::Listening { locked: false };

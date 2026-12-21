@@ -627,7 +627,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const region = el(
     "div",
-    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "region", "aria-label": "Démonstration d’une réunion enregistrée" },
+    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "group", "aria-label": "Démonstration d’une réunion enregistrée" },
     el("p", { class: "d-reunion-consigne", text: "Lancez l’enregistrement, puis parcourez les étapes. Tout est simulé, aucun son n’est joué." }),
     etapes,
     etapeCourante,

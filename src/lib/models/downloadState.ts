@@ -24,9 +24,11 @@ interface DownloadSources {
   downloadingModels: Record<string, true>;
   verifyingModels: Record<string, true>;
   downloadProgress: Record<string, DownloadProgress>;
+  /** Downloads that stopped, by id (absent where nobody tracks them). */
+  failedDownloads?: Record<string, string>;
 }
 
-/** Where a model's download is, by the app's model id. Never "failed": the store doesn't track that. */
+/** Where a model's download is, by the app's model id: "failed" when it stopped (audit ET2). */
 export const downloadStateOf = (
   s: DownloadSources,
   id: string,
@@ -47,7 +49,9 @@ export const downloadStateOf = (
       bytesPerSec: rate && rate > 0 ? rate : null,
     };
   }
-  return s.models.find((m) => m.id === id)?.is_downloaded
-    ? { state: "ready" }
+  if (s.models.find((m) => m.id === id)?.is_downloaded)
+    return { state: "ready" };
+  return s.failedDownloads?.[id] !== undefined
+    ? { state: "failed" }
     : { state: "none" };
 };

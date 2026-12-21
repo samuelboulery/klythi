@@ -168,7 +168,7 @@ test("liste vide : invite à déposer un fichier", async ({ page }) => {
 test("liste en erreur : la phrase du code, et Réessayer", async ({ page }) => {
   await ouvrir(page, "transcriptions=erreur");
   await expect(page.getByRole("alert").first()).toContainText(
-    "Une erreur est survenue dans Klythi.",
+    "Klythi n’a pas pu terminer. Réessayez",
   );
   await page.screenshot({ path: `${DOSSIER}/transcriptions-erreur.png` });
   await reglesDA(page);
@@ -180,11 +180,14 @@ test("file d'attente : progression, annulation, retrait", async ({ page }) => {
     "aria-valuenow",
     "42",
   );
-  await expect(
-    page.getByText(
-      "Transcription impossible : Le fichier est vide ou illisible.",
-    ),
-  ).toBeVisible();
+  // The reason in the app's words, the English folded (audit ET13).
+  const bruit = page
+    .getByText("bruit.ogg", { exact: true })
+    .locator("xpath=ancestor::div[2]");
+  await expect(bruit).toContainText(
+    "Fichier illisible : son format n’est peut-être pas pris en charge",
+  );
+  await expect(bruit.getByText("unsupported codec")).toBeHidden();
   await page.screenshot({ path: `${DOSSIER}/transcriptions-file.png` });
   await reglesDA(page);
   await page
@@ -194,11 +197,11 @@ test("file d'attente : progression, annulation, retrait", async ({ page }) => {
     .click();
   await expect(page.getByText("Transcription annulée")).toBeVisible();
   await page
-    .getByText("bruit.ogg")
+    .getByText("bruit.ogg", { exact: true })
     .locator("xpath=ancestor::div[2]")
     .getByRole("button", { name: "Retirer" })
     .click();
-  await expect(page.getByText("bruit.ogg")).toHaveCount(0);
+  await expect(page.getByText("bruit.ogg", { exact: true })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Ouvrir", exact: true })
     .first()

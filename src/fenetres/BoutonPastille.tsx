@@ -34,7 +34,7 @@ export const BoutonPastille = ({
     data-principal={principal || undefined}
     className={cx(
       "focus-contour mouvement-doux flex h-[26px] shrink-0 cursor-pointer items-center justify-center rounded-controle transition-[filter,scale] hover:brightness-125 active:scale-97 disabled:cursor-default disabled:text-encre-eteinte disabled:hover:brightness-100",
-      symbole ? "w-controle" : "px-[10px] text-mention font-medium",
+      symbole ? "w-controle" : "px-[10px] text-second font-medium",
       principal
         ? "bg-accent-plein text-blanc"
         : "bg-surface-repos text-encre-corps",

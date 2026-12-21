@@ -22,6 +22,7 @@ export {
 export { Onglets, type OngletsProps, type OptionOnglet } from "./Onglets";
 export { EtatVide, type EtatVideProps } from "./EtatVide";
 export { Bandeau, type BandeauProps } from "./Bandeau";
+export { DetailTechnique, type DetailTechniqueProps } from "./DetailTechnique";
 export { Touche, Touches, decouperTouches } from "./Touche";
 export { Roue, type RoueProps } from "./Roue";
 export { BarreDouce, type BarreDouceProps } from "./BarreDouce";

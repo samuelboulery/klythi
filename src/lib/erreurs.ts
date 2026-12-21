@@ -11,6 +11,14 @@ import i18n from "@/i18n";
  * is a bare string (Handy's older commands) or anything else reads as an
  * internal error.
  */
+/**
+ * The sentence for a failure of the webview itself (clipboard, file dialog,
+ * audio), whose exception is English: logged, never shown.
+ */
+export const phraseLocale = (
+  cle: "pressePapiers" | "dialogue" | "ouverture" | "lecture",
+): string => i18n.t(`commun:erreurs.${cle}`);
+
 export const phraseErreur = (erreur: unknown, espace?: string): string => {
   const generale = i18n.t("commun:erreurs.internal");
   if (!erreur || typeof erreur !== "object" || !("code" in erreur))

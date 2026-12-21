@@ -557,7 +557,8 @@ let jobs: FileJob[] =
           names: ["bruit.ogg"],
           state: {
             state: "failed",
-            message: "Le fichier est vide ou illisible.",
+            message: "Unreadable file bruit.ogg: unsupported codec",
+            reason: "unreadable",
           },
         },
         {
@@ -590,6 +591,14 @@ export const queueFiles = (paths: string[], asTracks: boolean): FileJob[] => {
 export const cancelFileJob = (id: string) => {
   jobs = jobs.map((j) =>
     j.id === id ? { ...j, state: { state: "cancelled" } } : j,
+  );
+  diffuser();
+  return null;
+};
+/** Back to the queue: it waits there, the simulator transcribes nothing. */
+export const retryFileJob = (id: string) => {
+  jobs = jobs.map((j) =>
+    j.id === id ? { ...j, state: { state: "waiting" } } : j,
   );
   diffuser();
   return null;

@@ -324,6 +324,10 @@
     "projet": "Voir le projet",
     "licences": "Licence",
     "licencesAide": "Klythi est sous licence MIT, comme Handy. Les modèles gardent leur propre licence.",
+    "licencesTierces": "Licences tierces",
+    "licencesTiercesAide": "Les bibliothèques que Klythi embarque, avec leurs licences.",
+    "licencesTiercesEchec": "Impossible d’ouvrir les licences tierces.",
+    "voirLicences": "Voir les licences",
     "voir": "Voir la licence",
     "lienEchec": "Le lien n’a pas pu s’ouvrir : {{url}}",
     "maj": {
@@ -350,7 +354,10 @@
       "notesAide": "Chaque version, avec ses images, sur klythi.app.",
       "store": "Par le Microsoft Store",
       "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour la chercher tout de suite : Ouvrir le Store, puis Obtenir les mises à jour.",
-      "storeOuvrir": "Ouvrir le Store"
+      "storeOuvrir": "Ouvrir le Store",
+      "installeur": "Nouvelle version",
+      "installeurAide": "Cet installeur ne se met pas à jour seul. Pour une nouvelle version, retéléchargez-le sur klythi.app et lancez-le.",
+      "installeurOuvrir": "Télécharger"
     }
   }
 }

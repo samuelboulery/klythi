@@ -5,7 +5,7 @@ import type { NoticeLevel } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
 import { noticeDisplay } from "@/lib/notices";
 import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
-import { Bouton, Icone } from "@/ui";
+import { Bouton, DetailTechnique, Icone } from "@/ui";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
 const TOAST_MS = 8000;
@@ -15,6 +15,8 @@ interface NoticeRowProps {
   title: string;
   explanation?: string;
   detail?: string | null;
+  /** The detail is for the user (file names): shown plain, not folded. */
+  detailLisible?: boolean;
   action?: LocalNotice["action"];
   onDismiss: () => void;
 }
@@ -24,6 +26,7 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   title,
   explanation,
   detail,
+  detailLisible,
   action,
   onDismiss,
 }) => {
@@ -41,7 +44,6 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
       <div className="flex min-w-0 flex-1 select-text flex-col gap-fin break-words">
         <p className="font-medium text-encre-titre">{title}</p>
         {explanation && <p>{explanation}</p>}
-        {detail && <p className="text-encre-second">{detail}</p>}
         {action && (
           <Bouton
             variante="fantome"
@@ -51,6 +53,14 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
             {action.label}
           </Bouton>
         )}
+        {/* Rust's English comes last and folded: the explanation is what
+            the user reads (audit ET8). */}
+        {detail &&
+          (detailLisible ? (
+            <p className="text-encre-second">{detail}</p>
+          ) : (
+            <DetailTechnique texte={detail} />
+          ))}
       </div>
       <Bouton
         variante="icone"
@@ -197,10 +207,11 @@ export const NoticePanel: React.FC = () => {
   const rows: (NoticeRowProps & { id: string })[] = [
     ...local
       .filter((notice) => isShown(notice.id))
-      .map(({ id, level, title, detail, action }) => ({
+      .map(({ id, level, title, explanation, detail, action }) => ({
         id,
         level,
         title,
+        explanation,
         detail,
         action,
         onDismiss: () => clearLocal(id),
@@ -208,22 +219,33 @@ export const NoticePanel: React.FC = () => {
     ...notices
       .filter((notice) => isShown(notice.source))
       .map((notice) => {
-        const { title, explanation, rubrique } = noticeDisplay(notice.code);
+        const { title, explanation, rubrique, commande, detailLisible } =
+          noticeDisplay(notice.code);
         return {
           id: notice.source,
           level: notice.level,
           title: t(title),
           explanation: explanation?.(t),
           detail: notice.detail,
-          action: rubrique && {
-            label: t("errors.ouvrirRubrique", {
-              rubrique: t(`rubriques.${rubrique}.titre`, { ns: "commun" }),
-            }),
-            onClick: () => {
-              useNavigation.getState().aller(rubrique);
-              hide();
-            },
-          },
+          detailLisible,
+          action: commande
+            ? {
+                label: t(commande.libelle),
+                onClick: () => {
+                  void commande.executer().catch((e: unknown) => {
+                    console.error("notice action failed:", e);
+                  });
+                },
+              }
+            : rubrique && {
+                label: t("errors.ouvrirRubrique", {
+                  rubrique: t(`rubriques.${rubrique}.titre`, { ns: "commun" }),
+                }),
+                onClick: () => {
+                  useNavigation.getState().aller(rubrique);
+                  hide();
+                },
+              },
           onDismiss: () => dismiss(notice),
         };
       }),
@@ -237,11 +259,7 @@ export const NoticePanel: React.FC = () => {
       <div role="status" aria-atomic="true" className="sr-only">
         {rows
           .filter(({ id }) => toasts.includes(id))
-          .flatMap(({ title, explanation, detail }) => [
-            title,
-            explanation,
-            detail,
-          ])
+          .flatMap(({ title, explanation }) => [title, explanation])
           .filter(Boolean)
           .map((line, index) => (
             <p key={index}>{line}</p>

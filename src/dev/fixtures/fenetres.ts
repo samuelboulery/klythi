@@ -43,6 +43,7 @@ export const notebook: NotebookLine[] = [
 
 /** The live transcript of that meeting: both tracks, a voice still pending. */
 export const transcriptionDirect: LiveTranscript = {
+  first: 0,
   lines: [
     {
       id: 0,

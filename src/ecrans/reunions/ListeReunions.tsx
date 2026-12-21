@@ -6,7 +6,11 @@ import {
   type MeetingListItem,
   type KlythiSettings,
 } from "@/bindings";
-import { useNavigation } from "@/app/navigation";
+import {
+  attributLigne,
+  useNavigation,
+  useRetourALaLigne,
+} from "@/app/navigation";
 import {
   Bandeau,
   Bouton,
@@ -126,6 +130,7 @@ export const ListeReunions = () => {
   const langue = i18n.language;
   const maintenant = new Date();
   const groupes = useMemo(() => parJour(reunions ?? []), [reunions]);
+  useRetourALaLigne(reunions !== null);
   const enregistrement = etat?.recording ?? null;
   const detecte = reglages?.meeting.detect_calls ?? false;
   const message = erreur ?? erreurAction ?? erreurEtat;
@@ -257,6 +262,7 @@ export const ListeReunions = () => {
                 <button
                   type="button"
                   onClick={() => ouvrir(r.id)}
+                  {...attributLigne(r.id)}
                   aria-label={t("ligne.ouvrir", {
                     titre: (r.title && titreProjet(r.title)) || t("sansTitre"),
                     heure: heure(r.started_at),

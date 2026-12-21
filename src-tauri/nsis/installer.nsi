@@ -586,11 +586,9 @@ Function .onInit
   ${EndIf}
 
 
-  ; --- PORTABLE MODE --- Auto-detect portable mode during updates.
-  ; Preserve portable installs that use either the current magic-string marker
-  ; or the legacy empty marker created by older Handy releases. Require Data/
-  ; for the legacy empty-marker case so stale scoop side-effect files do not
-  ; accidentally opt an updater run into portable mode.
+  ; --- PORTABLE MODE --- Auto-detect portable mode during updates: only the
+  ; magic-string marker counts (the empty one of old Handy releases never came
+  ; with Klythi).
   ${If} $PortableMode <> 1
   ${AndIf} $UpdateMode = 1
   ${AndIf} ${FileExists} "$INSTDIR\portable"
@@ -598,9 +596,6 @@ Function .onInit
     FileRead $1 $2
     FileClose $1
     ${If} $2 == "klythi Portable Mode"
-      StrCpy $PortableMode 1
-    ${OrIf} $2 == ""
-    ${AndIf} ${FileExists} "$INSTDIR\Data"
       StrCpy $PortableMode 1
     ${EndIf}
   ${EndIf}

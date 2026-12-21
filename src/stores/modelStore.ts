@@ -25,6 +25,8 @@ interface ModelsStore {
   downloadingModels: Record<string, true>;
   verifyingModels: Record<string, true>;
   downloadProgress: Record<string, DownloadProgress>;
+  /** Downloads that stopped, by id: the backend's English, for the detail. */
+  failedDownloads: Record<string, string>;
   loading: boolean;
   error: string | null;
   initialized: boolean;
@@ -58,6 +60,7 @@ export const useModelStore = create<ModelsStore>()(
     downloadingModels: {},
     verifyingModels: {},
     downloadProgress: {},
+    failedDownloads: {},
     loading: true,
     error: null,
     initialized: false,
@@ -165,6 +168,7 @@ export const useModelStore = create<ModelsStore>()(
         set({ error: null });
         set(
           produce((state) => {
+            delete state.failedDownloads[modelId];
             state.downloadingModels[modelId] = true;
             state.downloadProgress[modelId] = {
               model_id: modelId,
@@ -304,12 +308,19 @@ export const useModelStore = create<ModelsStore>()(
               delete state.downloadingModels[modelId];
               delete state.verifyingModels[modelId];
               delete state.downloadProgress[modelId];
-              state.error = error;
+              // Said on the model's row, not again at the top (audit ET2).
+              state.failedDownloads[modelId] = error;
             }),
           );
+          const nom = get().getModelInfo(modelId)?.name ?? modelId;
           notify({
-            title: i18n.t("errors.modelDownloadFailed"),
+            title: i18n.t("errors.modelDownloadFailed", { nom }),
+            explanation: i18n.t("errors.modelDownloadFailedExplanation"),
             detail: error,
+            action: {
+              label: i18n.t("errors.retry"),
+              onClick: () => void get().downloadModel(modelId),
+            },
             key: downloadNoticeKey(modelId),
           });
         },

@@ -32,14 +32,15 @@
  *   Les arêtes .06 à .14 (1.1 à 1.4:1) ne portent jamais seules une information.
  */
 
-/* Police d'affichage : Bricolage Grotesque (OFL 1.1, fonts/OFL.txt), variable,
-   opsz 12..96 et wght 200..800, sous-ensemble latin. Pas de grec : κλῦθι
+/* Police d'affichage : Bricolage Grotesque (OFL 1.1, fonts/OFL.txt), figée
+   en graisse 750 (la seule que prennent h1 et h2), opsz 12..96 gardé,
+   sous-ensemble latin. Pas de grec : κλῦθι
    passe à la police système. Nom de famille propre pour ne jamais prendre
    une Bricolage installée. */
 @font-face {
   font-family: "Klythi Affichage";
   src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
-  font-weight: 200 800;
+  font-weight: 750;
   font-style: normal;
   font-display: swap;
 }
@@ -432,7 +433,10 @@
     font-optical-sizing: auto;
     color: var(--encre-titre);
     text-wrap: balance;
-    max-width: var(--largeur-titre);
+    /* Texte agrandi à 200 % sur un téléphone : un mot plus large que la
+       colonne passe à la ligne au lieu d'être coupé. */
+    max-width: min(var(--largeur-titre), 100%);
+    overflow-wrap: break-word;
   }
   h1 {
     font-size: var(--texte-affichage);
@@ -514,9 +518,6 @@
     border: 0;
     height: 1px;
     background: var(--degrade-filet);
-  }
-  :target {
-    scroll-margin-top: calc(var(--hauteur-entete) + var(--espace-page));
   }
 }
 

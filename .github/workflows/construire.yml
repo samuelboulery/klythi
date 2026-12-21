@@ -193,6 +193,22 @@ jobs:
           # ARM64 : l'app se replie sur le x64 émulé quand le llama ARM64 plante
           if [ "$CIBLE" = win-arm64 ]; then node scripts/fetch-sidecars.mjs --target win-x64; fi
 
+      # Les licences des crates, paquets npm et bibliothèques natives livrés
+      # (audit LIV5), que Réglages > À propos ouvre.
+      - name: Licences tierces
+        shell: bash
+        env:
+          CIBLE: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          case "$CIBLE" in
+            win-x64) triple=x86_64-pc-windows-msvc ;;
+            win-arm64) triple=aarch64-pc-windows-msvc ;;
+            macos-arm64) triple=aarch64-apple-darwin ;;
+            *) echo "cible inconnue : $CIBLE" >&2; exit 1 ;;
+          esac
+          node scripts/licences-tierces.mjs --target "$triple"
+
       # Les bibliothèques natives que klythi-voix lie, vérifiées par leur
       # SHA-256 (scripts/sidecars.lock.json, audit S14) : le script de build de
       # sherpa-onnx-sys les prend dans SHERPA_ONNX_ARCHIVE_DIR au lieu de les
@@ -494,6 +510,8 @@ jobs:
         shell: bash
         env:
           TAURI_BUNDLER_DMG_IGNORE_CI: "true"
+          # Jamais le pont Apple factice dans un installeur (audit LIV7).
+          KLYTHI_REQUIRE_APPLE_BRIDGE: "1"
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

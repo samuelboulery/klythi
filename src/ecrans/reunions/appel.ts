@@ -32,7 +32,12 @@ export const appeler = async <T>(
       typeof (e as { message?: unknown })?.message === "string"
         ? (e as { message: string }).message
         : String(e);
-    return { ok: false, code: "internal", message };
+    // A rejection that carries an `ApiError` keeps its code (audit ET10).
+    const code =
+      typeof (e as { code?: unknown })?.code === "string"
+        ? (e as { code: string }).code
+        : "internal";
+    return { ok: false, code, message };
   }
 };
 

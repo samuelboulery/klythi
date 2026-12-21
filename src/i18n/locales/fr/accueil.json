@@ -15,14 +15,17 @@
     "fait": "{{etape}}\u00a0: étape faite",
     "reste_one": "Encore {{count}} étape, 1\u00a0min",
     "reste_other": "Encore {{count}} étapes, {{minutes}}\u00a0min",
-    "plusTard": "Terminer plus tard"
+    "plusTard": "Terminer plus tard",
+    "passee": "{{etape}}\u00a0: étape passée",
+    "reprendre": "Pour reprendre plus tard\u00a0: Réglages, À propos, Prise en main."
   },
   "pied": {
     "retour": "Retour",
     "passer": "Passer",
     "continuer": "Continuer",
     "commencer": "Commencer",
-    "ouvrir": "Ouvrir Klythi"
+    "ouvrir": "Ouvrir Klythi",
+    "telechargerContinuer": "Télécharger et continuer"
   },
   "bienvenue": {
     "legende": "Bienvenue",
@@ -156,7 +159,8 @@
     "attente": "Le modèle finit de se télécharger, la dictée marchera dans un instant.",
     "chargement": "Le modèle se charge…",
     "sansModele": "Aucun modèle choisi\u00a0: revenez à l’étape Modèle.",
-    "echec": "Le modèle n’a pas pu se charger\u00a0: {{message}}"
+    "echec": "Le modèle n’a pas pu se charger. Réessayez, ou revenez à l’étape Modèle pour en choisir un autre.",
+    "reessayer": "Réessayer"
   },
   "modes": {
     "legende": "Les modes",
@@ -234,7 +238,10 @@
     "texteNon": "Voix brute seulement",
     "proposees": "Proposées quand une visio démarre",
     "manuelles": "Lancées à la main",
-    "revoir": "Pour revoir cette prise en main\u00a0: Réglages, À propos."
+    "revoir": "Pour revoir cette prise en main\u00a0: Réglages, À propos.",
+    "titreSansModele": "Il manque un modèle pour dicter",
+    "texteSansModele": "Le reste est réglé. Choisissez un modèle de transcription\u00a0: sans lui, Klythi ne peut rien écrire.",
+    "choisirModele": "Choisir un modèle"
   },
   "invitation": {
     "titre": "Nouveau\u00a0: la prise en main en deux minutes",

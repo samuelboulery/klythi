@@ -100,7 +100,10 @@ export const Dictee = () => {
       }
       setPermission(t("dictee.permissions.refusee"));
       const r = await commands.openMicrophonePrivacySettings();
-      if (r.status === "error") setPermission(r.error);
+      if (r.status === "error") {
+        console.error("microphone privacy settings not opened:", r.error);
+        setPermission(t("dictee.permissions.echec"));
+      }
     } catch (e) {
       console.error("microphone permission check failed:", e);
       setPermission(t("dictee.permissions.echec"));
