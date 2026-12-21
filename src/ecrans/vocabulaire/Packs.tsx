@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { commands, type CataloguePack, type PackInfo } from "@/bindings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { Bouton, Interrupteur } from "@/ui";
 import { Resultat, type Bilan } from "./Resultat";
 
@@ -123,7 +123,7 @@ export const Packs = ({
         filters: [{ name: "Klythi", extensions: ["klythipack", "json"] }],
       });
       if (typeof choisi !== "string") return;
-      const r = await appeler(commands.importPack(choisi));
+      const r = await appeler(commands.importPack(choisi), { fichier: true });
       if (!r.ok) {
         setBilan({
           message: t("packs.importEchec", { detail: r.message }),

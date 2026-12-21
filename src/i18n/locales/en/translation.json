@@ -55,7 +55,12 @@
       "soundTheme": {
         "label": "Sound theme",
         "description": "Choose a sound theme for recording start and stop feedback",
-        "ecouter": "Play the start then the stop"
+        "ecouter": "Play the start then the stop",
+        "themes": {
+          "marimba": "Marimba",
+          "pop": "Pop",
+          "custom": "Custom"
+        }
       },
       "clamshellMicrophone": {
         "title": "Microphone with the lid closed",
@@ -63,7 +68,7 @@
       },
       "holdThreshold": {
         "title": "Hold threshold",
-        "description": "Only for “Hold, or short press then next press”: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
+        "description": "Only for “{{geste}}”: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
       },
       "reliablePaste": {
         "title": "Reliable paste (beta)",
@@ -81,7 +86,7 @@
         "title": "Keyboard diagnostic",
         "description": "Checks whether keyboard events reach Klythi. Only event counts are recorded, never which keys you press.",
         "run": "Run 10s diagnostic",
-        "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
+        "running": "Listening… press your shortcut a few times (e.g. ⌥Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "enabled",
         "disabled": "disabled",
@@ -109,13 +114,13 @@
     "micPermissionDeniedTitle": "Microphone access denied",
     "micPermissionDenied": {
       "generic": "The system denies access to the microphone. Allow Klythi in the privacy settings.",
-      "windows": "Turn on microphone access in Windows Settings → Privacy & security → Microphone, desktop app access included.",
-      "macos": "Allow the microphone in System Settings → Privacy & Security → Microphone.",
+      "windows": "Turn on microphone access in Windows Settings > Privacy & security > Microphone, desktop app access included.",
+      "macos": "Allow the microphone in System Settings > Privacy & Security > Microphone.",
       "linux": "Allow the microphone in the system's sound or privacy settings."
     },
     "noInputDeviceTitle": "No microphone found",
     "noInputDevice": "No microphone is connected. Connect a microphone or a headset, then try again.",
-    "microphoneSilentTitle": "The microphone is silent",
+    "microphoneSilentTitle": "Silent microphone",
     "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
     "recordingFailedTitle": "Can't record",
     "modelLoadFailed": "Klythi couldn't load this model. Try again or choose a different one.",

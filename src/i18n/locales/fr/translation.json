@@ -55,7 +55,12 @@
       "soundTheme": {
         "label": "Thème sonore",
         "description": "Choisir un thème sonore pour les retours de début et de fin d’enregistrement",
-        "ecouter": "Écouter le début puis la fin"
+        "ecouter": "Écouter le début puis la fin",
+        "themes": {
+          "marimba": "Marimba",
+          "pop": "Pop",
+          "custom": "Personnalisé"
+        }
       },
       "clamshellMicrophone": {
         "title": "Micro capot fermé",
@@ -63,10 +68,10 @@
       },
       "holdThreshold": {
         "title": "Seuil de maintien",
-        "description": "Seulement pour « Maintenir, ou appui bref puis appui suivant »\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
+        "description": "Seulement pour «\u00a0{{geste}}\u00a0»\u00a0: durée (en millisecondes) pendant laquelle le raccourci doit rester enfoncé pour compter comme un maintien plutôt qu’une pression brève. Diminuez si l’enregistrement reste actif après un maintien court\u00a0; augmentez si des pressions brèves volontaires sont traitées comme un maintien."
       },
       "reliablePaste": {
-        "title": "Collage fiable (Beta)",
+        "title": "Collage fiable (bêta)",
         "description": "Remet le presse-papiers seulement quand l’app a lu la dictée, au lieu d’attendre un délai fixe. Corrige le collage de l’ancien contenu quand l’ordinateur est chargé. Collage par presse-papiers seulement, macOS et Windows."
       },
       "recordingBuffer": {
@@ -81,7 +86,7 @@
         "title": "Diagnostic du clavier",
         "description": "Vérifie si les touches atteignent Klythi. Seul leur nombre est compté, jamais les touches elles-mêmes.",
         "run": "Lancer un diagnostic de 10 s",
-        "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. Option+Space)",
+        "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. ⌥Espace)",
         "secureInputLabel": "Secure Input",
         "enabled": "activé",
         "disabled": "désactivé",
@@ -109,13 +114,13 @@
     "micPermissionDeniedTitle": "Accès au micro refusé",
     "micPermissionDenied": {
       "generic": "Le système refuse l’accès au micro. Autorisez Klythi dans les réglages de confidentialité.",
-      "windows": "Activez l’accès au micro dans Paramètres de Windows → Confidentialité et sécurité → Microphone, accès des apps de bureau compris.",
-      "macos": "Autorisez le micro dans Réglages Système → Confidentialité et sécurité → Microphone.",
+      "windows": "Activez l’accès au micro dans Paramètres Windows > Confidentialité et sécurité > Microphone, accès des apps de bureau compris.",
+      "macos": "Autorisez le micro dans Réglages Système > Confidentialité et sécurité > Microphone.",
       "linux": "Autorisez le micro dans les réglages de son ou de confidentialité du système."
     },
     "noInputDeviceTitle": "Aucun micro trouvé",
     "noInputDevice": "Aucun micro n’est branché. Branchez un micro ou un casque, puis réessayez.",
-    "microphoneSilentTitle": "Le micro est muet",
+    "microphoneSilentTitle": "Micro silencieux",
     "microphoneSilent": "Votre micro n’envoie que du silence. Vérifiez qu’il n’est pas coupé, ou choisissez-en un autre dans Réglages.",
     "recordingFailedTitle": "Enregistrement impossible",
     "modelLoadFailed": "Klythi n’a pas pu charger ce modèle. Réessayez ou choisissez-en un autre.",

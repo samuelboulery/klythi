@@ -1,7 +1,7 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { commands, type VocabularyFileReport } from "@/bindings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { Icone, Menu } from "@/ui";
 import type { Bilan } from "./Resultat";
 
@@ -66,7 +66,9 @@ export const Fichier = ({
         filters: [{ name: "Klythi", extensions: [EXTENSION, "json"] }],
       });
       if (typeof choisi !== "string") return;
-      const r = await appeler(commands.importVocabulary(choisi));
+      const r = await appeler(commands.importVocabulary(choisi), {
+        fichier: true,
+      });
       if (!r.ok) return echec("fichier.importEchec", r.message);
       surImport();
       const ajoute = detail(r.data);

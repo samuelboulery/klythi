@@ -21,6 +21,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   PasteFailed: {
     title: "errors.pasteFailedTitle",
     explanation: (t) => t("errors.pasteFailed"),
+    rubrique: "dictees",
   },
   PasteBlockedElevated: {
     title: "errors.pasteBlockedElevatedTitle",
@@ -42,6 +43,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
       t(`errors.micPermissionDenied.${platform()}`, {
         defaultValue: t("errors.micPermissionDenied.generic"),
       }),
+    rubrique: "reglages",
   },
   RecordingFailed: {
     title: "errors.recordingFailedTitle",
