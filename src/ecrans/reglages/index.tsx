@@ -200,7 +200,7 @@ export const EcranReglages = () => {
                 {reglages.length === 0 ? (
                   <span
                     className={cx(
-                      "text-corps text-encre-second",
+                      "max-w-full truncate text-corps text-encre-second",
                       // Windows' larger text and its one section more need
                       // 806 px of window for two lines each: below, the
                       // names alone, the rest still read (UX-MW-16).

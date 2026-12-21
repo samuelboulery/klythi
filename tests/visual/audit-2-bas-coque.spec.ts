@@ -224,6 +224,8 @@ test("réglages, Windows : tout le sommaire tient à 700 px (MW-16)", async ({
   await ouvrirCoquille(page);
   await allerA(page, "Réglages");
   const nav = sommaire(page);
+  // A wider font than this machine's must not wrap a second line.
+  await page.addStyleTag({ content: "nav { letter-spacing: 0.08em }" });
   // Just under the height where the second lines come back, and over it.
   for (const height of [700, 805, 806]) {
     await page.setViewportSize({ width: 1040, height });
