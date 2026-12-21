@@ -328,7 +328,6 @@ impl ShortcutAction for TranscribeAction {
                     }
 
                     debug!("Microphone is receiving samples; recording is ready");
-                    utils::emit_recording_ready(&app_clone);
 
                     // The start chime is a readiness cue, so it must follow the
                     // first real input callback rather than Stream::play() or a
@@ -425,7 +424,20 @@ impl ShortcutAction for TranscribeAction {
             );
 
             let stop_recording_time = Instant::now();
-            if let Some(samples) = rm.stop_recording(&binding_id, cancel_generation) {
+            // Off tokio's workers: the stop waits out the extra buffer and
+            // closes the microphone, the transcription takes seconds.
+            let stopped = {
+                let (rm, binding_id) = (Arc::clone(&rm), binding_id.clone());
+                tauri::async_runtime::spawn_blocking(move || {
+                    rm.stop_recording(&binding_id, cancel_generation)
+                })
+                .await
+                .unwrap_or_else(|e| {
+                    error!("Stopping the recording failed: {e}");
+                    None
+                })
+            };
+            if let Some(samples) = stopped {
                 // Read now: by the time transcribing ends, another take may
                 // have replaced it.
                 let input_silent = rm.last_input_silent();
@@ -476,7 +488,14 @@ impl ShortcutAction for TranscribeAction {
                     // otherwise a batch run of the samples. A cancel is surfaced
                     // as an error, so it never starts a batch run.
                     let transcription_time = Instant::now();
-                    let transcription_result = tm.transcribe_recording(samples);
+                    let transcription_result = {
+                        let tm = Arc::clone(&tm);
+                        tauri::async_runtime::spawn_blocking(move || {
+                            tm.transcribe_recording(samples)
+                        })
+                        .await
+                        .unwrap_or_else(|e| Err(anyhow::anyhow!("transcription task failed: {e}")))
+                    };
 
                     // Await WAV save and verify
                     let wav_saved = match wav_handle.await {
