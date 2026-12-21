@@ -18,11 +18,11 @@ test("choix : un groupe radio au clavier, un seul état choisi", async ({
   await expect(groupe).toBeVisible();
   // One tab stop: the chosen theme.
   await expect(groupe.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
-  const obsidienne = page.getByRole("radio", { name: "Obsidienne" });
+  const obsidienne = page.getByRole("radio", { name: "Trame Nuit" });
   await expect(obsidienne).toBeChecked();
   await obsidienne.focus();
   await page.keyboard.press("ArrowRight");
-  const nuit = page.getByRole("radio", { name: "Nuit" });
+  const nuit = page.getByRole("radio", { name: "Indigo" });
   await expect(nuit).toBeChecked();
   await expect(nuit).toBeFocused();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nuit");
@@ -102,4 +102,54 @@ test("design system : interlignes et mouvements nommés", async ({ page }) => {
   const chapeau = page.locator("[data-entete-page] p").first();
   await expect(chapeau).toHaveCSS("font-size", "14px");
   await expect(chapeau).toHaveCSS("line-height", "21px");
+});
+
+test("Trame conserve les douze identifiants, les trois polices et un seul signe visible", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  const mark = page.locator(
+    '[data-coquille="barre-laterale"] svg[viewBox="0 0 32 32"]:visible',
+  );
+  await expect(mark).toHaveCount(1);
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts)
+      .filter((f) => f.status === "loaded")
+      .map((f) => f.family.replaceAll('"', ""));
+  });
+  expect(fonts).toEqual(
+    expect.arrayContaining(["Geist", "Schibsted Grotesk", "IBM Plex Mono"]),
+  );
+  await allerA(page, "Réglages");
+  const themes = page
+    .getByRole("radiogroup", { name: "Thème" })
+    .getByRole("radio");
+  await expect(themes).toHaveCount(13);
+  const expected = [
+    "systeme",
+    "obsidienne",
+    "nuit",
+    "ardoise",
+    "aubergine",
+    "lagune",
+    "porcelaine",
+    "sauge",
+    "glycine",
+    "lin",
+    "brume",
+    "contraste-sombre",
+    "contraste-clair",
+  ];
+  expect(
+    await themes.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-valeur")),
+    ),
+  ).toEqual(expected);
+  for (const id of expected.slice(1)) {
+    await page.locator('[role="radio"][data-valeur="' + id + '"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+  }
+  await page.setViewportSize({ width: 520, height: 350 });
+  await expect(mark).toHaveCount(1);
 });

@@ -177,7 +177,7 @@ export const Packs = ({
   return (
     <div className="flex flex-col gap-moyen">
       <div className="flex flex-wrap items-center gap-petit">
-        <div className="flex min-w-0 flex-1 flex-col gap-fin text-corps text-encre-second">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-fin text-corps text-encre-second">
           <p>{t("packs.intro")}</p>
           <p>{t("packs.fichiersAide")}</p>
         </div>
@@ -271,7 +271,7 @@ export const Packs = ({
                   return (
                     <li
                       key={offre.id}
-                      className="surface-taillee flex items-center gap-moyen rounded-carte px-large py-moyen"
+                      className="surface-taillee flex flex-wrap items-center gap-moyen rounded-carte px-large py-moyen"
                     >
                       <span
                         aria-hidden="true"
@@ -279,12 +279,12 @@ export const Packs = ({
                       >
                         {sigle(nom)}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                        <span className="truncate text-corps text-encre-titre">
+                      <span className="flex min-w-0 flex-[1_1_190px] flex-col gap-fin">
+                        <span className="wrap-anywhere text-corps text-encre-titre">
                           {nom}
                         </span>
                         {description && (
-                          <span className="line-clamp-3 text-corps text-encre-second">
+                          <span className="wrap-anywhere text-meta text-encre-second">
                             {description}
                           </span>
                         )}
@@ -297,6 +297,7 @@ export const Packs = ({
                         </span>
                       </span>
                       <Bouton
+                        className="ml-auto"
                         disabled={enCours !== null}
                         aria-label={t(
                           maj ? "packs.mettreAJourNom" : "packs.telechargerNom",

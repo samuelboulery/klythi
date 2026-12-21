@@ -12,6 +12,8 @@ import { appliquerTheme } from "@/lib/theme";
 import {
   Bandeau,
   BarreDouce,
+  Marque,
+  Stamp,
   Bouton,
   Carte,
   ChampRecherche,
@@ -537,6 +539,14 @@ const Galerie = () => {
             />
           </Section>
 
+          <Section titre="Marque, Stamp">
+            <div className="flex flex-wrap items-center gap-moyen">
+              <Marque className="text-marque" />
+              {["0", "1", "2", "3", "4", "5"].map((id) => (
+                <Stamp key={id} id={id} />
+              ))}
+            </div>
+          </Section>
           <Section titre="Icone">
             <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-petit">
               {SYMBOLES.map((symbole) => (

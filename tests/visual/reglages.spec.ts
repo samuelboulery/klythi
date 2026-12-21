@@ -126,10 +126,10 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
   await attendreStable(page);
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "obsidienne");
-  await expect(page.getByRole("radio", { name: "Obsidienne" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Trame Nuit" })).toBeChecked();
   for (const [nom, theme] of [
-    ["Nuit", "nuit"],
-    ["Porcelaine", "porcelaine"],
+    ["Indigo", "nuit"],
+    ["Trame Jour", "porcelaine"],
   ] as const) {
     await page.getByRole("radio", { name: nom }).click();
     await expect(html).toHaveAttribute("data-theme", theme);

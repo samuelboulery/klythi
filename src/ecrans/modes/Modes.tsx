@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigation, useRetourALaLigne } from "@/app/navigation";
 import { commands, events, type AppRef, type Mode } from "@/bindings";
+import { useOsType } from "@/hooks/useOsType";
 import { nomMode } from "@/lib/nomsLivres";
 import { Bandeau, Bouton, Dialogue, Groupe, Icone, Page, Roue } from "@/ui";
 import { appeler, type Resultat } from "./appel";
@@ -19,6 +20,7 @@ interface Etat {
 export const Modes = () => {
   const { t, i18n } = useTranslation("modes");
   const { t: tc } = useTranslation("commun");
+  const os = useOsType();
   const choisi = useNavigation((s) => s.element);
   const ouvrir = useNavigation((s) => s.ouvrir);
   const fermer = useNavigation((s) => s.fermer);
@@ -53,7 +55,7 @@ export const Modes = () => {
   // Windows supplies display names for app ids. Unsupported systems keep
   // their ids and show an explanation on an explicit request in the editor.
   useEffect(() => {
-    if (choisi) return;
+    if (choisi || os !== "windows") return;
     let vivant = true;
     void appeler(commands.listRunningApps()).then((r) => {
       if (vivant && r.ok) setApps(r.data);
@@ -61,7 +63,7 @@ export const Modes = () => {
     return () => {
       vivant = false;
     };
-  }, [choisi]);
+  }, [choisi, os]);
   const nomApp = (id: string) => apps.find((a) => a.id === id)?.name ?? id;
 
   useEffect(() => {
