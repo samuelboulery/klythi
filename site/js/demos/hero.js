@@ -88,7 +88,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   /* ------------------------------------------------------------------ DOM */
   const cadre = el("div", "d-hero");
-  cadre.setAttribute("role", "region");
+  cadre.setAttribute("role", "group");
   cadre.setAttribute(
     "aria-label",
     "Animation : une phrase dictée s’écrit dans un message",
@@ -130,6 +130,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     const b = el("span", i === 2 ? "d-hero-barre-onde d-hero-barre-onde--centre" : "d-hero-barre-onde");
     b.style.setProperty("--d-hero-h", String(h));
     b.style.setProperty("--d-hero-niveau", "1");
+    b.append(el("span", "d-hero-barre-milieu"));
     groupeBarres.append(b);
     return b;
   });

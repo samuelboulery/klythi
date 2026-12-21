@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="css/demos/hero.css">
   <script type="module" src="js/main.js"></script>
   <link rel="modulepreload" href="js/demos/hero.js">
+  <link rel="modulepreload" href="js/demos/icones-app.js?v=2">
 </head>
 <body>
   <a class="evitement bouton bouton--doux bouton--compact" href="#contenu">Aller au contenu</a>
@@ -60,7 +61,7 @@
   <header class="entete" id="entete">
     <div class="conteneur entete__barre">
       <a class="marque" href="#accueil">
-        <img src="assets/klythi-56.png" alt="" width="28" height="28">
+        <img src="assets/klythi-56.png" srcset="assets/klythi-56.png 2x, assets/klythi-256.png 3x" alt="" width="28" height="28">
         <span>Klythi</span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
@@ -221,7 +222,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
         </div>
 
         <figure class="schema apparait" style="--rang: 1">
-          <div class="schema__dessin" role="img" aria-labelledby="schema-titre schema-description">
+          <div class="schema__dessin" role="img" aria-labelledby="schema-titre" aria-describedby="schema-description">
             <div class="schema__machine">
               <p class="legende schema__nom">Votre ordinateur</p>
               <div class="schema__entrees">
@@ -276,7 +277,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
               </div>
             </div>
           </div>
-          <p id="schema-description" class="lecteur-seul">Le micro et le son de la visio entrent dans votre ordinateur. Les modèles les transforment en texte, qui va dans le dossier de données. Trois échanges seulement passent par le réseau : le téléchargement d’un modèle ou d’un pack de vocabulaire, quand vous le demandez ; la recherche de mises à jour sur Mac, que vous pouvez couper ; et l’envoi de texte à un serveur Ollama, si vous en avez désigné un ailleurs. Ni l’audio ni les empreintes vocales ne sortent.</p>
+          <p id="schema-description" hidden>Le micro et le son de la visio entrent dans votre ordinateur. Les modèles les transforment en texte, qui va dans le dossier de données. Trois échanges seulement passent par le réseau : le téléchargement d’un modèle ou d’un pack de vocabulaire, quand vous le demandez ; la recherche de mises à jour sur Mac, que vous pouvez couper ; et l’envoi de texte à un serveur Ollama, si vous en avez désigné un ailleurs. Ni l’audio ni les empreintes vocales ne sortent.</p>
           <figcaption id="schema-titre" class="legende schema__titre">Ce qui circule, et ce qui reste</figcaption>
         </figure>
 
@@ -287,7 +288,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
     <div class="conteneur"><hr></div>
 
     <!-- 6. Télécharger -->
-    <section id="telecharger" class="section" aria-labelledby="titre-telecharger">
+    <section class="section" aria-labelledby="titre-telecharger">
       <div class="conteneur">
         <div class="section__tete">
           <p class="legende legende--accent apparait">Télécharger</p>
@@ -295,7 +296,7 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
           <p class="chapeau apparait" style="--rang: 2"><span data-version="long">La dernière version est sur GitHub</span>. Gratuit, sous licence MIT. <a href="nouveautes/">Les nouveautés</a>.</p>
         </div>
 
-        <div class="telecharger apparait">
+        <div id="telecharger" class="telecharger apparait">
           <ul class="plateformes" role="list">
             <li class="plateforme carte-taillee">
               <h3>Mac</h3>
@@ -371,7 +372,7 @@ pnpm tauri dev</code></pre>
           <div class="champ">
             <label for="beta-email">Adresse de votre compte Microsoft personnel</label>
             <p class="champ__aide" id="beta-email-aide">Celle de votre session Windows, ou une adresse Outlook.com, Hotmail ou Live. Le Store refuse les comptes pro et école pour une bêta privée.</p>
-            <input id="beta-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="beta-email-aide beta-email-erreur">
+            <input id="beta-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="beta-email-aide">
             <p class="champ__erreur" id="beta-email-erreur" hidden>Saisissez une adresse e-mail complète, par exemple prenom@outlook.fr.</p>
           </div>
           <div class="champ">
@@ -433,7 +434,7 @@ pnpm tauri dev</code></pre>
   <footer class="pied" aria-label="Pied de page">
     <div class="conteneur pied__grille">
       <div class="pied__marque">
-        <p class="pied__nom"><img src="assets/klythi-56.png" alt="" width="24" height="24"> Klythi, dictée et notes de réunion sur votre ordinateur.</p>
+        <p class="pied__nom"><img src="assets/klythi-56.png" srcset="assets/klythi-56.png 2x, assets/klythi-256.png 3x" alt="" width="24" height="24"> Klythi, dictée et notes de réunion sur votre ordinateur.</p>
         <p>Licence MIT. Un fork de Handy, de CJ Pais.</p>
       </div>
       <div class="pied__liens">

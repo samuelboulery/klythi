@@ -401,8 +401,11 @@ function initialiserBeta() {
   // Une fois affiché, le message d’erreur garde sa place jusqu’à l’envoi :
   // s’il disparaissait au blur, le bouton remonterait sous le curseur et le
   // clic sur « Demander l’accès » tomberait à côté.
+  // Le message d’erreur ne décrit le champ que pendant l’erreur : une
+  // référence directe est lue même quand il est masqué.
   const marquer = (ok) => {
     email.setAttribute("aria-invalid", ok ? "false" : "true");
+    email.setAttribute("aria-describedby", ok ? "beta-email-aide" : "beta-email-aide beta-email-erreur");
     if (!ok) {
       erreur.hidden = false;
       erreur.classList.remove("est-efface");
