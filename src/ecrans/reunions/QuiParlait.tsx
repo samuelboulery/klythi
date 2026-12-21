@@ -238,6 +238,18 @@ export const QuiParlait = ({
 
       <DialogueRenommer
         titre={nomVoix(aRenommer ?? "")}
+        entete={t("voix.renommer", { nom: nomVoix(aRenommer ?? "") })}
+        champ={t("voix.renommerChamp")}
+        avertir={(saisie) => {
+          const cherche = saisie.toLocaleLowerCase();
+          const existant = projet.speakers.find(
+            (nom) =>
+              nom !== aRenommer &&
+              (nom.toLocaleLowerCase() === cherche ||
+                nomVoix(nom).toLocaleLowerCase() === cherche),
+          );
+          return existant ? t("voix.fusion", { nom: nomVoix(existant) }) : null;
+        }}
         ouvert={aRenommer !== null}
         surFermer={() => setARenommer(null)}
         surRenommer={(nom) => aRenommer && void renommer(aRenommer, nom)}

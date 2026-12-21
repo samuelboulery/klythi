@@ -131,7 +131,7 @@
     "faire": "Faire le compte rendu",
     "refaire": "Refaire",
     "copier": "Copier",
-    "actions": "Plus d’actions",
+    "titreActions": "Actions",
     "sansModele": "Aucun modèle de texte n’est prêt\u00a0: le compte rendu et les questions en ont besoin.",
     "ouvrirModeles": "Ouvrir Modèles",
     "question": {
@@ -162,6 +162,8 @@
     "personnes": "Personnes",
     "personnesAide": "Un nom existant fusionne les deux personnes.",
     "renommer": "Renommer {{nom}}",
+    "renommerChamp": "Nom",
+    "fusion": "« {{nom}} » existe déjà dans cette réunion : les deux personnes seront fusionnées.",
     "distinguer": "Distinguer les voix",
     "distinguerAction": "Distinguer les voix",
     "distinguerAide": "Sépare les personnes de la piste des autres, sur cet ordinateur.",

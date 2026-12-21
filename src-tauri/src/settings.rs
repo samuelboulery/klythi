@@ -1301,6 +1301,19 @@ pub fn write_settings(app: &AppHandle, settings: AppSettings) {
     }
 }
 
+/// Tells every window that the `AppSettings` field `setting` changed, so
+/// the ones that read the settings once (HUD, panneau, settings store) read
+/// them again. Event `settings-changed { setting }` (docs/contrat.md).
+pub fn announce_changed(app: &AppHandle, setting: &str) {
+    use tauri::Emitter;
+    if let Err(e) = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": setting }),
+    ) {
+        warn!("Failed to emit settings-changed: {e}");
+    }
+}
+
 /// `write_settings`, with the error for a caller that can report it.
 pub fn try_write_settings(app: &AppHandle, settings: &AppSettings) -> Result<(), String> {
     let store = settings_store(app).map_err(|e| e.to_string())?;

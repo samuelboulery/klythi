@@ -83,17 +83,25 @@ export const useProjet = (id: string) => {
           ? b
           : null;
       brouillonRef.current = null;
+      // The page is gone: a refusal can only be logged, not lost unseen.
+      const fermer = () =>
+        commands.closeProject(id).then((r) => {
+          if (r.status === "error")
+            console.error("close_project failed:", r.error.code);
+        });
       if (!aEnvoyer || occupeRef.current) {
-        void commands.closeProject(id);
+        void fermer();
         return;
       }
       void enfiler(async () => {
-        await commands.editProject(id, {
+        const r = await commands.editProject(id, {
           op: "set_text",
           index: aEnvoyer.index,
           text: aEnvoyer.texte,
         });
-        await commands.closeProject(id);
+        if (r.status === "error")
+          console.error("edit_project refused at close:", r.error.code);
+        await fermer();
       });
     };
   }, [id, ouvrir, enfiler]);
@@ -147,6 +155,7 @@ export const useProjet = (id: string) => {
         dire(r);
         return false;
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dire` and `envoyerBrouillon` read refs; stable by design
     [id, enfiler],
   );
 
@@ -160,6 +169,7 @@ export const useProjet = (id: string) => {
     );
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `envoyerBrouillon` reads refs; stable by design
   const valider = useCallback(() => enfiler(envoyerBrouillon), [enfiler]);
 
   /** Ctrl+Z: sends the draft, then takes the last edit back. */
@@ -178,6 +188,7 @@ export const useProjet = (id: string) => {
         dire(r);
         return false;
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dire` and `envoyerBrouillon` read refs; stable by design
     [id, enfiler],
   );
 

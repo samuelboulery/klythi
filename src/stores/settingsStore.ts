@@ -188,6 +188,9 @@ const settingUpdaters: {
     commands.changeLanguageDetectionWindowSetting(value as number),
 };
 
+/** `initialize` ran: its listeners live as long as the window. */
+let initialise = false;
+
 export const useSettingsStore = create<SettingsStore>()(
   subscribeWithSelector((set, get) => ({
     settings: null,
@@ -455,6 +458,10 @@ export const useSettingsStore = create<SettingsStore>()(
 
     // Initialize everything
     initialize: async () => {
+      // Once: every `useSettings` mounted while loading calls it, and each
+      // call would add listeners never removed (audit FE5).
+      if (initialise) return;
+      initialise = true;
       const { refreshSettings, checkCustomSounds, loadDefaultSettings } = get();
 
       // Note: Audio devices are NOT refreshed here. The frontend (App.tsx)

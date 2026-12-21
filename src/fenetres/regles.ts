@@ -1,6 +1,11 @@
 // Pure rules of the small windows, ported from the Swift app and checked by
 // tests/visual/fenetres.spec.ts. No Tauri, no React: types only.
-import type { LiveTranscriptLine, MeetingStep, NotebookLine } from "@/bindings";
+import type {
+  LiveTranscript,
+  LiveTranscriptLine,
+  MeetingStep,
+  NotebookLine,
+} from "@/bindings";
 
 /** A message worded in two parts: the lead sentence, then the rest (Fenetre.swift, VueFenetre.scinder). */
 export const scinder = (message: string): { titre: string; detail: string } => {
@@ -91,6 +96,18 @@ export const filDirect = (
         a.rang - b.rang,
     )
     .map(({ entree }) => entree);
+
+/**
+ * The meeting under way has a live transcript: it listens, has written
+ * something, or failed. Its real state, not the setting, which may have
+ * changed since the meeting started (Rust starts it then or never).
+ */
+export const aUnDirect = (direct: LiveTranscript | null): boolean =>
+  direct != null &&
+  (direct.running ||
+    direct.failed ||
+    direct.lines.length > 0 ||
+    direct.pending.length > 0);
 
 /**
  * What the pastille says after the stop: "Transcription 42 %" while the

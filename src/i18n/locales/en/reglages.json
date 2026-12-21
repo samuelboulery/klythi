@@ -117,7 +117,8 @@
         "months_3": "3 months"
       },
       "dossier": "Recordings folder",
-      "afficher": "Show the folder",
+      "afficher": "Show folder",
+      "afficherEchec": "The recordings folder couldn't be opened.",
       "note": "One file per dictation, on this computer only. Transcribing a file transcribes it again."
     },
     "session": {

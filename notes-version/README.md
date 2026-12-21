@@ -12,12 +12,14 @@ notes-version/2026-12-17/
   fr.md              le petit article, en français
   en.md              le même en anglais
   langue-themes.webp une ou deux images
+  langue-themes-800.webp  la même en 800 px de large, pour les petits écrans
 ```
 
 `note.json` :
 
 ```json
 {
+  "version": "1.0.0-beta.20",
   "systemes": ["macos"],
   "images": [
     {
@@ -35,12 +37,17 @@ notes-version/2026-12-17/
 ```
 
 `systemes` est facultatif : sans lui, la note vaut pour Windows et macOS.
+`version` aussi : le tag de la release qui livre la note, sans le `v`,
+affiché à côté de la date sur klythi.app/nouveautes. Sans release qui lui
+corresponde, la note n'en a pas.
 
 - **Article** : quelques paragraphes, des listes `- `, `**gras**` et `` `code` ``.
   Une ligne seule en gras (`**Corrigé**`) devient un intertitre.
 - **Images** : `.webp`, 16:9, au moins 1120 px de large (1600 × 900 idéal),
   recadrées sur ce qui change plutôt que la fenêtre entière, fond du thème
-  Obsidienne. Captures depuis le simulateur (`VITE_MOCK=1 pnpm exec vite`),
+  Obsidienne. Chacune a sa copie de 800 px de large, `<nom>-800.webp`
+  (`magick <nom>.webp -resize 800x <nom>-800.webp`) : le site la sert aux
+  petits écrans, `pnpm notes` échoue sans elle. Captures depuis le simulateur (`VITE_MOCK=1 pnpm exec vite`),
   jamais avec de vraies données.
 - **Ordre** : les dossiers se suivent par date ; le rang sert de repère « déjà
   lu » dans l'app. Ne jamais renommer ni insérer un dossier avant une note

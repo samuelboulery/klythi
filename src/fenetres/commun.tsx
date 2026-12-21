@@ -1,6 +1,7 @@
 // What the four small windows share: typed event subscriptions, command
 // failures turned into a readable sentence, the platform, the tick of a clock.
 import { useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { platform } from "@tauri-apps/plugin-os";
 import type { TFunction } from "i18next";
 import type { ApiError } from "@/bindings";
@@ -36,6 +37,15 @@ export const useEvenement = <T,>(
       retirer?.();
     };
   }, []);
+};
+
+/**
+ * Rust's untyped `settings-changed { setting }`: an `AppSettings` field
+ * changed (HUD style or position, shortcuts, languages). A window that keeps
+ * the settings reads them again (docs/contrat.md, Settings).
+ */
+export const reglagesChanges: Evenement<{ setting?: string }> = {
+  listen: (cb) => listen<{ setting?: string }>("settings-changed", cb),
 };
 
 export type Resultat<T> =

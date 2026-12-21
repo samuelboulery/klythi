@@ -474,7 +474,12 @@ export const Traitements = ({
         confirmer={{
           libelle: t("traitement.abandon.confirmer"),
           action: () => {
-            if (aAbandonner) void commands.dismissMeetingJob(aAbandonner.id);
+            if (aAbandonner)
+              commands
+                .dismissMeetingJob(aAbandonner.id)
+                .catch((e: unknown) =>
+                  console.error("dismiss_meeting_job failed:", e),
+                );
             setAAbandonner(null);
           },
         }}

@@ -31,12 +31,16 @@ use crate::api::modes::AppRef;
 use crate::api::recording::{self as live, Notebook, NotebookLine};
 use crate::api::{ApiError, ApiErrorCode, ApiResult};
 use crate::managers::transcription::{ChunkControl, TranscriptionManager};
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings::get_settings;
 use pipeline::{MeetingFacts, TrackAudio};
 use recorder::{Recorded, Recording, ME, OTHERS};
 
 /// How often the interface hears about a recording: its clock and levels.
 const TICK: Duration = Duration::from_millis(250);
+/// The least free space a meeting starts with. Its two tracks take about
+/// 230 MB an hour (16 kHz, 16 bits each): this is about two hours.
+const MIN_FREE_BYTES: u64 = 500_000_000;
 /// How often a meeting's transcription checks whether dictation is done.
 const DICTATION_POLL: Duration = Duration::from_millis(200);
 
@@ -128,8 +132,10 @@ struct Active {
     /// (`preparerReunion`, VueApp.swift).
     microphone: bool,
     notebook: Notebook,
-    /// The live transcript; `None` when it is off.
+    /// The live transcript; `None` when it is off or could not start.
     direct: Option<Arc<direct::Direct>>,
+    /// Asked for but could not start: the carnet says so (`failed`).
+    direct_failed: bool,
 }
 
 /// What to record (`api::recording::MeetingStart`, title trimmed).
@@ -431,17 +437,25 @@ impl MeetingManager {
         let settings = get_settings(&self.app);
         let device = settings.selected_microphone;
         // A live transcript that can't start leaves the meeting without one.
+        let mut direct_failed = false;
         let (direct, tap) = if settings.klythi.meeting.live_transcript {
             match direct::Direct::start(&self.app) {
                 Ok((direct, tap)) => (Some(direct), Some(tap)),
                 Err(e) => {
                     warn!("The live transcript could not start: {e:#}");
+                    direct_failed = true;
                     (None, None)
                 }
             }
         } else {
             (None, None)
         };
+        if let Err(e) = self.check_space() {
+            if let Some(direct) = &direct {
+                direct.stop();
+            }
+            return Err(e);
+        }
         let started = Recording::start(&self.recordings, device, request.microphone, tap);
         let (recording, missing) = started.map_err(|e| {
             if let Some(direct) = &direct {
@@ -458,6 +472,7 @@ impl MeetingManager {
             microphone: request.microphone,
             notebook: Notebook::default(),
             direct,
+            direct_failed,
         };
         if let Err(e) = keep_active_note(&active) {
             warn!("The meeting has no recovery note: {e:#}");
@@ -475,12 +490,26 @@ impl MeetingManager {
             }
             inner.recording = Some(active);
         }
+        if direct_failed {
+            // The carnet's "En direct" tab says it failed, not that it waits.
+            if let Err(e) = tauri_specta::Event::emit(&self.transcript(), &self.app) {
+                warn!("Failed to emit LiveTranscript: {e}");
+            }
+        }
         let ticker = Arc::clone(self);
         let clock = thread::Builder::new()
             .name("meeting-clock".into())
             .spawn(move || {
+                let mut disk_full_told = false;
                 while ticker.lock().recording.is_some() {
                     ticker.emit_ticking();
+                    if !disk_full_told && ticker.disk_full() {
+                        disk_full_told = true;
+                        notices::raise(
+                            &ticker.app,
+                            Notice::new(NoticeCode::MeetingDiskFull, NoticeSource::Meeting),
+                        );
+                    }
                     thread::sleep(TICK);
                 }
             });
@@ -506,8 +535,42 @@ impl MeetingManager {
             return Err(ApiError::new(ApiErrorCode::Internal, e.to_string()));
         }
         self.emit();
+        notices::clear(&self.app, NoticeSource::Meeting);
         live::on_started(&self.app);
         Ok(())
+    }
+
+    /// Refuses a meeting the disk can't hold: a full disk would stop its
+    /// tracks a few minutes in. Unknown free space lets it start.
+    fn check_space(&self) -> ApiResult<()> {
+        let Some(free) = recorder::free_space(&self.recordings) else {
+            return Ok(());
+        };
+        if free >= MIN_FREE_BYTES {
+            return Ok(());
+        }
+        warn!(
+            "The meeting did not start: {} MB left on the disk",
+            free / 1_000_000
+        );
+        notices::raise(
+            &self.app,
+            Notice::new(NoticeCode::MeetingDiskFull, NoticeSource::Meeting),
+        );
+        Err(ApiError::new(
+            ApiErrorCode::Io,
+            format!("only {} MB left on the disk", free / 1_000_000),
+        ))
+    }
+
+    /// Whether a track of the meeting under way stopped on a full disk.
+    fn disk_full(&self) -> bool {
+        self.lock().recording.as_ref().is_some_and(|active| {
+            active
+                .recording
+                .meters()
+                .any(|(_, meter)| meter.disk_full())
+        })
     }
 
     fn check_free(&self) -> ApiResult<()> {
@@ -596,12 +659,17 @@ impl MeetingManager {
 
     /// The live transcript of the recording under way.
     pub fn transcript(&self) -> live::LiveTranscript {
-        self.lock()
-            .recording
-            .as_ref()
-            .and_then(|active| active.direct.as_ref())
-            .map(|direct| direct.view())
-            .unwrap_or_default()
+        let inner = self.lock();
+        let Some(active) = inner.recording.as_ref() else {
+            return live::LiveTranscript::default();
+        };
+        match &active.direct {
+            Some(direct) => direct.view(),
+            None => live::LiveTranscript {
+                failed: active.direct_failed,
+                ..Default::default()
+            },
+        }
     }
 
     /// Stops the recording, then queues its transcription, or leaves it
