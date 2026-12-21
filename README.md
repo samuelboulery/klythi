@@ -25,7 +25,7 @@ utilisez. En réunion, l'app enregistre votre micro et le son de l'ordinateur
 et le modèle de texte tournent sur la machine, même hors ligne une fois les
 modèles téléchargés.
 
-Gratuit et open source, version 1.0.0.
+Gratuit et open source, version 1.0.0, en bêta.
 
 ## Télécharger
 
