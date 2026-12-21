@@ -4,8 +4,9 @@ name: construire
 # Windows x64 et ARM64 (NSIS, et le paquet MSIX du Microsoft Store),
 # macOS Apple Silicon (dmg).
 # Recette Windows ARM64 : scripts/vm/README.md. Windows n'est pas signé (le
-# Store signe le MSIX). macOS est signé Developer ID et notarisé quand les
-# secrets APPLE_* existent (voir BUILD.md), signé ad hoc sinon.
+# Store signe le MSIX). macOS est signé Developer ID et notarisé avec
+# « publier » (secrets de l'environnement « publication », voir BUILD.md),
+# signé ad hoc sinon.
 # Avec « publier », les installeurs partent dans une version GitHub, sous des
 # noms fixes : les liens .../releases/latest/download/<nom> donnés aux
 # testeurs restent bons d'une version à l'autre. La version publiée porte
@@ -156,6 +157,10 @@ jobs:
     needs: plan
     name: ${{ matrix.id }}
     runs-on: ${{ matrix.runner }}
+    # Les secrets de signature sont ceux de l'environnement « publication »,
+    # réservé à main (BUILD.md, audit LIV2) : seul un run qui publie y entre.
+    # Sinon, pas d'environnement, et les étapes ne reçoivent aucun secret.
+    environment: ${{ inputs.publier && inputs.cible == 'toutes' && 'publication' || '' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -380,8 +385,8 @@ jobs:
         env:
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
           # --locked : Cargo.lock tel quel, comme klythi-voix (audit S14). '--'
           # entre guillemets : nu, PowerShell le garde pour lui.
@@ -455,11 +460,11 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_ID: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_TEAM_ID || '' }}
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
         run: |
           set -euo pipefail
@@ -527,11 +532,11 @@ jobs:
           KLYTHI_REQUIRE_APPLE_BRIDGE: "1"
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          ACCES_APPLE_ID: ${{ secrets.APPLE_ID }}
-          ACCES_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          ACCES_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+          ACCES_APPLE_ID: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_ID || '' }}
+          ACCES_APPLE_PASSWORD: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_PASSWORD || '' }}
+          ACCES_APPLE_TEAM_ID: ${{ inputs.publier && inputs.cible == 'toutes' && secrets.APPLE_TEAM_ID || '' }}
         run: |
           set -euo pipefail
           if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then

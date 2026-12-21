@@ -157,8 +157,8 @@ mineures et correctives des trois `Cargo.lock`.
 Sans les secrets ci-dessous, le dmg est signé ad hoc : macOS demande « Ouvrir
 quand même » et les autorisations (micro, accessibilité, enregistrement de
 l'écran) se perdent à chaque nouvelle version. Avec eux, l'app est signée
-Developer ID, notarisée par Apple et agrafée. Secrets du dépôt (Settings,
-Secrets and variables, Actions) :
+Developer ID, notarisée par Apple et agrafée. Secrets de l'environnement
+`publication` (voir plus bas) :
 
 | Secret                       | Contenu                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------ |
@@ -171,6 +171,23 @@ Secrets and variables, Actions) :
 Le job signe d'abord chaque Mach-O de `src-tauri/resources/` (llama-server et
 ses dylib, klythi-voix) avec le runtime renforcé, sans quoi Apple refuse la
 notarisation, puis Tauri signe l'app et la notarise.
+
+### Environnement `publication`
+
+Les secrets de signature (`APPLE_*`, `TAURI_SIGNING_*`) vont dans
+l'environnement GitHub `publication`, réservé à `main`. `construire.yml` n'y
+entre, et ne lit ces secrets, qu'avec « publier » et la cible « toutes » : un
+build d'essai est signé ad hoc et n'en reçoit aucun, quelle que soit sa
+branche.
+
+À régler une fois, dans Settings du dépôt :
+
+1. Environments, New environment, `publication`.
+2. Deployment branches and tags : Selected branches and tags, `main` seul.
+3. Environment secrets : y remettre les sept secrets (GitHub ne montre plus
+   leur valeur, il faut les reprendre à la source).
+4. Secrets and variables, Actions : effacer les sept secrets du dépôt. Tant
+   qu'ils y sont, un workflow d'une autre branche peut encore les lire.
 
 ### Mises à jour (macOS, Windows hors Store)
 
@@ -198,7 +215,7 @@ Store le met à jour.
   le Mac qui l'a installée ne voit pas la bêta (un dmg à la main). Le job macOS fait aussi l'archive
   `Klythi.app.tar.gz` et sa signature, les jobs Windows la signature de leur
   installeur, que le job « publier » dépose avec `latest.json`.
-- Deux secrets : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`
+- Deux secrets de l'environnement `publication` : `TAURI_SIGNING_PRIVATE_KEY` (le contenu du fichier `.key`
   produit par `pnpm tauri signer generate -w ~/.tauri/klythi-maj.key`) et
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Sans la clé, « publier » échoue
   plutôt que de sortir une version que les Mac et PC installés ne verraient pas.
