@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { verifierDA, DOSSIER } from "./da-f4";
 import { allerA } from "./outils";
 
-// Klythi's own update (macOS) and the news shown once after one.
+// Klythi's own update (macOS) and the news shown once after one. The news
+// are the simulated backend's (src/dev/fixtures/nouveautes.ts), not the real
+// notes-version/: a new release note does not change them.
 
 const ouvrir = async (
   page: import("@playwright/test").Page,
@@ -90,9 +92,7 @@ test("notifications : pas de version sur Windows", async ({ page }) => {
 
 test("nouveautés : une fois, puis plus rien", async ({ page }) => {
   await ouvrir(page, "plateforme=macos&nouveautes");
-  const bloc = page.getByRole("region", {
-    name: "Choisir son modèle en connaissance de cause",
-  });
+  const bloc = page.getByRole("region", { name: "Dernière note simulée" });
   await expect(bloc).toBeVisible();
   await expect(bloc.getByText("et 2 autres")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes.png` });
@@ -109,27 +109,23 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   await ouvrir(page, "plateforme=macos&nouveautes");
   await page.getByRole("button", { name: "Voir", exact: true }).click();
   const derniere = page.getByRole("dialog", {
-    name: "Choisir son modèle en connaissance de cause",
+    name: "Dernière note simulée",
   });
   await expect(
-    derniere.getByRole("img", { name: /L’étape Modèle de la prise en main/ }),
+    derniere.getByRole("img", { name: "Image simulée, Thèmes." }),
   ).toBeVisible();
   await derniere.getByRole("button", { name: "Nouveauté suivante" }).click();
-  const notifications = page.getByRole("dialog", {
-    name: "Notifications et mise à jour en un clic",
-  });
+  const mac = page.getByRole("dialog", { name: "Note simulée pour Mac" });
   await expect(
-    notifications.getByRole("img", { name: /Réglages, Notifications/ }),
+    mac.getByRole("img", { name: "Image simulée, Notifications." }),
   ).toBeVisible();
-  await notifications
-    .getByRole("button", { name: "Nouveauté suivante" })
-    .click();
+  await mac.getByRole("button", { name: "Nouveauté suivante" }).click();
   const fenetre = page.getByRole("dialog", {
-    name: "Vos mots, et une vraie prise en main",
+    name: "Deuxième note simulée",
   });
   await expect(fenetre).toBeVisible();
   await expect(
-    fenetre.getByRole("img", { name: /rubrique Vocabulaire/ }),
+    fenetre.getByRole("img", { name: "Image simulée, Vocabulaire." }),
   ).toBeVisible();
   // An 8px dot, a 24px target.
   const point = await fenetre
@@ -138,7 +134,7 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   expect(point && point.width >= 24 && point.height >= 24).toBe(true);
   await fenetre.getByRole("button", { name: "Image 2" }).click();
   await expect(
-    fenetre.getByRole("img", { name: /la prise en main/ }),
+    fenetre.getByRole("img", { name: "Image simulée, Prise en main." }),
   ).toBeVisible();
   await expect(fenetre.getByRole("heading", { name: "Corrigé" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/nouveautes-fenetre.png` });
@@ -149,9 +145,7 @@ test("nouveautés : la fenêtre montre chaque version, ses images et son article
   await fenetre.getByRole("button", { name: "Compris" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
-    page.getByRole("region", {
-      name: "Choisir son modèle en connaissance de cause",
-    }),
+    page.getByRole("region", { name: "Dernière note simulée" }),
   ).toHaveCount(0);
 });
 
@@ -159,10 +153,19 @@ test("nouveautés : sur Windows, pas celles qui ne parlent que du Mac", async ({
   page,
 }) => {
   await ouvrir(page, "nouveautes");
-  const bloc = page.getByRole("region", {
-    name: "Choisir son modèle en connaissance de cause",
-  });
+  const bloc = page.getByRole("region", { name: "Dernière note simulée" });
   await expect(bloc).toBeVisible();
-  // The macOS-only note of 2026-12-14 is left out.
   await expect(bloc.getByText("et 2 autres")).toBeVisible();
+  // The macOS-only note is left out: the next one is the one before it.
+  await page.getByRole("button", { name: "Voir", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Dernière note simulée" })
+    .getByRole("button", { name: "Nouveauté suivante" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Deuxième note simulée" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Note simulée pour Mac" }),
+  ).toHaveCount(0);
 });

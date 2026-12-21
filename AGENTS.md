@@ -72,18 +72,22 @@ Read before writing:
 # the CI runs: tsc, lint, prettier, DA, translations, release notes, packs,
 # model catalog and languages, sidecars, fixtures, contract, unit tests
 pnpm verifier
+pnpm audit --prod        # advisories of the shipped packages, blocking in CI
 pnpm test:ui
-pnpm test:ui:references  # screen images, in Docker (scripts/references.sh)
+pnpm test:ui:references  # screen images, needs Docker (scripts/references.sh)
 # klythi.app alone (also in lint and test:unit)
 pnpm lint:site && pnpm test:site
 
-# Core, and the voices helper
+# Core
 cd crates/klythi-core && cargo fmt -- --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
-cd crates/klythi-voix && cargo fmt -- --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+# Voices helper: sherpa-onnx's native libraries from the archive that
+# fetch-sherpa.mjs checks (as the CI does), not downloaded unchecked
+node scripts/fetch-sherpa.mjs --target linux-x64 --dest /tmp/sherpa  # or win-x64, macos-arm64
+cd crates/klythi-voix && export SHERPA_ONNX_ARCHIVE_DIR=/tmp/sherpa && cargo fmt -- --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
 
-# App
-cd src-tauri && CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test --lib
-cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo fmt -- --check
+# App (the CI runs it on Windows and macOS, with --locked)
+cd src-tauri && CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test --locked --lib
+cd src-tauri && cargo clippy --locked --all-targets -- -D warnings && cargo fmt -- --check
 ```
 
 - Regenerate `src/bindings.ts` after any change to a command, an event or a
