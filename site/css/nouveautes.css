@@ -18,6 +18,9 @@
 .versions__tete .chapeau {
   margin-top: var(--espace-moyen);
 }
+.versions__tete .note {
+  margin-top: var(--espace-petit);
+}
 
 .version {
   display: grid;
@@ -101,6 +104,19 @@
   border: 1px solid var(--arete-filet);
   border-radius: var(--rayon-carte);
   box-shadow: var(--ombre-flottant);
+}
+
+/* Sur téléphone, les captures prennent toute la largeur de l'écran : leur
+   texte reste lisible sans les ouvrir (audit R8). */
+@media (max-width: 639px) {
+  .version__images {
+    margin-inline: calc(-1 * var(--gouttiere));
+  }
+  .version__agrandir,
+  .version__figure img {
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 
 .version__corps {

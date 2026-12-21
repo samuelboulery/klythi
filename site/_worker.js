@@ -26,6 +26,11 @@
 const DEPOT = "samuelboulery/klythi";
 const JEU_VISITES = "klythi_visites";
 const CACHE_SECONDES = 600;
+// GitHub lent ou en panne (audit SW9) : la page n’attend pas plus de deux
+// secondes, et l’échec est gardé quelques minutes pour ne pas refaire
+// l’appel à chaque page vue pendant une limite de débit.
+const GITHUB_DELAI_MS = 2000;
+const ECHEC_SECONDES = 300;
 
 const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
@@ -60,12 +65,23 @@ async function derniereVersion(ctx) {
   const cle = new Request(url);
   let rep = await cache.match(cle);
   if (!rep) {
-    rep = await fetch(url, {
-      headers: { "User-Agent": "klythi.app", Accept: "application/vnd.github+json" },
-    });
-    if (!rep.ok) return null;
-    rep = new Response(rep.body, rep);
-    rep.headers.set("Cache-Control", `public, max-age=${CACHE_SECONDES}`);
+    try {
+      rep = await fetch(url, {
+        headers: { "User-Agent": "klythi.app", Accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(GITHUB_DELAI_MS),
+      });
+    } catch {
+      rep = null;
+    }
+    if (rep && rep.ok) {
+      rep = new Response(rep.body, rep);
+      rep.headers.set("Cache-Control", `public, max-age=${CACHE_SECONDES}`);
+    } else {
+      // Une réponse vide, gardée moins longtemps : le texte de repli reste.
+      rep = new Response("{}", {
+        headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ECHEC_SECONDES}` },
+      });
+    }
     ctx.waitUntil(cache.put(cle, rep.clone()));
   }
   const data = await rep.json();
@@ -156,13 +172,40 @@ function reponseDemande(request, ok, statut = 400) {
   return Response.redirect(cible.toString(), 303);
 }
 
+/* Le corps en texte, ou null au-delà de `max` octets. Lu en flux et coupé
+   au premier octet de trop (audit SW10) : un corps envoyé sans
+   Content-Length n'est pas gardé en entier en mémoire. */
+export async function corpsBorne(request, max) {
+  const annonce = Number(request.headers.get("Content-Length") || "0");
+  if (annonce > max) return null;
+  if (!request.body) return "";
+  const lecteur = request.body.getReader();
+  const morceaux = [];
+  let taille = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    taille += value.byteLength;
+    if (taille > max) {
+      await lecteur.cancel().catch(() => {});
+      return null;
+    }
+    morceaux.push(value);
+  }
+  const tout = new Uint8Array(taille);
+  let i = 0;
+  for (const m of morceaux) {
+    tout.set(m, i);
+    i += m.byteLength;
+  }
+  return new TextDecoder().decode(tout);
+}
+
 /* Le corps, refusé au-delà de CORPS_MAX octets, lu en champs de formulaire
    (ce que la page envoie, avec ou sans JS). */
 async function champsDe(request) {
-  const annonce = Number(request.headers.get("Content-Length") || "0");
-  if (annonce > CORPS_MAX) return null;
-  const texte = await request.text();
-  if (new TextEncoder().encode(texte).length > CORPS_MAX) return null;
+  const texte = await corpsBorne(request, CORPS_MAX);
+  if (texte === null) return null;
   return Object.fromEntries(new URLSearchParams(texte));
 }
 
@@ -286,6 +329,8 @@ const TELECHARGEMENTS = {
   "windows-x64": "Klythi-Windows-x64.exe",
   "windows-arm64": "Klythi-Windows-ARM64.exe",
 };
+// Adresses devinées ou tronquées (audit LT7) : renvoyées vers la bonne.
+const ALIAS_TELECHARGEMENTS = { windows: "windows-x64" };
 
 // Robots, aperçus de liens et outils : leurs passages ne sont pas des visites.
 const ROBOT =
@@ -365,10 +410,28 @@ async function mesurer(request, env, type, objet) {
   }
 }
 
+/* La page 404 du site, avec son statut (audit LT7) : Pages la sert pour
+   toute adresse sans fichier, comme /telecharger seul. Sinon, un texte court. */
+async function pageIntrouvable(request, env) {
+  try {
+    const page = await env.ASSETS.fetch(request);
+    if (page.status === 404 && (page.headers.get("Content-Type") || "").includes("text/html")) return page;
+  } catch {
+    // Le texte court ci-dessous.
+  }
+  return new Response("Introuvable", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+
 /* /telecharger/mac → la dernière release sur GitHub, une fois compté. */
 async function telecharger(request, env, cle) {
+  if (Object.hasOwn(ALIAS_TELECHARGEMENTS, cle)) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: new URL(`/telecharger/${ALIAS_TELECHARGEMENTS[cle]}`, request.url).toString() },
+    });
+  }
   const fichier = Object.hasOwn(TELECHARGEMENTS, cle) ? TELECHARGEMENTS[cle] : null;
-  if (!fichier) return new Response("Introuvable", { status: 404 });
+  if (!fichier) return pageIntrouvable(request, env);
   await mesurer(request, env, "telechargement", cle);
   return new Response(null, {
     status: 302,
@@ -400,6 +463,7 @@ async function requeteVisites(env, query) {
 async function telechargementsGithub() {
   const rep = await fetch(`https://api.github.com/repos/${DEPOT}/releases?per_page=100`, {
     headers: { "User-Agent": "klythi.app", Accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(5000),
   });
   if (!rep.ok) throw new Error(`github ${rep.status}`);
   const totaux = Object.fromEntries(Object.keys(TELECHARGEMENTS).map((c) => [c, 0]));
@@ -555,30 +619,63 @@ class Texte {
 // La CSP d'en-tête ne porte que frame-ancestors : elle s'ajoute à celle de
 // la page sans rien ouvrir. HSTS sans includeSubDomains ni preload : un
 // sous-domaine en HTTP seul resterait joignable.
+// Permissions-Policy et COOP (audit SW7) : le site n'a besoin d'aucun
+// capteur, ni du micro (les démos sont simulées), ni d'une autre fenêtre.
 export const ENTETES_SECURITE = {
   "Strict-Transport-Security": "max-age=31536000",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
+  "Permissions-Policy":
+    "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
 };
 const CSP_CADRES = "frame-ancestors 'none'";
 
+/* Les packs de vocabulaire (catalogue.json, *.klythipack) restent lisibles
+   d'ailleurs, CORS * compris ; le reste du site est réservé à klythi.app. */
+export const estPartage = (pathname) => pathname.startsWith("/packs/");
+
 /* La réponse avec les en-têtes de sécurité ; une CSP déjà posée reste. */
-export function securiser(reponse) {
+export function securiser(reponse, pathname = "/") {
   // Copie : les en-têtes d'une redirection ou d'un fichier sont figés.
   const sortie = new Response(reponse.body, reponse);
   for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) sortie.headers.set(nom, valeur);
   if (!sortie.headers.has("Content-Security-Policy")) {
     sortie.headers.set("Content-Security-Policy", CSP_CADRES);
   }
+  if (estPartage(pathname)) {
+    sortie.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+  } else {
+    sortie.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+    sortie.headers.delete("Access-Control-Allow-Origin");
+  }
   return sortie;
 }
 
+// Les hôtes du site ; les autres (klythi.pages.dev et ses prévisualisations)
+// restent utilisables mais hors des moteurs de recherche (audit M4).
+const HOTE = "klythi.app";
+const HOTE_WWW = "www.klythi.app";
+
 export default {
   async fetch(request, env, ctx) {
-    return securiser(await repondre(request, env, ctx));
+    const url = new URL(request.url);
+    // Un seul hôte pour les liens et la mesure d'audience (audit M3).
+    if (url.hostname === HOTE_WWW) {
+      return securiser(Response.redirect(`https://${HOTE}${url.pathname}${url.search}`, 301), url.pathname);
+    }
+    const sortie = securiser(await repondre(request, env, ctx), url.pathname);
+    if (url.hostname !== HOTE) sortie.headers.set("X-Robots-Tag", "noindex");
+    return sortie;
   },
 };
+
+// La police et les images changent rarement et gardent leur nom : une
+// semaine de cache (audit M15). Scripts et styles restent revalidés, leurs
+// imports n'étant pas tous versionnés.
+const FICHIERS_STABLES = /\.(woff2|png|webp|jpg|jpeg|svg|ico)$/;
+const CACHE_STABLE = "public, max-age=604800";
 
 /* Le routage du site, avant les en-têtes de sécurité. */
 async function repondre(request, env, ctx) {
@@ -605,6 +702,11 @@ async function repondre(request, env, ctx) {
     const frais = new Response(reponse.body, reponse);
     frais.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     return frais;
+  }
+  if (FICHIERS_STABLES.test(pathname) && (reponse.status === 200 || reponse.status === 304)) {
+    const stable = new Response(reponse.body, reponse);
+    stable.headers.set("Cache-Control", CACHE_STABLE);
+    return stable;
   }
   if (request.method !== "GET" || !type.includes("text/html")) return reponse;
   if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
