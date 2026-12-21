@@ -34,6 +34,10 @@ pub enum NoticeSource {
     Dictation,
     File,
     Model,
+    /// The settings file, read at launch.
+    Settings,
+    /// The dictation history's database, opened at launch.
+    History,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -53,6 +57,19 @@ pub enum NoticeCode {
     SelectionTooLong,
     FileTranscriptionFailed,
     LibraryUnreadable,
+    /// The settings file couldn't be read: set aside, the last good copy
+    /// taken back.
+    SettingsRestored,
+    /// The settings file couldn't be read: set aside, the defaults taken.
+    SettingsReset,
+    /// The settings file couldn't be opened nor set aside: left as it is,
+    /// and nothing changed this session is kept.
+    SettingsLocked,
+    /// The history's database couldn't be opened: set aside, a new one made.
+    HistoryReset,
+    /// The history's database couldn't be opened nor made again: this
+    /// session's dictations are not kept.
+    HistoryUnavailable,
 }
 
 impl NoticeCode {
@@ -69,8 +86,14 @@ impl NoticeCode {
             | Self::NoModelSelected
             | Self::InstructionNotApplied
             | Self::SelectionTooLong
-            | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::LibraryUnreadable => NoticeLevel::Warning,
+            | Self::FileTranscriptionFailed
+            | Self::SettingsLocked
+            | Self::HistoryUnavailable => NoticeLevel::Error,
+            Self::PostProcessFailed
+            | Self::LibraryUnreadable
+            | Self::SettingsRestored
+            | Self::SettingsReset
+            | Self::HistoryReset => NoticeLevel::Warning,
         }
     }
 
@@ -91,6 +114,11 @@ impl NoticeCode {
             Self::SelectionTooLong => &strings.selection_too_long_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::LibraryUnreadable => &strings.library_unreadable_title,
+            Self::SettingsRestored => &strings.settings_restored_title,
+            Self::SettingsReset => &strings.settings_reset_title,
+            Self::SettingsLocked => &strings.settings_locked_title,
+            Self::HistoryReset => &strings.history_reset_title,
+            Self::HistoryUnavailable => &strings.history_unavailable_title,
         }
     }
 }

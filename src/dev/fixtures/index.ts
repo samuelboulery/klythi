@@ -142,6 +142,11 @@ export const commandFixtures: CommandFixtures = {
     settings.history_limit = args.limit as number;
     return null;
   },
+  updateRecordingRetentionPeriod: (args) => {
+    settings.recording_retention_period =
+      args.period as typeof settings.recording_retention_period;
+    return null;
+  },
   changeFillerWordRemovalEnabledSetting: (args) => {
     settings.filler_word_removal_enabled = args.enabled as boolean;
     return null;

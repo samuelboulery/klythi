@@ -569,6 +569,49 @@ mod tests {
     }
 
     #[test]
+    fn the_audio_retention_forgets_old_audio_and_keeps_every_text() {
+        let conn = old_database();
+        let recent = add(&conn, 1_000, "recent", None);
+        let old = add(&conn, 100, "old", None);
+        let files = HistoryManager::expire_audio_before(&conn, 500).unwrap();
+        // The migrated entry (timestamp 10) and the old one lose their audio.
+        assert_eq!(files, vec!["old.wav".to_string(), "a.wav".to_string()]);
+        let dictations = HistoryManager::dictations(&conn, false).unwrap();
+        assert_eq!(dictations.len(), 3, "no text is removed");
+        let audio = |id: i64| {
+            dictations
+                .iter()
+                .find(|d| d.id == id)
+                .and_then(|d| d.audio_file.clone())
+        };
+        assert_eq!(audio(recent).as_deref(), Some("a.wav"));
+        assert_eq!(audio(old), None);
+        // Already forgotten: nothing again.
+        assert!(HistoryManager::expire_audio_before(&conn, 500)
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn the_audio_durations_read_what_the_interface_sends() {
+        use crate::settings::RecordingRetentionPeriod as P;
+        for (sent, period) in [
+            ("never", P::Never),
+            ("preserve_limit", P::PreserveLimit),
+            ("days_3", P::Days3),
+            ("weeks_2", P::Weeks2),
+            ("months_3", P::Months3),
+        ] {
+            let read: P = serde_json::from_value(serde_json::json!(sent)).unwrap();
+            assert_eq!(read, period);
+            assert_eq!(serde_json::to_value(period).unwrap(), sent);
+        }
+        // What serde wrote before, if anything ever did.
+        let read: P = serde_json::from_value(serde_json::json!("weeks2")).unwrap();
+        assert_eq!(read, P::Weeks2);
+    }
+
+    #[test]
     fn retention_trashes_old_entries_then_purges_an_old_trash() {
         let conn = old_database();
         let day = 86_400;

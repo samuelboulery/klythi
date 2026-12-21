@@ -9,6 +9,7 @@ import type {
   ShortcutActivation,
   VadBackend,
   LanguageDetectionMode,
+  RecordingRetentionPeriod,
 } from "@/bindings";
 import { commands, type TextReplacement } from "@/bindings";
 import i18n from "@/i18n";
@@ -108,7 +109,7 @@ const settingUpdaters: {
         : (value as string),
     ),
   recording_retention_period: (value) =>
-    commands.updateRecordingRetentionPeriod(value as string),
+    commands.updateRecordingRetentionPeriod(value as RecordingRetentionPeriod),
   translate_to_english: (value) =>
     commands.changeTranslateToEnglishSetting(value as boolean),
   selected_language: (value) =>

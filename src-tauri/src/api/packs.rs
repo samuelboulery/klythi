@@ -300,7 +300,8 @@ pub(super) fn store(app: &AppHandle, pack: &Pack, source: PackSource) -> ApiResu
     if let Some(dir) = target.parent() {
         std::fs::create_dir_all(dir).map_err(|e| io("create", dir, e))?;
     }
-    std::fs::write(&target, core::to_json(pack)).map_err(|e| io("write", &target, e))?;
+    klythi_core::library::write_atomic(&target, core::to_json(pack).as_bytes())
+        .map_err(|e| io("write", &target, e))?;
     if let Some(i) = previous {
         let old = list.remove(i);
         if old.source != source {
@@ -641,7 +642,8 @@ pub fn export_vocabulary_pack(app: AppHandle, path: String, name: String) -> Api
         return Err(invalid(format!("Not an absolute path: {path}")));
     }
     let pack = own_pack(&settings::get_settings(&app), &name)?;
-    std::fs::write(target, core::to_json(&pack)).map_err(|e| io("write", target, e))?;
+    klythi_core::library::write_atomic(target, core::to_json(&pack).as_bytes())
+        .map_err(|e| io("write", target, e))?;
     Ok(pack.termes.len() as u32)
 }
 

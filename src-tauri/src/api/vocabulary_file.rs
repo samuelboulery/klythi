@@ -215,7 +215,8 @@ fn plan(settings: &AppSettings, stored: &[Stored], read: core::Read) -> ApiResul
 pub fn export_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFileReport> {
     let target = absolute(&path)?;
     let file = file_of(&settings::get_settings(&app), &packs::stored());
-    std::fs::write(target, core::to_json(&file)).map_err(|e| io("write", target, e))?;
+    klythi_core::library::write_atomic(target, core::to_json(&file).as_bytes())
+        .map_err(|e| io("write", target, e))?;
     Ok(VocabularyFileReport {
         terms: file.termes.len() as u32,
         replacements: file.remplacements.len() as u32,
