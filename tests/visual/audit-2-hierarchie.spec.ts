@@ -29,7 +29,7 @@ const ouvrirEditeur = async (page: Page, plateforme: "windows" | "macos") => {
 };
 
 for (const plateforme of ["windows", "macos"] as const) {
-  test(`HV-05 (${plateforme}) : une réplique d'une ligne tient en 36 px, l'heure sur la ligne du texte`, async ({
+  test(`HV-05 (${plateforme}) : une réplique d'une ligne tient en une ligne et 16 px, l'heure sur la ligne du texte`, async ({
     page,
   }) => {
     await ouvrirEditeur(page, plateforme);
@@ -39,9 +39,11 @@ for (const plateforme of ["windows", "macos"] as const) {
       .first();
     const rangee = ligne.locator("[data-rang]");
     const champ = ligne.getByRole("textbox");
-    // One line of text: 20 px, and 8 px above and under.
-    expect((await boite(champ)).height).toBe(20);
-    expect((await boite(rangee)).height).toBe(36);
+    // One line of text (text-lecture: 21 px, 23 on Windows), and 8 px
+    // above and under: 37 or 39 px, not 56.
+    const ligneTexte = parseFloat(await style(champ, "line-height"));
+    expect((await boite(champ)).height).toBe(ligneTexte);
+    expect((await boite(rangee)).height).toBe(ligneTexte + 16);
     // The time's line box starts where the text's does.
     const heure = ligne.getByRole("button", { name: /^Lire depuis/ });
     const h = await boite(heure);
