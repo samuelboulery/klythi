@@ -240,6 +240,10 @@ const VOICES_JOB: &str = "-voix";
 #[derive(Default)]
 struct Inner {
     recording: Option<Active>,
+    /// A start is under way, before its recording is: on a Mac's first
+    /// meeting it waits up to a minute for the system sound's permission,
+    /// and a second start then would record the same files.
+    starting: bool,
     queue: VecDeque<(String, Work)>,
     jobs: Vec<MeetingJob>,
 }
@@ -450,6 +454,7 @@ impl MeetingManager {
         if !crate::managers::model::transcription_model_present(&self.app) {
             return Err(no_transcription_model());
         }
+        self.reserve()?;
         let settings = get_settings(&self.app);
         let device = settings.selected_microphone;
         // A live transcript that can't start leaves the meeting without one.
@@ -470,6 +475,8 @@ impl MeetingManager {
             if let Some(direct) = &direct {
                 direct.stop();
             }
+            self.lock().starting = false;
+            self.emit_transcript();
             return Err(e);
         }
         let started = Recording::start(&self.recordings, device, request.microphone, tap);
@@ -477,6 +484,9 @@ impl MeetingManager {
             if let Some(direct) = &direct {
                 direct.stop();
             }
+            self.lock().starting = false;
+            // The carnet showed it listening.
+            self.emit_transcript();
             error!("The meeting could not start: {e:#}");
             ApiError::new(ApiErrorCode::Io, format!("{e:#}"))
         })?;
@@ -495,22 +505,28 @@ impl MeetingManager {
         }
         {
             let mut inner = self.lock();
+            inner.starting = false;
             if inner.recording.is_some() {
-                // Two starts raced; the first one records.
+                // Two starts raced (`reserve` keeps them apart); the first
+                // one records.
                 drop(inner);
                 if let Some(direct) = &active.direct {
                     direct.stop();
                 }
+                self.emit_transcript();
+                let dir = active.recording.dir().to_path_buf();
                 let _ = active.recording.stop();
+                // Not picked up at the next launch as a meeting of its own.
+                if let Err(e) = recovery::remove(&dir) {
+                    warn!("The losing start's recovery note stays: {e}");
+                }
                 return Err(busy("A meeting is already being recorded"));
             }
             inner.recording = Some(active);
         }
         if direct_failed {
             // The carnet's "En direct" tab says it failed, not that it waits.
-            if let Err(e) = tauri_specta::Event::emit(&self.transcript(), &self.app) {
-                warn!("Failed to emit LiveTranscript: {e}");
-            }
+            self.emit_transcript();
         }
         let ticker = Arc::clone(self);
         let clock = thread::Builder::new()
@@ -547,12 +563,22 @@ impl MeetingManager {
                     warn!("The refused meeting's recovery note stays: {e}");
                 }
             }
+            self.emit_transcript();
             self.emit();
             return Err(ApiError::new(ApiErrorCode::Internal, e.to_string()));
         }
         self.emit();
         notices::clear(&self.app, NoticeSource::Meeting);
         live::on_started(&self.app);
+        Ok(())
+    }
+
+    /// [`Self::check_free`], and holds the place until the recording is
+    /// there or its start failed.
+    fn reserve(&self) -> ApiResult<()> {
+        let mut inner = self.lock();
+        Self::free(&inner)?;
+        inner.starting = true;
         Ok(())
     }
 
@@ -590,8 +616,11 @@ impl MeetingManager {
     }
 
     fn check_free(&self) -> ApiResult<()> {
-        let inner = self.lock();
-        if inner.recording.is_some() {
+        Self::free(&self.lock())
+    }
+
+    fn free(inner: &Inner) -> ApiResult<()> {
+        if inner.recording.is_some() || inner.starting {
             return Err(busy("A meeting is already being recorded"));
         }
         if inner
@@ -673,6 +702,15 @@ impl MeetingManager {
             .unwrap_or_default()
     }
 
+    /// Sends the windows the whole live transcript of the recording under
+    /// way, empty without one. After a `Direct::stop`, nothing that direct
+    /// sends can land after it.
+    fn emit_transcript(&self) {
+        if let Err(e) = tauri_specta::Event::emit(&self.transcript(), &self.app) {
+            warn!("Failed to emit LiveTranscript: {e}");
+        }
+    }
+
     /// The live transcript of the recording under way.
     pub fn transcript(&self) -> live::LiveTranscript {
         let inner = self.lock();
@@ -699,9 +737,7 @@ impl MeetingManager {
         if let Some(direct) = &active.direct {
             direct.stop();
         }
-        if let Err(e) = tauri_specta::Event::emit(&live::LiveTranscript::default(), &self.app) {
-            warn!("Failed to emit LiveTranscript: {e}");
-        }
+        self.emit_transcript();
         self.emit();
         let outcome = self.finish_recording(active);
         if let Err(e) = &outcome {

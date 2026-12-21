@@ -21,6 +21,7 @@ import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
 import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
+import { suivreDirect } from "./direct";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
@@ -72,7 +73,9 @@ export const Carnet = () => {
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
   useEvenement(events.pastilleState, setEtat);
-  useEvenement(events.liveTranscript, setDirect);
+  useEvenement(events.liveTranscript, (d) =>
+    setDirect((avant) => suivreDirect(avant, d)),
+  );
 
   const avecDirect = aUnDirect(direct);
   const vue = avecDirect ? onglet : "notes";

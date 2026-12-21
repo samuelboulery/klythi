@@ -473,6 +473,10 @@ pub(crate) fn begin(app: &AppHandle, settings: &AppSettings) {
         .as_ref()
         .filter(|m| wants_context(m))
         .map(|_| read_context(app, foreground.as_ref()));
+    // The text model starts while the user speaks (PERF8).
+    if reworks(mode.as_ref()) {
+        crate::api::text_model::warm_up(app);
+    }
     // A mode's shortcut is a toggle (`Coordinateur.basculer`).
     let locked = forced.is_some() || settings.shortcut_activation == ShortcutActivation::Toggle;
     *session() = Some(DictationTarget {

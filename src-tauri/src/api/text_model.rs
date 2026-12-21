@@ -254,6 +254,32 @@ pub(crate) fn server(app: &AppHandle) -> &'static Server {
     server
 }
 
+/// klythi: starts the bundled server ahead of a request, on a thread of its
+/// own: at the key press of a dictation whose mode reworks the text, so
+/// that its start (1 to 15 s after the idle stop) runs while the user
+/// speaks, not after. Nothing for another source; a failure is left to the
+/// request, which reports it.
+pub fn warm_up(app: &AppHandle) {
+    let settings = get_settings(app);
+    if settings.klythi.text_model.source != TextModelSource::Local {
+        return;
+    }
+    let app = app.clone();
+    let spawned = std::thread::Builder::new()
+        .name("text-model-warm-up".into())
+        .spawn(move || {
+            let Ok((layout, model)) = local_target(&app, &settings) else {
+                return;
+            };
+            if let Err(e) = server(&app).ensure(&layout, &model) {
+                log::debug!("The text model did not start ahead: {}", e.message);
+            }
+        });
+    if let Err(e) = spawned {
+        warn!("The text model warm-up could not start: {e}");
+    }
+}
+
 /// Stops the bundled server. For the app's exit (`RunEvent::Exit`): without
 /// it the server outlives klythi until the next launch finds it.
 pub fn shutdown() {

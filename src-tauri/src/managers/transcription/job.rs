@@ -11,11 +11,7 @@ use super::{
     TranscriptionManager,
 };
 use crate::audio_toolkit::chunking::{scoring_gain, speech_spans};
-use crate::engine_supervisor::EngineError;
 use crate::managers::audio::create_detector;
-
-/// Tries per chunk when a dictation's cancel interrupts it.
-const MAX_CHUNK_ATTEMPTS: usize = 3;
 
 /// Frames scored between two checks of [`ChunkControl::proceed`]: about a
 /// minute of audio.
@@ -70,37 +66,47 @@ impl TranscriptionManager {
         audio: &[f32],
         control: &dyn ChunkControl,
     ) -> Result<Option<String>> {
-        self.touch_activity();
-        self.initiate_model_load(false);
-        let BatchContext {
-            settings,
-            active_model,
-            setup,
-            ..
-        } = self.batch_context(audio, None)?;
-        let mut attempts = 0;
-        let transcript = loop {
+        // Twice at most: a model unloaded under the span (by a dictation
+        // that ended just before the live transcript held it) loads again.
+        let mut reloaded = false;
+        loop {
+            // Dictation goes first, and may change the model as it ends:
+            // the model is read after it.
             if !control.proceed() {
                 return Ok(None);
             }
-            attempts += 1;
-            let mark = self.engine.cancel_mark();
-            match self.run_batch(mark, audio.to_vec(), &setup.run_options, &active_model) {
-                Ok(transcript) => break transcript,
-                Err(EngineError::Cancelled) if attempts < MAX_CHUNK_ATTEMPTS => {
-                    debug!("A live span was cancelled; trying it again");
+            self.touch_activity();
+            self.initiate_model_load(false);
+            let BatchContext {
+                settings,
+                active_model,
+                setup,
+                ..
+            } = self.batch_context(audio, None)?;
+            let run = self.run_batch(
+                self.engine.background_mark(),
+                audio.to_vec(),
+                &setup.run_options,
+                &active_model,
+            );
+            let transcript = match run {
+                Ok(transcript) => transcript,
+                Err(e) if !reloaded && self.engine.loaded().is_none() => {
+                    warn!("The model went away under a live span; loading it again: {e}");
+                    reloaded = true;
+                    continue;
                 }
                 Err(e) => return Err(engine_error(e)),
-            }
-        };
-        let output_language = setup.output_language(&settings, transcript.language.clone());
-        let text = post_process_transcription_text(
-            transcript.text,
-            &settings,
-            &output_language,
-            &setup.languages,
-        );
-        Ok(Some(text.trim().to_string()))
+            };
+            let output_language = setup.output_language(&settings, transcript.language.clone());
+            let text = post_process_transcription_text(
+                transcript.text,
+                &settings,
+                &output_language,
+                &setup.languages,
+            );
+            return Ok(Some(text.trim().to_string()));
+        }
     }
 
     /// `transcribe_speech` in `language` (`None` or "auto": the dictation's).
@@ -172,26 +178,18 @@ impl TranscriptionManager {
         let mut languages: Vec<Transcript> = Vec::new();
         control.progress(0, total);
         for span in spans {
-            let mut attempts = 0;
-            let transcript = loop {
-                if !control.proceed() {
-                    return Ok(None);
-                }
-                attempts += 1;
-                let mark = self.engine.cancel_mark();
-                match self.run_batch(
-                    mark,
+            if !control.proceed() {
+                return Ok(None);
+            }
+            // A dictation's cancel leaves it alone.
+            let transcript = self
+                .run_batch(
+                    self.engine.background_mark(),
                     audio[span.clone()].to_vec(),
                     &setup.run_options,
                     &active_model,
-                ) {
-                    Ok(transcript) => break transcript,
-                    Err(EngineError::Cancelled) if attempts < MAX_CHUNK_ATTEMPTS => {
-                        warn!("A background span was cancelled; trying it again");
-                    }
-                    Err(e) => return Err(engine_error(e)),
-                }
-            };
+                )
+                .map_err(engine_error)?;
             let output_language = setup.output_language(&settings, transcript.language.clone());
             let text = post_process_transcription_text(
                 transcript.text.clone(),
