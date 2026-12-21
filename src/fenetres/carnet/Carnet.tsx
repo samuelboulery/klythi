@@ -20,7 +20,12 @@ import {
 import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import { filDirect, libelleRaccourci, trierCarnet } from "../regles";
+import {
+  aUnDirect,
+  filDirect,
+  libelleRaccourci,
+  trierCarnet,
+} from "../regles";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
@@ -73,7 +78,7 @@ export const Carnet = () => {
   useEvenement(events.pastilleState, setEtat);
   useEvenement(events.liveTranscript, setDirect);
 
-  const avecDirect = klythi?.meeting.live_transcript ?? false;
+  const avecDirect = aUnDirect(direct);
   const vue = avecDirect ? onglet : "notes";
   const paroles = direct?.lines ?? [];
   const fil = filDirect(paroles, lignes);

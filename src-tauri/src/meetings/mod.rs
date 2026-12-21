@@ -128,8 +128,10 @@ struct Active {
     /// (`preparerReunion`, VueApp.swift).
     microphone: bool,
     notebook: Notebook,
-    /// The live transcript; `None` when it is off.
+    /// The live transcript; `None` when it is off or could not start.
     direct: Option<Arc<direct::Direct>>,
+    /// Asked for but could not start: the carnet says so (`failed`).
+    direct_failed: bool,
 }
 
 /// What to record (`api::recording::MeetingStart`, title trimmed).
@@ -431,11 +433,13 @@ impl MeetingManager {
         let settings = get_settings(&self.app);
         let device = settings.selected_microphone;
         // A live transcript that can't start leaves the meeting without one.
+        let mut direct_failed = false;
         let (direct, tap) = if settings.klythi.meeting.live_transcript {
             match direct::Direct::start(&self.app) {
                 Ok((direct, tap)) => (Some(direct), Some(tap)),
                 Err(e) => {
                     warn!("The live transcript could not start: {e:#}");
+                    direct_failed = true;
                     (None, None)
                 }
             }
@@ -458,6 +462,7 @@ impl MeetingManager {
             microphone: request.microphone,
             notebook: Notebook::default(),
             direct,
+            direct_failed,
         };
         if let Err(e) = keep_active_note(&active) {
             warn!("The meeting has no recovery note: {e:#}");
@@ -474,6 +479,12 @@ impl MeetingManager {
                 return Err(busy("A meeting is already being recorded"));
             }
             inner.recording = Some(active);
+        }
+        if direct_failed {
+            // The carnet's "En direct" tab says it failed, not that it waits.
+            if let Err(e) = tauri_specta::Event::emit(&self.transcript(), &self.app) {
+                warn!("Failed to emit LiveTranscript: {e}");
+            }
         }
         let ticker = Arc::clone(self);
         let clock = thread::Builder::new()
@@ -596,12 +607,17 @@ impl MeetingManager {
 
     /// The live transcript of the recording under way.
     pub fn transcript(&self) -> live::LiveTranscript {
-        self.lock()
-            .recording
-            .as_ref()
-            .and_then(|active| active.direct.as_ref())
-            .map(|direct| direct.view())
-            .unwrap_or_default()
+        let inner = self.lock();
+        let Some(active) = inner.recording.as_ref() else {
+            return live::LiveTranscript::default();
+        };
+        match &active.direct {
+            Some(direct) => direct.view(),
+            None => live::LiveTranscript {
+                failed: active.direct_failed,
+                ..Default::default()
+            },
+        }
     }
 
     /// Stops the recording, then queues its transcription, or leaves it
