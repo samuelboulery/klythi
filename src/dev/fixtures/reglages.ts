@@ -69,7 +69,7 @@ export const klythiSettings: KlythiSettings = {
   modes: [],
   active_mode_id: null,
   dictation: {
-    next_mode_shortcut: "ctrl+alt+m",
+    next_mode_shortcut: "ctrl+alt+s",
     keep_history: true,
     history_days: 0,
     trash_days: 30,
@@ -84,8 +84,8 @@ export const klythiSettings: KlythiSettings = {
     always_record_apps: [],
     never_record_apps: [],
     app_names: {},
-    marker_shortcut: "alt+m",
-    notebook_shortcut: "alt+n",
+    marker_shortcut: "ctrl+alt+m",
+    notebook_shortcut: "ctrl+alt+n",
   },
   text_model: {
     source: "local",

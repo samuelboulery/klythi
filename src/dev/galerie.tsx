@@ -357,7 +357,7 @@ const Galerie = () => {
               <Touche libelle="Ctrl" />
               <Touches libelle="Ctrl+Maj+Espace" />
               <Touches libelle="⇧⌘Espace" />
-              <Touches libelle="⌥N" compacte />
+              <Touches libelle="⌃⌥N" compacte />
             </Ligne>
             <Ligne>
               <Etiquette>Conseillé</Etiquette>

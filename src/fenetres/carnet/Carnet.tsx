@@ -20,7 +20,13 @@ import {
 import { Bandeau, ChampTexte, Icone, Onglets, PanneauOnglet, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
+import {
+  aUnDirect,
+  filDirect,
+  libelleRaccourci,
+  raccourcisReunion,
+  trierCarnet,
+} from "../regles";
 import { suivreDirect } from "./direct";
 import { horloge } from "@/lib/duree";
 
@@ -94,10 +100,10 @@ export const Carnet = () => {
 
   const raccourci =
     libelleRaccourci(klythi?.meeting.notebook_shortcut, mac, i18n.language) ??
-    (mac ? "⌥N" : "Alt+N");
+    libelleRaccourci(raccourcisReunion(mac).carnet, mac, i18n.language);
   const repere =
     libelleRaccourci(klythi?.meeting.marker_shortcut, mac, i18n.language) ??
-    (mac ? "⌥M" : "Alt+M");
+    libelleRaccourci(raccourcisReunion(mac).repere, mac, i18n.language);
   const enPause = etat?.shape.shape === "paused";
 
   const fermer = () =>

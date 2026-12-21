@@ -160,8 +160,9 @@ pub struct MeetingSettings {
     /// ("teams.exe" → "Microsoft Teams"), for the settings. Kept as the
     /// proposal named it; an id without a name shows as it is.
     pub app_names: BTreeMap<String, String>,
-    /// Shortcuts active while recording only. The Mac's defaults: Option+M
-    /// and Option+N (Alt on Windows).
+    /// Shortcuts active while recording only: Ctrl+Alt+M and Ctrl+Alt+N
+    /// (Control+Option on macOS). Not Alt alone: Alt+N opens Word's Insert
+    /// tab, Option+N types the tilde on a French Mac keyboard.
     pub marker_shortcut: Option<String>,
     pub notebook_shortcut: Option<String>,
 }
@@ -202,8 +203,8 @@ impl Default for MeetingSettings {
             always_record_apps: Vec::new(),
             never_record_apps: Vec::new(),
             app_names: BTreeMap::new(),
-            marker_shortcut: Some(format!("{ALT}+m")),
-            notebook_shortcut: Some(format!("{ALT}+n")),
+            marker_shortcut: Some(format!("ctrl+{ALT}+m")),
+            notebook_shortcut: Some(format!("ctrl+{ALT}+n")),
         }
     }
 }

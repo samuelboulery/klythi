@@ -140,4 +140,4 @@ export const phraseErreur = (message: string): string => {
 /** How long the unfolded pastille waits, once the cursor left it, to fold back (ms). */
 export const replieApres = 500;
 
-export { libelleRaccourci } from "@/lib/utils/keyboard";
+export { libelleRaccourci, raccourcisReunion } from "@/lib/utils/keyboard";

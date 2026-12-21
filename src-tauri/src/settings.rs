@@ -551,7 +551,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 6;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 7;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -1238,6 +1238,45 @@ fn salvage_fields(
     }
 }
 
+/// Alt+M and Alt+N, the meeting shortcuts' defaults before schema 7, become
+/// the current ones, each only if nothing else has taken the new keys.
+fn move_old_meeting_shortcuts(settings: &mut AppSettings) {
+    use crate::api::modes::shortcut_key;
+    let defaults = crate::klythi_settings::MeetingSettings::default();
+    let klythi = &settings.klythi;
+    let taken: Vec<String> = settings
+        .bindings
+        .values()
+        .map(|b| b.current_binding.as_str())
+        .chain(klythi.dictation.next_mode_shortcut.as_deref())
+        .chain(klythi.meeting.marker_shortcut.as_deref())
+        .chain(klythi.meeting.notebook_shortcut.as_deref())
+        .chain(klythi.modes.iter().filter_map(|m| m.shortcut.as_deref()))
+        .map(shortcut_key)
+        .collect();
+    let meeting = &mut settings.klythi.meeting;
+    for (shortcut, old, new) in [
+        (
+            &mut meeting.marker_shortcut,
+            "alt+m",
+            defaults.marker_shortcut,
+        ),
+        (
+            &mut meeting.notebook_shortcut,
+            "alt+n",
+            defaults.notebook_shortcut,
+        ),
+    ] {
+        let kept_default = shortcut.as_deref().map(shortcut_key).as_deref() == Some(old);
+        let free = new
+            .as_deref()
+            .is_some_and(|n| !taken.contains(&shortcut_key(n)));
+        if kept_default && free {
+            *shortcut = new;
+        }
+    }
+}
+
 fn apply_settings_migrations(
     settings: &mut AppSettings,
     settings_value: &serde_json::Value,
@@ -1390,6 +1429,13 @@ fn apply_settings_migrations(
         // `false` in the store is that default, not a choice. Turned off from
         // now on, it stays off.
         settings.reliable_paste = true;
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
+    if stored_schema_version < 7 {
+        // The meeting shortcuts gained Ctrl. Whoever kept the old defaults
+        // follows; a shortcut they chose or removed stays.
+        move_old_meeting_shortcuts(settings);
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
@@ -2237,6 +2283,39 @@ mod tests {
                 CURRENT_SETTINGS_SCHEMA_VERSION
             );
         }
+    }
+
+    #[test]
+    fn the_old_meeting_shortcuts_gain_ctrl_once_unless_chosen_or_taken() {
+        use crate::api::modes::shortcut_key;
+        let migrated = |version: u32, marker: &str, next_mode: Option<&str>| {
+            let raw = serde_json::json!({ "settings_schema_version": version });
+            let mut settings = get_default_settings();
+            settings.klythi.dictation.next_mode_shortcut = next_mode.map(String::from);
+            settings.klythi.meeting.marker_shortcut = Some(marker.into());
+            settings.klythi.meeting.notebook_shortcut = Some("alt+n".into());
+            apply_settings_migrations(&mut settings, &raw);
+            let meeting = settings.klythi.meeting;
+            (
+                shortcut_key(&meeting.marker_shortcut.unwrap()),
+                shortcut_key(&meeting.notebook_shortcut.unwrap()),
+            )
+        };
+        let keys = |m: &str, n: &str| (shortcut_key(m), shortcut_key(n));
+        // Both spellings of the old default follow.
+        assert_eq!(migrated(6, "alt+m", None), keys("ctrl+alt+m", "ctrl+alt+n"));
+        assert_eq!(
+            migrated(6, "option+m", None),
+            keys("ctrl+alt+m", "ctrl+alt+n")
+        );
+        // A chosen shortcut stays, and so does one whose new keys are taken.
+        assert_eq!(migrated(6, "f9", None), keys("f9", "ctrl+alt+n"));
+        assert_eq!(
+            migrated(6, "alt+m", Some("ctrl+option+m")),
+            keys("alt+m", "ctrl+alt+n")
+        );
+        // Chosen again after the migration, the old keys stay.
+        assert_eq!(migrated(7, "alt+m", None), keys("alt+m", "alt+n"));
     }
 
     #[test]
