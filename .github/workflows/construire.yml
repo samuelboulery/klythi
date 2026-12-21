@@ -50,7 +50,16 @@ jobs:
       # Une bêta publiée part chez les testeurs, et latest.json la pousse aux
       # Mac installés : elle ne sort que de main, sur un commit que
       # verifier.yml a entièrement validé. Vérifié ici, avant les trois
-      # constructions.
+      # constructions. Le commit lancé peut n'être qu'un commit de notes,
+      # dont verifier saute les contrôles lourds : on remonte main jusqu'au
+      # dernier commit où le job « complet » de verifier (noyau, voix,
+      # interface, app : tout a tourné et tout est vert) a réussi, et ce qui
+      # suit ne doit toucher que des fichiers sans effet sur l'app
+      # (scripts/ci/tri-changements.sh, le même tri que verifier).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.publier
+        with:
+          fetch-depth: 0
       - name: Publier seulement un commit vérifié de main
         if: inputs.publier
         shell: bash
@@ -63,15 +72,39 @@ jobs:
             echo "::error::« publier » ne part que de main (ici : $REF)."
             exit 1
           fi
-          verts=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" \
-            --jq '[.check_runs[] | select(.conclusion == "success") | .name] | unique | join("\n")')
-          for requis in "noyau" "interface" "app (macos)" "app (windows)"; do
-            if ! printf '%s\n' "$verts" | grep -Fxq "$requis"; then
-              echo "::error::verifier.yml n'a pas validé « $requis » sur ${GITHUB_SHA} : rien n'est publié."
-              exit 1
+          # La conclusion du dernier run de « complet » sur un commit (une
+          # relance qui échoue l'emporte sur un succès plus ancien).
+          complet() {
+            gh api "repos/${GITHUB_REPOSITORY}/commits/$1/check-runs?check_name=complet&filter=latest&per_page=100" \
+              --jq '[.check_runs[]] | sort_by(.started_at) | last | .conclusion // ""'
+          }
+          verifie=""
+          for c in $(git rev-list --first-parent --max-count=30 "$GITHUB_SHA"); do
+            if [ "$(complet "$c")" = success ]; then
+              verifie=$c
+              break
             fi
           done
-          echo "Commit ${GITHUB_SHA} de main, vérifié."
+          if [ -z "$verifie" ]; then
+            echo "::error::Aucun run complet et vert de verifier.yml dans les 30 derniers commits de main : rien n'est publié."
+            exit 1
+          fi
+          if [ "$verifie" != "$GITHUB_SHA" ]; then
+            fichiers=$(git diff --name-only "$verifie" "$GITHUB_SHA")
+            if printf '%s\n' "$fichiers" | scripts/ci/tri-changements.sh | grep -qx 'code=true'; then
+              printf '%s\n' "$fichiers"
+              echo "::error::Le dernier run complet et vert de verifier.yml est sur $verifie ; les commits suivants touchent du code (ci-dessus) que verifier n'a pas encore validé en entier. Attendre la fin de verifier sur main : rien n'est publié."
+              exit 1
+            fi
+          fi
+          # audit-rust ne bloque pas les PR (avis des dépendances de Tauri) :
+          # ici, il n'est qu'un avertissement.
+          audit=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${verifie}/check-runs?check_name=audit-rust&filter=latest" \
+            --jq '[.check_runs[]] | sort_by(.started_at) | last | .conclusion // ""')
+          if [ "$audit" != success ]; then
+            echo "::warning::audit-rust n'est pas vert sur $verifie (${audit:-absent}) : voir les avis RustSec avant de diffuser."
+          fi
+          echo "Commit ${GITHUB_SHA} de main, vérifié (run complet sur ${verifie})."
 
       # Le numéro de la bêta suit la dernière publiée : le plus grand N des
       # tags v<version>-beta.N, plus un. Le numéro du run servait avant, et
