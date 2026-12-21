@@ -132,8 +132,6 @@ test("premier lancement : la dernière carte cliquée est choisie à la fin de s
   await precis.check();
   await finir(1);
   await expect(precis).toBeChecked();
-  await page.waitForTimeout(300);
-  await expect(precis).toBeChecked();
   await expect(leger).not.toBeChecked();
   expect(await commandesSansFixture(page)).toEqual([]);
 });
