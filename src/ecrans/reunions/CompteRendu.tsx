@@ -106,7 +106,7 @@ export const CompteRendu = ({
       {actions.length > 0 && (
         <div className="flex flex-col gap-demi">
           <h3 className="pt-petit text-corps font-medium text-encre-titre">
-            {t("fiche.actions")}
+            {t("fiche.titreActions")}
           </h3>
           <ul>
             {actions.map((a, i) => (
