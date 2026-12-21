@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { Bouton, Carte } from "@/ui";
 import { FicheTerme } from "./FicheTerme";
 import { remplacerEntendu } from "./logique";

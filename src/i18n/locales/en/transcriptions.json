@@ -21,6 +21,7 @@
     "reunions": "Meetings"
   },
   "explorateur": "File Explorer",
+  "finder": "the Finder",
   "fichiers": {
     "choisir": "Transcribe a file",
     "choisirAide": "An audio or video file to transcribe on this computer",
@@ -82,7 +83,7 @@
   "menu": {
     "ouvrir": "Open",
     "renommer": "Rename…",
-    "reveler": "Show the media in {{gestionnaire}}",
+    "reveler": "Show the file in {{gestionnaire}}",
     "corbeille": "Move to trash…",
     "actions": "Actions for {{titre}}"
   },

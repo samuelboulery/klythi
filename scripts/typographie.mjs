@@ -1,6 +1,7 @@
 // La typographie des pages de klythi.app (audit L10) : apostrophe courbe
 // entre deux lettres, et en français une espace insécable devant : ; ? ! et
-// à l'intérieur des guillemets. Seul le texte entre les balises change :
+// à l'intérieur des guillemets ; en anglais, des guillemets courbes comme
+// les apostrophes (audit CT14). Seul le texte entre les balises change :
 // ni les attributs, ni <script>, <style>, <pre>, <code> et <kbd>.
 //
 // node scripts/typographie.mjs           vérifie, échoue sur une page à corriger
@@ -13,11 +14,17 @@ import { fileURLToPath } from "node:url";
 const INSECABLE = "\u00a0";
 const BRUT = /^<(script|style|pre|code|kbd)\b/i;
 
-const texte = (t, langue) => {
+// Ferme une balise de texte (</strong>, </a>...) : l'espace qui suit est
+// celle d'avant la ponctuation, « <strong>Mot</strong> : » (audit CT14).
+const FIN_EN_LIGNE = /^<\/(strong|em|b|i|a|span|code|kbd)>$/i;
+
+const texte = (t, langue, apresBalise = false) => {
   let s = t.replace(/(?<=\p{L})'(?=\p{L})/gu, "’");
+  if (langue === "en") s = s.replace(/"([^"\n]+)"/g, "“$1”");
   if (langue === "fr")
     s = s
       .replace(/&nbsp;/g, INSECABLE)
+      .replace(apresBalise ? /^[ \t]+(?=[:;?!](?:\s|$))/ : /(?!)/, INSECABLE)
       .replace(/(?<=\S)[ \t]+(?=[:;?!](?:\s|$|»|\)))/g, INSECABLE)
       // Le point-virgule d'une entité (&amp;) n'est pas une ponctuation.
       .replace(/(?<!&#?\w+)(?<=\p{L}|»|\)|\d)(?=[;?!](?:\s|$))/gu, INSECABLE)
@@ -30,7 +37,10 @@ const texte = (t, langue) => {
 export const typographier = (html, langue) => {
   let sortie = "";
   let brut = null;
+  let precedent = "";
   for (const morceau of html.split(/(<[^>]*>)/)) {
+    const apresBalise = FIN_EN_LIGNE.test(precedent);
+    if (morceau) precedent = morceau;
     if (morceau.startsWith("<")) {
       const ouvre = BRUT.exec(morceau);
       if (!brut && ouvre && !morceau.endsWith("/>"))
@@ -38,7 +48,7 @@ export const typographier = (html, langue) => {
       else if (brut && new RegExp(`^</${brut}\\b`, "i").test(morceau))
         brut = null;
       sortie += morceau;
-    } else sortie += brut ? morceau : texte(morceau, langue);
+    } else sortie += brut ? morceau : texte(morceau, langue, apresBalise);
   }
   return sortie;
 };

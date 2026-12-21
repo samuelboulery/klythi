@@ -7,7 +7,9 @@
     "nom": "Sections",
     "dictees": {
       "titre": "Dictations",
-      "sousTitre": "Hold the shortcut key and speak. The text is pasted into the app you are using."
+      "sousTitre": "Hold {{touche}} and speak. The text is pasted into the app you are using.",
+      "sousTitreBascule": "Press {{touche}}, speak, then press it again. The text is pasted into the app you are using.",
+      "laTouche": "the shortcut key"
     },
     "modes": {
       "titre": "Modes",
@@ -45,7 +47,8 @@
     "erreur": "The window did not respond"
   },
   "raccourcis": {
-    "dicter": "Dictate"
+    "dicter": "Dictate",
+    "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier ({{modificateurs}}) or use a function key."
   },
   "alertes_one": "{{count}} alert",
   "alertes_other": "{{count}} alerts",
@@ -142,7 +145,7 @@
     "titre": "Klythi keeps running",
     "barreMenus": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the menu bar.",
     "zoneNotification": "The window closes, but dictation and meeting detection go on. To open Klythi again or quit it, click its icon in the notification area, next to the clock.",
-    "dock": "The window closes, but dictation and meeting detection go on. To open Klythi again, click its icon in the Dock; to quit it, press Cmd+Q.",
+    "dock": "The window closes, but dictation and meeting detection go on. To open Klythi again, click its icon in the Dock; to quit it, press ⌘Q.",
     "pastille": "The window closes, but the meeting recording goes on: stop it from the pill.",
     "fermer": "Close the window",
     "annuler": "Cancel"
@@ -152,5 +155,13 @@
     "autres": "Others",
     "intervenant": "Speaker {{n}}"
   },
-  "titreReunion": "Meeting on {{date}}"
+  "titreReunion": "Meeting on {{date}}",
+  "gestes": {
+    "push_to_talk": "Hold the key",
+    "push_to_talkAide": "You speak while the key is held down.",
+    "toggle": "Two presses",
+    "toggleAide": "One press to start, another to finish: hands free, for long dictations.",
+    "hold_or_toggle": "Hold or two presses",
+    "hold_or_toggleAide": "Hold, or tap once to start and once more to finish."
+  }
 }

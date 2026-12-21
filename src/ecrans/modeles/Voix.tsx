@@ -157,8 +157,8 @@ export const Voix = () => {
               <Bouton
                 onClick={() =>
                   demander({
-                    titre: t("confirmer.titre", { nom: t("voix.modeles") }),
-                    texte: t("confirmer.texte"),
+                    titre: t("confirmer.voixTitre"),
+                    texte: t("confirmer.voixTexte"),
                     libelle: t("voix.supprimer"),
                     annuler: t("confirmer.annuler"),
                     action: () =>

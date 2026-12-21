@@ -7,7 +7,7 @@
   "enregistrer": "Record a meeting",
   "recherche": "Title or text",
   "actions": "More actions",
-  "ouvrirDossier": "Open the recordings folder",
+  "ouvrirDossier": "Show the recordings folder",
   "jours": {
     "aujourdhui": "Today",
     "hier": "Yesterday"
@@ -69,7 +69,8 @@
     "niveau": "Level of the {{piste}} track",
     "manquantes": "Track not recorded: {{pistes}}",
     "noteAuto": "When you stop, transcription and summary happen by themselves, on this computer.",
-    "noteManuelle": "The sound is not transcribed while recording: “Transcribe” does it at the end, on this computer."
+    "noteManuelle": "The sound is not transcribed while recording: “Transcribe” does it at the end, on this computer.",
+    "noteManuelleDirect": "The live transcript is only a preview: the full transcript is made at the end, with “Transcribe”, on this computer."
   },
   "traitement": {
     "titre": "In progress",
@@ -110,7 +111,7 @@
     "titreEnCours": "Finding a title…",
     "renommer": "Rename…",
     "titreAuto": "Automatic title",
-    "afficherSource": "Show the recordings",
+    "afficherSource": "Show the meeting's files",
     "supprimer": "Move to trash…",
     "formats": {
       "md": "Full summary (.md)"

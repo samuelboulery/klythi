@@ -11,6 +11,7 @@ import {
   MODIFIERS,
   normalizeKey,
   onCaptureLeft,
+  modificateursPossibles,
 } from "@/lib/utils/keyboard";
 import { notify } from "@/stores/noticeStore";
 import { Bouton, ChampTexte, Touches } from "@/ui";
@@ -195,14 +196,16 @@ export const RaccourciKlythi = ({
   defaut?: string | null;
   onChange: (valeur: string | null) => void;
 }) => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const os = useOsType();
   const [ecoute, setEcoute] = useState(false);
   const [partiel, setPartiel] = useState("");
   const rappel = useRef(onChange);
   rappel.current = onChange;
   const refus = useRef("");
-  refus.current = t("raccourci.sansModificateur");
+  refus.current = t("commun:raccourcis.sansModificateur", {
+    modificateurs: modificateursPossibles(os === "macos", i18n.language),
+  });
 
   useEffect(() => {
     if (!ecoute) return;

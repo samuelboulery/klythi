@@ -7,7 +7,7 @@
   "enregistrer": "Enregistrer une réunion",
   "recherche": "Titre ou texte",
   "actions": "Plus d’actions",
-  "ouvrirDossier": "Ouvrir le dossier des enregistrements",
+  "ouvrirDossier": "Afficher le dossier des enregistrements",
   "jours": {
     "aujourdhui": "Aujourd’hui",
     "hier": "Hier"
@@ -69,7 +69,8 @@
     "niveau": "Niveau de la piste {{piste}}",
     "manquantes": "Piste non enregistrée\u00a0: {{pistes}}",
     "noteAuto": "À l’arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur.",
-    "noteManuelle": "Le son n’est pas transcrit pendant l’enregistrement\u00a0: « Transcrire » le fait à la fin, sur cet ordinateur."
+    "noteManuelle": "Le son n’est pas transcrit pendant l’enregistrement\u00a0: « Transcrire » le fait à la fin, sur cet ordinateur.",
+    "noteManuelleDirect": "La transcription en direct n’est qu’un aperçu : la transcription complète se fait à la fin, avec « Transcrire », sur cet ordinateur."
   },
   "traitement": {
     "titre": "En cours",
@@ -110,7 +111,7 @@
     "titreEnCours": "Recherche d’un titre…",
     "renommer": "Renommer…",
     "titreAuto": "Titre automatique",
-    "afficherSource": "Afficher les enregistrements",
+    "afficherSource": "Afficher les fichiers de la réunion",
     "supprimer": "Mettre à la corbeille…",
     "formats": {
       "md": "Compte rendu complet (.md)"
