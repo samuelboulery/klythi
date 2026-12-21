@@ -23,21 +23,119 @@ if (surMac()) {
 
 /* ----------------------------------------------- Bouton de téléchargement */
 // Sans JS, Mac et Windows x64 sont tous deux pleins. Quand le système est
-// reconnu, seul le sien le reste : l’autre passe en bouton doux.
+// reconnu, seul le sien le reste : l’autre passe en bouton doux. Sur un
+// téléphone ou une tablette, les deux passent en doux : Klythi s’installe
+// sur un ordinateur.
+const agent = navigator.userAgent || "";
+function surMobile() {
+  if (navigator.userAgentData?.mobile) return true;
+  if (/Android|iPhone|iPad|iPod/i.test(agent)) return true;
+  // Un iPad se présente comme un Mac, mais tactile.
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
 function systemeDuVisiteur() {
+  if (surMobile()) return "mobile";
   const plateforme =
     navigator.userAgentData?.platform || navigator.platform || "";
   if (/mac/i.test(plateforme)) return "mac";
   if (/win/i.test(plateforme)) return "windows";
   return null;
 }
-const systeme = systemeDuVisiteur();
-if (systeme) {
+
+function mettreEnAvant(systeme) {
   document.querySelectorAll("[data-telecharger]").forEach((bouton) => {
     const sien = bouton.dataset.telecharger === systeme;
     bouton.classList.toggle("bouton--plein", sien);
     bouton.classList.toggle("bouton--doux", !sien);
   });
+}
+
+// Le .dmg ne contient que la version pour puce Apple.
+function signalerMacIntel() {
+  const bouton = document.querySelector("[data-telecharger='mac']");
+  if (!bouton || bouton.parentElement.querySelector("[data-mac-intel]")) return;
+  bouton.classList.replace("bouton--plein", "bouton--doux");
+  const mention = document.createElement("p");
+  mention.className = "plateforme__variante";
+  mention.dataset.macIntel = "";
+  mention.textContent = "Mac à puce Apple seulement, pas de version pour les Mac Intel.";
+  bouton.after(mention);
+}
+
+// Remplace le libellé d’un lien, sans toucher à son icône ni à son poids :
+// le premier texte non vide qu’il contient.
+function changerLibelle(element, texte) {
+  const parcours = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let noeud = parcours.nextNode(); noeud; noeud = parcours.nextNode()) {
+    if (noeud.textContent.trim()) {
+      noeud.textContent = texte;
+      return;
+    }
+  }
+}
+
+// Le bouton plein mène à la version ARM64, le lien de dessous à la x64.
+function proposerArm() {
+  const bouton = document.querySelector("[data-telecharger='windows']");
+  const variante = bouton?.parentElement.querySelector(".plateforme__variante");
+  const lien = variante?.querySelector("a");
+  if (!bouton || !lien || "arm" in bouton.dataset) return;
+  bouton.dataset.arm = "";
+  const x64 = bouton.getAttribute("href");
+  bouton.setAttribute("href", lien.getAttribute("href"));
+  lien.setAttribute("href", x64);
+  const poids = bouton.querySelector("[data-poids]");
+  const poidsArm = lien.querySelector("[data-poids]");
+  if (poids && poidsArm) {
+    [poids.textContent, poidsArm.textContent] = [poidsArm.textContent, poids.textContent];
+  }
+  changerLibelle(bouton, "Télécharger pour PC ARM ");
+  changerLibelle(lien, "version x64 ");
+  changerLibelle(variante, "PC Intel ou AMD : ");
+}
+
+// Sur téléphone : une ligne pour dire où installer, et de quoi s’envoyer le lien.
+function signalerMobile() {
+  const cartes = document.querySelector(".telecharger .plateformes");
+  if (!cartes || document.querySelector("[data-sur-mobile]")) return;
+  const ligne = document.createElement("p");
+  ligne.className = "note";
+  ligne.dataset.surMobile = "";
+  ligne.textContent = "Klythi s’installe sur un Mac ou un PC Windows.";
+  if (navigator.share) {
+    const partage = document.createElement("button");
+    partage.type = "button";
+    partage.className = "bouton bouton--doux bouton--compact";
+    partage.textContent = "M’envoyer le lien";
+    partage.addEventListener("click", () => {
+      navigator
+        .share({ title: "Klythi", text: ligne.firstChild.textContent, url: "https://klythi.app/#telecharger" })
+        .catch(() => {});
+    });
+    ligne.append(" ", partage);
+  }
+  cartes.before(ligne);
+}
+
+const systeme = systemeDuVisiteur();
+if (systeme) mettreEnAvant(systeme);
+if (systeme === "mobile") signalerMobile();
+// Le lien ms-windows-store:// n’ouvre rien hors de Windows.
+if (systeme !== "windows") {
+  document.querySelectorAll("[data-store-link]").forEach((el) => {
+    el.hidden = true;
+  });
+}
+if (systeme === "windows" && /ARM64|aarch64/i.test(agent)) proposerArm();
+// Chrome et Edge disent l’architecture du processeur, sur demande.
+if ((systeme === "mac" || systeme === "windows") && navigator.userAgentData?.getHighEntropyValues) {
+  navigator.userAgentData
+    .getHighEntropyValues(["architecture"])
+    .then(({ architecture }) => {
+      if (systeme === "mac" && architecture === "x86") signalerMacIntel();
+      if (systeme === "windows" && architecture === "arm") proposerArm();
+    })
+    .catch(() => {});
 }
 
 /* -------------------------------------------------------- Onglet caché */
@@ -403,13 +501,22 @@ function initialiserBeta() {
   const erreur = form.querySelector("#beta-email-erreur");
   const etat = form.querySelector("#beta-etat");
   const bouton = form.querySelector("button[type=submit]");
-  const valide = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  // La même règle que le serveur (EMAIL dans _worker.js), qui met l’adresse
+  // en minuscules : ce qu’il refuserait l’est ici, avec la raison.
+  const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,40}$/;
+  const valide = (v) => EMAIL.test(v.toLowerCase());
+  const messageFormat = erreur.textContent;
+  const raison = (v) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+      ? "Cette adresse contient un accent ou un caractère que la bêta n’accepte pas. Vérifiez celle de votre compte Microsoft."
+      : messageFormat;
   // Une fois affiché, le message d’erreur garde sa place jusqu’à l’envoi :
   // s’il disparaissait au blur, le bouton remonterait sous le curseur et le
   // clic sur « Demander l’accès » tomberait à côté.
   const marquer = (ok) => {
     email.setAttribute("aria-invalid", ok ? "false" : "true");
     if (!ok) {
+      erreur.textContent = raison(email.value.trim());
       erreur.hidden = false;
       erreur.classList.remove("est-efface");
     } else if (!erreur.hidden) {
@@ -439,7 +546,7 @@ function initialiserBeta() {
         headers: { Accept: "application/json" },
         body: new URLSearchParams(new FormData(form)),
       });
-      if (!rep.ok) throw new Error(String(rep.status));
+      if (!rep.ok) throw new Error(String(rep.status), { cause: rep.status });
       form.classList.add("est-envoye");
       erreur.hidden = true;
       etat.textContent = form.querySelector("#beta-merci").textContent;
@@ -447,7 +554,12 @@ function initialiserBeta() {
       etat.focus();
     } catch (err) {
       console.warn("Demande d’accès non envoyée.", err);
-      etat.textContent = form.querySelector("#beta-erreur").textContent;
+      // L’adresse a passé la même règle que le serveur : un refus ici est une
+      // panne, ou trop de demandes depuis la même connexion.
+      etat.textContent =
+        err?.cause === 429
+          ? "Trop de demandes depuis cette connexion. Réessayez dans dix minutes."
+          : form.querySelector("#beta-erreur").textContent;
       bouton.removeAttribute("aria-disabled");
     }
   });
