@@ -80,10 +80,21 @@ export const EnregistreurRaccourci = ({
     };
   }, [ecoute, os]);
 
+  const touches = valeur
+    ? (libelleRaccourci(valeur, os === "macos", i18n.language) ?? "")
+    : "";
+  const visible = ecoute
+    ? t("raccourci.ecoute")
+    : valeur
+      ? touches
+      : t("raccourci.definir");
+
   return (
     <>
       <Bouton
-        aria-label={`${nom}${valeur ? ` : ${libelleRaccourci(valeur, os === "macos", i18n.language)}` : ""}`}
+        // The visible words stay in the name (WCAG 2.5.3): "Raccourci :
+        // Définir le raccourci", "Raccourci : Ctrl+Alt+M".
+        aria-label={`${nom} : ${visible}`}
         aria-pressed={ecoute}
         onClick={() => setEcoute((e) => !e)}
         className="min-w-24"
@@ -92,11 +103,7 @@ export const EnregistreurRaccourci = ({
         {ecoute ? (
           t("raccourci.ecoute")
         ) : valeur ? (
-          <Touches
-            libelle={
-              libelleRaccourci(valeur, os === "macos", i18n.language) ?? ""
-            }
-          />
+          <Touches libelle={touches} />
         ) : (
           t("raccourci.definir")
         )}

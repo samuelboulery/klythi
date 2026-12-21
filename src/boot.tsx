@@ -1,14 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { platform } from "@tauri-apps/plugin-os";
 import App from "./App";
 
-// Set platform before render so CSS can scope per-platform (e.g. scrollbar styles)
-document.documentElement.dataset.platform = platform();
-
-// Draw in the chosen color theme and follow it (src/lib/theme.ts).
-import { suivreTheme } from "./lib/theme";
-suivreTheme();
+// Platform and color theme on <html> before the first render
+// (src/lib/demarrage.ts), as in the gallery.
+import { preparerDocument } from "./lib/demarrage";
+preparerDocument();
 
 // Initialize i18n
 import "./i18n";

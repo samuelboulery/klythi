@@ -1,5 +1,6 @@
 import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
+import { attributLigne } from "@/app/navigation";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, type ElementMenu } from "@/ui";
 import { motsDe, pastilles } from "./logique";
@@ -83,6 +84,7 @@ export const LigneProjet = ({
       <button
         type="button"
         onClick={surOuvrir}
+        {...attributLigne(projet.id)}
         className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
       >
         {/* A favorite reads by its shape, not by its color alone (COU-03). */}
