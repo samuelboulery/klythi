@@ -72,7 +72,7 @@
       },
       "commandLineControl": {
         "title": "Contrôle en ligne de commande",
-        "description": "Laisse un autre programme démarrer ou arrêter une dictée avec klythi --toggle-transcription ou le signal SIGUSR2. Éteint, seul --cancel répond : un programme sans accès au micro ne peut pas enregistrer avec celui de Klythi."
+        "description": "Laisse un autre programme démarrer ou arrêter une dictée avec klythi --toggle-transcription ou le signal SIGUSR2. Éteint, seul --cancel répond\u00a0: un programme sans accès au micro ne peut pas enregistrer avec celui de Klythi."
       },
       "reliablePaste": {
         "title": "Collage fiable (bêta)",
