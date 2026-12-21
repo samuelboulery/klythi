@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bouton } from "@/ui";
+import { PixelTrack } from "@/ui/PixelTrack";
 import { urlFichier } from "./appel";
 import { horloge } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
@@ -41,7 +42,8 @@ export const LecteurPiste = ({
     <div className="flex items-center gap-moyen px-large py-petit">
       <span className="w-16 shrink-0 text-corps text-encre-corps">{piste}</span>
       <Bouton
-        variante="icone"
+        variante="plein"
+        className="w-controle rounded-full! p-0!"
         aria-label={t(joue ? "audio.pause" : "audio.lire", { piste })}
         onClick={basculer}
         icone={
@@ -52,22 +54,20 @@ export const LecteurPiste = ({
           )
         }
       />
-      <input
-        type="range"
-        aria-label={t("audio.position", { piste })}
-        min={0}
-        max={Math.max(duree, 1)}
-        step={1}
-        value={Math.min(temps, Math.max(duree, 1))}
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          if (audio.current) audio.current.currentTime = v;
-          setTemps(v);
+      <span className="shrink-0 font-mono text-corps tabular-nums text-encre-second">
+        {horloge(temps)}
+      </span>
+      <PixelTrack
+        label={t("audio.position", { piste })}
+        duration={duree}
+        position={temps}
+        seek={(seconds) => {
+          if (audio.current) audio.current.currentTime = seconds;
+          setTemps(seconds);
         }}
-        className="focus-contour min-w-0 flex-1 cursor-pointer accent-accent-obsidienne"
       />
-      <span className="w-22 shrink-0 text-right text-corps tabular-nums text-encre-second">
-        {horloge(temps)} / {horloge(duree)}
+      <span className="shrink-0 font-mono text-corps tabular-nums text-encre-second">
+        {horloge(duree)}
       </span>
       {erreur && (
         <span role="alert" className="text-corps text-encre-titre">

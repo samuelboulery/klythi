@@ -146,6 +146,7 @@
     "lire": "Lire",
     "pause": "Pause",
     "position": "Position de lecture",
+    "deplacer": "Se déplacer dans la transcription",
     "plusLent": "Lecture plus lente",
     "plusRapide": "Lecture plus rapide",
     "vitesse": "Vitesse de lecture {{v}}",

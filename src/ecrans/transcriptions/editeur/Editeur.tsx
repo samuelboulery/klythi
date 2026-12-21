@@ -35,6 +35,7 @@ import {
   remplacerPlage,
 } from "../logique";
 import { duree } from "@/lib/duree";
+import { PixelTrack } from "@/ui/PixelTrack";
 import { useExports } from "./useExports";
 import { useFenetre } from "./useFenetre";
 import { useLecteur } from "./useLecteur";
@@ -185,6 +186,7 @@ export const Editeur = ({
     );
   }
 
+  const duration = lecteur.dureeSecs ?? detail.duration_secs;
   const reunion = detail.kind === "meeting";
   const mac = platform() === "macos";
   const gestionnaire = mac ? t("finder") : t("explorateur");
@@ -393,7 +395,7 @@ export const Editeur = ({
 
   return (
     <div
-      className="h-full"
+      className="h-full overflow-y-auto"
       onKeyDown={(e) => {
         const geste = gesteHistorique(e, mac);
         if (geste) {
@@ -467,108 +469,128 @@ export const Editeur = ({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-petit">
-          <Bouton
-            icone={
-              lecteur.lecture ? (
-                <Icone symbole="pause" cote={12} />
-              ) : (
-                <Icone symbole="play" cote={12} />
-              )
-            }
-            disabled={!lecteur.possible}
-            onClick={lecteur.basculer}
-          >
-            {lecteur.lecture ? t("lecture.pause") : t("lecture.lire")}
-          </Bouton>
-          <span
-            role="timer"
-            aria-label={t("lecture.position")}
-            className="min-w-12 text-corps text-encre-second tabular-nums"
-          >
-            {horodatage(lecteur.tempsMs, millisecondes)}
-          </span>
-          <Bouton
-            variante="icone"
-            aria-label={t("lecture.plusLent")}
-            title={t("lecture.plusLent")}
-            disabled={!lecteur.possible}
-            onClick={() => lecteur.changerVitesse(false)}
-            icone={
-              <Icone symbole="chevron.down" cote={12} className="rotate-90" />
-            }
-          />
-          <span
-            role="status"
-            aria-label={t("lecture.vitesse", {
-              v: nomVitesse(lecteur.vitesse, i18n.language),
-            })}
-            className="min-w-10 text-center text-corps text-encre-second tabular-nums"
-          >
-            {nomVitesse(lecteur.vitesse, i18n.language)}
-          </span>
-          <Bouton
-            variante="icone"
-            aria-label={t("lecture.plusRapide")}
-            title={t("lecture.plusRapide")}
-            disabled={!lecteur.possible}
-            onClick={() => lecteur.changerVitesse(true)}
-            icone={<Icone symbole="chevron.right" cote={12} />}
-          />
-          <span className="flex-1" />
-          <Menu
-            titre={t("affichage.titre")}
-            elements={affichage}
-            alignement="droite"
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("edition.annuler")}
-            title={t("edition.annulerAide", {
-              touches: libelleRaccourci(
-                mac ? "command+z" : "ctrl+z",
-                mac,
-                i18n.language,
-              ),
-            })}
-            disabled={!detail.can_undo || lectureSeule}
-            onClick={() => void projet.defaire()}
-            icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("edition.retablir")}
-            title={t("edition.retablirAide", {
-              touches: libelleRaccourci(
-                mac ? "shift+command+z" : "ctrl+y",
-                mac,
-                i18n.language,
-              ),
-            })}
-            disabled={!detail.can_redo || lectureSeule}
-            onClick={() => void projet.retablir()}
-            icone={
-              <Icone
-                symbole="arrow.uturn.backward"
-                cote={14}
-                className="-scale-x-100"
+        <div className="surface-taillee flex flex-wrap items-center gap-petit rounded-carte p-petit">
+          <div className="flex min-w-0 flex-[4_1_380px] items-center gap-petit">
+            <Bouton
+              variante="plein"
+              className="w-24"
+              icone={
+                lecteur.lecture ? (
+                  <Icone symbole="pause" cote={12} />
+                ) : (
+                  <Icone symbole="play" cote={12} />
+                )
+              }
+              disabled={!lecteur.possible}
+              onClick={lecteur.basculer}
+            >
+              {lecteur.lecture ? t("lecture.pause") : t("lecture.lire")}
+            </Bouton>
+            <span className="shrink-0 font-mono text-corps text-encre-second tabular-nums">
+              <span role="timer" aria-label={t("lecture.position")}>
+                {horodatage(lecteur.tempsMs, millisecondes)}
+              </span>
+              {duration != null && ` / ${horodatage(duration * 1000, false)}`}
+            </span>
+            <PixelTrack
+              label={t("lecture.deplacer")}
+              duration={duration}
+              position={lecteur.tempsMs / 1000}
+              segments={segments}
+              disabled={!lecteur.possible}
+              seek={lecteur.seek}
+            />
+          </div>
+          <div className="flex flex-[1_1_460px] flex-wrap items-center gap-petit">
+            <div className="flex items-center">
+              <Bouton
+                variante="icone"
+                aria-label={t("lecture.plusLent")}
+                title={t("lecture.plusLent")}
+                disabled={!lecteur.possible}
+                onClick={() => lecteur.changerVitesse(false)}
+                icone={
+                  <Icone
+                    symbole="chevron.down"
+                    cote={12}
+                    className="rotate-90"
+                  />
+                }
               />
-            }
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("recherche.ouvrir")}
-            title={t("recherche.aide", {
-              touches: libelleRaccourci(
-                mac ? "shift+command+f" : "ctrl+shift+f",
-                mac,
-                i18n.language,
-              ),
-            })}
-            aria-pressed={rechercheOuverte}
-            onClick={() => setRechercheOuverte((v) => !v)}
-            icone={<Icone symbole="magnifyingglass" cote={14} />}
-          />
+              <span
+                role="status"
+                aria-label={t("lecture.vitesse", {
+                  v: nomVitesse(lecteur.vitesse, i18n.language),
+                })}
+                className="min-w-10 text-center font-mono text-corps text-encre-second tabular-nums"
+              >
+                {nomVitesse(lecteur.vitesse, i18n.language)}
+              </span>
+              <Bouton
+                variante="icone"
+                aria-label={t("lecture.plusRapide")}
+                title={t("lecture.plusRapide")}
+                disabled={!lecteur.possible}
+                onClick={() => lecteur.changerVitesse(true)}
+                icone={<Icone symbole="chevron.right" cote={12} />}
+              />
+            </div>
+            <div className="ml-auto flex items-center gap-serre">
+              <Menu
+                titre={t("affichage.titre")}
+                elements={affichage}
+                alignement="droite"
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("edition.annuler")}
+                title={t("edition.annulerAide", {
+                  touches: libelleRaccourci(
+                    mac ? "command+z" : "ctrl+z",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                disabled={!detail.can_undo || lectureSeule}
+                onClick={() => void projet.defaire()}
+                icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("edition.retablir")}
+                title={t("edition.retablirAide", {
+                  touches: libelleRaccourci(
+                    mac ? "shift+command+z" : "ctrl+y",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                disabled={!detail.can_redo || lectureSeule}
+                onClick={() => void projet.retablir()}
+                icone={
+                  <Icone
+                    symbole="arrow.uturn.backward"
+                    cote={14}
+                    className="-scale-x-100"
+                  />
+                }
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("recherche.ouvrir")}
+                title={t("recherche.aide", {
+                  touches: libelleRaccourci(
+                    mac ? "shift+command+f" : "ctrl+shift+f",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                aria-pressed={rechercheOuverte}
+                onClick={() => setRechercheOuverte((v) => !v)}
+                icone={<Icone symbole="magnifyingglass" cote={14} />}
+              />
+            </div>
+          </div>
         </div>
 
         {rechercheOuverte && (
@@ -634,7 +656,7 @@ export const Editeur = ({
           onScroll={surDefilement}
           role="list"
           aria-label={t("segments.liste")}
-          className="surface-taillee relative min-h-50 flex-1 select-text overflow-y-auto rounded-carte"
+          className="surface-taillee relative min-h-28 flex-1 select-text overflow-y-auto rounded-carte"
         >
           {visibles.length === 0 ? (
             <EtatVide

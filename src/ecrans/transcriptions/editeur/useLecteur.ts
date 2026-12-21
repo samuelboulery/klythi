@@ -13,6 +13,7 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
   const sons = useRef<HTMLAudioElement[]>([]);
   const [lecture, setLecture] = useState(false);
   const [tempsMs, setTempsMs] = useState(0);
+  const [dureeSecs, setDureeSecs] = useState<number | null>(null);
   const [vitesse, setVitesse] = useState(1);
   const [erreur, setErreur] = useState<string | null>(null);
   const vitesseRef = useRef(vitesse);
@@ -28,6 +29,7 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
     sons.current = [];
     setLecture(false);
     setTempsMs(0);
+    setDureeSecs(null);
   }, []);
 
   useEffect(() => arreter, [cle, arreter]);
@@ -44,7 +46,16 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
         });
         return a;
       });
-      sons.current[0].addEventListener("ended", () => setLecture(false));
+      const clock = sons.current[0];
+      clock.addEventListener("loadedmetadata", () => {
+        if (clock === sons.current[0] && Number.isFinite(clock.duration))
+          setDureeSecs(clock.duration);
+      });
+      clock.addEventListener("ended", () => {
+        if (clock !== sons.current[0]) return;
+        setTempsMs(Math.round(clock.currentTime * 1000));
+        setLecture(false);
+      });
     }
     return sons.current;
   }, [tracks]);
@@ -59,6 +70,13 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
     }, 100);
     return () => clearInterval(id);
   }, [lecture]);
+
+  // Moving the playhead before the first play only stores the requested
+  // position. Once loaded, seeking moves every track without changing pause.
+  const seek = useCallback((seconds: number) => {
+    for (const track of sons.current) track.currentTime = seconds;
+    setTempsMs(Math.round(seconds * 1000));
+  }, []);
 
   const jouer = useCallback(
     async (depuisMs?: number) => {
@@ -100,9 +118,15 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
     possible: tracks.length > 0,
     lecture,
     tempsMs,
+    dureeSecs,
+    seek,
     vitesse,
     erreur,
-    basculer: () => (lecture ? pause() : void jouer()),
+    basculer: () => {
+      if (lecture) pause();
+      else
+        void jouer(!sons.current.length && tempsMs > 0 ? tempsMs : undefined);
+    },
     lireDepuis: (ms: number) => void jouer(ms),
     changerVitesse,
   };

@@ -146,6 +146,7 @@
     "lire": "Play",
     "pause": "Pause",
     "position": "Playback position",
+    "deplacer": "Seek in transcript",
     "plusLent": "Slower playback",
     "plusRapide": "Faster playback",
     "vitesse": "Playback speed {{v}}",
