@@ -122,11 +122,13 @@ export const Editeur = ({ id }: { id: string }) => {
     if (segmentVise === null) return;
     const r = rangVisible(segmentVise);
     if (r >= 0) montrer(r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the aimed segment only
   }, [segmentVise, visee]);
   useEffect(() => {
     if (!suivre || !lecteur.lecture || entendu === null) return;
     const r = rangVisible(entendu);
     if (r >= 0) montrer(r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the heard segment only
   }, [entendu]);
   useEffect(() => {
     if (focusRang === null) return;

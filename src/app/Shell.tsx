@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { events, type MainScreen } from "@/bindings";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
 import { SaisieSecurisee } from "./SaisieSecurisee";
-import { Bandeau } from "@/ui";
+import { Bandeau, cx } from "@/ui";
 import { AppelPropose } from "./AppelPropose";
 import { AutorisationsManquantes } from "./AutorisationsManquantes";
 import { Nouveautes } from "./Nouveautes";
@@ -29,15 +29,35 @@ const RUBRIQUE_DE: Record<MainScreen, Rubrique> = {
  * top right and drifts slowly. An ellipse of 57% by 48% of the window, centred
  * at 72% of the width, a tenth of the height above the top edge.
  */
-export const Fond = () => (
-  <div
-    aria-hidden="true"
-    data-coquille="fond"
-    className="pointer-events-none absolute inset-0 overflow-hidden bg-fond-obsidienne"
-  >
-    <div className="absolute -top-[58%] left-[15%] h-[96%] w-[114%] animate-derive bg-[radial-gradient(closest-side,var(--color-halo-voile),transparent)]" />
-  </div>
-);
+export const Fond = () => {
+  // The drift rests while the window is out of focus: it would otherwise
+  // keep the graphics card awake behind other apps (audit PERF14).
+  const [actif, setActif] = useState(() => document.hasFocus());
+  useEffect(() => {
+    const allumer = () => setActif(true);
+    const eteindre = () => setActif(false);
+    window.addEventListener("focus", allumer);
+    window.addEventListener("blur", eteindre);
+    return () => {
+      window.removeEventListener("focus", allumer);
+      window.removeEventListener("blur", eteindre);
+    };
+  }, []);
+  return (
+    <div
+      aria-hidden="true"
+      data-coquille="fond"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-fond-obsidienne"
+    >
+      <div
+        className={cx(
+          "absolute -top-[58%] left-[15%] h-[96%] w-[114%] animate-derive bg-[radial-gradient(closest-side,var(--color-halo-voile),transparent)]",
+          !actif && "[animation-play-state:paused]",
+        )}
+      />
+    </div>
+  );
+};
 
 /** The main window: title strip, sidebar, and the screen of the section. */
 export const Shell = () => {

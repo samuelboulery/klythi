@@ -249,9 +249,10 @@ export const Menu = ({
             maxWidth: pleineLargeur ? undefined : pose.largeur,
           }}
         >
-          {elements.map((element) => (
+          {elements.map((element, rang) => (
             <button
-              key={element.libelle}
+              // By rank: two modes or people may share a name (audit FE6).
+              key={rang}
               type="button"
               role="menuitem"
               disabled={element.desactive}

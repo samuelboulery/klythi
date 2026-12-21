@@ -16,6 +16,7 @@ import {
   estMac,
   executer,
   phraseEchec,
+  reglagesChanges,
   useEvenement,
   useMaintenant,
 } from "../commun";
@@ -133,6 +134,12 @@ export const Hud = () => {
     }
   };
 
+  /** The HUD style, position and shortcut, read again on `settings-changed`. */
+  const lireReglages = () =>
+    executer("get_app_settings", commands.getAppSettings(), (e) =>
+      setEchec(phraseEchec(t, e)),
+    ).then((r) => r && setReglages(r));
+
   useEffect(() => {
     const surEchec = (e: Parameters<typeof phraseEchec>[1]) =>
       setEchec(phraseEchec(t, e));
@@ -142,9 +149,7 @@ export const Hud = () => {
     void executer("list_modes", commands.listModes(), surEchec).then(
       (m) => m && setModes(m.modes),
     );
-    void executer("get_app_settings", commands.getAppSettings(), surEchec).then(
-      (r) => r && setReglages(r),
-    );
+    void lireReglages();
     void executer(
       "get_klythi_settings",
       commands.getKlythiSettings(),
@@ -158,6 +163,7 @@ export const Hud = () => {
       clearTimeout(minuteurChoix.current);
     };
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.hudState, recevoir);
@@ -168,6 +174,7 @@ export const Hud = () => {
   });
   useEvenement(events.modesChanged, (m) => setModes(m.modes));
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
+  useEvenement(reglagesChanges, () => void lireReglages());
 
   const phase = hud?.phase;
   const ecoute = phase?.state === "listening";

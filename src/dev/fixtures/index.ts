@@ -1,7 +1,13 @@
 // Answers of the simulated backend, one per command, typed on src/bindings.ts.
 // A screen that calls a command missing here fails loudly, naming it: add the
 // command below (data in the file of its section, invented and neutral).
-import type { commands, MacPermission, ShortcutActivation } from "@/bindings";
+import type {
+  commands,
+  MacPermission,
+  OverlayPosition,
+  OverlayStyle,
+  ShortcutActivation,
+} from "@/bindings";
 import { emit } from "@tauri-apps/api/event";
 import * as dictees from "./dictees";
 import * as modes from "./modes";
@@ -12,6 +18,7 @@ import {
   engineState,
   knownPeople,
   localTextModels,
+  choisirModele,
   marquerTelecharge,
   modelesSimules,
   oublierTelecharge,
@@ -55,6 +62,10 @@ export type CommandFixtures = {
 };
 
 const ok = () => null;
+
+/** Rust's `settings-changed { setting }`, after the command answered. */
+const annoncer = (setting: string) =>
+  setTimeout(() => void emit("settings-changed", { setting }), 0);
 
 export const commandFixtures: CommandFixtures = {
   // Boot
@@ -124,7 +135,10 @@ export const commandFixtures: CommandFixtures = {
     oublierTelecharge(args.modelId as string);
     return null;
   },
-  setActiveModel: ok,
+  setActiveModel: (args) => {
+    choisirModele(args.modelId as string);
+    return null;
+  },
 
   // Réglages et Modèles
   importReplacements: () => importerRemplacementsSimule(),
@@ -154,6 +168,23 @@ export const commandFixtures: CommandFixtures = {
   },
   changeShortcutActivationSetting: (args) => {
     settings.shortcut_activation = args.activation as ShortcutActivation;
+    annoncer("shortcut_activation");
+    return null;
+  },
+  // As Rust: the HUD and the panneau read the settings again.
+  changeOverlayStyleSetting: (args) => {
+    settings.overlay_style = args.style as OverlayStyle;
+    annoncer("overlay_style");
+    return null;
+  },
+  changeOverlayPositionSetting: (args) => {
+    settings.overlay_position = args.position as OverlayPosition;
+    annoncer("overlay_position");
+    return null;
+  },
+  changeSelectedLanguageSetting: (args) => {
+    settings.selected_language = args.language as string;
+    annoncer("selected_language");
     return null;
   },
   changeShowWhatsNewOnUpdateSetting: (args) => {

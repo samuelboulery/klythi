@@ -118,6 +118,7 @@
       },
       "dossier": "Dossier des enregistrements",
       "afficher": "Afficher le dossier",
+      "afficherEchec": "Le dossier des enregistrements n’a pas pu s’ouvrir.",
       "note": "Un fichier par dictée, sur cet ordinateur seulement. La transcription d’un fichier le retranscrit."
     },
     "session": {

@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import type { ModelInfo } from "@/bindings";
 import { formatOctets } from "@/ecrans/modeles/format";
@@ -253,7 +254,29 @@ export const ChoixModele = () => {
     enCours(m) ||
     (m.id === courant && Object.keys(telechargements).length === 0);
 
+  // The last card clicked: chosen when its download ends, even with another
+  // model already chosen (Rust only picks one when none is).
+  const voulu = useRef<string | null>(null);
+  useEffect(() => {
+    let retirer: (() => void) | undefined;
+    let fini = false;
+    listen<string>("model-download-complete", (e) => {
+      if (e.payload !== voulu.current) return;
+      voulu.current = null;
+      void useModelStore.getState().selectModel(e.payload);
+    })
+      .then((r) => (fini ? r() : (retirer = r)))
+      .catch((err: unknown) =>
+        console.error("model-download-complete listener failed:", err),
+      );
+    return () => {
+      fini = true;
+      retirer?.();
+    };
+  }, []);
+
   const choisir = async (m: ModelInfo) => {
+    voulu.current = m.id;
     const store = useModelStore.getState();
     for (const autre of liste) {
       if (autre.info.id !== m.id && enCours(autre.info))

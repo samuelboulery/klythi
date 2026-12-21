@@ -320,6 +320,7 @@ const Ollama = ({
   useEffect(() => {
     void rafraichir(adresse);
     // Once per address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per address, not per render of `rafraichir`
   }, [adresse]);
 
   return (
