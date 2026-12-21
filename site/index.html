@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Klythi : dictée vocale et notes de réunion, sur votre ordinateur</title>
   <meta name="description" content="Maintenez un raccourci, parlez, le texte s’écrit. Réunions transcrites et résumées sur votre ordinateur. Sans compte, votre voix n’est jamais envoyée.">
-  <meta name="theme-color" content="#07080a">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://klythi.app/">
   <link rel="alternate" hreflang="fr" href="https://klythi.app/">
   <link rel="alternate" hreflang="en" href="https://klythi.app/en/">
@@ -17,12 +17,12 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://klythi.app/">
-  <meta property="og:title" content="Klythi : vous parlez, le texte s’écrit">
+  <meta property="og:title" content="Klythi : votre voix, en clair">
   <meta property="og:description" content="Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre machine, même hors ligne.">
   <meta property="og:image" content="https://klythi.app/assets/partage.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.">
+  <meta property="og:image:alt" content="Klythi : votre voix, en clair. Dictée et comptes rendus de réunion, sur votre ordinateur.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Données structurées (audit L22). Un bloc de données n’est pas exécuté : script-src n’a pas à l’autoriser. -->
   <script type="application/ld+json">
@@ -58,416 +58,93 @@
     ]
   }
   </script>
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" href="assets/klythi-256.png" type="image/png" sizes="256x256">
-  <link rel="apple-touch-icon" href="assets/klythi-256.png">
-  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add("js");</script>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/site.css">
-  <link rel="stylesheet" href="css/demos/hero.css">
-  <script type="module" src="js/main.js"></script>
-  <link rel="modulepreload" href="js/demos/hero.js">
-  <link rel="modulepreload" href="js/demos/icones-app.js?v=2">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/klythi-256.png">
+  <link rel="preload" href="/fonts/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/js/reader-theme.js"></script>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/demos/fichiers.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/demos/dictee.css">
+  <link rel="stylesheet" href="/css/demos/hero.css">
+  <script defer src="/js/trame.js"></script>
+  <script defer src="/js/demos/hero.js"></script>
+  <script defer src="/js/demos/lock.js"></script>
+  <script type="module" src="/js/main.js"></script>
 </head>
-<body>
-  <a class="evitement bouton bouton--doux bouton--compact" href="#contenu">Aller au contenu</a>
-
-  <div class="fond-halo" aria-hidden="true"></div>
-
-  <header class="entete" id="entete">
-    <div class="conteneur entete__barre">
-      <a class="marque" href="#accueil">
-        <img src="assets/klythi-56.png" srcset="assets/klythi-56.png 2x, assets/klythi-256.png 3x" alt="" width="28" height="28">
-        <span>Klythi</span>
-      </a>
-      <nav class="nav" aria-label="Navigation principale">
-        <button class="nav__bouton" type="button" aria-expanded="false" aria-controls="nav-panneau" aria-label="Ouvrir le menu" hidden>
-          <svg class="nav__icone" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-            <path class="nav__trait nav__trait--1" d="M3 6h14"/>
-            <path class="nav__trait nav__trait--2" d="M3 10h14"/>
-            <path class="nav__trait nav__trait--3" d="M3 14h14"/>
-          </svg>
-          <span>Menu</span>
-        </button>
-        <div class="nav__panneau" id="nav-panneau">
-          <ul class="nav__liste" role="list">
-            <li><a class="nav__lien" href="#dictee">Dictée</a></li>
-            <li><a class="nav__lien" href="#reunions">Réunions</a></li>
-            <li><a class="nav__lien" href="#fichiers">Transcriptions</a></li>
-            <li><a class="nav__lien" href="#confidentialite">Confidentialité</a></li>
-            <li><a class="nav__lien" href="en/" hreflang="en" lang="en">English</a></li>
-          </ul>
-          <a class="bouton bouton--doux bouton--compact nav__store" href="#telecharger">Télécharger</a>
-        </div>
-      </nav>
-    </div>
-  </header>
-
-  <main id="contenu" tabindex="-1">
-
-    <!-- 1. Héros -->
-    <section id="accueil" class="heros" aria-labelledby="titre-accueil">
-      <div class="conteneur heros__grille">
-        <div class="heros__texte">
-          <p class="legende legende--accent">Dictée et réunions, en local</p>
-          <h1 id="titre-accueil">Vous parlez, le texte s’écrit. Votre voix ne quitte pas votre ordinateur.</h1>
-          <p class="chapeau">Maintenez <kbd data-touche-mod>Ctrl</kbd>+<kbd>Espace</kbd>, parlez, relâchez : le texte s’écrit là où vous étiez. En réunion, Klythi rédige le compte rendu.</p>
-          <div class="actions">
-            <a class="bouton bouton--plein" href="#telecharger">Télécharger Klythi</a>
-            <a class="bouton bouton--doux" href="https://github.com/samuelboulery/klythi">
-              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-              Voir le code source
-            </a>
-          </div>
-          <p class="heros__plateformes">Windows 10 ou 11 en x64, Windows 11 en ARM64. macOS 13.3 ou plus récent sur Apple Silicon. <span data-version="court">Gratuit et open source</span>.</p>
-        </div>
-        <div class="heros__demo demo-cadre">
-          <div class="demo-repli demo-repli--heros carte-taillee">
-            <p class="legende legende--ambre">Exemple</p>
-            <p>Exemple : vous maintenez Ctrl+Espace, vous dites « Je vous envoie le compte rendu avant midi », et la phrase s’écrit dans le message.</p>
-          </div>
-          <div class="demo" data-demo="hero"></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 2. Dictée -->
-    <section id="dictee" class="section" aria-labelledby="titre-dictee">
-      <div class="conteneur">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Dictée</p>
-          <h2 id="titre-dictee" class="apparait" style="--rang: 1">Maintenez, parlez, relâchez</h2>
-          <p class="chapeau apparait" style="--rang: 2">Dictée vocale dans un courriel, un document ou une messagerie, reconnue sur votre machine par Whisper ou Parakeet. Choisissez un mode pour la mise en forme, puis essayez.</p>
-        </div>
-        <div class="demo-cadre section__demo apparait">
-          <div class="demo-repli carte-taillee">
-            <p class="legende">Texte reconnu, avant mise en forme</p>
-            <p class="demo-repli__brut">euh salut Karim je voulais te dire que la maquette de la page d’accueil est prête enfin presque prête il me manque juste les photos de l’atelier tu peux euh tu peux me les envoyer avant jeudi midi</p>
-            <p class="legende legende--accent">Nettoyage</p>
-            <p class="demo-repli__net">Salut Karim, je voulais te dire que la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier : tu peux me les envoyer avant jeudi midi ?</p>
-          </div>
-          <div class="demo" data-demo="dictee"></div>
-        </div>
-        <ul class="points apparait" role="list">
-          <li class="point">
-            <h3>Vos mots, bien écrits</h3>
-            <p>Dans la rubrique Vocabulaire, ajoutez les noms, sigles et termes de métier que le modèle écrit mal. Klythi les lui donne pendant l’écoute, ou les corrige juste après. La liste s’exporte et s’importe.</p>
-          </li>
-          <li class="point">
-            <h3>Remplacements</h3>
-            <p>Un mot dicté est remplacé par celui de votre choix, à chaque dictée. En français, « virgule » ou « à la ligne » peuvent devenir la ponctuation.</p>
-          </li>
-          <li class="point">
-            <h3>Packs métier</h3>
-            <p>Droit, santé, développement, finance et six autres : le vocabulaire d’un métier s’active en un clic. Vos propres termes passent toujours devant.</p>
-          </li>
-          <li class="point">
-            <h3>Depuis l’icône</h3>
-            <p>Dans la barre des menus sur Mac ou la zone de notification sur Windows, le panneau de Klythi change de mode, copie la dernière dictée, lance une réunion ou transcrit un fichier.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 3. Réunions -->
-    <section id="reunions" class="section" aria-labelledby="titre-reunions">
-      <div class="conteneur">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Réunions</p>
-          <h2 id="titre-reunions" class="apparait" style="--rang: 1">La réunion se termine, le compte rendu est prêt</h2>
-          <p class="chapeau apparait" style="--rang: 2">Une pastille discrète, accrochée au bord de l’écran, enregistre votre micro et, à part, le son de l’ordinateur, visio comprise. À l’arrêt, Klythi transcrit, distingue les voix et rédige le compte rendu.</p>
-        </div>
-        <div class="demo-cadre section__demo apparait">
-          <div class="demo-repli carte-taillee">
-            <p class="legende">Les étapes</p>
-            <ol class="demo-repli__etapes">
-              <li>Enregistrer</li>
-              <li>Transcription</li>
-              <li>Qui parlait ?</li>
-              <li>Compte rendu</li>
-              <li>Questions</li>
-            </ol>
-            <p class="legende legende--accent">« Qu’a-t-on décidé sur le budget ? »</p>
-            <p>On garde l’hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L’offre à 85 € a été écartée parce qu’elle demandait une migration.</p>
-          </div>
-          <div class="demo" data-demo="reunion"></div>
-        </div>
-        <p class="note apparait">Pendant l’enregistrement, la transcription s’affiche en direct, un raccourci pose un repère et le carnet garde vos notes au bon moment. Si vous l’activez, Klythi propose d’enregistrer dès qu’une app de visio prend le micro, sur Windows et sous macOS 14.2 ou plus récent. Le compte rendu suit le gabarit de votre choix.</p>
-        <p class="note apparait">Coupez musique et notifications, prévenez les personnes avant d’enregistrer, et relisez le compte rendu : il peut se tromper.</p>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 4. Fichiers -->
-    <section id="fichiers" class="section" aria-labelledby="titre-fichiers">
-      <div class="conteneur">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Transcriptions</p>
-          <h2 id="titre-fichiers" class="apparait" style="--rang: 1">Un enregistrement à transcrire ? Déposez le fichier</h2>
-          <p class="chapeau apparait" style="--rang: 2">Audio ou vidéo, transcrit sur votre ordinateur, puis exporté en sous-titres (.srt), Markdown, Word et d’autres formats.</p>
-        </div>
-        <div class="demo-cadre section__demo apparait">
-          <div class="demo-repli carte-taillee">
-            <p class="legende">Sous-titres (.srt)</p>
-<pre class="demo-repli__code">1
-00:00:02,400 --> 00:00:05,900
-Bonjour à toutes et à tous, merci d’être venus ce soir.
+<body><noscript><link rel="stylesheet" href="/css/noscript.css"></noscript><a class="skip" href="#contenu">Aller au contenu</a>
+<main id="contenu" tabindex="-1"><div class="home" id="top">
+<figure data-demo="hero" aria-hidden="true"><canvas></canvas></figure>
+<header id="entete"><a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a><nav id="nav-panneau" aria-label="Découvrir Klythi"><a href="#dictation">Dictée</a><a href="#meeting">Réunions</a><a href="#files">Fichiers</a><a href="#vocabulary">Vocabulaire</a><a href="#local">Confidentialité</a></nav><div class="tools"><a id="language" lang="en" hreflang="en" href="/en/" aria-label="English">EN</a><button id="theme" data-theme-toggle aria-label="Changer de thème"></button><a class="get" href="#download"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Télécharger</a><button type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav-panneau"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h18M1 14h18"/></svg></button></div></header>
+<div class="hero" id="accueil">
+<h1 id="titre-accueil"><span class="line"><span>Votre voix,</span></span> <span class="line"><span>en clair.</span></span></h1>
+<p>Dictez vos messages et enregistrez vos réunions. Klythi transcrit et résume sur votre ordinateur.</p>
+<div class="buttons"><a class="cta" href="#download"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Télécharger</a><a class="subtle" href="https://github.com/samuelboulery/klythi"><svg class="action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Voir sur GitHub</a></div>
+</div>
+<button type="button" id="replay" title="Rejouer l’animation du clavier" aria-label="Rejouer l’animation du clavier"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div>
+<section id="product"><div class="intro"><div><h2>Le budget<br><span>a-t-il changé ?</span></h2></div><p>Sélectionnez la première question dans la barre de recherche pour retrouver la décision et sa source. La démo fonctionne sans accès au micro.</p><noscript><p>Le budget reste inchangé. Les dépenses de production seront reportées au mois suivant. Extrait de la réunion de démonstration « Suivi du budget ».</p></noscript></div>
+<div class="shell" id="demo"><iframe loading="lazy" title="Application Klythi, démonstration interactive" data-demo="app"></iframe></div>
+</section>
+<section class="split" id="dictation" aria-labelledby="titre-dictee"><div><h2 id="titre-dictee"><span class="anchor" id="dictee"></span>Parlez là où<br>vous <span>écrivez.</span></h2><p>Maintenez <span data-touche-mod>Ctrl + Option + Espace</span> sur Mac ou Ctrl + Espace sur Windows. Parlez, puis relâchez. Votre texte apparaît au curseur, au format choisi pour cette app.</p><button id="speak" class="cta"><svg class="action-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg><span>Simuler la dictée</span></button></div>
+<div class="demo complete" data-demo="dictee"><div class="mail"><div class="row">Nouveau message <small>Brouillon</small></div><div class="field"><small>À</small><span class="avatar">LM</span> Lou Martin</div><div class="letter">Bonjour Lou,<br><br><span id="text">Je te confirme la livraison jeudi. Je préviens l’équipe cet après-midi.</span></div></div><div class="hud"><div class="line"></div><span id="state" role="status" aria-atomic="true"></span></div></div></section>
+<section id="meeting" aria-labelledby="titre-reunions"><div class="split"><iframe loading="lazy" title="Carnet interactif de la réunion" data-demo="reunion"></iframe>
+<div><h2 id="titre-reunions"><span class="anchor" id="reunions"></span>Tout suivre.<br><span>Sans tout noter.</span></h2><p>Klythi enregistre votre micro et le son de la visioconférence sur deux pistes. Une fois la réunion terminée, vous retrouvez qui a dit quoi et les actions à mener.</p><ul><li>Suivez la conversation en direct dans le carnet.</li><li>Ajoutez une note au moment d’une décision.</li><li>Retrouvez-la dans « Notes et repères ».</li></ul></div></div></section>
+<section id="files" aria-labelledby="titre-fichiers" class="split"><div><h2 id="titre-fichiers"><span class="anchor" id="fichiers"></span>Un fichier <span>à transcrire ?</span></h2><p>Déposez un fichier audio ou vidéo. Corrigez les noms, ajustez les horodatages, puis exportez le texte ou les sous-titres. Comparez les formats ci-dessous.</p><div class="format" role="group" aria-label="Format d’export"><i aria-hidden="true"></i><button aria-pressed="true">Sous-titres</button><button aria-pressed="false">Markdown</button><button aria-pressed="false">Word</button></div></div>
+<div class="sample" data-demo="fichiers"><div class="row"><img src="/assets/icons/file.svg" alt="" width="24"><small>entretien.m4a</small><span aria-hidden="true">→</span><small id="suffix">.srt</small></div><pre id="result" aria-live="polite">1
+00:00:00,000 --&gt; 00:00:02,800
+On décale la livraison à jeudi.
 
 2
-00:00:06,300 --> 00:00:11,800
-On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.</pre>
-          </div>
-          <div class="demo" data-demo="fichiers"></div>
-        </div>
-              </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 5. Confidentialité -->
-    <section id="confidentialite" class="section section--confidentialite" aria-labelledby="titre-confidentialite">
-      <div class="conteneur confid">
-        <div class="confid__tete section__tete">
-          <p class="legende legende--accent apparait">Confidentialité</p>
-          <h2 id="titre-confidentialite" class="apparait" style="--rang: 1">Votre voix reste sur votre ordinateur</h2>
-          <p class="chapeau apparait" style="--rang: 2">Sans compte, sans télémétrie. Une fois les modèles téléchargés, tout marche hors ligne. Votre voix ne part jamais : le réseau sert aux téléchargements, à la recherche de mises à jour et, si vous le désignez, à un serveur Ollama distant.</p>
-        </div>
-
-        <figure class="schema apparait" style="--rang: 1">
-          <div class="schema__dessin" role="img" aria-labelledby="schema-titre" aria-describedby="schema-description">
-            <div class="schema__machine">
-              <p class="legende schema__nom">Votre ordinateur</p>
-              <div class="schema__entrees">
-                <div class="noeud carte-taillee"><span class="noeud__point noeud__point--ecoute"></span>Micro</div>
-                <div class="noeud carte-taillee"><span class="noeud__point noeud__point--ecoute"></span>Son de l’ordinateur</div>
-              </div>
-              <svg class="lien-interne" viewBox="0 0 12 44" width="12" height="44" focusable="false">
-                <path class="lien-interne__trait" d="M6 0V38" pathLength="1"/>
-                <path class="lien-interne__comete" d="M6 0V38" pathLength="1"/>
-                <path class="lien-interne__fleche" d="M2 36l4 6 4-6"/>
-              </svg>
-              <div class="noeud noeud--modeles carte-taillee"><span class="noeud__barres"><i></i><i></i><i></i><i></i><i></i></span>Modèles</div>
-              <svg class="lien-interne lien-interne--2" viewBox="0 0 12 44" width="12" height="44" focusable="false">
-                <path class="lien-interne__trait" d="M6 0V38" pathLength="1"/>
-                <path class="lien-interne__comete" d="M6 0V38" pathLength="1"/>
-                <path class="lien-interne__fleche" d="M2 36l4 6 4-6"/>
-              </svg>
-              <div class="noeud carte-taillee">Dossier de données</div>
-              <p class="schema__flux">Audio, transcriptions, empreintes vocales : gardés ici</p>
-            </div>
-            <div class="schema__dehors">
-              <div class="schema__sortie">
-                <svg class="lien-externe" viewBox="0 0 56 12" preserveAspectRatio="none" focusable="false">
-                  <path class="lien-externe__trait" d="M10 6H56"/>
-                  <path class="lien-externe__fleche" d="M10 2L4 6l6 4"/>
-                </svg>
-                <div class="noeud noeud--externe">
-                  <span class="noeud__hote">huggingface.co</span>
-                  <span class="noeud__hote">klythi.app</span>
-                  <span class="noeud__flux">Modèle ou pack téléchargé à votre demande, liste des packs lue à l’ouverture de l’onglet Packs</span>
-              </div>
-              </div>
-              <div class="schema__sortie">
-                <svg class="lien-externe" viewBox="0 0 56 12" preserveAspectRatio="none" focusable="false">
-                  <path class="lien-externe__trait" d="M10 6H56"/>
-                  <path class="lien-externe__fleche" d="M10 2L4 6l6 4"/>
-                </svg>
-                <div class="noeud noeud--externe">
-                  <span class="noeud__hote">github.com</span>
-                  <span class="noeud__flux">Recherche de mises à jour, sur Mac. Se coupe dans Réglages, À propos</span>
-              </div>
-              </div>
-              <div class="schema__sortie">
-                <svg class="lien-externe" viewBox="0 0 56 12" preserveAspectRatio="none" focusable="false">
-                  <path class="lien-externe__trait" d="M0 6H46"/>
-                  <path class="lien-externe__fleche" d="M46 2l6 4-6 4"/>
-                </svg>
-                <div class="noeud noeud--externe">
-                  <span class="noeud__hote">Ollama (si désigné)</span>
-                  <span class="noeud__flux">Tout le texte confié au modèle de texte, transcriptions de réunion comprises, seulement si vous désignez un serveur Ollama distant</span>
-              </div>
-              </div>
-            </div>
-          </div>
-          <p id="schema-description" hidden>Le micro et le son de l’ordinateur entrent dans votre ordinateur. Les modèles les transforment en texte, qui va dans le dossier de données. Quatre échanges seulement passent par le réseau : le téléchargement d’un modèle ou d’un pack de vocabulaire, quand vous le demandez ; la liste des packs, lue quand vous ouvrez l’onglet Packs ; la recherche de mises à jour sur Mac, que vous pouvez couper ; et l’envoi du texte confié au modèle de texte, transcriptions de réunion comprises, à un serveur Ollama, si vous en avez désigné un ailleurs. Ni l’audio ni les empreintes vocales ne sortent.</p>
-          <figcaption id="schema-titre" class="legende schema__titre">Ce qui circule, et ce qui reste</figcaption>
-        </figure>
-
-        <p class="confid__lien apparait"><a href="confidentialite/">Lire la politique de confidentialité complète</a></p>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 6. Télécharger -->
-    <section class="section" aria-labelledby="titre-telecharger">
-      <div class="conteneur">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Télécharger</p>
-          <h2 id="titre-telecharger" class="apparait" style="--rang: 1">Installer Klythi</h2>
-          <p class="chapeau apparait" style="--rang: 2"><span data-version="long">La dernière version est sur GitHub</span>. Gratuit et open source, sous licence MIT. <a href="nouveautes/">Les nouveautés</a>.</p>
-        </div>
-
-        <div id="telecharger" class="telecharger apparait">
-          <ul class="plateformes" role="list">
-            <li class="plateforme carte-taillee">
-              <h3>Mac</h3>
-              <p>Apple Silicon, macOS 13.3 ou plus récent. App signée par son éditeur, notarisée par Apple. Klythi signale les mises à jour et les installe en un clic.</p>
-              <a class="bouton bouton--plein" data-telecharger="mac" href="/telecharger/mac"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span>Télécharger pour Mac <span class="bouton__poids" data-poids>(.dmg, 35 Mo)</span></span></a>
-            </li>
-            <li class="plateforme carte-taillee">
-              <h3>Windows</h3>
-              <p>Windows 10 ou 11 en x64, Windows 11 en ARM64. App pas encore signée, sans mise à jour automatique.</p>
-              <a class="bouton bouton--plein" data-telecharger="windows" href="/telecharger/windows-x64"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span>Télécharger pour PC <span class="bouton__poids" data-poids>(.exe, 31 Mo)</span></span></a>
-              <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="/telecharger/windows-arm64">version ARM64 <span data-poids>(.exe, 33 Mo)</span></a>.</p>
-            </li>
-          </ul>
-          <div class="plateformes__notes">
-            <p class="note">Sur Windows, au message « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Pour une nouvelle version, retéléchargez l’installeur.</p>
-            <p class="note">Signée par Microsoft et mise à jour seule, la version du Microsoft Store est en bêta privée : <a href="#beta-windows">demander l’accès</a>.</p>
-            <p class="note"><a href="nouveautes/">Voir l’app en images</a>, dans les nouveautés.</p>
-          </div>
-        </div>
-
-        <div class="faq telecharger__details apparait">
-          <details class="faq__item">
-            <summary>Installer sur Mac, étape par étape</summary>
-            <ol class="etapes" role="list">
-              <li>Ouvrez <strong>Klythi-macOS.dmg</strong> et glissez Klythi dans le dossier Applications.</li>
-              <li>Lancez Klythi depuis Applications.</li>
-              <li>Au premier lancement, choisissez la langue de l’interface, puis autorisez le micro et l’Accessibilité : Klythi en a besoin pour coller le texte. Pour les réunions, l’Enregistrement audio du système (macOS 14.2 ou plus récent) se demande au premier enregistrement, ou dès la prise en main si vous le voulez.</li>
-              <li>Suivez la prise en main : Klythi télécharge un modèle de transcription, puis vous fait essayer le raccourci et une première dictée.</li>
-              <li>Ensuite, maintenez <kbd>Option</kbd>+<kbd>Espace</kbd> pour dicter, où que vous soyez.</li>
-            </ol>
-          </details>
-          <details class="faq__item">
-            <summary>Configuration requise</summary>
-            <dl class="config">
-              <div class="config__ligne">
-                <dt class="legende">Windows</dt>
-                <dd>Windows 10 ou 11 en x64, Windows 11 en ARM64.</dd>
-              </div>
-              <div class="config__ligne">
-                <dt class="legende">macOS</dt>
-                <dd>macOS 13.3 ou plus récent, sur Apple Silicon (14.2 pour enregistrer le son des visios).</dd>
-              </div>
-              <div class="config__ligne">
-                <dt class="legende">Espace</dt>
-                <dd>De 35 Mo à 2,4 Go pour le modèle de dictée, davantage pour les plus gros de la liste, et 36 Mo pour reconnaître les voix. Les modes et les comptes rendus demandent un modèle de texte de 1,3 à 4,6 Go (2,8 Go par défaut). Téléchargés une fois, depuis l’app.</dd>
-              </div>
-            </dl>
-          </details>
-          <details class="faq__item">
-            <summary>Construire depuis les sources</summary>
-            <p>Rust stable, Node 24 et pnpm. <a href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a>.</p>
-            <div class="code">
+00:00:03,000 --&gt; 00:00:05,000
+Je préviens l’équipe.</pre></div></section>
+<section class="words" id="vocabulary"><div class="inner">
+<div><h2>Vos mots, <span>bien écrits.</span></h2></div>
+<div class="wordStudy">
+<div class="lexChoices" role="group" aria-label="Exemples de vocabulaire">
+<button aria-pressed="true" aria-controls="proof"><strong>Noms propres</strong><span>Indiquez à Klythi comment s’écrit le nom de votre projet.</span></button>
+<button aria-pressed="false" aria-controls="proof"><strong>Remplacements</strong><span>Associez une expression courte à votre adresse complète.</span></button>
+<button aria-pressed="false" aria-controls="proof"><strong>Packs métier</strong><span>Activez l’un des dix packs, du droit au développement. Vos termes restent prioritaires.</span></button></div>
+<div id="proof" class="grain-corner" aria-live="polite" aria-atomic="true"><div class="phrase"><small>Texte entendu</small><p>La démo de <s>cliti</s> est prête.</p></div><div class="sequence" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></div><div class="phrase"><small>Texte corrigé</small><p>La démo de <mark>Klythi</mark> est prête.</p></div></div></div>
+</div></section>
+<section class="split" id="local" aria-labelledby="titre-confidentialite"><div class="lock" aria-hidden="true"><img src="/assets/art/private-light.png" alt="" width="300" height="300"><img src="/assets/art/private-dark.png" alt="" width="300" height="300"><canvas width="300" height="300" hidden></canvas></div>
+<div><h2 id="titre-confidentialite"><span id="schema-titre"></span><span class="anchor" id="confidentialite"></span>Votre voix<br><span>reste ici.</span></h2><p id="schema-description">Une fois les modèles locaux installés, vous pouvez dicter, transcrire et résumer hors ligne. Klythi ne demande aucun compte.</p><details><summary>Quand Klythi utilise-t-il Internet ?</summary>Pour télécharger les modèles et les packs, consulter le catalogue des packs et rechercher les mises à jour sur Mac. Votre audio reste sur votre ordinateur.</details><details><summary>Dans quel cas mon texte quitte-t-il mon ordinateur ?</summary>Si vous choisissez un serveur Ollama distant, il reçoit les textes à traiter, y compris les transcriptions de réunion. Selon le mode choisi, la sélection et le contenu du presse-papiers peuvent aussi lui être transmis. <a href="/confidentialite/"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5h6.5V10m0-6.5L11 13M10 5H5.5A2 2 0 0 0 3.5 7v11.5a2 2 0 0 0 2 2H17a2 2 0 0 0 2-2V14"/></svg>Lire la politique de confidentialité</a></details></div></section>
+<section id="download" aria-labelledby="titre-telecharger">
+<span id="telecharger" aria-hidden="true"></span>
+<h2 id="titre-telecharger">Installer <span>Klythi.</span></h2>
+<p><span data-version="court">Gratuit et open source</span>. Sur Windows, la bêta signée du Microsoft Store se met à jour automatiquement.</p>
+<div class="buttons">
+<a class="cta" id="beta-windows" href="/beta-windows/"><svg class="action-icon windows" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h8.25v8.25H1zM10.75 1H19v8.25h-8.25zM1 10.75h8.25V19H1zM10.75 10.75H19V19h-8.25z"/></svg>Demander la bêta Windows</a>
+<a class="cta mac" data-telecharger="mac" href="/telecharger/mac"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Mac Apple Silicon <span class="sr-only" data-poids>(.dmg, 35 Mo)</span></a>
+</div>
+<details class="direct">
+<summary>Installateurs Windows non signés</summary>
+<p>Les mises à jour se font manuellement.</p>
+<div class="builds">
+<a data-telecharger="windows" href="/telecharger/windows-x64"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Windows x64 <span data-poids>(31 Mo)</span></a>
+<a href="/telecharger/windows-arm64"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Windows ARM64 <span data-poids>(33 Mo)</span></a>
+</div>
+</details>
+<a class="release" href="/nouveautes/" data-version="long">Voir les nouveautés</a>
+<p class="receipt" id="beta-merci" tabindex="-1">Demande reçue. Vous recevrez le lien d’installation dès que votre adresse est ajoutée.</p>
+<p class="receipt" id="beta-erreur" tabindex="-1">La demande n’est pas partie. <a href="/beta-windows/">Réessayer</a></p>
+</section>
+<section class="split" id="faq" aria-labelledby="titre-questions"><div><h2 id="titre-questions"><span class="anchor" id="questions"></span>Avant de<br>commencer.</h2></div>
+<div>
+<details open><summary>Mon ordinateur est-il compatible ?</summary>Windows 10 ou 11 en x64, Windows 11 en ARM64. Sur Mac, une puce Apple Silicon et macOS 13.3 ou ultérieur sont requis. L’enregistrement du son des autres applications demande macOS 14.2 ou une version plus récente.</details>
+<details><summary>Comment installer Klythi sur Mac ?</summary>Ouvrez le fichier .dmg et faites glisser Klythi dans Applications. L’app est signée par son éditeur et notarisée par Apple. Au premier lancement, autorisez le micro et l’accès aux fonctions d’accessibilité pour insérer le texte. Pour les réunions, autorisez aussi l’enregistrement du son du système.</details>
+<details><summary>Combien d’espace faut-il prévoir ?</summary>Un modèle de dictée prend généralement de 35 Mo à 2,4 Go. Ajoutez 36 Mo pour reconnaître les voix et entre 1,3 et 4,6 Go pour le modèle de texte qui produit les comptes rendus.</details>
+<details><summary>Comment accéder à la bêta du Microsoft Store ?</summary>La bêta privée requiert un compte Microsoft personnel. La version installée par le Store se met à jour automatiquement. <a href="/beta-windows/">Accéder au formulaire</a></details>
+<details><summary>Quelles visioconférences sont prises en charge ?</summary>Teams, Zoom, Meet et toute application dont vous entendez le son sur votre ordinateur. Pensez à prévenir les personnes présentes avant d’enregistrer.</details>
+<details><summary>Où sont conservés les fichiers ?</summary>Klythi conserve les enregistrements et les transcriptions dans son dossier de données sur votre ordinateur. Vous choisissez où exporter vos fichiers.</details><details><summary>Comment Klythi reconnaît-il les voix ?</summary>Quand vous nommez une voix, Klythi conserve son empreinte sur votre ordinateur pour la reconnaître à la prochaine réunion. Vous pouvez effacer cette empreinte dans Modèles.</details>
+<details><summary>Quelles langues sont disponibles ?</summary>L’interface existe en français et en anglais. La reconnaissance d’autres langues dépend du modèle que vous choisissez.</details>
+<details><summary>Où trouver le code source ?</summary>Klythi est un dérivé de <a href="https://github.com/cjpais/Handy">Handy</a> sous <a href="https://github.com/samuelboulery/klythi/blob/HEAD/LICENSE">licence MIT</a>. <a href="https://github.com/samuelboulery/klythi"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5h6.5V10m0-6.5L11 13M10 5H5.5A2 2 0 0 0 3.5 7v11.5a2 2 0 0 0 2 2H17a2 2 0 0 0 2-2V14"/></svg>Consulter le dépôt et les instructions de compilation</a>
 <pre tabindex="0" role="group" aria-label="Commandes"><code id="commandes">pnpm install --frozen-lockfile
 pnpm tauri dev</code></pre>
-              <button class="bouton bouton--doux bouton--compact code__copier" type="button" data-copier="commandes" hidden>Copier les commandes</button>
-            </div>
-            <p class="lecteur-seul" aria-live="polite" id="annonce-copie"></p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 7. Bêta Windows sur le Store -->
-    <section id="beta-windows" class="section" aria-labelledby="titre-beta">
-      <div class="conteneur beta">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Bêta Windows</p>
-          <h2 id="titre-beta" class="apparait" style="--rang: 1">Klythi sur le Microsoft Store</h2>
-          <p class="chapeau apparait" style="--rang: 2">Installée depuis le Store, l’app est signée par Microsoft et se met à jour seule. La bêta est privée : laissez l’adresse de votre compte Microsoft, vous recevrez le lien dès qu’elle est ajoutée.</p>
-        </div>
-        <form class="beta__formulaire carte-taillee apparait" action="/api/acces-beta" method="post" novalidate>
-          <div class="champ">
-            <label for="beta-email">Adresse de votre compte Microsoft personnel</label>
-            <p class="champ__aide" id="beta-email-aide">Celle de votre session Windows, ou une adresse Outlook.com, Hotmail ou Live. Le Store refuse les comptes pro et école pour une bêta privée.</p>
-            <input id="beta-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="beta-email-aide">
-            <p class="champ__erreur" id="beta-email-erreur" hidden>Saisissez une adresse e-mail complète, par exemple prenom@outlook.fr.</p>
-          </div>
-          <div class="champ">
-            <label for="beta-prenom">Prénom <span class="champ__facultatif">(facultatif)</span></label>
-            <input id="beta-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60">
-          </div>
-          <div class="champ champ--piege" aria-hidden="true">
-            <label for="beta-site">Ne pas remplir</label>
-            <input id="beta-site" name="site" type="text" tabindex="-1" autocomplete="off">
-          </div>
-          <div class="beta__envoi">
-            <button class="bouton bouton--plein" type="submit">Demander l’accès</button>
-            <p class="beta__mention">Votre adresse ne sert qu’à vous ajouter à la bêta. <a href="confidentialite/#beta">Ce qu’on en fait</a>.</p>
-          </div>
-          <p class="beta__etat" id="beta-etat" role="status" aria-live="polite"></p>
-          <p class="beta__merci" id="beta-merci">Demande reçue. Vous recevrez le lien d’installation dès que votre adresse est ajoutée.</p>
-          <p class="beta__echec" id="beta-erreur">La demande n’est pas partie. Réessayez dans un moment.</p>
-          <p class="beta__deja" data-store-link hidden>Votre adresse est déjà ajoutée ? Sur votre PC Windows, connecté à ce compte Microsoft, <a href="ms-windows-store://pdp/?productid=9P97WJWFXKZP">ouvrez Klythi dans l’app Microsoft Store</a>. Le site web du Store et sa recherche n’affichent pas les bêtas privées.</p>
-        </form>
-      </div>
-    </section>
-
-    <div class="conteneur"><hr></div>
-
-    <!-- 8. Questions -->
-    <section id="questions" class="section" aria-labelledby="titre-questions">
-      <div class="conteneur questions">
-        <div class="section__tete">
-          <p class="legende legende--accent apparait">Questions</p>
-          <h2 id="titre-questions" class="apparait" style="--rang: 1">Questions fréquentes</h2>
-        </div>
-        <div class="faq apparait" style="--rang: 2">
-          <details class="faq__item">
-            <summary>Faut-il une connexion internet ?</summary>
-            <p>Pas pour dicter ni pour enregistrer : la dictée et les réunions fonctionnent hors ligne. Le réseau sert à télécharger un modèle ou un pack de vocabulaire, une fois, et à chercher les mises à jour sur Mac. Sous macOS 26, les modèles intégrés au système dictent et résument sans rien télécharger depuis Klythi.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Avec quelles apps de visio ?</summary>
-            <p>Toutes, Teams, Zoom, Meet ou une autre : Klythi enregistre votre micro et le son de l’ordinateur, quelle que soit l’app. Sur Mac, il faut macOS 14.2 ou plus récent.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Où sont mes fichiers ?</summary>
-            <p>Dans le dossier de données de Klythi, sur votre ordinateur. Rien n’est copié ailleurs.</p>
-          </details>
-          <details class="faq__item">
-            <summary>En quelle langue est l’app ?</summary>
-            <p>En français ou en anglais, au choix au premier lancement ou dans les réglages. La dictée comprend d’autres langues, selon le modèle choisi. Au même endroit, douze thèmes : sombres, clairs ou à contraste élevé.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Klythi est-il gratuit ?</summary>
-            <p>Oui, et open source : le code est sous licence MIT, et les installeurs de GitHub se téléchargent sans compte. La bêta du Microsoft Store demande un compte Microsoft.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="pied" aria-label="Pied de page">
-    <div class="conteneur pied__grille">
-      <div class="pied__marque">
-        <p class="pied__nom"><img src="assets/klythi-56.png" srcset="assets/klythi-56.png 2x, assets/klythi-256.png 3x" alt="" width="24" height="24"> Klythi, dictée et notes de réunion sur votre ordinateur.</p>
-        <p>Licence MIT. Un <span lang="en">fork</span> de Handy, de CJ Pais.</p>
-      </div>
-      <div class="pied__liens">
-        <ul role="list">
-          <li><a href="nouveautes/">Nouveautés</a></li>
-          <li><a href="https://github.com/samuelboulery/klythi">Code source sur GitHub</a></li>
-          <li><a href="confidentialite/">Politique de confidentialité</a></li>
-          <li><a href="en/" hreflang="en" lang="en">Klythi in English</a></li>
-          <li><a href="https://github.com/samuelboulery/klythi/blob/HEAD/LICENSE">Licence MIT</a></li>
-          <li><a href="https://github.com/cjpais/Handy">Handy</a></li>
-        </ul>
-        <p class="pied__mention">Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.</p>
-      </div>
-    </div>
-  </footer>
-</body>
-</html>
+<button type="button" data-copier="commandes" hidden>Copier les commandes</button>
+<span class="sr-only" aria-live="polite" id="annonce-copie"></span>
+</details>
+</div></section>
+</main><footer><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a><a href="/nouveautes/">Nouveautés</a><a href="/confidentialite/">Confidentialité</a><a href="https://github.com/samuelboulery/klythi">GitHub</a><a href="#top">Haut de page</a></footer>
+</body></html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#f4f7fc">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Demander l’accès à la bêta Windows · Klythi</title>
+<meta name="description" content="Demandez une invitation à la bêta privée de Klythi sur le Microsoft Store avec votre compte Microsoft personnel.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/klythi-256.png">
+<script src="/js/reader-theme.js"></script>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/reader.css">
+<script defer src="/js/trame.js"></script>
+<script defer src="/js/reader.js"></script>
+<script defer src="/js/editions.js"></script>
+<link rel="stylesheet" href="/css/beta.css">
+<script type="module" src="/js/beta.js"></script>
+</head>
+<body id="top" class="beta-page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="mast">
+<a class="brand" href="/" aria-label="Klythi, accueil"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a>
+<nav id="links" aria-label="Navigation principale"><a href="/">Accueil</a><a href="/nouveautes/">Nouveautés</a><a href="/confidentialite/">Confidentialité</a></nav>
+<div class="tools"><a id="language" lang="en" hreflang="en" href="/beta-windows/en/" aria-label="English">EN</a><button type="button" aria-label="Changer de thème" data-theme-toggle></button>
+<a class="get" href="/#download"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Télécharger</span></a>
+<button id="menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="links"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button></div>
+</header>
+<main id="contenu">
+<section id="beta-windows" aria-labelledby="titre-beta">
+ <div class="beta-intro">
+  <div class="art invite" data-art="invite" aria-hidden="true">
+   <img src="/assets/art/invite-light.png" alt="" width="256" height="210" loading="lazy">
+   <img src="/assets/art/invite-dark.png" alt="" width="256" height="210" loading="lazy">
+   <canvas width="256" height="210" hidden></canvas>
+  </div>
+  <h1 id="titre-beta">La bêta<br><span>Windows.</span></h1>
+  <p>Demandez une invitation à la bêta privée du Microsoft Store. Vous recevrez le lien d’installation par e-mail dès que votre compte sera ajouté.</p>
+  <p data-store-link hidden>Vous avez déjà accès à la bêta ? Sur votre PC Windows, connectez-vous à ce compte Microsoft. <a href="ms-windows-store://pdp/?productid=9P97WJWFXKZP">Ouvrir Klythi dans le Microsoft Store</a></p>
+ </div>
+ <div class="beta-request">
+  <form id="beta-form" class="beta__formulaire" method="post" action="/api/acces-beta" aria-labelledby="titre-beta">
+   <fieldset>
+    <div class="beta-field">
+     <label for="beta-email">E-mail du compte Microsoft</label>
+     <input id="beta-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required placeholder="prenom@outlook.fr" aria-describedby="beta-email-aide">
+     <p id="beta-email-aide">Utilisez votre compte personnel. Les comptes professionnels ou scolaires ne sont pas acceptés.</p>
+     <p id="beta-email-erreur" role="alert" hidden></p>
+    </div>
+    <div class="beta-field">
+     <label for="beta-prenom">Prénom <span>(facultatif)</span></label>
+     <input id="beta-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60">
+    </div>
+    <div hidden>
+      <label for="beta-site">Ne pas remplir</label>
+      <input id="beta-site" name="site" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <p id="beta-etat" role="status" aria-live="polite"></p>
+    <button class="primary" type="submit">
+     <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21 21 3ZM10.5 13.5 21 3"/></svg>
+     <span aria-live="polite">Demander l’accès</span>
+    </button>
+    <p class="beta-privacy">Votre adresse sert uniquement à vous donner accès à la bêta. <a href="/confidentialite/#beta">Confidentialité</a></p>
+   </fieldset>
+   <div id="beta-merci" role="group" aria-labelledby="beta-sent" aria-describedby="beta-result" tabindex="-1" hidden>
+    <svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 11h3v3H1zm3 3h3v3H4zm3 3h3v3H7zm3-3h3v3h-3zm3-3h3v3h-3zm3-3h3v3h-3zm3-3h3v3h-3z"/></svg>
+    <h2 id="beta-sent">Demande reçue</h2>
+    <p id="beta-result">Vous recevrez le lien d’installation dès que votre compte aura été ajouté à la bêta.</p>
+    <button type="reset"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l6-6M4 10l6 6M4 10h10a6 6 0 0 1 0 12h-1"/></svg>Revenir au formulaire</button>
+   </div>
+  </form>
+
+ </div>
+</section>
+</main>
+<footer><a class="brand" href="/" aria-label="Klythi, accueil"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a><nav aria-label="Pied de page"><a href="/">Accueil</a><a href="/nouveautes/">Nouveautés</a><a href="/confidentialite/">Confidentialité</a><a href="https://github.com/samuelboulery/klythi">GitHub</a></nav>
+<a href="#top"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>Haut de page</a></footer>
+</body></html>
