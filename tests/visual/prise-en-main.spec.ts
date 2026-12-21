@@ -11,6 +11,15 @@ const capturer = async (page: Page, nom: string) => {
   await page.screenshot({ path: `${DOSSIER}/${nom}.png` });
 };
 
+const emettre = (page: Page, evenement: string, contenu: unknown) =>
+  page.evaluate(([e, c]) => window.klythiMock?.emit(e as string, c), [
+    evenement,
+    contenu,
+  ] as const);
+
+/** Rust wrote a dictation in the app in front, whatever the paste method. */
+const ECRITE = { outcome: "typed", audio_seconds: 3, wait_seconds: 0.4 };
+
 test("premier lancement, Windows : le parcours de bout en bout", async ({
   page,
 }) => {
@@ -72,8 +81,16 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   const champ = page.getByRole("textbox", { name: "Le texte s’écrit ici" });
   await expect(champ).toBeFocused();
   await capturer(page, "4-dictee");
-  // What Klythi pastes lands in the box: the step counts it as done.
+  // Typed by hand is not dictated (UX-PE23), and holds nobody.
+  await champ.fill("Tapé");
+  await expect(page.getByRole("button", { name: "Passer" })).toBeVisible();
+  await expect(continuer).toBeEnabled();
+  await expect(page.getByText("Première dictée réussie.")).toHaveCount(0);
+  // What Klythi writes lands in the box: the step counts it as done.
+  await emettre(page, "recording-state-event", { phase: "started" });
   await champ.fill("Un essai de dictée.");
+  await expect(page.getByText("Première dictée réussie.")).toHaveCount(0);
+  await emettre(page, "transcription-complete-event", ECRITE);
   await expect(page.getByText("Première dictée réussie.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Passer" })).toHaveCount(0);
   await continuer.click();
@@ -317,4 +334,58 @@ test("raccourci de dictée : une touche seule est refusée", async ({ page }) =>
   ).toBeVisible();
   await expect(dicter).toHaveText(avant ?? "");
   expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("première dictée : le texte peut arriver après l’annonce de Rust, un échec ne compte pas", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.getByRole("button", { name: "Passer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  const champ = page.getByRole("textbox", { name: "Le texte s’écrit ici" });
+  const reussie = page.getByText("Première dictée réussie.");
+  await champ.fill("Tapé");
+  await emettre(page, "recording-state-event", { phase: "started" });
+  await emettre(page, "transcription-complete-event", {
+    ...ECRITE,
+    outcome: "failed",
+  });
+  await champ.fill("Tapé encore");
+  await expect(reussie).toHaveCount(0);
+
+  await emettre(page, "recording-state-event", { phase: "started" });
+  await emettre(page, "transcription-complete-event", ECRITE);
+  // Nothing new in the box yet: the paste went elsewhere, or is on its way.
+  await expect(reussie).toHaveCount(0);
+  await champ.fill("Tapé encore, puis dicté");
+  await expect(reussie).toBeVisible();
+});
+
+test("premier lancement : le focus suit l’étape, au clavier", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  const presser = async (nom: string) => {
+    await page.getByRole("button", { name: nom }).focus();
+    await page.keyboard.press("Enter");
+  };
+  await expect(page.getByRole("button", { name: "Commencer" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeFocused();
+  await expect(page).toHaveTitle("Choisissez qui vous écoute, Klythi");
+  await presser("Passer");
+  await expect(titre(page, "Une touche pour parler, partout")).toBeFocused();
+  await presser("Continuer");
+  await expect(
+    page.getByRole("textbox", { name: "Le texte s’écrit ici" }),
+  ).toBeFocused();
+  // "Passer" goes away with the step: the focus was left on the page.
+  await presser("Passer");
+  await expect(
+    titre(page, "La même phrase, six façons de l’écrire"),
+  ).toBeFocused();
+  // So does a step of the rail, once it is the current one.
+  await presser("Raccourci, faite");
+  await expect(titre(page, "Une touche pour parler, partout")).toBeFocused();
 });

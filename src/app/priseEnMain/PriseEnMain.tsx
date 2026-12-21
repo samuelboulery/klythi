@@ -72,12 +72,25 @@ export const PriseEnMain = ({
   const cle = cles[i];
   const aller = useNavigation((s) => s.aller);
   const choix = useChoixModele();
+  const contenu = useRef<HTMLDivElement>(null);
   const idReprendre = useId();
 
   const allerA = (n: number) => {
     setI(n);
     setAtteinte((a) => Math.max(a, n));
   };
+
+  // A new step: its title takes the focus, so a screen reader says where the
+  // person landed and the button just pressed ("Passer", a step of the rail)
+  // may go away without losing it (WCAG 2.4.3). The dictation step focuses
+  // its box itself, and the first one its button.
+  const precedente = useRef(cle);
+  useEffect(() => {
+    if (precedente.current === cle) return;
+    precedente.current = cle;
+    if (cle !== "dictee")
+      contenu.current?.querySelector("h1")?.focus({ preventScroll: true });
+  }, [cle]);
 
   const autorisations = useAutorisationsMac(
     cle === "autorisations",
@@ -249,6 +262,7 @@ export const PriseEnMain = ({
           <div className="flex min-h-0 flex-1 overflow-y-auto">
             <div
               key={cle}
+              ref={contenu}
               // Pinned to the top: the title stays put from step to step,
               // only the bottom moves (HV-08).
               className="mx-auto mb-auto flex w-full max-w-150 animate-ecran flex-col gap-page pt-chapitre pb-large"

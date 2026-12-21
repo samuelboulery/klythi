@@ -61,7 +61,7 @@
     "sonSystemeAide": "To record the other participants. macOS asks the first time you record.",
     "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings > Privacy & Security > System Audio Recording.",
     "autoriser": "Allow…",
-    "ouvrir": "Open Settings",
+    "ouvrir": "Open System Settings",
     "accordee": "Allowed",
     "facultatif": "Optional",
     "bilan": "The microphone and Accessibility are needed to dictate.",
@@ -147,9 +147,9 @@
     "legende": "First dictation",
     "titre": "Say something",
     "consigne": {
-      "push_to_talk": "Click in the box, hold {{touche}}, read the sentence, then let go.",
-      "toggle": "Click in the box, press {{touche}}, read the sentence, then press again.",
-      "hold_or_toggle": "Click in the box, hold {{touche}}, read the sentence, then let go."
+      "push_to_talk": "Hold {{touche}}, read the sentence, then let go.",
+      "toggle": "Press {{touche}}, read the sentence, then press again.",
+      "hold_or_toggle": "Hold {{touche}}, read the sentence, then let go."
     },
     "exemple": "For example, read",
     "phrase": "“I wanted to let you know that Thursday’s meeting has moved to 3 pm, we should tell the team.”",

@@ -1,6 +1,10 @@
 import { useId, type ReactNode } from "react";
+import { useTitreFenetre } from "@/lib/titreFenetre";
 
-/** A step's header: caption, title, one paragraph, and what sits on the right. */
+/**
+ * A step's header: caption, title, one paragraph, and what sits on the
+ * right. The title takes the focus when the step appears (`PriseEnMain`).
+ */
 export const EnteteEtape = ({
   legende,
   titre,
@@ -11,17 +15,25 @@ export const EnteteEtape = ({
   titre: string;
   texte: ReactNode;
   droite?: ReactNode;
-}) => (
-  <header className="flex flex-col gap-serre">
-    <div className="flex min-h-controle items-center justify-between gap-moyen">
-      <p className="text-legende uppercase text-encre-second">{legende}</p>
-      {droite}
-    </div>
-    <h1 className="text-titre-page text-encre-titre">{titre}</h1>
-    {/* 45 to 75 characters a line (TYP-12): the column is wider. */}
-    <p className="max-w-[64ch] text-chapeau text-encre-second">{texte}</p>
-  </header>
-);
+}) => {
+  useTitreFenetre(titre);
+  return (
+    <header className="flex flex-col gap-serre">
+      <div className="flex min-h-controle items-center justify-between gap-moyen">
+        <p className="text-legende uppercase text-encre-second">{legende}</p>
+        {droite}
+      </div>
+      <h1
+        tabIndex={-1}
+        className="text-titre-page text-encre-titre outline-none"
+      >
+        {titre}
+      </h1>
+      {/* 45 to 75 characters a line (TYP-12): the column is wider. */}
+      <p className="max-w-[64ch] text-chapeau text-encre-second">{texte}</p>
+    </header>
+  );
+};
 
 /** A row of a group: glyph, name, why, and an optional end. */
 export const LigneInfo = ({
