@@ -97,6 +97,19 @@ test("PE14 : libellés de l'éditeur, deux groupes dans Affichage et édition", 
   ).toHaveAccessibleDescription(/même texte/);
 });
 
+test("un menu se ferme à Échap même quand son bouton a encore le focus", async ({
+  page,
+}) => {
+  await ouvrirEditeur(page, "windows");
+  const bouton = page.getByRole("button", { name: "Exporter" });
+  await bouton.click();
+  const menu = page.getByRole("menu", { name: "Exporter" });
+  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  await bouton.focus();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
+
 test("HV-06 : la question à toutes les réunions est un groupe à part, titré en légende", async ({
   page,
 }) => {
