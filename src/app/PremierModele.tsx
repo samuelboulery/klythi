@@ -49,7 +49,7 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
             <h1 className="text-titre-page text-encre-titre">
               {t("relanceModele.titre")}
             </h1>
-            <p className="text-corps leading-[19px] text-encre-second">
+            <p className="text-chapeau text-encre-second">
               {t("relanceModele.texte")}
             </p>
           </header>

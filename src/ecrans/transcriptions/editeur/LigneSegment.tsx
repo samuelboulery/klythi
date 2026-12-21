@@ -167,11 +167,11 @@ export const LigneSegment = ({
             ),
           );
         }}
-        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-corps leading-[20px] text-encre-corps"
+        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-lecture text-encre-corps"
       />
-      {/* The controls stand on the text's first line: 20 high, the buttons
-          overflow it into the row's padding, so a one-line segment is 36
-          high, not 56 (UI audit HV-05). */}
+      {/* The controls stand on the text's first line, the buttons overflow
+          it into the row's padding, so a one-line segment is one line and
+          16 px high, not 56 (UI audit HV-05). */}
       <div className="flex h-5 shrink-0 items-center gap-serre">
         <button
           type="button"

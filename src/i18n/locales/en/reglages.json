@@ -362,5 +362,90 @@
       "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",
       "storeOuvrir": "Open the Store"
     }
+  },
+  "motsCles": {
+    "dictee": {
+      "langue": {
+        "langue": "spoken language, French, English, recognition"
+      },
+      "pendant": {
+        "hesitations": "filler words, uh, um, clean up",
+        "sons": "beep, chime, sound",
+        "couperSon": "mute, silence, volume, music"
+      },
+      "micro": {
+        "micro": "mic, audio input, headset, device",
+        "sortie": "speakers, headphones, audio output"
+      },
+      "fenetre": {
+        "fenetre": "bubble, indicator, overlay, HUD"
+      },
+      "audio": {
+        "garder": "recording, audio file, replay"
+      },
+      "session": {
+        "ouvrir": "startup, launch at login, start automatically, boot"
+      },
+      "permissions": {
+        "titre": "access, microphone, accessibility, privacy"
+      }
+    },
+    "raccourcis": {
+      "dicter": "shortcut, hotkey, key, keyboard, push to talk",
+      "declenchement": "hold, press, double press, toggle",
+      "suivant": "shortcut, switch mode"
+    },
+    "texte": {
+      "collage": {
+        "apres": "clipboard, paste, copy, Ctrl+V"
+      }
+    },
+    "avance": {
+      "collage": "paste, Ctrl+V, Cmd+V, typing",
+      "acceleration": {
+        "titre": "GPU, graphics card, Vulkan, Metal, processor, speed"
+      },
+      "icone": "taskbar, menu bar, system tray"
+    },
+    "apparence": {
+      "theme": "light, dark, dark mode, color, colour, appearance, night",
+      "familles": {
+        "contraste": "accessibility, readability"
+      },
+      "langue": {
+        "libelle": "French, English, app language, translation"
+      },
+      "taille": {
+        "libelle": "zoom, enlarge, bigger, text size, font, readability"
+      }
+    },
+    "apropos": {
+      "maj": {
+        "titre": "update, upgrade, new version, Store",
+        "auto": "automatic update, check"
+      }
+    },
+    "notifications": {
+      "majs": "update",
+      "essaiLibelle": "test, alert"
+    },
+    "historique": {
+      "garder": "save, retain",
+      "vider": "erase, delete, clear",
+      "corbeille": "bin, delete, restore"
+    },
+    "reunions": {
+      "detecter": "Teams, Zoom, Meet, video call, call, detection",
+      "gabarit": "summary structure, layout",
+      "position": "pill, placement"
+    },
+    "fichiers": {
+      "export": {
+        "format": "SRT, VTT, subtitles, export"
+      },
+      "fin": {
+        "dossier": "location, save, path"
+      }
+    }
   }
 }

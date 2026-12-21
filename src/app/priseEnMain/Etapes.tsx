@@ -6,7 +6,15 @@ import { RaccourciDictee } from "@/ecrans/reglages/controles";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, Bouton, Groupe, Icone, Interrupteur, Rangee, cx } from "@/ui";
+import {
+  Bandeau,
+  Bouton,
+  Choix,
+  Groupe,
+  Icone,
+  Interrupteur,
+  Rangee,
+} from "@/ui";
 import { ListeAutorisations } from "../Autorisations";
 import { ChoixLangue } from "../ChoixLangue";
 import type { AutorisationsMac } from "../useAutorisationsMac";
@@ -95,28 +103,22 @@ export const EtapeRaccourci = () => {
           <RaccourciDictee titre={t("raccourci.touche")} />
         </Rangee>
       </Groupe>
-      <fieldset className="flex flex-col gap-petit">
-        <legend className="mb-petit text-legende uppercase text-encre-second">
+      <div className="flex flex-col gap-petit">
+        <p
+          id={nom}
+          className="mb-petit text-legende uppercase text-encre-second"
+        >
           {t("raccourci.comment")}
-        </legend>
-        <div className="grid grid-cols-3 gap-petit">
-          {GESTES.map((g) => (
-            <label
-              key={g}
-              className={cx(
-                "mouvement-doux flex cursor-pointer items-start gap-petit rounded-ligne border p-moyen transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-obsidienne",
-                activation === g
-                  ? "border-surface-contour bg-surface-choisie"
-                  : "border-arete-controle bg-surface-effleuree hover:border-arete-survol",
-              )}
-            >
-              <input
-                type="radio"
-                name={nom}
-                checked={activation === g}
-                onChange={() => void updateSetting("shortcut_activation", g)}
-                className="mt-fin accent-accent-plein"
-              />
+        </p>
+        <Choix
+          aria-labelledby={nom}
+          compacte
+          className="grid grid-cols-3 gap-petit"
+          valeur={activation}
+          onChange={(g) => void updateSetting("shortcut_activation", g)}
+          options={GESTES.map((g) => ({
+            valeur: g,
+            contenu: (
               <span className="flex flex-col gap-fin">
                 <span className="text-corps text-encre-titre">
                   {tc(`gestes.${g}`)}
@@ -125,10 +127,10 @@ export const EtapeRaccourci = () => {
                   {tc(`gestes.${g}Aide`)}
                 </span>
               </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+            ),
+          }))}
+        />
+      </div>
     </>
   );
 };

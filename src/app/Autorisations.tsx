@@ -198,7 +198,7 @@ export const Autorisations = ({
             <h1 className="text-titre-page text-encre-titre">
               {t("permissions.titre")}
             </h1>
-            <p className="text-corps leading-[19px] text-encre-second">
+            <p className="text-chapeau text-encre-second">
               {t("permissions.texte")}
             </p>
           </header>
