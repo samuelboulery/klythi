@@ -15,7 +15,7 @@ import {
 import { useSettings } from "@/hooks/useSettings";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, BarreDouce, Etiquette, Icone, cx } from "@/ui";
+import { Bandeau, BarreDouce, Choix, Etiquette, Icone, cx } from "@/ui";
 
 /** Above this wait, the graphics card's time is told too. */
 const ATTENTE_LONGUE_S = 5;
@@ -35,19 +35,7 @@ const Fait = ({ valeur }: { valeur: string }) => (
 );
 
 /** One use, its model and three facts: errors, wait, download. */
-const CarteProfil = ({
-  p,
-  langue,
-  nom,
-  choisi,
-  onChoisir,
-}: {
-  p: ModeleProfil;
-  langue: string;
-  nom: string;
-  choisi: boolean;
-  onChoisir: () => void;
-}) => {
+const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
   const { t, i18n } = useTranslation("accueil");
   const models = useModelStore((s) => s.models);
   const downloadingModels = useModelStore((s) => s.downloadingModels);
@@ -78,77 +66,61 @@ const CarteProfil = ({
         : t("modele.faits.pret", { duree: secondes(cpu, i18n.language) });
 
   return (
-    <label
-      className={cx(
-        "mouvement-doux flex cursor-pointer items-start gap-moyen rounded-carte border p-large transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-obsidienne",
-        choisi
-          ? "border-surface-contour bg-surface-choisie"
-          : "border-arete-controle bg-surface-effleuree hover:border-arete-survol",
-      )}
-    >
-      <input
-        type="radio"
-        name={nom}
-        checked={choisi}
-        onChange={onChoisir}
-        className="mt-fin accent-accent-plein"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-moyen">
-        <span className="flex flex-col gap-fin">
-          <span className="flex flex-wrap items-baseline gap-x-petit">
-            <span className="text-nom text-encre-titre">
-              {t(`modele.profils.${profil}.nom`)}
-            </span>
-            {profil === "precis" && (
-              // A label, not a link: neutral, the accent is for what acts (COU-12).
-              <Etiquette>{t("modele.conseille")}</Etiquette>
-            )}
-            {!systeme && (
-              <span className="text-corps text-encre-second">{info.name}</span>
-            )}
+    <span className="flex min-w-0 flex-col gap-moyen">
+      <span className="flex flex-col gap-fin">
+        <span className="flex flex-wrap items-baseline gap-x-petit">
+          <span className="text-nom text-encre-titre">
+            {t(`modele.profils.${profil}.nom`)}
           </span>
-          <span className="text-corps text-encre-second">
-            {t(`modele.profils.${profil}.pour`, {
-              langue: langueNom,
-              count: info.supported_languages.length,
-            })}
-          </span>
+          {profil === "precis" && (
+            // A label, not a link: neutral, the accent is for what acts (COU-12).
+            <Etiquette>{t("modele.conseille")}</Etiquette>
+          )}
+          {!systeme && (
+            <span className="text-corps text-encre-second">{info.name}</span>
+          )}
         </span>
-        <span className="grid grid-cols-3 gap-moyen">
-          <Fait
-            valeur={
-              erreur === null
-                ? t("modele.faits.erreursNonMesurees")
-                : t("modele.faits.motsSur", { n: motsSur(erreur) })
-            }
-          />
-          <Fait valeur={vitesse} />
-          <Fait
-            valeur={
-              systeme
-                ? t("modele.faits.rien")
-                : info.is_downloaded
-                  ? t("modele.faits.deja")
-                  : t("modele.faits.taille", {
-                      taille: formatOctets(
-                        info.size_mb * 1_000_000,
-                        i18n.language,
-                      ),
-                    })
-            }
-          />
+        <span className="text-corps text-encre-second">
+          {t(`modele.profils.${profil}.pour`, {
+            langue: langueNom,
+            count: info.supported_languages.length,
+          })}
         </span>
-        {etat.state === "downloading" && (
-          <BarreDouce
-            libelle={t("modele.telechargement", { nom: info.name })}
-            valeur={etat.total > 0 ? etat.progress : undefined}
-          />
-        )}
-        {etat.state === "checking" && (
-          <BarreDouce libelle={t("modele.verification")} />
-        )}
       </span>
-    </label>
+      <span className="grid grid-cols-3 gap-moyen">
+        <Fait
+          valeur={
+            erreur === null
+              ? t("modele.faits.erreursNonMesurees")
+              : t("modele.faits.motsSur", { n: motsSur(erreur) })
+          }
+        />
+        <Fait valeur={vitesse} />
+        <Fait
+          valeur={
+            systeme
+              ? t("modele.faits.rien")
+              : info.is_downloaded
+                ? t("modele.faits.deja")
+                : t("modele.faits.taille", {
+                    taille: formatOctets(
+                      info.size_mb * 1_000_000,
+                      i18n.language,
+                    ),
+                  })
+          }
+        />
+      </span>
+      {etat.state === "downloading" && (
+        <BarreDouce
+          libelle={t("modele.telechargement", { nom: info.name })}
+          valeur={etat.total > 0 ? etat.progress : undefined}
+        />
+      )}
+      {etat.state === "checking" && (
+        <BarreDouce libelle={t("modele.verification")} />
+      )}
+    </span>
   );
 };
 
@@ -301,7 +273,6 @@ export const ChoixModele = ({
 }) => {
   const { t } = useTranslation("accueil");
   const langue = useLangueParlee();
-  const nom = useId();
   const models = useModelStore((s) => s.models);
   const courant = useModelStore((s) => s.currentModel);
   const erreur = useModelStore((s) => s.error);
@@ -312,22 +283,16 @@ export const ChoixModele = ({
     <>
       {erreur && <Bandeau message={erreur} />}
       <div className="flex flex-col gap-moyen">
-        <div
-          role="radiogroup"
+        <Choix
           aria-label={t("modele.legende")}
           className="flex flex-col gap-moyen"
-        >
-          {liste.map((p) => (
-            <CarteProfil
-              key={p.info.id}
-              p={p}
-              langue={langue}
-              nom={nom}
-              choisi={choisi === p.info.id}
-              onChoisir={() => onChoisir(p.info.id)}
-            />
-          ))}
-        </div>
+          valeur={choisi}
+          onChange={onChoisir}
+          options={liste.map((p) => ({
+            valeur: p.info.id,
+            contenu: <CarteProfil p={p} langue={langue} />,
+          }))}
+        />
         {actuel && !liste.some((p) => p.info.id === actuel.id) && (
           <p className="text-corps text-encre-second">
             {t("modele.actuel", { nom: actuel.name })}
