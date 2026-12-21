@@ -248,7 +248,9 @@ export const Fiche = ({ id }: { id: string }) => {
       dateStyle: "full",
       timeStyle: "short",
     }).format(debut),
-    projet.duration_secs !== null ? duree(projet.duration_secs) : null,
+    projet.duration_secs !== null
+      ? duree(projet.duration_secs, i18n.language)
+      : null,
     projet.meeting?.app ?? null,
   ]
     .filter(Boolean)

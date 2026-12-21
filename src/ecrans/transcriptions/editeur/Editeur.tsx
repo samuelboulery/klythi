@@ -170,7 +170,7 @@ export const Editeur = ({ id }: { id: string }) => {
 
   const reunion = detail.kind === "meeting";
   const mac = platform() === "macos";
-  const gestionnaire = platform() === "macos" ? "Finder" : t("explorateur");
+  const gestionnaire = mac ? t("finder") : t("explorateur");
   const rangDe = (i: number) => segments[i];
 
   const choisirLocuteur = (rang: number, speaker: string | null) =>
@@ -324,12 +324,16 @@ export const Editeur = ({ id }: { id: string }) => {
 
   const sousTitre = [
     detail.source?.split(/[\\/]/).pop(),
-    detail.duration_secs != null ? duree(detail.duration_secs) : null,
+    detail.duration_secs != null
+      ? duree(detail.duration_secs, i18n.language)
+      : null,
     t("ligne.mots", {
       count: segments.reduce((n, s) => n + motsDe(s.text), 0),
     }),
     detail.processing_secs != null
-      ? t("details.transcritEn", { duree: duree(detail.processing_secs) })
+      ? t("details.transcritEn", {
+          duree: duree(detail.processing_secs, i18n.language),
+        })
       : null,
   ]
     .filter(Boolean)

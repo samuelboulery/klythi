@@ -161,10 +161,13 @@ export const DialogueEnregistrer = ({
 export const CarteEnregistrement = ({
   enregistrement,
   traitementAuto,
+  direct = false,
   surErreur,
 }: {
   enregistrement: RecordingStatus;
   traitementAuto: boolean;
+  /** The live transcript is on: the sound is heard, as a preview. */
+  direct?: boolean;
   surErreur: (message: string) => void;
 }) => {
   const { t } = useTranslation("reunions");
@@ -257,7 +260,11 @@ export const CarteEnregistrement = ({
           />
         )}
         <p className="text-corps text-encre-second">
-          {traitementAuto ? t("enCours.noteAuto") : t("enCours.noteManuelle")}
+          {traitementAuto
+            ? t("enCours.noteAuto")
+            : direct
+              ? t("enCours.noteManuelleDirect")
+              : t("enCours.noteManuelle")}
         </p>
         <div className="flex gap-petit">
           <Bouton

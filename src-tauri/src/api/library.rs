@@ -940,7 +940,16 @@ pub fn purge_project(meetings: Meetings<'_>, file: String) -> ApiResult<()> {
 
 /// The folder of a meeting's recording (`<recordings>/<stamp>/<track>/x.wav`)
 /// when `source` lies there; `None` for any other file.
+/// A source with `..` or `.` is refused: `<recordings>/x/../..` would name
+/// the data folder itself.
 fn recording_folder(recordings: &Path, source: &Path) -> Option<PathBuf> {
+    use std::path::Component;
+    if source
+        .components()
+        .any(|part| matches!(part, Component::ParentDir | Component::CurDir))
+    {
+        return None;
+    }
     let folder = source.parent()?.parent()?;
     let inside = folder.parent()?;
     let same = match (inside.canonicalize(), recordings.canonicalize()) {
@@ -1001,6 +1010,12 @@ mod tests {
         std::fs::write(&media, b"x").unwrap();
         assert_eq!(recording_folder(&recordings, &media), None);
         assert_eq!(recording_folder(&recordings, Path::new("x.wav")), None);
+
+        // Written by hand in a project file: never the data folder.
+        let climbing = recordings.join("x").join("..").join("..").join("y.wav");
+        assert_eq!(recording_folder(&recordings, &climbing), None);
+        let climbing = recordings.join("..").join("autres").join("y.wav");
+        assert_eq!(recording_folder(&recordings, &climbing), None);
     }
 
     #[test]

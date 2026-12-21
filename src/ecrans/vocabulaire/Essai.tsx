@@ -5,7 +5,7 @@ import {
   type VocabularyTerm,
   type VocabularyTrial,
 } from "@/bindings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { Carte, Legende, ZoneTexte, cx } from "@/ui";
 import { segments } from "./logique";
 

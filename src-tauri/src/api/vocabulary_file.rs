@@ -219,7 +219,8 @@ pub fn export_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFi
     let target = absolute(&path)?;
     let file = file_of(&settings::get_settings(&app), &packs::stored());
     // Through a temporary file: a failed write leaves the old file whole.
-    crate::api::export::write_atomic(target, core::to_json(&file).as_bytes())?;
+    klythi_core::library::write_atomic(target, core::to_json(&file).as_bytes())
+        .map_err(|e| io("write", target, e))?;
     Ok(VocabularyFileReport {
         terms: file.termes.len() as u32,
         replacements: file.remplacements.len() as u32,
