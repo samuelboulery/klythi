@@ -2,7 +2,7 @@
   "sommaire": {
     "nom": "Settings sections",
     "chercher": "Search settings",
-    "aucun": "No setting found."
+    "aucun": "No matching settings."
   },
   "sections": {
     "dictee": {
@@ -44,7 +44,7 @@
     },
     "apropos": {
       "nom": "About",
-      "detail": "Version, what's new, license"
+      "detail": "Version, what’s new, license"
     },
     "debug": {
       "nom": "Debug",
@@ -72,7 +72,7 @@
     },
     "pendant": {
       "titre": "During dictation",
-      "hesitations": "Remove hesitations (\"uh\", \"um\")",
+      "hesitations": "Remove hesitations (“uh”, “um”)",
       "hesitationsAide": "Applied to the recognized text before the replacements, without going through the text model.",
       "sons": "Sound at the start and end of dictation",
       "couperSon": "Mute other apps during dictation",
@@ -91,15 +91,15 @@
       "sortieAide": "Where the start and end sounds play."
     },
     "fenetre": {
-      "titre": "Dictation window",
-      "fenetre": "Dictation window",
-      "fenetreAide": "Pill: microphone and gauge only. None: nothing on screen, errors stay shown.",
+      "titre": "Dictation bubble",
+      "fenetre": "Dictation bubble",
+      "fenetreAide": "Bubble: microphone and level only. None: nothing on screen, errors still show.",
       "styles": {
-        "live": "Pill with live text",
-        "minimal": "Pill",
+        "live": "Bubble with live text",
+        "minimal": "Bubble",
         "none": "None"
       },
-      "position": "Window position",
+      "position": "Bubble position",
       "positionAide": "Against an edge of the screen. You can also drag it with the mouse, up and down or to another edge.",
       "positions": {
         "bottom": "Bottom of the screen",
@@ -118,11 +118,11 @@
       },
       "dossier": "Recordings folder",
       "afficher": "Show folder",
-      "afficherEchec": "The recordings folder couldn't be opened.",
+      "afficherEchec": "The recordings folder couldn’t be opened.",
       "note": "One file per dictation, on this computer only. Transcribing a file transcribes it again."
     },
     "session": {
-      "titre": "Login",
+      "titre": "Startup",
       "ouvrir": "Open Klythi when you sign in"
     },
     "permissions": {
@@ -167,7 +167,7 @@
     "transcription": {
       "titre": "File transcription",
       "langue": "Language of files",
-      "dictee": "The dictation's",
+      "dictee": "The dictation’s",
       "note": "For file transcription and meeting recordings."
     },
     "export": {
@@ -200,8 +200,8 @@
     "detecterAide": "The meeting pill offers it when Zoom, Teams, Meet in a browser… takes the microphone.",
     "direct": "Transcribe live while recording",
     "directAide": "What Me and Others say is written in the notebook a few seconds later. The full transcript is made again when it stops.",
-    "enchainer": "Transcribe and write the summary at once when it stops",
-    "enchainerAide": "Tracks, voices, title and summary follow one another without a click.",
+    "enchainer": "Transcribe and summarize as soon as recording stops",
+    "enchainerAide": "Tracks, speakers, title and summary, one after another, without a click.",
     "gabarit": "Summary template",
     "gabaritAide": "What the summary of a meeting recorded with the microphone contains.",
     "consigne": "Summary instructions",
@@ -248,10 +248,10 @@
     }
   },
   "notifications": {
-    "aide": "When Klythi’s window is not in front. Clicking the notification opens Klythi at the right place.",
+    "aide": "When Klythi’s window isn’t in the foreground. Clicking the notification opens Klythi at the right place.",
     "majs": "New version available",
     "majsAide": "Once per version, when the automatic check finds one.",
-    "reunions": "Meeting notes ready",
+    "reunions": "Meeting summary ready",
     "reunionsAide": "Or a meeting that could not be processed.",
     "fichiers": "File transcription done",
     "fichiersAide": "Or a transcription that failed.",
@@ -293,7 +293,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "How text is pasted, the transcription's acceleration, the notification area icon.",
+    "note": "How text is pasted, the transcription’s acceleration, the notification area icon.",
     "collage": "Paste method",
     "collageAide": "Ctrl+V works nearly everywhere. Change it if an app does not get the text.",
     "methodes": {
@@ -319,14 +319,14 @@
     "priseEnMain": "Getting started",
     "priseEnMainAide": "The shortcut, a trial dictation, modes and meetings, in two minutes.",
     "revoirPriseEnMain": "Show again",
-    "credit": "Built from Handy",
-    "creditAide": "Klythi is an adaptation of Handy, a free local dictation project.",
+    "credit": "Based on Handy",
+    "creditAide": "Klythi is an adaptation of Handy, an open-source local dictation project.",
     "projet": "View the project",
     "licences": "License",
     "licencesAide": "Klythi is under the MIT license, as Handy is. Models keep their own license.",
     "licencesTierces": "Third-party licenses",
     "licencesTiercesAide": "The libraries Klythi includes, with their licenses.",
-    "licencesTiercesEchec": "Couldn't open the third-party licenses.",
+    "licencesTiercesEchec": "Couldn’t open the third-party licenses.",
     "voirLicences": "View the licenses",
     "voir": "View the license",
     "lienEchec": "The link could not open: {{url}}",
@@ -344,13 +344,13 @@
       "occupe": "A recording is under way. Install the update once it is over.",
       "auto": "Check automatically",
       "autoAide": "At launch, then every 6 hours. Your settings and data are kept.",
-      "nouveautes": "Show what's new",
+      "nouveautes": "Show what’s new",
       "nouveautesAide": "Once, at the top of the window, after an update that brings something.",
       "revoir": "Show again",
-      "revoirLibelle": "Latest news",
+      "revoirLibelle": "What’s new in this version",
       "revoirAide": "Puts them back at the top of the window.",
       "notes": "Open",
-      "notesLibelle": "All the news",
+      "notesLibelle": "What’s new in every version",
       "notesAide": "Every release, with its pictures, on klythi.app.",
       "store": "Through the Microsoft Store",
       "storeAide": "The Store installs each new version of Klythi by itself. To look for one right now: Open the Store, then Get updates.",

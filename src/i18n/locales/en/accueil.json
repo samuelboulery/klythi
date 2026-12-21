@@ -30,12 +30,12 @@
   "bienvenue": {
     "legende": "Welcome",
     "titre": "Klythi writes what you say",
-    "texte": "Press a shortcut, speak, and the text appears in the app you're using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
+    "texte": "Press a shortcut, speak, and the text appears in the app you’re using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
     "ecoute": "What Klythi listens to",
     "micro": "Your microphone",
     "microAide": "Only during a dictation or a meeting, never all the time.",
-    "son": "Other apps' sound",
-    "sonAide": "During a recorded meeting, to hear the other people.",
+    "son": "The computer’s sound",
+    "sonAide": "During a recorded meeting, to hear the other participants.",
     "garde": "What it keeps",
     "local": "Everything stays on this computer",
     "localAide": "Transcription, modes and meeting summaries run here. Nothing you say is sent."
@@ -57,8 +57,8 @@
     "accessibilite": "Accessibility",
     "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
     "accessibiliteAttente": "Turn Klythi on in System Settings > Privacy & Security > Accessibility.",
-    "sonSysteme": "Other apps' sound",
-    "sonSystemeAide": "To record the other people. macOS asks the first time you record.",
+    "sonSysteme": "The computer’s sound",
+    "sonSystemeAide": "To record the other participants. macOS asks the first time you record.",
     "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings > Privacy & Security > System Audio Recording.",
     "autoriser": "Allow…",
     "ouvrir": "Open Settings",
@@ -71,7 +71,7 @@
   },
   "modele": {
     "legende": "Transcription model",
-    "titre": "Choose who listens to you",
+    "titre": "Choose your transcription model",
     "texte": "The model turns your voice into text, here, even offline. Models differ in the space they take, their speed and their errors. The top one is the best trade-off for your language.",
     "texteTitre": "For modes, optional",
     "texteNom": "Text model",
@@ -83,7 +83,7 @@
     "texteAppleAide": "Already on your Mac, nothing to download.",
     "texteChoisir": "Use",
     "conseille": "Recommended",
-    "actuel": "You already use {{nom}}. Keeping it needs nothing.",
+    "actuel": "You already use {{nom}}. To keep it, there’s nothing to do.",
     "telechargement": "Downloading {{nom}}…",
     "verification": "Checking the file…",
     "profils": {
@@ -96,7 +96,7 @@
         "pour": "Older computer, little space or a slow connection."
       },
       "langues": {
-        "nom": "Every language",
+        "nom": "All languages",
         "pour_one": "To dictate in a language the others don’t know.",
         "pour_other": "To dictate in a language the others don’t know: {{count}} languages."
       },
@@ -107,8 +107,8 @@
     },
     "faits": {
       "motsSur": "1 word in {{n}} to fix",
-      "pret": "30 s ready in {{duree}}",
-      "pretCarte": "30 s ready in {{duree}}, {{carte}} with a graphics card",
+      "pret": "Transcribes 30 s in {{duree}}",
+      "pretCarte": "Transcribes 30 s in {{duree}}, {{carte}} with a graphics card",
       "taille": "{{taille}} to download",
       "rien": "Nothing to download",
       "deja": "Already downloaded",
@@ -139,9 +139,9 @@
   "raccourci": {
     "legende": "Your shortcut",
     "titre": "One key to speak, anywhere",
-    "texte": "It works in every app, even when Klythi is hidden. You'll try it in the next step.",
+    "texte": "It works in every app, even when Klythi is hidden. You’ll try it in the next step.",
     "touche": "Dictation shortcut",
-    "comment": "How you'd rather speak"
+    "comment": "How you’d rather speak"
   },
   "dictee": {
     "legende": "First dictation",
@@ -152,7 +152,7 @@
       "hold_or_toggle": "Click in the box, hold {{touche}}, read the sentence, then let go."
     },
     "exemple": "For example, read",
-    "phrase": "“I wanted to let you know that Thursday's meeting has moved to 3 pm, we should tell the team.”",
+    "phrase": "“I wanted to let you know that Thursday’s meeting has moved to 3 pm, we should tell the team.”",
     "champ": "The text appears here",
     "placeholder": "The cursor is ready…",
     "reussie": "First dictation done.",
@@ -172,37 +172,37 @@
     "ecrit": "Klythi writes",
     "sansTexte": "This mode needs a text model. Raw voice works without one.",
     "choisirTexte": "Choose a text model",
-    "phrase": "Um, I wanted to let you know that Thursday's meeting has moved to 3 pm, and we should tell the team.",
+    "phrase": "Um, I wanted to let you know that Thursday’s meeting has moved to 3 pm, and we should tell the team.",
     "exemples": {
       "brut": {
         "nom": "Raw voice",
-        "apres": "Um, I wanted to let you know that Thursday's meeting has moved to 3 pm, and we should tell the team.",
+        "apres": "Um, I wanted to let you know that Thursday’s meeting has moved to 3 pm, and we should tell the team.",
         "quand": "The default mode: what you say, punctuated, not rewritten."
       },
       "nettoyage": {
         "nom": "Cleanup",
-        "apres": "I wanted to let you know that Thursday's meeting has moved to 3 pm. We should tell the team.",
+        "apres": "I wanted to let you know that Thursday’s meeting has moved to 3 pm. We should tell the team.",
         "quand": "Removes hesitations and fixes punctuation."
       },
       "message": {
         "nom": "Message",
-        "apres": "Thursday's meeting is now at 3 pm, can you tell the team?",
+        "apres": "Thursday’s meeting is now at 3 pm, can you tell the team?",
         "quand": "Short and direct. Link it to a chat app in Modes: it turns on by itself there."
       },
       "courriel": {
         "nom": "Email",
-        "apres": "Hello,\n\nThursday's meeting has moved to 3 pm. Could you let the team know?\n\nThanks,",
+        "apres": "Hello,\n\nThursday’s meeting has moved to 3 pm. Could you let the team know?\n\nThanks,",
         "quand": "Greetings and paragraphs. Link it to your email app."
       },
       "note": {
         "nom": "Note",
-        "apres": "• Thursday's meeting moved to 3 pm\n• Tell the team",
+        "apres": "• Thursday’s meeting moved to 3 pm\n• Tell the team",
         "quand": "As a list, for your notes."
       },
       "consigne": {
         "nom": "Instruction",
-        "avant": "“Thursday's meeting has moved to 3 pm.” then “make it more formal”",
-        "apres": "Please note that Thursday's meeting has been rescheduled to 3 pm.",
+        "avant": "“Thursday’s meeting has moved to 3 pm.” then “make it more formal”",
+        "apres": "Please note that Thursday’s meeting has been rescheduled to 3 pm.",
         "quand": "Select some text, say what to do with it: Klythi replaces it."
       }
     },
@@ -211,7 +211,7 @@
   "reunions": {
     "legende": "Meetings",
     "titre": "Your video calls, as notes",
-    "texte": "When a video call takes the microphone, the meeting pill offers to record from the edge of the screen. Afterwards, the transcript by person and the summary.",
+    "texte": "When a video call takes the microphone, the meeting pill offers to record from the edge of the screen. Afterwards, you get the transcript by speaker and the summary.",
     "detectee": "Meeting detected",
     "enregistrer": "Record",
     "ignorer": "Ignore",
@@ -245,7 +245,7 @@
   },
   "invitation": {
     "titre": "New: get started in two minutes",
-    "texte": "Try the shortcut, make a dictation, see the six modes and the meeting pill. Your settings don't change.",
+    "texte": "Try the shortcut, make a dictation, see the six modes and the meeting pill. Your settings don’t change.",
     "nonMerci": "No thanks",
     "commencer": "Get started"
   }
