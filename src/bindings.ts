@@ -2819,8 +2819,8 @@ chars_per_line: number;
  */
 multiple_lines: boolean; 
 /**
- * Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` between
- * braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
+ * Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` (or
+ * their English names, `ENGLISH_TEMPLATE_FIELDS`) between braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
  */
 template: string; 
 /**
