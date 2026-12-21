@@ -17,11 +17,13 @@ export const FileEnCours = ({
   jobs: FileJob[];
   surAnnuler: (id: string) => void;
   surRetirer: (id: string) => void;
-  /** A failed request, transcribed again with the same files (ET13). */
-  surReessayer: (id: string) => void;
+  /** Transcribed again with the same files: a failed request (ET13), or a
+   * finished one in the language it seems to be spoken in (MAC-T-03). */
+  surReessayer: (id: string, langue?: string) => void;
   surOuvrir: (projet: string, job: string) => void;
 }) => {
-  const { t } = useTranslation("transcriptions");
+  const { t, i18n } = useTranslation("transcriptions");
+  const langues = new Intl.DisplayNames([i18n.language], { type: "language" });
   if (jobs.length === 0) return null;
   return (
     <Groupe titre={t("file.titre", { count: jobs.length })}>
@@ -67,6 +69,14 @@ export const FileEnCours = ({
                     {e.state === "cancelled" && t("file.annulee")}
                     {e.state === "failed" && t(`file.echec.${e.reason}`)}
                   </span>
+                  {e.state === "done" && e.heard_language && (
+                    <span className="flex items-center gap-petit text-corps text-encre-titre">
+                      <Icone symbole="exclamationmark.triangle" cote={12} />
+                      {t("file.autreLangue", {
+                        langue: langues.of(e.heard_language),
+                      })}
+                    </span>
+                  )}
                   {e.state === "failed" && (
                     <DetailTechnique texte={e.message} />
                   )}
@@ -76,6 +86,17 @@ export const FileEnCours = ({
             {e.state === "failed" && (
               <Bouton onClick={() => surReessayer(job.id)}>
                 {t("file.reessayer")}
+              </Bouton>
+            )}
+            {e.state === "done" && e.heard_language && (
+              <Bouton
+                onClick={() =>
+                  surReessayer(job.id, e.heard_language ?? undefined)
+                }
+              >
+                {t("file.retranscrire", {
+                  langue: langues.of(e.heard_language),
+                })}
               </Bouton>
             )}
             {e.state === "done" && (

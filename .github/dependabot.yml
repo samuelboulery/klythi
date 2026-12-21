@@ -25,6 +25,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Aucune version de moins de 7 jours : un poste où pnpm les refuse
+    # (minimumReleaseAge) installe le lockfile de main, et une version
+    # piégée a le temps d'être retirée du registre.
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "@handy-computer/models"
       - dependency-name: "@tauri-apps/*"

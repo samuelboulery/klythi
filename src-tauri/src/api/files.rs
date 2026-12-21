@@ -61,8 +61,11 @@ pub enum FileJobState {
         percent: u8,
     },
     /// Saved to the library.
+    /// `heard_language`: the language the file seems to be spoken in, when it
+    /// is not the one it was transcribed in (audit T-03).
     Done {
         project_id: String,
+        heard_language: Option<String>,
     },
     Cancelled,
     /// Unreadable, empty, or the model failed. The interface words it from
@@ -130,8 +133,13 @@ pub struct FileJobsChanged {
 struct Entry {
     job: FileJob,
     paths: Vec<PathBuf>,
+    /// Asked for this job, over the settings' (`retry_file_job`).
+    language: Option<String>,
     cancel: Arc<AtomicBool>,
 }
+
+/// A waiting job's id and what its transcription needs.
+type Waiting = (String, Vec<PathBuf>, Option<String>, Arc<AtomicBool>);
 
 #[derive(Default)]
 struct Inner {
@@ -152,6 +160,11 @@ trait Backend: Send + Sync {
         language: Option<&str>,
         control: &dyn ChunkControl,
     ) -> Result<Option<(Vec<SpokenSpan>, String)>>;
+    /// The language `samples` seem to be spoken in, when it is surely not
+    /// `language`, the one they were just transcribed in as `text`.
+    fn heard_language(&self, _samples: &[f32], _text: &str, _language: &str) -> Option<String> {
+        None
+    }
     /// Holds (or frees) the model: it can't change or unload while held.
     fn hold_model(&self, held: bool);
     fn settings(&self) -> FileSettings;
@@ -174,7 +187,10 @@ struct Queue {
 
 /// What a job came to, when it did not fail.
 enum Outcome {
-    Saved(String),
+    Saved {
+        project_id: String,
+        heard_language: Option<String>,
+    },
     Cancelled,
 }
 
@@ -229,6 +245,7 @@ impl Queue {
                 inner.entries.push(Entry {
                     job: job.clone(),
                     paths,
+                    language: None,
                     cancel: Arc::new(AtomicBool::new(false)),
                 });
             }
@@ -291,8 +308,9 @@ impl Queue {
         Ok(())
     }
 
-    /// Puts a failed or cancelled job back in the queue, with its files.
-    fn retry(&self, backend: &dyn Backend, id: &str) -> ApiResult<()> {
+    /// Puts a failed or cancelled job back in the queue, with its files. In
+    /// another `language`, a finished one too.
+    fn retry(&self, backend: &dyn Backend, id: &str, language: Option<String>) -> ApiResult<()> {
         if !backend.has_model() {
             return Err(ApiError::new(
                 ApiErrorCode::NoTranscriptionModel,
@@ -307,13 +325,16 @@ impl Queue {
                 .find(|e| e.job.id == id)
                 .ok_or_else(|| not_found(id))?;
             match entry.job.state {
-                FileJobState::Failed { .. } | FileJobState::Cancelled => {
-                    entry.job.state = FileJobState::Waiting;
-                    entry.cancel = Arc::new(AtomicBool::new(false));
-                }
                 FileJobState::Waiting | FileJobState::Transcribing { .. } => return Ok(()),
-                FileJobState::Done { .. } => {
+                FileJobState::Done { .. } if language.is_none() => {
                     return Err(invalid(format!("The job {id} is done")));
+                }
+                FileJobState::Failed { .. }
+                | FileJobState::Cancelled
+                | FileJobState::Done { .. } => {
+                    entry.job.state = FileJobState::Waiting;
+                    entry.language = language.or(entry.language.take());
+                    entry.cancel = Arc::new(AtomicBool::new(false));
                 }
             }
             Self::jobs(&inner)
@@ -348,23 +369,36 @@ impl Queue {
     }
 
     /// The next waiting job, with what it needs.
-    fn next_waiting(&self) -> Option<(String, Vec<PathBuf>, Arc<AtomicBool>)> {
+    fn next_waiting(&self) -> Option<Waiting> {
         self.lock()
             .entries
             .iter()
             .find(|e| e.job.state == FileJobState::Waiting)
-            .map(|e| (e.job.id.clone(), e.paths.clone(), Arc::clone(&e.cancel)))
+            .map(|e| {
+                (
+                    e.job.id.clone(),
+                    e.paths.clone(),
+                    e.language.clone(),
+                    Arc::clone(&e.cancel),
+                )
+            })
     }
 
     /// Runs the first waiting job to its end. `false` when none waited.
     fn run_next(&self, backend: &dyn Backend) -> bool {
-        let Some((id, paths, cancel)) = self.next_waiting() else {
+        let Some((id, paths, language, cancel)) = self.next_waiting() else {
             return false;
         };
         backend.hold_model(true);
         self.set_state(backend, &id, FileJobState::Transcribing { percent: 0 });
-        let state = match self.transcribe(backend, &id, &paths, &cancel) {
-            Ok(Outcome::Saved(project_id)) => FileJobState::Done { project_id },
+        let state = match self.transcribe(backend, &id, &paths, language.as_deref(), &cancel) {
+            Ok(Outcome::Saved {
+                project_id,
+                heard_language,
+            }) => FileJobState::Done {
+                project_id,
+                heard_language,
+            },
             Ok(Outcome::Cancelled) => FileJobState::Cancelled,
             Err(e) => {
                 let message = format!("{e:#}");
@@ -395,11 +429,13 @@ impl Queue {
         backend: &dyn Backend,
         id: &str,
         paths: &[PathBuf],
+        asked: Option<&str>,
         cancel: &AtomicBool,
     ) -> Result<Outcome> {
         let started = Instant::now();
         let mut tracks = Vec::new();
         let mut language = String::new();
+        let mut heard_language = None;
         let settings = backend.settings();
         let mut audio_secs: f64 = 0.0;
         for (index, path) in paths.iter().enumerate() {
@@ -421,7 +457,7 @@ impl Queue {
                 count: paths.len(),
             };
             let Some((spans, spoken)) = backend
-                .transcribe(&samples, settings.language.as_deref(), &control)
+                .transcribe(&samples, asked.or(settings.language.as_deref()), &control)
                 .map_err(|e| {
                     job_error(
                         FileFailure::Transcription,
@@ -431,6 +467,11 @@ impl Queue {
             else {
                 return Ok(Outcome::Cancelled);
             };
+            // Nothing to offer when the language was just picked for this job.
+            if asked.is_none() && heard_language.is_none() {
+                let text: Vec<&str> = spans.iter().map(|span| span.text.as_str()).collect();
+                heard_language = backend.heard_language(&samples, &text.join(" "), &spoken);
+            }
             if language.is_empty() || language == "auto" {
                 language = spoken;
             }
@@ -465,7 +506,10 @@ impl Queue {
                 backend.export_language(),
             );
         }
-        Ok(Outcome::Saved(project.id.to_string().to_uppercase()))
+        Ok(Outcome::Saved {
+            project_id: project.id.to_string().to_uppercase(),
+            heard_language,
+        })
     }
 }
 
@@ -714,6 +758,12 @@ impl Backend for AppBackend {
             .map(|speech| (speech.spans, speech.language)))
     }
 
+    fn heard_language(&self, samples: &[f32], text: &str, language: &str) -> Option<String> {
+        self.app
+            .try_state::<Arc<TranscriptionManager>>()?
+            .heard_language(samples, text, language)
+    }
+
     fn hold_model(&self, held: bool) {
         if let Some(tm) = self.app.try_state::<Arc<TranscriptionManager>>() {
             tm.set_file_job_active(held);
@@ -834,13 +884,14 @@ pub fn cancel_file_job(app: AppHandle, id: String) -> ApiResult<()> {
     queue(&app)?.cancel(&AppBackend { app }, &id)
 }
 
-/// Transcribes a failed or cancelled job again, with the same files.
-/// `NotFound`; `InvalidInput` for a job already done;
+/// Transcribes a failed or cancelled job again, with the same files. With
+/// `language`, in that language, and a finished job too: it makes another
+/// project, the first one stays. `NotFound`; `InvalidInput` for a job already done;
 /// `NoTranscriptionModel`. Emits `FileJobsChanged`.
 #[tauri::command]
 #[specta::specta]
-pub fn retry_file_job(app: AppHandle, id: String) -> ApiResult<()> {
-    queue(&app)?.retry(&AppBackend { app }, &id)
+pub fn retry_file_job(app: AppHandle, id: String, language: Option<String>) -> ApiResult<()> {
+    queue(&app)?.retry(&AppBackend { app }, &id, language)
 }
 
 /// Removes a finished, cancelled or failed job from the list. `NotFound`;
@@ -878,6 +929,8 @@ mod tests {
         holds: Mutex<Vec<bool>>,
         /// Fails each transcription.
         fail: bool,
+        /// The language every file seems to be spoken in.
+        heard: Option<String>,
     }
 
     impl Backend for Fake {
@@ -915,7 +968,10 @@ mod tests {
                 end: samples.len(),
                 text: "Phrase de synthèse.".into(),
             };
-            Ok(Some((vec![span], "fr".into())))
+            Ok(Some((vec![span], language.unwrap_or("fr").into())))
+        }
+        fn heard_language(&self, _: &[f32], _: &str, language: &str) -> Option<String> {
+            self.heard.clone().filter(|heard| heard != language)
         }
         fn hold_model(&self, held: bool) {
             self.holds.lock().unwrap().push(held);
@@ -1092,16 +1148,50 @@ mod tests {
             )
             .unwrap();
         while queue.run_next(&backend) {}
-        queue.retry(&backend, &jobs[0].id).unwrap();
+        queue.retry(&backend, &jobs[0].id, None).unwrap();
         assert_eq!(queue.list()[0].state, FileJobState::Waiting);
         assert_eq!(
-            queue.retry(&backend, &jobs[1].id).unwrap_err().code,
+            queue.retry(&backend, &jobs[1].id, None).unwrap_err().code,
             ApiErrorCode::InvalidInput
         );
         assert_eq!(
-            queue.retry(&backend, "unknown").unwrap_err().code,
+            queue.retry(&backend, "unknown", None).unwrap_err().code,
             ApiErrorCode::NotFound
         );
+    }
+
+    #[test]
+    fn a_file_in_another_language_is_said_and_transcribed_again_in_it() {
+        let dir = tempfile::tempdir().unwrap();
+        write_wav(&dir.path().join("a.wav"));
+        let queue = Queue::default();
+        let backend = Fake {
+            heard: Some("en".into()),
+            ..Fake::default()
+        };
+        let id = queue
+            .add(&backend, vec![path(&dir, "a.wav")], false)
+            .unwrap()[0]
+            .id
+            .clone();
+        let heard = |queue: &Queue| match &queue.list()[0].state {
+            FileJobState::Done { heard_language, .. } => heard_language.clone(),
+            other => panic!("expected a finished job, got {other:?}"),
+        };
+        while queue.run_next(&backend) {}
+        assert_eq!(heard(&queue).as_deref(), Some("en"));
+
+        queue.retry(&backend, &id, Some("en".into())).unwrap();
+        while queue.run_next(&backend) {}
+        assert_eq!(heard(&queue), None);
+        assert_eq!(
+            *backend.languages.lock().unwrap(),
+            [None, Some("en".to_string())]
+        );
+        // The first transcript is not lost.
+        let saved = backend.saved.lock().unwrap();
+        assert_eq!(saved.len(), 2);
+        assert_eq!(saved[1].language, "en");
     }
 
     #[test]

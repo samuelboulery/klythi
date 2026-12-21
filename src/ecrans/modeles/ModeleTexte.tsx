@@ -420,6 +420,7 @@ export const ModeleTexte = () => {
   const { t } = useTranslation("modeles");
   const { reglages, erreur: erreurReglages, modifier } = useKlythi();
   const { erreur, appeler } = useAppel();
+  const { erreur: erreurEssai, appeler: appelerEssai } = useAppel();
   const [statut, setStatut] = useState<TextModelStatus | null>(null);
   // null until read: no raw file name nor "choose a model" meanwhile (ET11).
   const [locaux, setLocaux] = useState<LocalTextModel[] | null>(null);
@@ -446,7 +447,9 @@ export const ModeleTexte = () => {
 
   const essayer = async () => {
     setEssai("en cours");
-    const r = await appeler("test_text_model", () => commands.testTextModel());
+    const r = await appelerEssai("test_text_model", () =>
+      commands.testTextModel(),
+    );
     setEssai(r ?? null);
   };
 
@@ -536,6 +539,9 @@ export const ModeleTexte = () => {
                   ms: essai.elapsed_ms,
                 })}
               </p>
+            ) : erreurEssai ? (
+              // Under the button, not at the top of the page, out of sight.
+              <Bandeau message={erreurEssai} />
             ) : undefined
           }
         >
