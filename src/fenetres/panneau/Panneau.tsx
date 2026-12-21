@@ -163,6 +163,7 @@ export const Panneau = () => {
     window.addEventListener("blur", perdu);
     return () => window.removeEventListener("blur", perdu);
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.hudState, setHud);
@@ -202,6 +203,7 @@ export const Panneau = () => {
     );
     return () => void arret.then((f) => f());
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
   useEvenement(events.noticesChanged, (n) => setNotices(n.notices));
 

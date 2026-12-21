@@ -37,6 +37,7 @@ export const useSettings = (): UseSettingsReturn => {
     if (store.isLoading) {
       void store.initialize();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the store's own functions, stable
   }, [store.initialize, store.isLoading]);
 
   return {

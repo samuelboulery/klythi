@@ -163,6 +163,7 @@ export const Hud = () => {
       clearTimeout(minuteurChoix.current);
     };
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.hudState, recevoir);

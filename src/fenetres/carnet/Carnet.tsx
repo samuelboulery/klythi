@@ -66,6 +66,7 @@ export const Carnet = () => {
     window.addEventListener("focus", reprendre);
     return () => window.removeEventListener("focus", reprendre);
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
