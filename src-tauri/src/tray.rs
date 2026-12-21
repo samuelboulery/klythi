@@ -652,7 +652,8 @@ fn version_label() -> String {
 /// Builds the tray menu and tooltip for the given inputs. Pure with respect
 /// to app state: everything it depends on is in `inputs`, plus the
 /// process-constant `KLYTHI_DISABLE_UPDATER` env flag behind
-/// `update_checks_forced_disabled()`, which cannot change during a run.
+/// `update_checks_forced_disabled()` and the package identity behind
+/// `platform::store_package()`, neither of which can change during a run.
 fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri::Wry>, String)> {
     let strings = get_tray_translations(Some(inputs.locale.clone()));
 
@@ -686,11 +687,13 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         })
         .transpose()?;
 
-    // Platform-specific accelerators
+    // Accelerators: macOS shows ⌘, and ⌘Q, its convention. Windows shows
+    // none: Ctrl+, and Ctrl+Q do nothing in the main window, and Windows
+    // has no keyboard "quit" (audit MW-05).
     #[cfg(target_os = "macos")]
     let (settings_accelerator, quit_accelerator) = (Some("Cmd+,"), Some("Cmd+Q"));
     #[cfg(not(target_os = "macos"))]
-    let (settings_accelerator, quit_accelerator) = (Some("Ctrl+,"), Some("Ctrl+Q"));
+    let (settings_accelerator, quit_accelerator) = (None::<&str>, None::<&str>);
 
     // Create common menu items
     let version_label = version_label();
@@ -790,7 +793,15 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     // Elsewhere off macOS, or with KLYTHI_DISABLE_UPDATER, it is dropped
     // rather than shown disabled: it could never do anything, and a
     // disabled item still shifts every entry below it by one position.
-    if !cfg!(windows) && settings::update_checks_forced_disabled() {
+    // On Windows outside the Store package (the NSIS installer of the GitHub
+    // releases) nothing updates Klythi and the Store does not know it: the
+    // item goes too, Settings, About says where to download a new version.
+    let updatable = if cfg!(windows) {
+        crate::platform::store_package()
+    } else {
+        !settings::update_checks_forced_disabled()
+    };
+    if !updatable {
         menu.remove(&check_updates_i)?;
     }
 

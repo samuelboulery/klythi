@@ -68,6 +68,25 @@ test("Windows : le Store se cherche depuis À propos", async ({ page }) => {
   await expect(store).toBeVisible();
 });
 
+test("Windows hors Store : l’installeur dit où trouver une nouvelle version", async ({
+  page,
+}) => {
+  await ouvrir(page, "installation=nsis");
+  await allerA(page, "Réglages");
+  const telecharger = page.getByRole("button", { name: "Télécharger" });
+  await telecharger.scrollIntoViewIfNeeded();
+  await expect(telecharger).toBeVisible();
+  await expect(
+    page.getByText("Cet installeur ne se met pas à jour seul", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Ouvrir le Store" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Par le Microsoft Store")).toHaveCount(0);
+});
+
 test("notifications : trois réglages sur macOS, un essai", async ({ page }) => {
   await ouvrir(page, "plateforme=macos");
   await allerA(page, "Réglages");

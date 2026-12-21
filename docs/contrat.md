@@ -536,14 +536,21 @@ that fails leaves the state as it was.
 | `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed`                                       | `busy` (a check or download runs), `unsupported`                                                       | `UpdateState`                             | settings (About), tray    |
 | `install_update()`                  | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About)          |
 
-Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
+Event `UpdateState { supported, store_package, current_version, phase }`,
+`phase` tagged:
 `idle`, `checking`, `up_to_date`, `available { version }`,
 `downloading { version, progress: number \| null }` (0 to 1),
 `restarting { version }`, `failed { code, message }`.
+`store_package` is true on Windows when Klythi runs from its Store package
+(MSIX: `GetCurrentPackageFullName` answers a length, not
+`APPMODEL_ERROR_NO_PACKAGE`), false for the NSIS installer of the GitHub
+releases and off Windows.
 The tray's "Rechercher des mises à jour" opens Settings at About and checks
-on macOS; on Windows it opens the Store's "Downloads and updates"
-(`ms-windows-store://downloadsandupdates`, also Settings, About's "Ouvrir le
-Store"), whose button checks. The sidebar shows a found version with
+on macOS; on Windows, from the Store package, it opens the Store's
+"Downloads and updates" (`ms-windows-store://downloadsandupdates`, also
+Settings, About's "Ouvrir le Store"), whose button checks. The NSIS install
+never updates itself: the tray drops the item, and Settings, About says to
+download the installer again from klythi.app. The sidebar shows a found version with
 "Mettre à jour", which calls `install_update`, then its progress. The
 automatic check that finds a version sends a system notification, once per
 version (below).

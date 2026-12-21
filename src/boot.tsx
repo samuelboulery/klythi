@@ -10,6 +10,12 @@ document.documentElement.dataset.platform = platform();
 import { suivreTheme } from "./lib/theme";
 suivreTheme();
 
+// No webview menu ("Reload", "Print"…) on a right click, except in text
+// fields, which keep Copy and Paste (audit MW-08). The simulator keeps it,
+// for the developer tools.
+import { bloquerMenuContextuel } from "./lib/menuContextuel";
+if (import.meta.env.PROD) bloquerMenuContextuel(window);
+
 // Initialize i18n
 import "./i18n";
 

@@ -4128,6 +4128,13 @@ export type UpdateState = {
  */
 supported: boolean; 
 /**
+ * Windows: true when Klythi runs from its Store package, which the
+ * Store updates; false for the NSIS installer, which never updates
+ * itself (the interface says where to download a new version). False
+ * off Windows.
+ */
+store_package: boolean; 
+/**
  * The version running.
  */
 current_version: string; phase: UpdatePhase }

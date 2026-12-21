@@ -340,8 +340,18 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     let tray = tray_builder
         .on_menu_event(|app, event| match event.id.as_ref() {
+            // klythi: "Réglages…" opens the Settings screen, not just the
+            // window on the last section seen (audit MW-04).
             "settings" => {
                 show_main_window(app);
+                let route = api::windows::MainRoute {
+                    screen: api::windows::MainScreen::Settings,
+                    project_id: None,
+                };
+                if let Err(e) = tauri_specta::Event::emit(&api::windows::NavigateTo { route }, app)
+                {
+                    log::warn!("Failed to emit NavigateTo: {e}");
+                }
             }
             "secure_input_warning" => {
                 // Full explanation lives in the settings-window banner

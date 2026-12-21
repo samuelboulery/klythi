@@ -352,7 +352,10 @@
       "notesAide": "Chaque version, avec ses images, sur klythi.app.",
       "store": "Par le Microsoft Store",
       "storeAide": "Le Store installe chaque nouvelle version de Klythi tout seul. Pour la chercher tout de suite : Ouvrir le Store, puis Obtenir les mises à jour.",
-      "storeOuvrir": "Ouvrir le Store"
+      "storeOuvrir": "Ouvrir le Store",
+      "installeur": "Nouvelle version",
+      "installeurAide": "Cet installeur ne se met pas à jour seul. Pour une nouvelle version, retéléchargez-le sur klythi.app et lancez-le.",
+      "installeurOuvrir": "Télécharger"
     }
   }
 }
