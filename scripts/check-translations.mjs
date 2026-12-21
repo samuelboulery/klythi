@@ -97,7 +97,7 @@ const INSECABLE = "\u00a0";
 const typographie = (text) =>
   texte(text, "fr")
     .replace(
-      /(?<=\d|\}\})[ \t]+(?=(?:s|ms|min|h|Go|Mo|ko|%)(?![\p{L}\d]))/gu,
+      /(?<=\d|\}\})[ \t]+(?=(?:s|ms|min|h|Go|Mo|ko|%)(?![\p{L}\d’']))/gu,
       INSECABLE,
     )
     .replace(/(?<=\d)[ \t](?=\d{3}(?!\d))/g, INSECABLE);
