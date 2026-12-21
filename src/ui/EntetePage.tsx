@@ -60,7 +60,13 @@ export const EntetePage = ({
           <h1
             ref={refTitre}
             tabIndex={detail ? -1 : undefined}
-            className="text-titre-page text-encre-titre outline-none"
+            // A detail's title is the user's: two lines at most, whole on
+            // hover (UI audit ET21).
+            title={detail ? titre : undefined}
+            className={cx(
+              "text-titre-page text-encre-titre outline-none",
+              detail && "line-clamp-2",
+            )}
           >
             {titre}
           </h1>

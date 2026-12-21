@@ -47,14 +47,14 @@
   "demarrer": {
     "titre": "Enregistrer une réunion",
     "source": "Source",
-    "enregistrer": "Enregistrer",
+    "enregistrer": "Son à enregistrer",
     "toutLeSon": "Tout le son de l’ordinateur",
     "micro": "Ajouter mon micro, sur une piste à part (« Moi »)",
     "reunion": "Réunion",
     "titreChamp": "Titre",
     "facultatif": "Facultatif",
     "sansMicro": "Sans le micro, l’enregistrement est gardé comme une transcription, pas comme une réunion.",
-    "confirmer": "Enregistrer",
+    "confirmer": "Démarrer l’enregistrement",
     "sansModele": "Aucun modèle de transcription n’est installé\u00a0: la réunion ne pourrait pas être transcrite.",
     "ouvrirModeles": "Ouvrir Modèles"
   },

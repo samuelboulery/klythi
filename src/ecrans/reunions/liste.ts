@@ -133,6 +133,44 @@ export const lignesNotes = (notes: string | null): LigneNote[] =>
       return { ms: ((+(h ?? 0) * 60 + +min) * 60 + +s) * 1000, texte };
     });
 
+export interface LigneFil {
+  /** Null for a note without a time. */
+  ms: number | null;
+  texte: string;
+  /** Rank of the marked segment; null for a note. */
+  repere: number | null;
+}
+
+/**
+ * Notes and markers as one list in time order, as the notebook shows them. A
+ * note without a time stays under the one it followed; at the same moment,
+ * the note comes first.
+ */
+export const filNotesReperes = (
+  notes: string | null,
+  segments: Pick<MeetingSegmentView, "start_ms" | "text">[],
+  estRepere: (rang: number) => boolean,
+): LigneFil[] => {
+  let precedent = -1;
+  const lignes = lignesNotes(notes).map((l) => {
+    precedent = l.ms ?? precedent;
+    return { rangTemps: precedent, ligne: { ...l, repere: null } as LigneFil };
+  });
+  const reperes = segments.flatMap((s, i) =>
+    estRepere(i)
+      ? [
+          {
+            rangTemps: s.start_ms,
+            ligne: { ms: s.start_ms, texte: s.text, repere: i } as LigneFil,
+          },
+        ]
+      : [],
+  );
+  return [...lignes, ...reperes]
+    .sort((a, b) => a.rangTemps - b.rangTemps)
+    .map((x) => x.ligne);
+};
+
 /** Rank of the segment being said at `ms`: the last that started by then. */
 export const segmentAu = (
   segments: MeetingSegmentView[],
