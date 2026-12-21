@@ -130,18 +130,14 @@ Dependabot (`.github/dependabot.yml`) propose leurs mises à jour.
 ### Avis de sécurité
 
 `verifier.yml` lance `pnpm audit --prod` (bloquant : paquets livrés dans
-l'app) et un job `audit-rust`, non bloquant, qui passe `cargo audit` sur les
-trois `Cargo.lock`. Il ignore des avis qui ne se corrigent qu'avec Tauri ou
-une de ses extensions, ou par une montée majeure à faire à part :
+l'app) et un job `audit-rust`, non bloquant, qui passe `cargo audit --deny
+yanked` sur les trois `Cargo.lock` : un avis RustSec ou une version retirée de
+crates.io le rend rouge. Il n'ignore aucun avis. Un avis qui ne se corrige
+qu'avec Tauri ou une de ses extensions s'ajoute à la liste `ignore` du job,
+avec ici le paquet qui l'apporte, et s'en retire quand cette dépendance monte.
 
-| Avis                                       | Paquet              | Vient de                             |
-| ------------------------------------------ | ------------------- | ------------------------------------ |
-| RUSTSEC-2026-0194, 0195                    | quick-xml 0.38      | plist, dans tauri et tauri-build     |
-| RUSTSEC-2026-0235                          | rkyv 0.7            | rust_decimal, byte-unit, plugin log  |
-| RUSTSEC-2026-0459                          | libsqlite3-sys 0.35 | rusqlite 0.37 (0.39 et plus corrige) |
-| RUSTSEC-2026-0367 à 0369, 0429, 0545, 0548 | zip 4.6             | tauri-plugin-updater 2.12            |
-
-À retirer de la liste du job quand la dépendance qui les apporte monte.
+Dependabot propose aussi, chaque semaine, une PR groupée de mises à jour
+mineures et correctives des trois `Cargo.lock`.
 
 ### Signature macOS
 
