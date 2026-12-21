@@ -516,6 +516,7 @@ export const commandFixtures: CommandFixtures = {
   getPastilleLayout: () => ({ edge: "right", notch_width: null }),
   getMeetingNotebook: () => notebook,
   getMeetingTranscript: () => transcriptionDirect,
+  getLiveTranscriptDefault: () => true,
   addMeetingNote: ({ text }) => ajouterNote(text),
   startMeeting: (a) => reunions.demarrer(a.request),
   openMainWindow: ok,

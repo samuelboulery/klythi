@@ -25,6 +25,7 @@ use crate::audio_toolkit::chunking::speech_spans;
 use crate::audio_toolkit::vad::gain_for_peak;
 use crate::audio_toolkit::SpeechScorer;
 use crate::managers::audio::create_detector;
+use crate::managers::model::{ModelBenchmark, ModelManager, ModelSource};
 use crate::managers::transcription::{ChunkControl, TranscriptionManager};
 use crate::settings::get_settings;
 
@@ -54,6 +55,59 @@ const DICTATION_POLL: Duration = Duration::from_millis(200);
 /// No audio for this long on a track: the recording is paused, or nothing
 /// plays. What was said last is decoded without waiting for a pause.
 const SILENT: Duration = Duration::from_secs(1);
+
+/// Least speed, in seconds of speech per second, of a model whose live
+/// transcript runs without being asked for (`MeetingSettings::
+/// live_transcript` unset). Both tracks speak most of a meeting, decoded a
+/// second time after the stop: slower, the engine would take the machine
+/// from the call and fall behind.
+const FAST_ENOUGH: f32 = 4.0;
+
+/// Whether a model this fast runs the live transcript by default. The
+/// speech recognition of macOS, measured by nobody, keeps up. A model the
+/// catalog never measured (one of the user's) doesn't, unless asked for.
+/// `on_gpu` is only asked when it matters: it may list the devices.
+fn fast_enough(
+    benchmark: Option<&ModelBenchmark>,
+    system: bool,
+    on_gpu: &dyn Fn() -> bool,
+) -> bool {
+    let Some(benchmark) = benchmark else {
+        return system;
+    };
+    let fast = |speed: Option<f32>| speed.is_some_and(|s| s >= FAST_ENOUGH);
+    fast(benchmark.realtime_cpu) || (fast(benchmark.realtime_accelerated) && on_gpu())
+}
+
+/// Whether the live transcript runs when nobody chose: only with a model
+/// that keeps up (`FAST_ENOUGH`) on this machine.
+pub fn on_by_default(app: &AppHandle) -> bool {
+    let selected = get_settings(app).selected_model;
+    let Some(model) = app
+        .try_state::<Arc<ModelManager>>()
+        .and_then(|m| m.get_model_info(&selected))
+    else {
+        return false;
+    };
+    let tm = app
+        .try_state::<Arc<TranscriptionManager>>()
+        .map(|tm| Arc::clone(&tm));
+    fast_enough(
+        model.benchmark.as_ref(),
+        matches!(model.source, ModelSource::System),
+        &|| tm.as_ref().is_some_and(|tm| tm.runs_on_gpu()),
+    )
+}
+
+/// Whether a meeting that starts now has a live transcript: as chosen, or
+/// [`on_by_default`].
+pub fn wanted(app: &AppHandle) -> bool {
+    get_settings(app)
+        .klythi
+        .meeting
+        .live_transcript
+        .unwrap_or_else(|| on_by_default(app))
+}
 
 /// One track's audio not yet transcribed, and its speech probabilities.
 struct Cutter {
@@ -482,6 +536,32 @@ mod tests {
     use super::*;
 
     const FRAME: usize = 512;
+
+    fn measured(cpu: f32, gpu: Option<f32>) -> ModelBenchmark {
+        ModelBenchmark {
+            realtime_cpu: Some(cpu),
+            realtime_accelerated: gpu,
+            ..ModelBenchmark::default()
+        }
+    }
+
+    #[test]
+    fn the_live_transcript_runs_by_default_with_a_model_that_keeps_up() {
+        let no_gpu = || false;
+        let gpu = || true;
+        let asked = || panic!("the devices were listed for nothing");
+        // Parakeet: fast on the processor, the devices are never listed.
+        assert!(fast_enough(Some(&measured(13.3, None)), false, &asked));
+        // Whisper turbo: on a graphics card only.
+        let turbo = measured(1.43, Some(20.0));
+        assert!(!fast_enough(Some(&turbo), false, &no_gpu));
+        assert!(fast_enough(Some(&turbo), false, &gpu));
+        // Too slow everywhere.
+        assert!(!fast_enough(Some(&measured(0.6, Some(2.0))), false, &gpu));
+        // Never measured: the system's recognition only.
+        assert!(fast_enough(None, true, &asked));
+        assert!(!fast_enough(None, false, &gpu));
+    }
 
     /// Probabilities for `seconds` of audio, speech in `voiced` (seconds).
     fn probs(seconds: f64, voiced: &[(f64, f64)]) -> Vec<f32> {

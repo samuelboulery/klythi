@@ -883,6 +883,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             api::recording::add_meeting_marker,
             api::recording::get_meeting_notebook,
             api::recording::get_meeting_transcript,
+            api::recording::get_live_transcript_default,
             api::recording::add_meeting_note,
             api::recording::get_pastille_state,
             api::recording::set_pastille_collapsed,
@@ -1140,7 +1141,7 @@ pub fn run(cli_args: CliArgs) {
     if !headless_mode {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if args.iter().any(|a| a == "--toggle-transcription") {
-                signal_handle::send_transcription_input(app, "transcribe", "CLI");
+                signal_handle::send_remote_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
             } else {

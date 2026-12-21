@@ -416,6 +416,22 @@ impl TranscriptionManager {
         self.engine.retry_gpu(reason);
     }
 
+    /// klythi: whether the model runs on a graphics card: the one it is
+    /// loaded on, or else whether the settings and this machine let it.
+    /// Lists the devices once if no worker has yet.
+    pub fn runs_on_gpu(&self) -> bool {
+        if let Some(info) = self.engine.loaded() {
+            return info.on_gpu;
+        }
+        let accelerator = get_settings(&self.app_handle).transcribe_accelerator;
+        effective_transcribe_accelerator(accelerator, transcribe_gpu_disabled_for_host())
+            != TranscribeAcceleratorSetting::Cpu
+            && transcribe_compute_devices(&self.engine)
+                .unwrap_or_default()
+                .iter()
+                .any(DeviceInfo::is_gpu)
+    }
+
     /// The engine gives up on a model by itself when its worker can't be
     /// restarted (e.g. the file is gone, or it crashes on CPU too). Keep the
     /// loaded model id and the UI in step, so the next use loads the model
@@ -1308,7 +1324,7 @@ impl TranscriptionManager {
         self.engine
             .transcribe_since(mark, pcm, run_options.clone())
             .inspect_err(|e| {
-                if !matches!(e, EngineError::Cancelled) {
+                if !matches!(e, EngineError::Cancelled | EngineError::Yielded) {
                     self.forget_model_if_engine_dropped(active_model, &e.to_string());
                 }
             })

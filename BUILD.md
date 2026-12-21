@@ -53,6 +53,11 @@ Sous Windows ARM64, `klythi-voix` se construit en x64
 (`--target x86_64-pc-windows-msvc`, exécuté émulé) et l'installeur embarque
 aussi `llama/win-x64`. Le détail est dans `crates/klythi-voix/README.md`.
 
+Les deux cibles Windows prennent la build Vulkan de llama.cpp : elle porte aussi
+les backends processeur, chargés quand aucun pilote Vulkan ne répond. Si
+llama-server plante avec la carte graphique, Klythi le relance sur le processeur
+(`--device none`) jusqu'à la fin de la session (`text_model/server.rs`).
+
 Sous Windows, `fetch-sidecars.mjs` renomme `ggml.dll` et `ggml-base.dll` de
 llama.cpp en `lgml.dll` et `lgml-base.dll`, et réécrit leurs imports. Dans le
 paquet du Store, Windows cherche une DLL à la racine du paquet avant le dossier
