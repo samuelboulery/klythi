@@ -1,3 +1,4 @@
+import { phraseErreur } from "@/lib/erreurs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
@@ -68,7 +69,8 @@ export const useAutorisationsMac = (
           ? await commands.openMacosPrivacySettings(permission)
           : await commands.requestMacosPermission(permission);
       if (permission === "accessibility") setAccessibiliteDemandee(true);
-      if (reponse.status === "error") erreur.current(reponse.error.message);
+      if (reponse.status === "error")
+        erreur.current(phraseErreur(reponse.error));
       await lire();
     },
     [accessibiliteDemandee, lire],

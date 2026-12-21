@@ -156,7 +156,8 @@
     "attente": "The model is still downloading, dictation will work in a moment.",
     "chargement": "The model is loading…",
     "sansModele": "No model chosen: go back to the Model step.",
-    "echec": "The model could not load: {{message}}"
+    "echec": "The model could not load. Try again, or go back to the Model step to choose another one.",
+    "reessayer": "Try again"
   },
   "modes": {
     "legende": "Modes",

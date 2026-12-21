@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { FileJob } from "@/bindings";
-import { BarreDouce, Bouton, Groupe, Icone, Roue } from "@/ui";
+import { BarreDouce, Bouton, DetailTechnique, Groupe, Icone, Roue } from "@/ui";
 
 /**
  * The queue (Mac: libelleAttente and the progress of EtatFichier): one row
@@ -11,11 +11,14 @@ export const FileEnCours = ({
   jobs,
   surAnnuler,
   surRetirer,
+  surReessayer,
   surOuvrir,
 }: {
   jobs: FileJob[];
   surAnnuler: (id: string) => void;
   surRetirer: (id: string) => void;
+  /** A failed request, transcribed again with the same files (ET13). */
+  surReessayer: (id: string) => void;
   surOuvrir: (projet: string, job: string) => void;
 }) => {
   const { t } = useTranslation("transcriptions");
@@ -62,12 +65,19 @@ export const FileEnCours = ({
                     {e.state === "waiting" && t("file.attente")}
                     {e.state === "done" && t("file.fini")}
                     {e.state === "cancelled" && t("file.annulee")}
-                    {e.state === "failed" &&
-                      t("file.echec", { message: e.message })}
+                    {e.state === "failed" && t(`file.echec.${e.reason}`)}
                   </span>
+                  {e.state === "failed" && (
+                    <DetailTechnique texte={e.message} />
+                  )}
                 </>
               )}
             </div>
+            {e.state === "failed" && (
+              <Bouton onClick={() => surReessayer(job.id)}>
+                {t("file.reessayer")}
+              </Bouton>
+            )}
             {e.state === "done" && (
               <Bouton onClick={() => surOuvrir(e.project_id, job.id)}>
                 {t("file.ouvrir")}

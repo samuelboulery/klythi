@@ -219,7 +219,7 @@ test("erreur de lecture : la phrase du code, et Réessayer", async ({
 }) => {
   await ouvrir(page, "?modes=erreur");
   await expect(page.getByRole("alert")).toContainText(
-    "Une erreur est survenue dans Klythi.",
+    "Klythi n’a pas pu terminer. Réessayez",
   );
   await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modes-erreur.png` });

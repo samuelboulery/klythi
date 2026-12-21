@@ -64,10 +64,48 @@ pub enum FileJobState {
         project_id: String,
     },
     Cancelled,
-    /// Unreadable, empty, or the model failed; worded for the user.
+    /// Unreadable, empty, or the model failed. The interface words it from
+    /// `reason`; `message` is English, a detail for a bug report.
     Failed {
         message: String,
+        reason: FileFailure,
     },
+}
+
+/// Why a file job failed, for the interface to say it in its own words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum FileFailure {
+    /// The file could not be decoded: a format the decoder doesn't know, or
+    /// a damaged file.
+    Unreadable,
+    /// The file decoded to no sound at all.
+    Empty,
+    /// The transcription model failed on it.
+    Transcription,
+    /// The transcript could not be written to the library.
+    NotSaved,
+    /// Anything else.
+    Other,
+}
+
+/// A job's failure with its reason, carried in an `anyhow::Error`.
+#[derive(Debug)]
+struct JobError {
+    reason: FileFailure,
+    message: String,
+}
+
+impl std::fmt::Display for JobError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for JobError {}
+
+fn job_error(reason: FileFailure, message: String) -> anyhow::Error {
+    anyhow::Error::new(JobError { reason, message })
 }
 
 /// One request of the queue: one file, or several files as the tracks of one
@@ -252,6 +290,38 @@ impl Queue {
         Ok(())
     }
 
+    /// Puts a failed or cancelled job back in the queue, with its files.
+    fn retry(&self, backend: &dyn Backend, id: &str) -> ApiResult<()> {
+        if !backend.has_model() {
+            return Err(ApiError::new(
+                ApiErrorCode::NoTranscriptionModel,
+                "No transcription model is chosen",
+            ));
+        }
+        let all = {
+            let mut inner = self.lock();
+            let entry = inner
+                .entries
+                .iter_mut()
+                .find(|e| e.job.id == id)
+                .ok_or_else(|| not_found(id))?;
+            match entry.job.state {
+                FileJobState::Failed { .. } | FileJobState::Cancelled => {
+                    entry.job.state = FileJobState::Waiting;
+                    entry.cancel = Arc::new(AtomicBool::new(false));
+                }
+                FileJobState::Waiting | FileJobState::Transcribing { .. } => return Ok(()),
+                FileJobState::Done { .. } => {
+                    return Err(invalid(format!("The job {id} is done")));
+                }
+            }
+            Self::jobs(&inner)
+        };
+        backend.emit(all);
+        self.wake.notify_all();
+        Ok(())
+    }
+
     fn dismiss(&self, backend: &dyn Backend, id: &str) -> ApiResult<()> {
         {
             let mut inner = self.lock();
@@ -299,7 +369,10 @@ impl Queue {
                 let message = format!("{e:#}");
                 // The message names the files, for the user; the log doesn't.
                 log::error!("File job {id} failed: {}", without_names(&message, &paths));
-                FileJobState::Failed { message }
+                let reason = e
+                    .downcast_ref::<JobError>()
+                    .map_or(FileFailure::Other, |job| job.reason);
+                FileJobState::Failed { message, reason }
             }
         };
         // Kept for the next waiting job, freed when the queue runs dry.
@@ -348,7 +421,12 @@ impl Queue {
             };
             let Some((spans, spoken)) = backend
                 .transcribe(&samples, settings.language.as_deref(), &control)
-                .map_err(|e| anyhow!("Transcription impossible pour {name} : {e:#}"))?
+                .map_err(|e| {
+                    job_error(
+                        FileFailure::Transcription,
+                        format!("Transcription failed for {name}: {e:#}"),
+                    )
+                })?
             else {
                 return Ok(Outcome::Cancelled);
             };
@@ -375,7 +453,9 @@ impl Queue {
         if cancel.load(Ordering::Acquire) {
             return Ok(Outcome::Cancelled);
         }
-        backend.save(&project)?;
+        backend
+            .save(&project)
+            .map_err(|e| job_error(FileFailure::NotSaved, format!("{e:#}")))?;
         if settings.auto_export {
             auto_export(
                 &project,
@@ -432,9 +512,17 @@ fn decode(backend: &dyn Backend, path: &Path) -> Result<Vec<f32>> {
     let name = file_name(path);
     let samples = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| backend.decode(path)))
         .unwrap_or_else(|payload| Err(anyhow!("{}", panic_payload_message(payload.as_ref()))))
-        .map_err(|e| anyhow!("Fichier illisible : {name} ({e:#})"))?;
+        .map_err(|e| {
+            job_error(
+                FileFailure::Unreadable,
+                format!("Unreadable file {name}: {e:#}"),
+            )
+        })?;
     if samples.is_empty() {
-        return Err(anyhow!("Fichier vide : {name} ne contient aucun son"));
+        return Err(job_error(
+            FileFailure::Empty,
+            format!("Empty file: {name} holds no sound"),
+        ));
     }
     Ok(samples)
 }
@@ -639,7 +727,7 @@ impl Backend for AppBackend {
         meetings
             .library()
             .save(project.clone())
-            .map_err(|e| anyhow!("Transcription non gardée dans la bibliothèque : {e}"))?;
+            .map_err(|e| anyhow!("Transcript not saved to the library: {e}"))?;
         meetings.touch_library();
         super::voices::learn_from_project(&self.app, project);
         Ok(())
@@ -717,6 +805,15 @@ pub fn list_file_jobs(app: AppHandle) -> ApiResult<Vec<FileJob>> {
 #[specta::specta]
 pub fn cancel_file_job(app: AppHandle, id: String) -> ApiResult<()> {
     queue(&app)?.cancel(&AppBackend { app }, &id)
+}
+
+/// Transcribes a failed or cancelled job again, with the same files.
+/// `NotFound`; `InvalidInput` for a job already done;
+/// `NoTranscriptionModel`. Emits `FileJobsChanged`.
+#[tauri::command]
+#[specta::specta]
+pub fn retry_file_job(app: AppHandle, id: String) -> ApiResult<()> {
+    queue(&app)?.retry(&AppBackend { app }, &id)
 }
 
 /// Removes a finished, cancelled or failed job from the list. `NotFound`;
@@ -872,8 +969,9 @@ mod tests {
         while queue.run_next(&backend) {}
         let listed = queue.list();
         match &listed[0].state {
-            FileJobState::Failed { message } => {
-                assert!(message.contains("broken.mp3"), "{message}")
+            FileJobState::Failed { message, reason } => {
+                assert!(message.contains("broken.mp3"), "{message}");
+                assert_eq!(*reason, FileFailure::Unreadable);
             }
             other => panic!("expected a failure, got {other:?}"),
         }
@@ -949,6 +1047,32 @@ mod tests {
         assert_eq!(backend.saved.lock().unwrap().len(), 1);
         assert_eq!(
             queue.cancel(&backend, "unknown").unwrap_err().code,
+            ApiErrorCode::NotFound
+        );
+    }
+
+    #[test]
+    fn a_failed_job_can_be_tried_again() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("vide.mp3"), b"not audio at all").unwrap();
+        write_wav(&dir.path().join("b.wav"));
+        let (queue, backend) = (Queue::default(), Fake::default());
+        let jobs = queue
+            .add(
+                &backend,
+                vec![path(&dir, "vide.mp3"), path(&dir, "b.wav")],
+                false,
+            )
+            .unwrap();
+        while queue.run_next(&backend) {}
+        queue.retry(&backend, &jobs[0].id).unwrap();
+        assert_eq!(queue.list()[0].state, FileJobState::Waiting);
+        assert_eq!(
+            queue.retry(&backend, &jobs[1].id).unwrap_err().code,
+            ApiErrorCode::InvalidInput
+        );
+        assert_eq!(
+            queue.retry(&backend, "unknown").unwrap_err().code,
             ApiErrorCode::NotFound
         );
     }

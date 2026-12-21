@@ -156,7 +156,8 @@
     "attente": "Le modèle finit de se télécharger, la dictée marchera dans un instant.",
     "chargement": "Le modèle se charge…",
     "sansModele": "Aucun modèle choisi : revenez à l’étape Modèle.",
-    "echec": "Le modèle n’a pas pu se charger : {{message}}"
+    "echec": "Le modèle n’a pas pu se charger. Réessayez, ou revenez à l’étape Modèle pour en choisir un autre.",
+    "reessayer": "Réessayer"
   },
   "modes": {
     "legende": "Les modes",

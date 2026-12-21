@@ -73,6 +73,11 @@ export const Voix = () => {
     () => void recharger(),
   );
 
+  const telecharger = () => {
+    modeles.filter((m) => !m.installed).forEach((m) => demarre(m.id));
+    void appel("download_aux_models", () => commands.downloadAuxModels());
+  };
+
   const appel = async (
     nom: string,
     commande: () => Promise<
@@ -168,14 +173,7 @@ export const Voix = () => {
             ) : (
               <Bouton
                 aria-label={t("voix.telechargerNom")}
-                onClick={() => {
-                  modeles
-                    .filter((m) => !m.installed)
-                    .forEach((m) => demarre(m.id));
-                  void appel("download_aux_models", () =>
-                    commands.downloadAuxModels(),
-                  );
-                }}
+                onClick={telecharger}
               >
                 {t("voix.telecharger")}
               </Bouton>
@@ -184,7 +182,13 @@ export const Voix = () => {
         )}
         {echoue?.state === "failed" && (
           <div className="px-large py-moyen">
-            <Bandeau message={t("voix.echec", { message: echoue.message })} />
+            <Bandeau
+              message={t("voix.echec")}
+              detail={echoue.message}
+              actions={
+                <Bouton onClick={telecharger}>{t("voix.reessayer")}</Bouton>
+              }
+            />
           </div>
         )}
         {reglages && (
