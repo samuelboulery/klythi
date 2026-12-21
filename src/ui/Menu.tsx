@@ -267,6 +267,11 @@ export const Menu = ({
                 type="button"
                 role="menuitem"
                 disabled={element.desactive}
+                // The help line is part of the name (what it does to what) and
+                // also its description, read after a pause.
+                aria-describedby={
+                  element.aide ? `${id}-aide-${rang}` : undefined
+                }
                 onClick={() => {
                   fermer();
                   element.action();
@@ -277,7 +282,12 @@ export const Menu = ({
                 {element.aide ? (
                   <span className="flex flex-col py-serre">
                     {element.libelle}
-                    <span className="text-encre-second">{element.aide}</span>
+                    <span
+                      id={`${id}-aide-${rang}`}
+                      className="text-encre-second"
+                    >
+                      {element.aide}
+                    </span>
                   </span>
                 ) : (
                   element.libelle
