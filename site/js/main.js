@@ -2,6 +2,8 @@
 // section courante, copie des commandes et montage des démos.
 // Sans JS, la page reste entière : tout est visible, la nav s’affiche à plat.
 
+import { tr } from "./langue.js";
+
 const racine = document.documentElement;
 racine.classList.add("js");
 
@@ -58,7 +60,7 @@ function signalerMacIntel() {
   const mention = document.createElement("p");
   mention.className = "plateforme__variante";
   mention.dataset.macIntel = "";
-  mention.textContent = "Mac à puce Apple seulement, pas de version pour les Mac Intel.";
+  mention.textContent = tr("Mac à puce Apple seulement, pas de version pour les Mac Intel.", "Apple silicon Macs only, there is no version for Intel Macs.");
   bouton.after(mention);
 }
 
@@ -89,9 +91,9 @@ function proposerArm() {
   if (poids && poidsArm) {
     [poids.textContent, poidsArm.textContent] = [poidsArm.textContent, poids.textContent];
   }
-  changerLibelle(bouton, "Télécharger pour PC ARM ");
-  changerLibelle(lien, "version x64 ");
-  changerLibelle(variante, "PC Intel ou AMD : ");
+  changerLibelle(bouton, tr("Télécharger pour PC ARM ", "Download for ARM PC "));
+  changerLibelle(lien, tr("version x64 ", "x64 version "));
+  changerLibelle(variante, tr("PC Intel ou AMD : ", "Intel or AMD PC: "));
 }
 
 // Sur téléphone : une ligne pour dire où installer, et de quoi s’envoyer le lien.
@@ -101,15 +103,15 @@ function signalerMobile() {
   const ligne = document.createElement("p");
   ligne.className = "note";
   ligne.dataset.surMobile = "";
-  ligne.textContent = "Klythi s’installe sur un Mac ou un PC Windows.";
+  ligne.textContent = tr("Klythi s’installe sur un Mac ou un PC Windows.", "Klythi installs on a Mac or a Windows PC.");
   if (navigator.share) {
     const partage = document.createElement("button");
     partage.type = "button";
     partage.className = "bouton bouton--doux bouton--compact";
-    partage.textContent = "M’envoyer le lien";
+    partage.textContent = tr("M’envoyer le lien", "Send myself the link");
     partage.addEventListener("click", () => {
       navigator
-        .share({ title: "Klythi", text: ligne.firstChild.textContent, url: "https://klythi.app/#telecharger" })
+        .share({ title: "Klythi", text: ligne.firstChild.textContent, url: tr("https://klythi.app/#telecharger", "https://klythi.app/en/#telecharger") })
         .catch(() => {});
     });
     ligne.append(" ", partage);
@@ -155,7 +157,7 @@ function initialiserNav() {
 
   function basculer(ouvrir, rendreFocus = false) {
     bouton.setAttribute("aria-expanded", String(ouvrir));
-    bouton.setAttribute("aria-label", ouvrir ? "Fermer le menu" : "Ouvrir le menu");
+    bouton.setAttribute("aria-label", ouvrir ? tr("Fermer le menu", "Close the menu") : tr("Ouvrir le menu", "Open the menu"));
     panneau.classList.toggle("est-ouvert", ouvrir);
     if (!ouvrir && rendreFocus) bouton.focus();
   }
@@ -299,11 +301,11 @@ function initialiserCopie() {
     bouton.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(cible.textContent.trim());
-        bouton.textContent = "Commandes copiées";
+        bouton.textContent = tr("Commandes copiées", "Commands copied");
         if (annonce) {
           annonce.textContent = "";
           window.setTimeout(() => {
-            annonce.textContent = "Commandes copiées";
+            annonce.textContent = tr("Commandes copiées", "Commands copied");
           }, 50);
         }
         window.clearTimeout(minuteur);
@@ -508,7 +510,7 @@ function initialiserBeta() {
   const messageFormat = erreur.textContent;
   const raison = (v) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
-      ? "Cette adresse contient un accent ou un caractère que la bêta n’accepte pas. Vérifiez celle de votre compte Microsoft."
+      ? tr("Cette adresse contient un accent ou un caractère que la bêta n’accepte pas. Vérifiez celle de votre compte Microsoft.", "This address has an accent or a character the beta doesn’t accept. Check the one on your Microsoft account.")
       : messageFormat;
   // Une fois affiché, le message d’erreur garde sa place jusqu’à l’envoi :
   // s’il disparaissait au blur, le bouton remonterait sous le curseur et le
@@ -542,7 +544,7 @@ function initialiserBeta() {
     }
     marquer(true);
     bouton.setAttribute("aria-disabled", "true");
-    etat.textContent = "Envoi…";
+    etat.textContent = tr("Envoi…", "Sending…");
     try {
       const rep = await fetch(form.action, {
         method: "POST",
@@ -561,7 +563,7 @@ function initialiserBeta() {
       // panne, ou trop de demandes depuis la même connexion.
       etat.textContent =
         err?.cause === 429
-          ? "Trop de demandes depuis cette connexion. Réessayez dans dix minutes."
+          ? tr("Trop de demandes depuis cette connexion. Réessayez dans dix minutes.", "Too many requests from this connection. Try again in ten minutes.")
           : form.querySelector("#beta-erreur").textContent;
       bouton.removeAttribute("aria-disabled");
     }

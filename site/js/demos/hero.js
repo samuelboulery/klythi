@@ -6,6 +6,8 @@
 // Boucle de 9 s, en pause hors écran, onglet caché, survol, ou par le bouton
 // (WCAG 2.2.2). Mouvement réduit : l’état final, figé, sans boucle.
 
+import { tr } from "../langue.js";
+
 const CYCLE = 9000;
 const T_ECOUTE = 800;
 const T_PREMIER_MOT = 900;
@@ -20,16 +22,16 @@ const BARRES = [24, 40, 56, 40, 24];
 /* Première phrase : celle de COPY.md. Les deux autres tournent après. */
 const PHRASES = [
   {
-    brut: "je vous envoie le compte rendu avant midi",
-    propre: "Je vous envoie le compte rendu avant midi.",
+    brut: tr("je vous envoie le compte rendu avant midi", "I’ll send you the meeting summary before noon"),
+    propre: tr("Je vous envoie le compte rendu avant midi.", "I’ll send you the meeting summary before noon."),
   },
   {
-    brut: "bonjour paul je vous envoie le devis corrigé avant jeudi",
-    propre: "Bonjour Paul, je vous envoie le devis corrigé avant jeudi.",
+    brut: tr("bonjour paul je vous envoie le devis corrigé avant jeudi", "hi Paul I’ll send you the corrected quote before Thursday"),
+    propre: tr("Bonjour Paul, je vous envoie le devis corrigé avant jeudi.", "Hi Paul, I’ll send you the corrected quote before Thursday."),
   },
   {
-    brut: "on décale le point d’équipe à quinze heures merci",
-    propre: "On décale le point d’équipe à 15 h, merci.",
+    brut: tr("on décale le point d’équipe à quinze heures merci", "let’s move the team check-in to three pm thanks"),
+    propre: tr("On décale le point d’équipe à 15 h, merci.", "Let’s move the team check-in to 3 PM, thanks."),
   },
 ];
 
@@ -91,7 +93,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   cadre.setAttribute("role", "group");
   cadre.setAttribute(
     "aria-label",
-    "Animation : une phrase dictée s’écrit dans un message",
+    tr("Animation : une phrase dictée s’écrit dans un message", "Animation: a dictated sentence is typed into a message"),
   );
   if (reducedMotion) cadre.classList.add("d-hero--fixe");
 
@@ -102,7 +104,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const barre = el("div", "d-hero-barre");
   const ronds = el("span", "d-hero-ronds");
   ronds.append(el("span"), el("span"), el("span"));
-  barre.append(ronds, el("span", "d-hero-titre", "Nouveau message"));
+  barre.append(ronds, el("span", "d-hero-titre", tr("Nouveau message", "New message")));
 
   const contenu = el("div", "d-hero-contenu");
   const champ = (libelle, valeur) => {
@@ -115,8 +117,8 @@ export function mount(root, { reducedMotion = false } = {}) {
   const curseur = el("span", "d-hero-curseur");
   texte.append(mots, curseur);
   contenu.append(
-    champ("À", "Claire"),
-    champ("Objet", "Compte rendu de lundi"),
+    champ(tr("À", "To"), "Claire"),
+    champ(tr("Objet", "Subject"), tr("Compte rendu de lundi", "Monday’s meeting summary")),
     texte,
   );
   fenetre.append(barre, contenu);
@@ -134,7 +136,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     groupeBarres.append(b);
     return b;
   });
-  const libelle = el("span", "d-hero-libelle", `${modif}+Espace`);
+  const libelle = el("span", "d-hero-libelle", `${modif}+${tr("Espace", "Space")}`);
   const duree = el("span", "d-hero-duree pastille-ecoute__duree", "0:00");
   pastille.append(point, roue, groupeBarres, libelle, duree);
 
@@ -149,14 +151,17 @@ export function mount(root, { reducedMotion = false } = {}) {
   const lu = el(
     "p",
     "lecteur-seul",
-    `Exemple : vous maintenez ${modif}+Espace, vous dites « ${PHRASES[0].propre.replace(/\.$/, "")} », et la phrase s’écrit dans le message.`,
+    tr(
+      `Exemple : vous maintenez ${modif}+Espace, vous dites « ${PHRASES[0].propre.replace(/\.$/, "")} », et la phrase s’écrit dans le message.`,
+      `Example: you hold ${modif}+Space, you say “${PHRASES[0].propre.replace(/\.$/, "")}”, and the sentence is typed into the message.`,
+    ),
   );
 
   const pied = el("div", "d-hero-pied");
   const bouton = el("button", "d-hero-pause bouton bouton--doux bouton--compact");
   bouton.type = "button";
   bouton.setAttribute("aria-pressed", "false");
-  bouton.setAttribute("aria-label", "Mettre les animations en pause");
+  bouton.setAttribute("aria-label", tr("Mettre les animations en pause", "Pause the animations"));
   bouton.append(
     icone("M4 2.5h2.5v11H4zM9.5 2.5H12v11H9.5z", "d-hero-icone d-hero-icone--pause"),
     icone("M4.5 2.2v11.6L13.5 8z", "d-hero-icone d-hero-icone--lecture"),
@@ -195,7 +200,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       pastille.dataset.etat = phase;
       texte.dataset.etat = phase;
       if (phase === "repos") {
-        libelle.textContent = `${modif}+Espace`;
+        libelle.textContent = `${modif}+${tr("Espace", "Space")}`;
         mots.textContent = "";
         apercuTexte.textContent = "";
         apercu.hidden = true;
@@ -207,10 +212,10 @@ export function mount(root, { reducedMotion = false } = {}) {
         ondes.fill(0.1);
         poserNiveaux(ondes);
       } else if (phase === "transcription") {
-        libelle.textContent = "Transcription…";
+        libelle.textContent = tr("Transcription…", "Transcribing…");
         poserNiveaux(BARRES.map(() => 0.08));
       } else if (phase === "colle" || phase === "sortie") {
-        libelle.textContent = "Collé";
+        libelle.textContent = tr("Collé", "Pasted");
         apercuTexte.textContent = "";
         apercu.hidden = true;
         poserNiveaux(BARRES.map(() => 1));

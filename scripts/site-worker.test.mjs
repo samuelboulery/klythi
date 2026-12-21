@@ -4,6 +4,7 @@
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 
 // Ce que Cloudflare ajoute à crypto.subtle et que Node n'a pas.
@@ -16,6 +17,8 @@ const {
   default: worker,
   libelleVersion,
   dateFr,
+  dateEn,
+  texteVersion,
   estRobot,
   pageDe,
   sourceDe,
@@ -146,6 +149,64 @@ test("sans JS, la réponse renvoie à la page, au bon message", async () => {
   assert.equal(ok.headers.get("Location"), "https://klythi.app/#beta-merci");
   const non = await demande({ email: "nope" }, { json: false });
   assert.equal(non.headers.get("Location"), "https://klythi.app/#beta-erreur");
+});
+
+test("sans JS, la page anglaise retrouve la page anglaise", async () => {
+  const ok = await demande(
+    { email: "a@exemple.fr", langue: "en" },
+    { json: false },
+  );
+  assert.equal(ok.headers.get("Location"), "https://klythi.app/en/#beta-merci");
+  const non = await demande({ email: "nope", langue: "en" }, { json: false });
+  assert.equal(
+    non.headers.get("Location"),
+    "https://klythi.app/en/#beta-erreur",
+  );
+});
+
+test("la version s'écrit dans la langue de la page", () => {
+  const N = "\u00a0";
+  const v = {
+    version: "1.0.0 bêta 20",
+    date: "21 décembre 2026",
+    dateEn: dateEn("2026-12-20T23:30:00Z"),
+  };
+  assert.equal(
+    texteVersion("long", v, false),
+    `Version${N}1.0.0${N}bêta${N}20, publiée le 21 décembre 2026`,
+  );
+  assert.equal(
+    texteVersion("long", v, true),
+    `Version${N}1.0.0${N}beta${N}20, released on December 21, 2026`,
+  );
+  assert.equal(
+    texteVersion("court", v, true),
+    `Free and open source. Version${N}1.0.0${N}beta${N}20`,
+  );
+  assert.equal(texteVersion("autre", v, true), null);
+});
+
+// Les deux accueils se traduisent à la main : mêmes balises, mêmes ancres,
+// mêmes attributs de comportement, sinon une retouche a oublié une page.
+test("les accueils français et anglais ont la même structure", () => {
+  const squelette = (fichier) => {
+    const html = fs
+      .readFileSync(new URL(`../site/${fichier}`, import.meta.url), "utf8")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<span lang="en">fork<\/span>/, "fork")
+      .replace(/\s*<input type="hidden" name="langue" value="en">/, "");
+    const corps = html.slice(html.indexOf("<body"));
+    return [...corps.matchAll(/<([a-z][a-z0-9]*)([^>]*)>/g)].map(
+      ([, balise, attributs]) =>
+        [
+          balise,
+          ...[
+            ...attributs.matchAll(/\s(id|class|name|data-[a-z-]+)="([^"]*)"/g),
+          ].map(([, nom, valeur]) => `${nom}=${valeur}`),
+        ].join(" "),
+    );
+  };
+  assert.deepEqual(squelette("en/index.html"), squelette("index.html"));
 });
 
 test("Neon en panne : la demande échoue proprement", async () => {
