@@ -125,7 +125,7 @@
     "connue": "Voice known to this computer",
     "oublier": "Delete",
     "oublierNom": "Delete the voiceprint of {{nom}}",
-    "oublierTitre": "Delete {{nom}}'s voiceprint?",
+    "oublierTitre": "Delete {{nom}}’s voiceprint?",
     "oublierTexte": "Klythi will no longer recognize this voice until you name it again in a meeting."
   },
   "confirmer": {
