@@ -45,6 +45,9 @@ pub fn fold(text: &str) -> String {
             match lower {
                 '\u{0300}'..='\u{036F}' => {}
                 'ß' => out.push_str("ss"),
+                // "oeuvre" finds "œuvre": the ligatures are typed apart.
+                'œ' => out.push_str("oe"),
+                'æ' => out.push_str("ae"),
                 l if l.is_ascii() => out.push(l),
                 l => out.push(unaccent(l)),
             }
@@ -163,10 +166,11 @@ mod tests {
     #[test]
     fn folds_case_accents_and_width() {
         assert_eq!(fold("Été"), "ete");
+        assert_eq!(fold("Œuvre, Cæsar"), "oeuvre, caesar");
         assert_eq!(fold("e\u{301}te\u{301}"), "ete");
         assert_eq!(fold("ＡＢＣ"), "abc");
         assert_eq!(fold("Straße"), "strasse");
-        assert_eq!(fold("ŒUVRE"), "œuvre");
+        assert_eq!(fold("ŒUVRE"), "oeuvre");
         assert_eq!(fold("Łódź"), "łodz");
     }
 
