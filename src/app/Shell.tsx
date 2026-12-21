@@ -82,7 +82,8 @@ export const Shell = () => {
       <BarreTitre />
       <div className="relative flex min-w-0 flex-1">
         <BarreLaterale />
-        <main className="flex min-w-0 flex-1 flex-col pt-titre">
+        {/* A container: a screen lays out by the width it has (@max-…). */}
+        <main className="@container flex min-w-0 flex-1 flex-col pt-titre">
           <SaisieSecurisee />
           <AutorisationsManquantes />
           <AppelPropose />

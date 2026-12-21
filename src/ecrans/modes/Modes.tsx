@@ -171,7 +171,9 @@ export const Modes = () => {
           }
         />
       )}
-      <div className="grid grid-cols-[260px_minmax(0,640px)] items-start gap-bloc">
+      {/* Narrow (large text on Windows, a small window): the editor goes
+          under the list (audit A11Y-01). */}
+      <div className="grid grid-cols-[260px_minmax(0,640px)] items-start gap-bloc @max-[600px]:grid-cols-1">
         <div className="flex flex-col gap-moyen">
           {modes.length === 0 ? (
             <p className="text-corps text-encre-second">{t("liste.vide")}</p>

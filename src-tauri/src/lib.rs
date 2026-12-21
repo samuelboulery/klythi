@@ -1,6 +1,7 @@
 mod actions;
 // klythi: the contract between the interface and the core (docs/contrat.md).
 mod api;
+mod app_menu;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -1347,6 +1348,14 @@ pub fn run(cli_args: CliArgs) {
             app.manage(TranscriptionCoordinator::new(app_handle.clone()));
 
             initialize_core_logic(&app_handle);
+
+            // klythi: macOS, the menu bar in the interface's language, with
+            // Settings… ⌘, (audit MW-06). Nothing elsewhere.
+            #[cfg(target_os = "macos")]
+            {
+                app_menu::install(&app_handle);
+                app_handle.on_menu_event(|app, event| app_menu::on_menu_event(app, &event));
+            }
 
             // Secure Input monitor (macOS): detects stuck secure input that
             // silently blocks keyed shortcuts, warns the user, and activates

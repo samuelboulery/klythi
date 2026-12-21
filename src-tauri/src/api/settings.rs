@@ -97,6 +97,10 @@ fn normalized(mut s: KlythiSettings) -> KlythiSettings {
     s.meeting.notebook_shortcut = clean(s.meeting.notebook_shortcut.take());
     s.text_model.local_model = s.text_model.local_model.trim().to_string();
     s.text_model.ollama_url = s.text_model.ollama_url.trim().to_string();
+    s.zoom = s.zoom.clamp(
+        *crate::klythi_settings::ZOOM_RANGE.start(),
+        *crate::klythi_settings::ZOOM_RANGE.end(),
+    );
     // An app taken off both lists takes its name with it.
     s.meeting.forget_unlisted_app_names();
     s
@@ -208,6 +212,20 @@ mod tests {
         let e = validate(s, &["ctrl+space".to_string()]).unwrap_err();
         assert_eq!(e.code, ApiErrorCode::InvalidInput);
         assert!(e.message.contains(field), "{} lacks {field}", e.message);
+    }
+
+    #[test]
+    fn the_zoom_is_brought_within_its_range() {
+        let zoom = |z| {
+            normalized(KlythiSettings {
+                zoom: z,
+                ..Default::default()
+            })
+            .zoom
+        };
+        assert_eq!(zoom(0), 80);
+        assert_eq!(zoom(125), 125);
+        assert_eq!(zoom(900), 200);
     }
 
     #[test]

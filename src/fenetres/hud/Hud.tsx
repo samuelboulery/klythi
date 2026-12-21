@@ -322,6 +322,7 @@ export const Hud = () => {
         )}
         {hud?.listening_since_ms != null && (
           <span
+            role="timer"
             className="text-second tabular-nums"
             aria-label={t("hud.duree")}
           >
@@ -424,6 +425,25 @@ export const Hud = () => {
     return null;
   })();
 
+  // What a screen reader is told: the state alone, when it changes. The
+  // timer, the level and the live preview stay out of it, or the timer
+  // would be read every second over the user's voice (audit A11Y-05).
+  const annonce = (() => {
+    if (echec) return echec;
+    if (erreur)
+      return erreur.detail
+        ? `${erreur.titre}${/[.!?…]$/.test(erreur.titre) ? "" : "."} ${erreur.detail}`
+        : erreur.titre;
+    if (phase?.state === "formatting")
+      return `${hud?.mode_name ? nomMode(hud.mode_name) : t("hud.miseEnForme")}…`;
+    if (phase?.state === "transcribing") return t("hud.transcription");
+    if (phase?.state === "listening")
+      return hud?.mode_name
+        ? t("hud.ecouteMode", { nom: nomMode(hud.mode_name) })
+        : t("hud.ecoute");
+    return "";
+  })();
+
   return (
     <div
       className={cx(
@@ -434,11 +454,12 @@ export const Hud = () => {
       <div
         data-fenetre="hud"
         data-phase={echec ? "echec" : phase?.state}
-        role="status"
-        aria-live="polite"
         className="surface-taillee mouvement-doux flex max-h-full flex-col overflow-hidden rounded-carte text-corps text-encre-corps shadow-flottant transition-[opacity,scale] starting:scale-96 starting:opacity-0"
         style={{ width: largeur }}
       >
+        <p role="status" aria-atomic="true" className="sr-only">
+          {annonce}
+        </p>
         <div className="shrink-0 px-large py-moyen">{ligne}</div>
         {pied && (
           <div className="mouvement-doux flex min-h-0 flex-col border-t border-arete-filet px-large pb-petit pt-petit transition-opacity starting:opacity-0">

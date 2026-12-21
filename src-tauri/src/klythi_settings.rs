@@ -32,6 +32,9 @@ pub struct KlythiSettings {
     pub files: FileSettings,
     /// The color theme of every window (`src/styles/tokens.css`).
     pub theme: ColorTheme,
+    /// Zoom of the main window, in percent: the text size macOS does not
+    /// pass on to the webview (audit A11Y-03). Kept within `ZOOM_RANGE`.
+    pub zoom: u16,
     pub updates: UpdateSettings,
     /// What Klythi announces in the system's notification centre
     /// (`system_notifications.rs`).
@@ -75,6 +78,9 @@ pub enum ColorTheme {
     ContrasteClair,
 }
 
+/// The zooms the main window accepts, in percent.
+pub const ZOOM_RANGE: std::ops::RangeInclusive<u16> = 80..=200;
+
 impl Default for KlythiSettings {
     fn default() -> Self {
         Self {
@@ -85,6 +91,7 @@ impl Default for KlythiSettings {
             text_model: TextModelSettings::default(),
             files: FileSettings::default(),
             theme: ColorTheme::default(),
+            zoom: 100,
             updates: UpdateSettings::default(),
             notifications: NotificationSettings::default(),
             vocabulary: Vec::new(),
@@ -308,6 +315,7 @@ mod tests {
         assert_eq!(settings.text_model.ollama_url, "http://127.0.0.1:11434");
         assert_eq!(settings.files.auto_export_formats, vec![ExportFormat::Txt]);
         assert_eq!(settings.theme, ColorTheme::Obsidienne);
+        assert_eq!(settings.zoom, 100);
     }
 
     #[test]

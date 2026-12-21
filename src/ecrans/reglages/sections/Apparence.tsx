@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { ColorTheme } from "@/bindings";
 import { appliquerTheme } from "@/lib/theme";
 import { ChoixLangue } from "@/app/ChoixLangue";
 import { useOsType } from "@/hooks/useOsType";
-import { cx, Groupe, Legende, Rangee } from "@/ui";
+import { ZOOMS } from "@/lib/zoom";
+import { cx, Groupe, Legende, Rangee, Selecteur } from "@/ui";
 import { Erreur } from "../BandeauErreur";
 import { useKlythi } from "../useKlythi";
 import { Icone } from "@/ui/icones/Icone";
@@ -41,8 +43,9 @@ const Miniature = ({ theme }: { theme: Exclude<ColorTheme, "systeme"> }) => (
  * every window. Only colors change.
  */
 export const Apparence = () => {
-  const { t } = useTranslation("reglages");
+  const { t, i18n } = useTranslation("reglages");
   const os = useOsType();
+  const pourcent = new Intl.NumberFormat(i18n.language, { style: "percent" });
   const { reglages, erreur, modifier } = useKlythi();
   if (!reglages) return <Erreur erreur={erreur} />;
 
@@ -66,6 +69,33 @@ export const Apparence = () => {
           )}
         >
           <ChoixLangue />
+        </Rangee>
+        <Rangee
+          libelle={t("apparence.taille.libelle")}
+          aide={t(
+            os === "macos"
+              ? "apparence.taille.aide"
+              : "apparence.taille.aideWindows",
+          )}
+        >
+          <Selecteur
+            valeur={String(reglages.zoom)}
+            onChange={(v) => {
+              const zoom = Number(v);
+              // At once, before the backend confirms it, as the theme.
+              getCurrentWebview()
+                .setZoom(zoom / 100)
+                .catch((e) => console.error("set_webview_zoom failed:", e));
+              void modifier((s) => {
+                s.zoom = zoom;
+              });
+            }}
+            options={ZOOMS.map((z) => ({
+              valeur: String(z),
+              libelle: pourcent.format(z / 100),
+            }))}
+            largeur={120}
+          />
         </Rangee>
       </Groupe>
       <div
