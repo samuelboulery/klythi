@@ -133,7 +133,7 @@ test("modèles : modèle de texte, progression et serveur", async ({ page }) => 
     fullPage: true,
   });
   await page.getByRole("button", { name: "Essayer" }).click();
-  await expect(page.getByText(/Bonjour\. \(840 ms\)/)).toBeVisible();
+  await expect(page.getByText(/Bonjour\. \(840\sms\)/)).toBeVisible();
   await page.screenshot({
     path: `${DOSSIER}/modeles-texte-essai.png`,
     fullPage: true,

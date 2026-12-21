@@ -10,7 +10,7 @@
     "vide": "Aucun mode. Sans mode, la dictée est collée telle qu’elle est reconnue.",
     "choisir": "Choisissez un mode à gauche pour le modifier.",
     "prefixe": "Mode",
-    "parDefaut": "par défaut",
+    "parDefaut": "actif",
     "nonEnregistre": "non validé",
     "apps_one": "{{count}} app",
     "apps_other": "{{count}} apps"
@@ -29,7 +29,7 @@
   },
   "traitements": {
     "raw": {
-      "libelle": "Texte brut",
+      "libelle": "Sans mise en forme",
       "aide": "Le texte reconnu est collé tel quel, sans passer par le modèle de texte. Le plus rapide."
     },
     "cleanup": {
@@ -66,7 +66,7 @@
     "raccourciAide": "Ouvre une dictée dans ce mode, de n’importe quelle app\u00a0; un second appui la ferme.",
     "traitementGroupe": "Ce que le modèle de texte fait de la dictée",
     "traitement": "Traitement",
-    "traitementNote": "Hors «\u00a0Texte brut\u00a0», la dictée passe par le modèle de texte local avant d’être collée\u00a0: quelques secondes de plus. Au-delà de {{secondes}} s ou en cas d’échec, le texte reconnu est collé tel quel.",
+    "traitementNote": "Hors «\u00a0Sans mise en forme\u00a0», la dictée passe par le modèle de texte avant d’être collée\u00a0: quelques secondes de plus. Au-delà de {{secondes}}\u00a0s ou en cas d’échec, le texte reconnu est collé tel quel.",
     "instructions": "Instructions du mode",
     "instructionsExemple": "Mets le texte en puces courtes, à l’infinitif.",
     "compteur": "{{count}} sur {{max}} caractères.",
@@ -82,11 +82,11 @@
   },
   "raccourci": {
     "definir": "Définir le raccourci",
-    "ecoute": "Appuyez sur la combinaison…",
+    "ecoute": "Appuyez sur le raccourci…",
     "effacer": "Effacer"
   },
   "pied": {
-    "langue": "Traitement en {{langue}}, par le modèle de texte local.",
+    "langue": "Traitement en {{langue}}, par le modèle de texte.",
     "nonEnregistre": "Modifications non validées.",
     "abandonner": "Abandonner les modifications",
     "enregistrer": "Valider",

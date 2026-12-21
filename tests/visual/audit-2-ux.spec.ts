@@ -74,7 +74,7 @@ test("HV-01 : le pied de la feuille d'une dictée tient dans la feuille", async 
   }
   await detail.getByRole("button", { name: "Plus d’actions" }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Copier le brut" }),
+    page.getByRole("menuitem", { name: "Copier le texte reconnu" }),
   ).toBeVisible();
   await expect(
     page.getByRole("menuitem", { name: "Mettre à la corbeille" }),

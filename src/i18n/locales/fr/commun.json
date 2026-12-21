@@ -1,8 +1,8 @@
 {
   "autorisations": {
-    "manquantes": "Klythi n’a pas toutes les autorisations de macOS : sans le micro et l’Accessibilité, la dictée ne marche pas.",
+    "manquantes": "Klythi n’a pas toutes les autorisations de macOS\u00a0: sans le micro et l’Accessibilité, la dictée ne marche pas.",
     "voir": "Voir les autorisations",
-    "microRefuseWindows": "Windows refuse le micro à Klythi : la dictée et les réunions n’enregistreront rien tant qu’il n’est pas autorisé dans les paramètres de confidentialité.",
+    "microRefuseWindows": "Windows refuse le micro à Klythi\u00a0: la dictée et les réunions n’enregistreront rien tant qu’il n’est pas autorisé dans les paramètres de confidentialité.",
     "ouvrirParametres": "Ouvrir les paramètres du micro",
     "parametresEchec": "Les paramètres de Windows ne se sont pas ouverts"
   },
@@ -28,11 +28,11 @@
     },
     "vocabulaire": {
       "titre": "Vocabulaire",
-      "sousTitre": "Les mots que Klythi doit écrire comme vous : noms, sigles, jargon."
+      "sousTitre": "Les mots que Klythi doit écrire comme vous\u00a0: noms, sigles, jargon."
     },
     "reglages": {
       "titre": "Réglages",
-      "sousTitre": "Tout est gardé à la frappe. Rien de ce que vous dictez ne part de cet ordinateur."
+      "sousTitre": "Chaque changement est enregistré aussitôt. Rien de ce que vous dictez ne part de cet ordinateur."
     },
     "modeles": {
       "titre": "Modèles",
@@ -71,12 +71,12 @@
     "no_transcription_model": "Aucun modèle de transcription n’est prêt\u00a0: choisissez-en un dans Modèles.",
     "missing_model": "Un modèle manque\u00a0: téléchargez-le dans Modèles.",
     "missing_tool": "Un programme de Klythi manque à l’installation\u00a0: réinstallez Klythi.",
-    "text_engine_failed": "Le moteur de texte n’a pas démarré. Réessayez, ou choisissez un autre modèle de texte dans Modèles.",
+    "text_engine_failed": "Le modèle de texte n’a pas démarré. Réessayez, ou choisissez-en un autre dans Modèles.",
     "permission_denied": "Le système a refusé l’accès\u00a0: autorisez Klythi dans les réglages de confidentialité, puis réessayez.",
     "unsupported": "Pas disponible sur ce système.",
     "cancelled": "Annulé.",
     "io": "Un fichier n’a pas pu être lu ou écrit\u00a0: vérifiez que le dossier existe et que vous pouvez y écrire.",
-    "network": "Le réseau ne répond pas.",
+    "network": "Le réseau ne répond pas\u00a0: vérifiez la connexion, puis réessayez.",
     "internal": "Klythi n’a pas pu terminer. Réessayez\u00a0; si ça revient, quittez puis relancez Klythi.",
     "pressePapiers": "Le texte n’a pas pu être copié dans le presse-papiers.",
     "dialogue": "La fenêtre d’enregistrement n’a pas pu s’ouvrir. Réessayez.",
@@ -90,11 +90,11 @@
   },
   "journalMoteur": {
     "voir": "Voir le journal",
-    "titre": "Journal du moteur de texte",
+    "titre": "Journal du modèle de texte",
     "texte": "Ses dernières lignes disent pourquoi il s’est arrêté. Copiez-les pour les envoyer avec votre retour.",
     "copier": "Copier",
     "fermer": "Fermer",
-    "vide": "Le moteur de texte n’a rien écrit avant de s’arrêter.",
+    "vide": "Le modèle de texte n’a rien écrit avant de s’arrêter.",
     "copieImpossible": "Le journal n’a pas pu être copié."
   },
   "nouveautes": {
@@ -118,11 +118,11 @@
   },
   "gabarits": {
     "general": "Résumé court",
-    "decisions": "Compte rendu et actions",
+    "decisions": "Décisions et actions",
     "equipe": "Point d’équipe",
     "entretien": "Entretien",
     "cours": "Cours",
-    "perso": "Instructions à moi"
+    "perso": "Mes instructions"
   },
   "formats": {
     "txt": "Texte (.txt)",

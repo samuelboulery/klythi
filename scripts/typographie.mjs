@@ -18,7 +18,8 @@ const BRUT = /^<(script|style|pre|code|kbd)\b/i;
 // celle d'avant la ponctuation, « <strong>Mot</strong> : » (audit CT14).
 const FIN_EN_LIGNE = /^<\/(strong|em|b|i|a|span|code|kbd)>$/i;
 
-const texte = (t, langue, apresBalise = false) => {
+/** One run of text, no tags: also checks the French JSON (check:translations). */
+export const texte = (t, langue, apresBalise = false) => {
   let s = t.replace(/(?<=\p{L})'(?=\p{L})/gu, "’");
   if (langue === "en") s = s.replace(/"([^"\n]+)"/g, "“$1”");
   if (langue === "fr")

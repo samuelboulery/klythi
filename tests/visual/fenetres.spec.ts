@@ -294,7 +294,7 @@ test.describe("HUD", () => {
     await expect(page.getByText("Changer de mode")).toBeVisible();
     await expect(page.locator("[aria-current]")).toContainText("Courriel");
     await expect(
-      page.getByText("mode suivant, relâchez Ctrl+Espace pour garder"),
+      page.getByText("mode suivant, relâchez Ctrl+Espace pour coller"),
     ).toBeVisible();
     await capturer(page, "hud-modes", true);
     await expect(page.getByText("Changer de mode")).toBeHidden({
@@ -626,7 +626,7 @@ const FORMES: {
   {
     nom: "a-transcrire",
     shape: { shape: "to_transcribe", job_id: "2026-11-26_10-00-00" },
-    texte: "Enregistrement fini",
+    texte: "Enregistrement terminé",
     ambre: false,
   },
   {
@@ -707,7 +707,7 @@ test.describe("pastille", () => {
       page.getByText("Pas encore disponible dans cette version."),
     ).toBeVisible();
     await capturer(page, "pastille-erreur", false);
-    await page.getByRole("button", { name: "Fermer l’alerte" }).click();
+    await page.getByRole("button", { name: "Écarter l’alerte" }).click();
     await expect(page.getByText("Visio utilise le micro")).toBeVisible();
   });
 });
@@ -844,9 +844,7 @@ test.describe("carnet", () => {
     await ouvrir(page, "carnet");
     await page.getByRole("tab", { name: "Notes et repères · 3" }).click();
     await emettre(page, "notebook-changed", { lines: [] });
-    await expect(
-      page.getByText("Tapez une note, Entrée la garde"),
-    ).toBeVisible();
+    await expect(page.getByText("Tapez une note, puis Entrée")).toBeVisible();
     // The amber dot in the header says the recording runs.
     await capturer(page, "carnet-vide", true);
   });

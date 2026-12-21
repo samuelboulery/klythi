@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { typographier } from "./typographie.mjs";
+import { texte, typographier } from "./typographie.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dossierNotes = path.join(racine, "notes-version");
@@ -132,12 +132,28 @@ const lire = () =>
       for (const l of LANGUES) {
         if (!note[l]?.titre || !note[l]?.resume)
           throw new Error(`${date} : titre ou résumé ${l} manque`);
+        // Apostrophes and no-break spaces in the source text, so the app's
+        // "Nouveautés" read like the site (audit B2); `code` stays as is.
+        const t = (s) => texte(s, l);
+        const segments = (ss) =>
+          ss.map((s) =>
+            typeof s === "string" ? t(s) : s.gras ? { gras: t(s.gras) } : s,
+          );
         textes[l] = {
           ...note[l],
+          titre: t(note[l].titre),
+          resume: t(note[l].resume),
           article: blocs(
             fs.readFileSync(path.join(dossier, `${l}.md`), "utf8"),
+          ).map((b) =>
+            b.type === "liste"
+              ? { ...b, elements: b.elements.map(segments) }
+              : b.type === "intertitre"
+                ? { ...b, texte: t(b.texte) }
+                : { ...b, texte: segments(b.texte) },
           ),
         };
+        for (const im of images) im[l] = t(im[l]);
       }
       return {
         id: i + 1,

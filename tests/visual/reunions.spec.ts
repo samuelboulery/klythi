@@ -223,14 +223,12 @@ test("moteur de texte arrêté : message clair et journal lisible", async ({
 }) => {
   await ouvrir(page, "traitement");
   const moteur = page.getByRole("alert").filter({ hasText: "Revue de sprint" });
-  await expect(moteur).toContainText(
-    "le moteur de texte de Klythi n’a pas démarré",
-  );
-  await expect(moteur).toContainText("La transcription est conservée");
+  await expect(moteur).toContainText("le modèle de texte n’a pas démarré");
+  await expect(moteur).toContainText("La transcription est gardée");
   await expect(page.getByText("stopped while starting")).toHaveCount(0);
   await moteur.getByRole("button", { name: "Voir le journal" }).click();
   const journal = page.getByRole("dialog", {
-    name: "Journal du moteur de texte",
+    name: "Journal du modèle de texte",
   });
   await expect(journal).toContainText("model loading error");
   await expect(journal.getByRole("button", { name: "Copier" })).toBeEnabled();
@@ -327,9 +325,7 @@ test("fiche avec compte rendu : actions, notes, transcription", async ({
   await expect(
     page.getByRole("heading", { name: "Compte rendu" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Gabarit : Compte rendu et actions"),
-  ).toBeVisible();
+  await expect(page.getByText("Gabarit : Décisions et actions")).toBeVisible();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
   await expect(page.getByText("Prochaine réunion")).toBeVisible();
   const action = page.getByRole("checkbox", { name: /envoyer le calendrier/ });
@@ -427,7 +423,7 @@ test("export : nom proposé, boîte d'enregistrement, confirmation", async ({
   await page.getByRole("button", { name: "Exporter" }).click();
   await page.screenshot({ path: `${DOSSIER}/reunions-menu-export.png` });
   await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
-  await expect(page.getByText(/^Exporté\s: /)).toBeVisible();
+  await expect(page.getByText(/^Exporté dans /)).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-fiche-exporte.png` });
 });
 
