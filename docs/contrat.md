@@ -426,8 +426,14 @@ Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 
 Formats: `txt`, `md`, `srt`, `vtt`, `docx`, `json`, `csv`, `html`, `perso`.
 `ExportOptions { timestamps, end_time, milliseconds, chars_per_line, multiple_lines, template, favorites_only, with_words }`
-(defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`).
-Speakers always prefix their segments, as on the Mac.
+(defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`;
+the template also reads the English names `{number}`, `{start}`, `{end}`,
+`{duration}`, `{text}`, `{speaker}`).
+Speakers always prefix their segments, as on the Mac. What an export adds
+around the text (headings and labels of the Markdown report and the docx,
+csv header, html title, "Moi", "Autres" and "Intervenant N", a default
+title, the suggested file name) follows `app_language`, read by Rust:
+French for `fr`, English otherwise. The library itself stays in French.
 
 | Command                                                      | Does                                                                                                    | Errors                             | Called from         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------- |
