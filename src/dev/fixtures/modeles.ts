@@ -160,8 +160,7 @@ export const choisirModele = (id: string) => {
 
 /** The model chosen; on a first launch, its first download, or none. */
 export const modeleCourant = () =>
-  choisi ??
-  (premierLancement() ? ([...telecharges][0] ?? "") : MODELE_COURANT);
+  choisi ?? (premierLancement() ? ([...telecharges][0] ?? "") : MODELE_COURANT);
 
 /** Models finished downloading since the page loaded (the mock's own state). */
 const telecharges = new Set<string>();

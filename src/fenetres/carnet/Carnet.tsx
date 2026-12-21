@@ -20,12 +20,7 @@ import {
 import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import {
-  aUnDirect,
-  filDirect,
-  libelleRaccourci,
-  trierCarnet,
-} from "../regles";
+import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
