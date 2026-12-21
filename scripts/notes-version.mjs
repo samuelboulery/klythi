@@ -364,7 +364,7 @@ const ecrireSite = (notes) => {
   <header class="entete">
     <div class="conteneur entete__barre">
       <a class="marque" href="${p.accueilLien}">
-        <img src="/assets/klythi-56.png" alt="" width="28" height="28">
+        <img src="/assets/klythi-56.png" srcset="/assets/klythi-56.png 2x, /assets/klythi-256.png 3x" alt="" width="28" height="28">
         <span>Klythi</span>
       </a>
       <a class="legal__langue" href="${p.autreLien}" hreflang="${l === "fr" ? "en" : "fr"}" lang="${l === "fr" ? "en" : "fr"}">${p.autre}</a>

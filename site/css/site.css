@@ -305,13 +305,20 @@ kbd {
     flex: 1;
     justify-content: flex-end;
   }
+  /* Ancré sous le bouton Menu, pas plus large qu'il ne faut ; au zoom
+     400 % il défile au lieu de sortir de l'écran. */
   .js .nav__panneau {
     display: none;
     position: absolute;
     top: calc(100% + var(--espace-petit));
-    left: var(--gouttiere);
     right: var(--gouttiere);
+    width: min(360px, 100% - 2 * var(--gouttiere));
+    max-height: calc(100vh - var(--hauteur-entete) - 2 * var(--espace-petit));
+    max-height: calc(100dvh - var(--hauteur-entete) - 2 * var(--espace-petit));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: var(--espace-moyen);
     padding: var(--espace-moyen);
@@ -423,6 +430,7 @@ kbd {
 }
 .section__tete {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espace-large);
   justify-items: start;
 }
@@ -532,24 +540,38 @@ kbd {
 .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo {
   min-height: 420px;
 }
+.js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="hero"] {
+  min-height: 325px;
+}
 .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
-  min-height: 1330px;
+  min-height: 1395px;
 }
 .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
-  min-height: 770px;
+  min-height: 845px;
 }
 .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
-  min-height: 580px;
+  min-height: 605px;
+}
+@media (max-width: 359.98px) {
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
+    min-height: 1468px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
+    min-height: 911px;
+  }
+  .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
+    min-height: 624px;
+  }
 }
 @media (min-width: 768px) {
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="dictee"] {
-    min-height: 1280px;
+    min-height: 1328px;
   }
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
-    min-height: 690px;
+    min-height: 744px;
   }
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
-    min-height: 570px;
+    min-height: 571px;
   }
 }
 @media (min-width: 960px) {
@@ -559,18 +581,18 @@ kbd {
 }
 @media (min-width: 1000px) {
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
-    min-height: 750px;
+    min-height: 755px;
   }
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
-    min-height: 670px;
+    min-height: 678px;
   }
 }
 @media (min-width: 1200px) {
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="reunion"] {
-    min-height: 850px;
+    min-height: 854px;
   }
   .js .demo-cadre:not(.est-montee, .est-en-echec) > .demo[data-demo="fichiers"] {
-    min-height: 770px;
+    min-height: 776px;
   }
 }
 
@@ -851,13 +873,20 @@ kbd {
   opacity: 0.5;
   pointer-events: none;
 }
-/* Les deux cartes en vedette ; le reste replié dessous, en volets. */
+/* Les deux cartes en vedette ; le reste replié dessous, en volets.
+   L'ancre #telecharger est sur les cartes : quand la fenêtre est assez
+   haute, le titre de la section reste visible au-dessus (300px, la hauteur
+   de l'en-tête de section) ; sinon il passe dessous et les boutons
+   restent à l'écran (270px : du haut des cartes au bas des boutons). */
 .telecharger {
+  scroll-margin-top: clamp(0px, 100vh - var(--hauteur-entete) - var(--espace-page) - 270px, 300px);
+  scroll-margin-top: clamp(0px, 100svh - var(--hauteur-entete) - var(--espace-page) - 270px, 300px);
   margin-top: var(--espace-grand);
   display: grid;
   gap: var(--espace-page);
 }
-/* Une carte par système, côte à côte dès 560px. */
+/* Une carte par système, côte à côte dès 640px : plus tôt, « Télécharger
+   pour Mac » passe sur deux lignes. */
 .plateformes {
   display: grid;
   gap: var(--espace-large);
@@ -865,7 +894,7 @@ kbd {
   margin: 0;
   padding: 0;
 }
-@media (min-width: 560px) {
+@media (min-width: 640px) {
   .plateformes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(4, auto);
@@ -1364,6 +1393,7 @@ kbd {
   color: var(--encre-titre);
 }
 .legal h2 {
+  max-width: none;
   margin-top: var(--espace-bloc);
   font-size: var(--texte-chapeau);
   line-height: var(--texte-chapeau--interligne);
