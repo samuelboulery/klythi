@@ -120,7 +120,9 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await expect(enregistrer).toHaveCount(0);
 
   // The shortcut of Courriel is taken.
-  await page.getByRole("button", { name: "Raccourci", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Raccourci : Définir le raccourci" })
+    .click();
   await page.keyboard.press("Control+Alt+M");
   await enregistrer.click();
   await expect(
