@@ -432,6 +432,20 @@ test("sans liaison Analytics Engine, la page passe sans rien compter", async () 
   assert.equal(await rep.text(), "<p>page</p>");
 });
 
+test("une page HTML interdit à Cloudflare d'y injecter un script", async () => {
+  const { env } = envMesure();
+  const rep = await visite("/", env);
+  assert.equal(
+    rep.headers.get("Cache-Control"),
+    "public, max-age=0, must-revalidate, no-transform",
+  );
+  const tete = await worker.fetch(
+    new Request("https://klythi.app/", { method: "HEAD" }),
+    env,
+  );
+  assert.match(tete.headers.get("Cache-Control"), /no-transform/);
+});
+
 test("/telecharger/mac compte puis renvoie vers la dernière release", async () => {
   const { env, points } = envMesure();
   const rep = await visite("/telecharger/mac", env);
