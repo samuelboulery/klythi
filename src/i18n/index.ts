@@ -34,20 +34,35 @@ export const NAMESPACES = [
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
-// Every locale file is discovered: a namespace is a file, nothing to register.
-const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
-  "./locales/*/*.json",
-  { eager: true },
-);
+export type LocaleModules = Record<
+  string,
+  { default: Record<string, unknown> }
+>;
+type Resources = Record<string, Record<string, Record<string, unknown>>>;
 
-const resources: Record<string, Record<string, Record<string, unknown>>> = {};
-for (const [path, module] of Object.entries(localeModules)) {
-  const [, lang, namespace] =
-    path.match(/\.\/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
-  if (lang && namespace) {
-    (resources[lang] ??= {})[namespace] = module.default;
+/** `./locales/{lang}/{namespace}.json` modules, by language then namespace. */
+export const parLangue = (modules: LocaleModules): Resources => {
+  const resources: Resources = {};
+  for (const [path, module] of Object.entries(modules)) {
+    const [, lang, namespace] =
+      path.match(/\.\/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
+    if (lang && namespace) {
+      (resources[lang] ??= {})[namespace] = module.default;
+    }
   }
-}
+  return resources;
+};
+
+// Only what the small windows (HUD, pastille, carnet, panneau) read: their
+// own texts, the shared ones, the notices (legacy namespace) and the
+// meeting errors of the pastille. The main window adds every other
+// namespace with `./tout` before its first render (audit PERF13).
+const resources = parLangue(
+  import.meta.glob<{ default: Record<string, unknown> }>(
+    "./locales/*/{commun,fenetres,reunions,translation}.json",
+    { eager: true },
+  ),
+);
 
 export const SUPPORTED_LANGUAGES = Object.keys(resources)
   .map((code) => {
