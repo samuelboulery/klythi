@@ -35,23 +35,23 @@
     "seDit": "heard as {{alias}}",
     "vide": {
       "titre": "No terms",
-      "texte": "Add the names, acronyms and trade words the transcription model gets wrong. Klythi fixes them after every dictation."
+      "texte": "Add the names, acronyms and industry terms the transcription model gets wrong. Klythi fixes them after every dictation."
     },
     "aucunResultat": "No term matches “{{q}}”.",
     "ouvrir": "Edit {{forme}}",
     "trop": "{{n}} terms, {{max}} at most: nothing is saved.",
-    "importe_one": "{{count}} term added, {{ecartes}} already there skipped.",
-    "importe_other": "{{count}} terms added, {{ecartes}} already there skipped.",
+    "importe_one": "{{count}} term added; {{ecartes}} already in the list, skipped.",
+    "importe_other": "{{count}} terms added; {{ecartes}} already in the list, skipped.",
     "aucunTerme": "No terms in {{nom}}.",
     "illisible": "Unreadable file ({{nom}}).",
     "echec": "Could not save: {{detail}}"
   },
   "fiche": {
-    "forme": "Written",
+    "forme": "Spelled",
     "formeExemple": "Villeurbanne",
     "alias": "Also heard as (optional)",
     "aliasExemple": "ville urbaine, ville hurbane",
-    "aliasAide": "What the transcription model writes instead, separated by commas. Fixed as is.",
+    "aliasAide": "What the transcription model writes instead, separated by commas. Fixed as is. French examples: sound matching works in French.",
     "type": "Kind",
     "annuler": "Cancel",
     "ajouter": "Add",
@@ -62,12 +62,12 @@
   "essai": {
     "titre": "Try a sentence",
     "entendu": "As the transcription model heard it",
-    "exemple": "j'ai fait l'audit R G A A de clitie avec madame lefebvre",
+    "exemple": "j’ai fait l’audit R G A A de clitie avec madame lefebvre",
     "ecrit": "What Klythi writes",
     "aucun": "No term found.",
     "corriges_one": "{{count}} term fixed: {{termes}}.",
     "corriges_other": "{{count}} terms fixed: {{termes}}.",
-    "note": "What Klythi does after a model that didn't get the list."
+    "note": "What Klythi does after a model that didn’t get the list. French example: sound matching works in French."
   },
   "remplacements": {
     "aucun": "No replacement.",
@@ -78,13 +78,13 @@
     "supprimer": "Delete rule {{n}}",
     "ajouter": "Add",
     "ponctuation": "Dictated punctuation",
-    "ponctuationAide": "Adds \"virgule\", \"à la ligne\", \"point d'interrogation\"… in French",
+    "ponctuationAide": "Adds “virgule”, “à la ligne”, “point d’interrogation”… in French",
     "importer": "Import…",
     "exporter": "Export…",
     "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most.",
     "trop": "{{n}} rules after adding, {{max}} at most: nothing is added.",
-    "ajoutees_one": "{{count}} rule added, {{ecartees}} already present skipped.",
-    "ajoutees_other": "{{count}} rules added, {{ecartees}} already present skipped.",
+    "ajoutees_one": "{{count}} rule added; {{ecartees}} already in the list, skipped.",
+    "ajoutees_other": "{{count}} rules added; {{ecartees}} already in the list, skipped.",
     "importees_one": "{{count}} rule added, {{ignorees}} skipped.",
     "importees_other": "{{count}} rules added, {{ignorees}} skipped.",
     "exportees_one": "{{count}} rule exported.",
@@ -102,13 +102,13 @@
     "ajouter": "Add to vocabulary",
     "ici": "Fix this dictation too",
     "ajoute": "{{forme}} is in the vocabulary: Klythi will write it this way from now on.",
-    "astuce": "Select a misspelt word to add it to the vocabulary.",
+    "astuce": "Select a misspelled word to add it to the vocabulary.",
     "corrigerMot": "Fix a word"
   },
   "packs": {
-    "onglet_one": "Packs · {{count}} on",
-    "onglet_other": "Packs · {{count}} on",
-    "intro": "A pack adds the vocabulary of a trade. Its terms are fixed as written, never matched by sound; your own terms always come first.",
+    "onglet_one": "Packs · {{count}} active",
+    "onglet_other": "Packs · {{count}} active",
+    "intro": "A pack adds an industry’s vocabulary. Its terms are fixed as spelled, never matched by sound; your own terms always come first.",
     "importer": "Import a pack…",
     "partager": "Share my terms…",
     "nomPartage": "My terms",
@@ -118,8 +118,8 @@
     "importeSource_other": "Imported · {{count}} terms",
     "activer": "Turn on the {{nom}} pack",
     "retirer": "Remove",
-    "importe_one": "{{nom}} imported and on: {{count}} term.",
-    "importe_other": "{{nom}} imported and on: {{count}} terms.",
+    "importe_one": "{{nom}} imported and active: {{count}} term.",
+    "importe_other": "{{nom}} imported and active: {{count}} terms.",
     "importEchec": "Import failed: {{detail}}",
     "partage_one": "{{count}} term shared in the file.",
     "partage_other": "{{count}} terms shared in the file.",
@@ -141,8 +141,8 @@
     "telechargement": "Downloading…",
     "telechargerNom": "Download the {{nom}} pack",
     "mettreAJourNom": "Update the {{nom}} pack",
-    "telecharge_one": "{{nom}} downloaded and on: {{count}} term.",
-    "telecharge_other": "{{nom}} downloaded and on: {{count}} terms.",
+    "telecharge_one": "{{nom}} downloaded and active: {{count}} term.",
+    "telecharge_other": "{{nom}} downloaded and active: {{count}} terms.",
     "misAJour_one": "{{nom}} is now version {{version}}: {{count}} term.",
     "misAJour_other": "{{nom}} is now version {{version}}: {{count}} terms.",
     "telechargementEchec": "{{nom}} could not be downloaded. Try again later."
@@ -169,7 +169,7 @@
   "erreurs": {
     "invalid_input": "Term refused: it is empty or longer than 80 characters, it has more than 8 pronunciations, or the list has more than 200 terms.",
     "fichier": {
-      "invalid_input": "This file isn't a valid Klythi vocabulary or pack."
+      "invalid_input": "This file isn’t a valid Klythi vocabulary or pack."
     }
   }
 }
