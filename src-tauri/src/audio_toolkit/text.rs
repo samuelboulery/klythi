@@ -61,7 +61,8 @@ fn gated_filler_words_for_language(lang: &str) -> &'static [&'static str] {
     }
 }
 
-static MULTI_SPACE_PATTERN: Lazy<Regex> = Lazy::new(|| Regex::new(r"\s{2,}").unwrap());
+static MULTI_SPACE_PATTERN: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"\s{2,}").expect("constant pattern"));
 
 /// Collapses repeated words (3+ repetitions) to a single instance.
 /// E.g., "wh wh wh wh" -> "wh", "I I I I" -> "I"
@@ -188,7 +189,10 @@ pub fn remove_filler_words(
                     .map(gated_filler_words_for_language)
                     .unwrap_or_default(),
             )
-            .map(|word| Regex::new(&format!(r"(?i)\b{}\b[,.]?", regex::escape(word))).unwrap())
+            // `regex::escape` makes any word a literal: the pattern is always valid.
+            .map(|word| {
+                Regex::new(&format!(r"(?i)\b{}\b[,.]?", regex::escape(word))).expect("escaped word")
+            })
             .collect(),
     };
 
