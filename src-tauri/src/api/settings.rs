@@ -56,6 +56,23 @@ pub fn set_klythi_settings(app: AppHandle, settings: KlythiSettings) -> ApiResul
         .collect();
     let mut settings = normalized(settings);
     validate(&settings, &bindings)?;
+    // A folder or a model file the webview names anew comes from a dialog.
+    let auto_export_dir = settings
+        .files
+        .auto_export_dir
+        .as_deref()
+        .filter(|dir| !dir.trim().is_empty());
+    if let Some(dir) = auto_export_dir {
+        if stored.klythi.files.auto_export_dir.as_deref() != Some(dir) {
+            super::picked::picked(&app, std::path::Path::new(dir))?;
+        }
+    }
+    let local_model = std::path::Path::new(&settings.text_model.local_model);
+    if local_model.is_absolute()
+        && stored.klythi.text_model.local_model != settings.text_model.local_model
+    {
+        super::picked::picked(&app, local_model)?;
+    }
     settings.vocabulary = stored.klythi.vocabulary.clone();
     settings.vocabulary_packs = stored.klythi.vocabulary_packs.clone();
     settings.close_explained = stored.klythi.close_explained;

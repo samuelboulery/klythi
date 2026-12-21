@@ -91,6 +91,7 @@ fn merged(
 #[specta::specta]
 pub fn import_replacements(app: AppHandle, path: String) -> ApiResult<ReplacementsImport> {
     let path = absolute_file(&path)?;
+    super::picked::picked(&app, path)?;
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .and_then(|f| {
@@ -117,6 +118,7 @@ pub fn import_replacements(app: AppHandle, path: String) -> ApiResult<Replacemen
 #[specta::specta]
 pub fn export_replacements(app: AppHandle, path: String) -> ApiResult<u32> {
     let path = absolute_file(&path)?;
+    super::picked::picked(&app, path)?;
     let rules = settings::get_settings(&app).text_replacements;
     write_list(&rules, path)?;
     Ok(rules.len() as u32)

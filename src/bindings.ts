@@ -1652,7 +1652,7 @@ async listLibraryTags() : Promise<Result<string[], ApiError>> {
 },
 /**
  * The projects of the trash (the library's `corbeille` folder), most
- * recently modified first. `Io`.
+ * recently modified first, then its damaged files (`item` is `None`). `Io`.
  */
 async listTrashedProjects() : Promise<Result<TrashedItem[], ApiError>> {
     try {
@@ -1679,7 +1679,8 @@ async restoreProject(file: string) : Promise<Result<string, ApiError>> {
  * Erases a project of the trash for good. A meeting's recording, in
  * Klythi's own `enregistrements` folder, goes with it unless another
  * project still points at it; a transcribed media of the user's is never
- * touched. `NotFound` when `file` is not in the trash; `Io`.
+ * touched. A damaged file is erased alone. `NotFound` when `file` is not in
+ * the trash; `Io`.
  */
 async purgeProject(file: string) : Promise<Result<null, ApiError>> {
     try {
@@ -4204,9 +4205,15 @@ export type TranscriptionOutcome =
  */
 export type TrashedItem = { 
 /**
- * Name of its file in the trash: what `restore_project` takes.
+ * Name of its file in the trash: what `restore_project` and
+ * `purge_project` take.
  */
-file: string; item: LibraryItem }
+file: string; 
+/**
+ * `None` for a damaged file, which does not read as a project: it can
+ * only be erased.
+ */
+item: LibraryItem | null }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * A voice of a meeting that is still numbered.

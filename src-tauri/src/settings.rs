@@ -854,11 +854,38 @@ impl AppSettings {
 
 /// Startup entry point. Same load-or-create/salvage/migrate behavior as
 /// `get_settings`; kept as a named alias for call-site clarity, plus a
-/// one-time debug dump of the loaded settings.
+/// one-time debug dump of the shape of the loaded settings.
 pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     let settings = get_settings(app);
-    debug!("Loaded settings: {:?}", settings);
+    if log::log_enabled!(log::Level::Debug) {
+        match serde_json::to_value(&settings) {
+            Ok(value) => debug!("Loaded settings: {}", settings_shape(&value)),
+            Err(e) => debug!("Loaded settings, not shown: {e}"),
+        }
+    }
     settings
+}
+
+/// The settings as the debug log may show them: switches and numbers as
+/// they are, but no text (vocabulary, rules, instructions, folders), only
+/// the length of a list, and a map keyed by something other than a field
+/// name (apps) reduced to its size.
+fn settings_shape(value: &serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    let field =
+        |key: &str| !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    match value {
+        Value::String(text) if text.is_empty() => Value::String(String::new()),
+        Value::String(_) => Value::String("…".to_string()),
+        Value::Array(items) => Value::String(format!("[{}]", items.len())),
+        Value::Object(map) if map.keys().all(|key| field(key)) => Value::Object(
+            map.iter()
+                .map(|(key, value)| (key.clone(), settings_shape(value)))
+                .collect(),
+        ),
+        Value::Object(map) => Value::String(format!("{{{}}}", map.len())),
+        other => other.clone(),
+    }
 }
 
 /// The settings store, opened (and read from disk) on first use. The file
@@ -1609,6 +1636,33 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn the_settings_shape_keeps_no_text() {
+        let value = serde_json::json!({
+            "custom_words": ["Kerguelen", "Zorglub"],
+            "push_to_talk": true,
+            "volume": 0.5,
+            "klythi": {
+                "summary_instructions": "Parle du budget",
+                "notes_folder": "",
+                "app_names": { "com.exemple.app": "Exemple" }
+            }
+        });
+        let shape = settings_shape(&value).to_string();
+        for secret in ["Kerguelen", "budget", "exemple", "Exemple"] {
+            assert!(!shape.contains(secret), "{secret} in {shape}");
+        }
+        assert!(shape.contains("\"push_to_talk\":true"), "{shape}");
+        assert!(shape.contains("\"custom_words\":\"[2]\""), "{shape}");
+        assert!(shape.contains("\"app_names\":\"{1}\""), "{shape}");
+        assert_eq!(
+            serde_json::to_value(AppSettings::default())
+                .map(|v| settings_shape(&v).is_object())
+                .ok(),
+            Some(true)
+        );
+    }
 
     #[test]
     fn one_writer_at_a_time_and_a_writer_may_call_another() {

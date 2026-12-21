@@ -108,6 +108,7 @@
     "masquer": "Hide the trash",
     "groupe": "Trash",
     "note": "What is here can be restored, or deleted for good.",
+    "abime": "Damaged file: {{fichier}}",
     "restaurer": "Restore",
     "restaurerNom": "Restore “{{titre}}”",
     "supprimer": "Delete permanently",

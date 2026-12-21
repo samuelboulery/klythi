@@ -13,6 +13,11 @@ use uuid::Uuid;
 
 use crate::text::{fold, natural_cmp, trim_spaces};
 
+/// Keys of a library file that this version does not know, such as one a
+/// newer Mac app adds: kept as read and written back after the known ones,
+/// so that rewriting a file never drops them. Empty for what Klythi creates.
+pub type Extra = serde_json::Map<String, serde_json::Value>;
+
 /// Timed text. `start` and `end` are milliseconds from the start of the
 /// track's audio file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +34,8 @@ pub struct Segment {
     /// Who speaks; absent from the file when `None`.
     #[serde(rename = "personne", default, skip_serializing_if = "Option::is_none")]
     pub speaker: Option<String>,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl Segment {
@@ -39,6 +46,7 @@ impl Segment {
             end,
             favorite: false,
             speaker: None,
+            extra: Extra::new(),
         }
     }
 
@@ -120,6 +128,8 @@ pub struct MeetingInfo {
     pub template: String,
     #[serde(default, deserialize_with = "null_as_default")]
     pub actions: Vec<Action>,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl MeetingInfo {
@@ -130,6 +140,7 @@ impl MeetingInfo {
             guests: Vec::new(),
             template: default_template(),
             actions: Vec::new(),
+            extra: Extra::new(),
         }
     }
 }
@@ -229,6 +240,8 @@ pub struct Project {
         skip_serializing_if = "Option::is_none"
     )]
     pub processing_duration: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl Project {
@@ -252,6 +265,7 @@ impl Project {
             tags: None,
             audio_duration: None,
             processing_duration: None,
+            extra: Extra::new(),
         }
     }
 
@@ -552,14 +566,22 @@ impl Library {
     }
 
     /// What the `corbeille` subfolder holds, most recently modified first.
-    /// A file that does not read as a project is left out: it stays there.
+    /// A file that does not read as a project is left out: `trash` lists it.
     pub fn trashed(&self) -> Result<Vec<Trashed>, LibraryError> {
+        self.trash().map(|(found, _)| found)
+    }
+
+    /// The projects of the trash, as `trashed` gives them, and the names of
+    /// its `.json` files that do not read as a project, sorted: `purge`
+    /// still erases those.
+    pub fn trash(&self) -> Result<(Vec<Trashed>, Vec<String>), LibraryError> {
         let entries = match fs::read_dir(self.dir.join(TRASH_DIR)) {
             Ok(entries) => entries,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((Vec::new(), Vec::new())),
             Err(e) => return Err(LibraryError::ReadDir(e)),
         };
         let mut found = Vec::new();
+        let mut unreadable = Vec::new();
         for entry in entries {
             let path = entry.map_err(LibraryError::ReadDir)?.path();
             if path.extension().and_then(|e| e.to_str()) != Some("json") {
@@ -568,15 +590,18 @@ impl Library {
             let Some(file) = path.file_name().and_then(|n| n.to_str()) else {
                 continue;
             };
-            if let Ok(project) = read_project(&path) {
-                found.push(Trashed {
+            match read_project(&path) {
+                Ok(project) => found.push(Trashed {
                     file: file.to_string(),
                     project,
-                });
+                }),
+                Err(_) if path.is_file() => unreadable.push(file.to_string()),
+                Err(_) => {}
             }
         }
         found.sort_by_key(|t| std::cmp::Reverse(t.project.modified));
-        Ok(found)
+        unreadable.sort();
+        Ok((found, unreadable))
     }
 
     /// Moves a file of the trash back into the library, under its project's
@@ -599,12 +624,14 @@ impl Library {
     }
 
     /// Erases a file of the trash for good and returns the project it held,
-    /// so the caller can tell whether its audio is still wanted. `file` is a
-    /// name `trashed` gave, never a path.
-    pub fn purge(&mut self, file: &str) -> Result<Project, LibraryError> {
+    /// so the caller can tell whether its audio is still wanted; `None` when
+    /// the file did not decode as a project, which is erased all the same.
+    /// `file` is a name `trash` gave, never a path. A file that cannot be
+    /// read at all is left in place.
+    pub fn purge(&mut self, file: &str) -> Result<Option<Project>, LibraryError> {
         let source = self.trash_file(file)?;
-        let project = read_project(&source)
-            .map_err(|e| LibraryError::Purge(io::Error::new(io::ErrorKind::InvalidData, e)))?;
+        let bytes = fs::read(&source).map_err(LibraryError::Purge)?;
+        let project = serde_json::from_slice(&bytes).ok();
         fs::remove_file(&source).map_err(LibraryError::Purge)?;
         Ok(project)
     }
@@ -1197,7 +1224,7 @@ mod tests {
             library.purge(&format!("../{file}")),
             Err(LibraryError::NotInTrash)
         ));
-        assert_eq!(library.purge(&file).unwrap().id, p.id);
+        assert_eq!(library.purge(&file).unwrap().unwrap().id, p.id);
         assert!(library.trashed().unwrap().is_empty());
         assert!(library.get(kept.id).is_some());
         assert!(!library.uses_source("enregistrements/x/autres/x.wav"));
@@ -1205,6 +1232,69 @@ mod tests {
             library.purge(&file),
             Err(LibraryError::NotInTrash)
         ));
+    }
+
+    #[test]
+    fn a_damaged_file_of_the_trash_is_listed_and_purged() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut library = Library::open(dir.path()).unwrap();
+        let p = project("Point", date(20, 10));
+        library.save(p.clone()).unwrap();
+        library.delete(p.id).unwrap();
+        let trash = dir.path().join(TRASH_DIR);
+        fs::write(trash.join("abime.json"), "{ pas un projet").unwrap();
+        fs::write(trash.join("note.txt"), "x").unwrap();
+
+        let (found, unreadable) = library.trash().unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(unreadable, ["abime.json"]);
+        assert_eq!(library.trashed().unwrap().len(), 1);
+
+        assert_eq!(library.purge("abime.json").unwrap(), None);
+        assert!(!trash.join("abime.json").exists());
+        assert!(trash.join("note.txt").exists());
+        assert!(library.trash().unwrap().1.is_empty());
+        assert!(matches!(
+            library.purge("note.txt"),
+            Err(LibraryError::NotInTrash)
+        ));
+    }
+
+    #[test]
+    fn unknown_keys_survive_a_rewrite_and_none_are_added() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut library = Library::open(dir.path()).unwrap();
+        let mut p = project("Point", date(20, 10));
+        p.segments.push(Segment::new("Bonjour", 0, 1_000));
+        p.meeting = Some(MeetingInfo::new(date(20, 9)));
+        library.save(p.clone()).unwrap();
+        let file = library.file(p.id);
+        // What Klythi writes today carries no other key.
+        let written: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        let original = serde_json::to_value(&p).unwrap();
+        assert_eq!(written, original);
+        assert!(p.extra.is_empty());
+
+        // A newer Mac app adds keys at three levels.
+        let mut json = written;
+        json["epingle"] = Value::Bool(true);
+        json["reunion"]["salle"] = Value::String("B2".into());
+        json["segments"][0]["couleur"] = Value::String("bleu".into());
+        fs::write(&file, serde_json::to_vec(&json).unwrap()).unwrap();
+
+        let mut library = Library::open(dir.path()).unwrap();
+        let read = library.get(p.id).unwrap().clone();
+        assert_eq!(read.extra["epingle"], true);
+        library.rename(p.id, "Point renommé").unwrap();
+        let rewritten: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        assert_eq!(rewritten["epingle"], true);
+        assert_eq!(rewritten["reunion"]["salle"], "B2");
+        assert_eq!(rewritten["segments"][0]["couleur"], "bleu");
+        assert_eq!(rewritten["titre"], "Point renommé");
+        let mut expected = json;
+        expected["titre"] = Value::String("Point renommé".into());
+        expected["modifie"] = rewritten["modifie"].clone();
+        assert_eq!(rewritten, expected);
     }
 
     #[test]
