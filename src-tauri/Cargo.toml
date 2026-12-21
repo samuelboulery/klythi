@@ -110,9 +110,10 @@ tauri-plugin-single-instance = "2.3.2"
 [target.'cfg(windows)'.dependencies]
 # Used to reach ICoreWebView2Settings3 through the webview's controller
 # (disabling browser accelerator keys in the main window). Must match the
-# version wry links against so the COM types are identical.
-webview2-com = "0.38"
-windows = { version = "0.61.3", features = [
+# version wry links against so the COM types are identical, and `windows`
+# the one tao and wry use, for the same HWND (Tauri 2.12: 0.39 and 0.62).
+webview2-com = "0.39"
+windows = { version = "0.62.2", features = [
   "ApplicationModel",
   "Foundation",
   "System_UserProfile",
