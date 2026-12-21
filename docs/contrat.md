@@ -324,7 +324,9 @@ model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
 `text_engine_failed` (or another code of the text model) when the summary
 failed: the transcript is saved, `retry_meeting_job` asks for the summary
 again.
-`dismiss_meeting_job` drops the job and its recovery note, not its audio.
+`dismiss_meeting_job` drops the job and its recovery note. Its audio is kept 30
+days, then erased by a launch (`klythi_core::leftovers`), unless a project of
+the library or its trash points at it.
 
 Seams (`platform/`, not commands): `mic_users()`, `foreground_app()`,
 `running_apps()`, `process_name(pid)`, `style_window(window, style)`.
@@ -460,6 +462,8 @@ Formats: `txt`, `md`, `srt`, `vtt`, `docx`, `json`, `csv`, `html`, `perso`.
 (defaults: all false, 0, `multiple_lines` true, template `[{debut}] {texte}`;
 the template also reads the English names `{number}`, `{start}`, `{end}`,
 `{duration}`, `{text}`, `{speaker}`).
+The csv is separated by semicolons, with a byte order mark: what Excel opens as
+columns on a French system.
 Speakers always prefix their segments, as on the Mac. What an export adds
 around the text (headings and labels of the Markdown report and the docx,
 csv header, html title, "Moi", "Autres" and "Intervenant N", a default

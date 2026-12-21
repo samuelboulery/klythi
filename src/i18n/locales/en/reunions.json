@@ -87,7 +87,7 @@
     "moteurTexte": "{{titre}}: Klythi’s text engine didn’t start, so the summary wasn’t written. The transcript is kept in the library.",
     "abandon": {
       "titre": "Discard “{{titre}}”?",
-      "texte": "The meeting leaves this list and won’t be transcribed. Its audio stays in the recordings folder.",
+      "texte": "The meeting leaves this list and won’t be transcribed. Its audio stays in the recordings folder for 30 days, then Klythi erases it.",
       "confirmer": "Discard"
     }
   },

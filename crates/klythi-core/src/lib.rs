@@ -11,6 +11,7 @@ pub mod actions;
 pub mod detection;
 pub mod editing;
 pub mod export;
+pub mod leftovers;
 pub mod library;
 pub mod modes;
 pub mod notes;

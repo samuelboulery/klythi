@@ -337,10 +337,11 @@ pub fn text_in(
         }
         Format::Csv => {
             // The byte order mark is what makes Excel read the file as
-            // UTF-8 (accents) rather than in the system's code page.
+            // UTF-8 (accents) rather than in the system's code page, and
+            // the semicolon what it splits columns at on a French system.
             let mut lines = vec![format!(
                 "\u{FEFF}{}",
-                language.pick("debut,fin,texte", "start,end,text")
+                language.pick("debut;fin;texte", "start;end;text")
             )];
             lines.extend(full.iter().map(|(s, t)| {
                 [
@@ -349,7 +350,7 @@ pub fn text_in(
                     t.clone(),
                 ]
                 .map(|field| csv_field(&field))
-                .join(",")
+                .join(";")
             }));
             lines.join("\n") + "\n"
         }
@@ -575,7 +576,7 @@ fn csv_field(field: &str) -> String {
     } else {
         field
     };
-    if field.contains(|c: char| c == ',' || c == '"' || is_newline(c)) {
+    if field.contains(|c: char| c == ';' || c == '"' || is_newline(c)) {
         format!("\"{}\"", field.replace('"', "\"\""))
     } else {
         field.to_string()
@@ -1151,7 +1152,7 @@ mod tests {
         );
         assert_eq!(
             text(&s, Format::Csv, &defaults()),
-            "\u{FEFF}debut,fin,texte\n00:00:01.250,00:00:03.900,\"Bonjour à tous, voici le point.\"\n00:01:01.000,00:01:02.500,# Fish & <chips>\n"
+            "\u{FEFF}debut;fin;texte\n00:00:01.250;00:00:03.900;Bonjour à tous, voici le point.\n00:01:01.000;00:01:02.500;# Fish & <chips>\n"
         );
         assert_eq!(
             text(&s, Format::Srt, &defaults()),
@@ -1181,10 +1182,10 @@ mod tests {
         assert_eq!(text(&[], Format::Vtt, &defaults()), "WEBVTT\n");
         assert_eq!(
             text(&[], Format::Csv, &defaults()),
-            "\u{FEFF}debut,fin,texte\n"
+            "\u{FEFF}debut;fin;texte\n"
         );
         assert_eq!(csv_field("=1+1"), "'=1+1");
-        assert_eq!(csv_field("-a, b"), "\"'-a, b\"");
+        assert_eq!(csv_field("-a; b"), "\"'-a; b\"");
         assert_eq!(
             text(&[], Format::Html, &defaults()),
             "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>Transcription</title></head><body>\n</body></html>\n"
@@ -1613,7 +1614,7 @@ mod tests {
             text_in(&sample(), Format::Csv, &defaults(), en)
                 .lines()
                 .next(),
-            Some("\u{FEFF}start,end,text")
+            Some("\u{FEFF}start;end;text")
         );
         assert!(
             text_in(&sample(), Format::Html, &defaults(), en).contains("<title>Transcript</title>")

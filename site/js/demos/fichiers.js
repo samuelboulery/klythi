@@ -46,11 +46,11 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
 Au départ, il y avait trois bacs et une dizaine de foyers.
 
 Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
-  csv: `debut,fin,texte
-00:00:02.400,00:00:05.900,"Bonjour à toutes et à tous, merci d’être venus ce soir."
-00:00:06.300,00:00:11.800,"On va parler du compost collectif, qui tourne depuis deux ans dans le quartier."
-00:00:12.200,00:00:17.500,"Au départ, il y avait trois bacs et une dizaine de foyers."
-00:00:18.100,00:00:23.600,"Aujourd’hui, on compte huit bacs et une quarantaine de foyers."`,
+  csv: `debut;fin;texte
+00:00:02.400;00:00:05.900;Bonjour à toutes et à tous, merci d’être venus ce soir.
+00:00:06.300;00:00:11.800;On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
+00:00:12.200;00:00:17.500;Au départ, il y avait trois bacs et une dizaine de foyers.
+00:00:18.100;00:00:23.600;Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
 };
 
 // Entrées du menu d’export de l’app, dans l’ordre de COPY.md.

@@ -2469,9 +2469,10 @@ klythi?: KlythiSettings; model_unload_timeout?: ModelUnloadTimeout; word_correct
  */
 airpods_mode?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
- * Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
- * after the target app actually reads the transcript, instead of after a
- * fixed delay. See `paste_tx`. macOS and Windows only.
+ * Receipt-sequenced paste: gives back everything the user had copied, once
+ * the target app actually read the transcript, and keeps the transcript
+ * out of clipboard histories. Off, only plain text or an image comes back,
+ * after a fixed delay. See `paste_tx`. macOS and Windows only.
  */
 reliable_paste?: boolean; typing_tool?: TypingTool; filler_word_removal_enabled?: boolean; custom_filler_words?: string[] | null; 
 /**
