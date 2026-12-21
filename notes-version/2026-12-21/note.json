@@ -1,17 +1,22 @@
 {
   "images": [
     {
+      "fichier": "carnet-direct.webp",
+      "fr": "Le carnet pendant une réunion, onglet En direct : les paroles de Moi en bleu et des Autres en turquoise, avec une note et un repère glissés à leur moment, et « Transcription en cours, environ 10 s de décalage » en bas.",
+      "en": "The notebook during a meeting, Live tab: what Me says in blue and Others in teal, with a note and a marker at their moment, and \"Transcribing, about 10 s behind\" at the bottom."
+    },
+    {
       "fichier": "choix-modele.webp",
       "fr": "L’étape Modèle de la prise en main : une carte par usage, Précis et rapide, Léger, Toutes les langues, avec les erreurs, l’attente et la taille de chacun.",
       "en": "The Model step of getting started: one card per use, Accurate and fast, Light, Every language, with each one's errors, wait and size."
     }
   ],
   "fr": {
-    "titre": "Choisir son modèle en connaissance de cause",
-    "resume": "La prise en main propose un modèle par usage et dit ce qui les sépare : les erreurs dans votre langue, l’attente et la taille. Parakeet Ultra devient le modèle conseillé en français."
+    "titre": "La réunion s’écrit en direct",
+    "resume": "Pendant l’enregistrement, le carnet montre ce que disent Moi et les Autres, une dizaine de secondes après la parole. La prise en main aide aussi à choisir son modèle, chiffres à l’appui."
   },
   "en": {
-    "titre": "Choosing a model, with the facts",
-    "resume": "Getting started offers one model per use and says what sets them apart: errors in your language, the wait and the size. Parakeet Ultra becomes the recommended model for French."
+    "titre": "Meetings written as they happen",
+    "resume": "While recording, the notebook shows what Me and Others say, about ten seconds later. Getting started also helps you pick a model, with numbers."
   }
 }

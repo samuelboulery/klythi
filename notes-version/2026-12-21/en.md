@@ -1,3 +1,9 @@
+During a meeting, the notebook now has a **Live** tab. What you say (Me) and what the other participants say (Others) is written there as it goes, about 10 seconds later. Your notes and markers slot in at their moment. The second tab, **Notes and markers**, keeps them apart as before.
+
+Live is a preview. When you stop, Klythi transcribes the whole meeting again from the recording, with voices separated, and that text goes into the library. A dictation started during the meeting goes first. If the computer falls behind, a passage is skipped in the notebook, never in the final transcript. Settings, Meetings, **Transcribe live while recording** turns it off.
+
+**Choosing a model**
+
 In getting started, the **Model** step no longer leaves you to pick between three names. It offers one card per use:
 
 - **Accurate and fast**: the fewest errors in your language among the fast models. In French, that's **Parakeet Ultra** (706 MB), about 1 word in 21 to fix.
@@ -12,3 +18,8 @@ The Models screen now speaks the same way: "1 word in 21 to fix" and "30 s ready
 **Fixed**
 
 - Whisper Medium is no longer recommended: in French it was slower and less accurate than Parakeet Ultra.
+- On a Mac, the very first meeting records the computer's sound: Klythi waits for the answer to macOS's permission request before opening the Others track, and reopens it if permission arrives mid-meeting.
+- The Models screen marks only one model **Recommended**, with the same uses as getting started.
+- Menus no longer run off the side of their window: a long entry wraps.
+- The menu bar panel shows up in screenshots, so you can show a problem. The meeting pill, the notebook and the dictation bubble stay hidden from captures.
+- Interface pass: clearer labels in Settings (sound output, history), wider selectors that no longer cut their text, bigger targets in the menu bar panel, favorites marked with a filled star.
