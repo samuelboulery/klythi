@@ -91,8 +91,8 @@
         "description": "Lets another program start or stop a dictation with klythi --toggle-transcription or the SIGUSR2 signal. Off, only --cancel answers: a program without microphone access can't record with Klythi's."
       },
       "reliablePaste": {
-        "title": "Reliable paste (beta)",
-        "description": "Puts the clipboard back only once the app has read the dictation, instead of after a fixed delay. Fixes the old content being pasted when the computer is busy. Clipboard paste only, macOS and Windows."
+        "title": "Reliable paste",
+        "description": "Gives back everything you had copied (files, formatting, images) once the app has read the dictation, and asks clipboard histories not to keep it. Turn it off only if an app doesn’t receive the dictation: only copied text, or an image, then comes back. Clipboard pasting only, macOS and Windows."
       },
       "recordingBuffer": {
         "title": "Extra recording buffer",

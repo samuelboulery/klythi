@@ -491,10 +491,11 @@ pub struct AppSettings {
     pub paste_delay_ms: u64,
     #[serde(default = "default_paste_delay_after_ms")]
     pub paste_delay_after_ms: u64,
-    /// Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
-    /// after the target app actually reads the transcript, instead of after a
-    /// fixed delay. See `paste_tx`. macOS and Windows only.
-    #[serde(default)]
+    /// Receipt-sequenced paste: gives back everything the user had copied, once
+    /// the target app actually read the transcript, and keeps the transcript
+    /// out of clipboard histories. Off, only plain text or an image comes back,
+    /// after a fixed delay. See `paste_tx`. macOS and Windows only.
+    #[serde(default = "default_reliable_paste")]
     pub reliable_paste: bool,
     #[serde(default = "default_typing_tool")]
     pub typing_tool: TypingTool,
@@ -550,7 +551,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 5;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 6;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -652,6 +653,10 @@ fn default_word_correction_threshold() -> f64 {
 
 fn default_paste_delay_ms() -> u64 {
     60
+}
+
+fn default_reliable_paste() -> bool {
+    true
 }
 
 fn default_paste_delay_after_ms() -> u64 {
@@ -815,7 +820,7 @@ pub fn get_default_settings() -> AppSettings {
         show_tray_icon: default_show_tray_icon(),
         paste_delay_ms: default_paste_delay_ms(),
         paste_delay_after_ms: default_paste_delay_after_ms(),
-        reliable_paste: false,
+        reliable_paste: default_reliable_paste(),
         typing_tool: default_typing_tool(),
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
         custom_filler_words: None,
@@ -1375,6 +1380,14 @@ fn apply_settings_migrations(
         if settings.history_limit < 10 {
             settings.history_limit = default_history_limit();
         }
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
+    if stored_schema_version < 6 {
+        // Reliable paste was a beta of the debug page, off by default: the
+        // `false` in the store is that default, not a choice. Turned off from
+        // now on, it stays off.
+        settings.reliable_paste = true;
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
@@ -2194,6 +2207,24 @@ mod tests {
             settings.settings_schema_version,
             CURRENT_SETTINGS_SCHEMA_VERSION
         );
+    }
+
+    #[test]
+    fn reliable_paste_is_turned_on_once() {
+        assert!(get_default_settings().reliable_paste);
+        for (version, expected) in [(5, true), (6, false)] {
+            let raw = serde_json::json!({
+                "settings_schema_version": version,
+                "reliable_paste": false,
+            });
+            let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+            apply_settings_migrations(&mut settings, &raw);
+            assert_eq!(settings.reliable_paste, expected, "schema {version}");
+            assert_eq!(
+                settings.settings_schema_version,
+                CURRENT_SETTINGS_SCHEMA_VERSION
+            );
+        }
     }
 
     #[test]
