@@ -52,36 +52,6 @@
         "applicationFolderPosition": { "x": 410, "y": 200 }
       }
     },
-    "linux": {
-      "deb": {
-        "depends": [
-          "libgtk-layer-shell0",
-          "libopenblas0",
-          "libssl3t64 | libssl3"
-        ],
-        "files": {
-          "/usr/lib/klythi": "transcribe-libs"
-        }
-      },
-      "rpm": {
-        "depends": [
-          "libgtk-layer-shell.so.0()(64bit)",
-          "libopenblas.so.0()(64bit)"
-        ],
-        "compression": {
-          "type": "none"
-        },
-        "files": {
-          "/usr/lib/klythi": "transcribe-libs"
-        }
-      },
-      "appimage": {
-        "bundleMediaFramework": true,
-        "files": {
-          "/usr/lib": "transcribe-libs"
-        }
-      }
-    },
     "windows": {
       "nsis": {
         "template": "nsis/installer.nsi",
