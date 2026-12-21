@@ -5,6 +5,9 @@ import { resolve } from "path";
 
 const host = process.env.TAURI_DEV_HOST;
 
+const simule = (mode: string) =>
+  process.env.VITE_MOCK === "1" || mode === "mock";
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => ({
   plugins: [react(), tailwindcss()],
@@ -13,15 +16,31 @@ export default defineConfig(async ({ mode }) => ({
   // Rust backend for src/dev/mock.ts: tests, gallery. A constant, not an env
   // read: a production build drops the mock entirely.
   define: {
-    __MOCK__: JSON.stringify(process.env.VITE_MOCK === "1" || mode === "mock"),
+    __MOCK__: JSON.stringify(simule(mode)),
   },
 
-  // Path aliases
+  // Path aliases. With the mock, the release notes are fixed ones
+  // (src/dev/fixtures/nouveautes.ts): a new note in notes-version/ does not
+  // change what the tests see.
   resolve: {
-    alias: {
-      "@": resolve(__dirname, "./src"),
-      "@/bindings": resolve(__dirname, "./src/bindings.ts"),
-    },
+    alias: [
+      ...(simule(mode)
+        ? [
+            {
+              find: /^\.\/notesVersion\.gen$/,
+              replacement: resolve(
+                __dirname,
+                "./src/dev/fixtures/nouveautes.ts",
+              ),
+            },
+          ]
+        : []),
+      { find: "@", replacement: resolve(__dirname, "./src") },
+      {
+        find: "@/bindings",
+        replacement: resolve(__dirname, "./src/bindings.ts"),
+      },
+    ],
   },
 
   // Multiple entry points: the main app and the overlay
