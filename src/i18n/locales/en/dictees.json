@@ -8,6 +8,7 @@
     "hier": "Yesterday"
   },
   "actions": "More actions",
+  "nomFichier": "klythi-history",
   "voirCorbeille": "View trash ({{count}})",
   "viderCorbeille": "Empty trash…",
   "exporter_one": "Export {{count}} dictation as .{{format}}…",

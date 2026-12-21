@@ -24,7 +24,7 @@ In a meeting, the app records your microphone and the computer’s sound (the
 call included), transcribes, identifies the speakers and writes the summary.
 Speech recognition and the text model run on the device, offline too once the models are downloaded.
 
-Free and open source, version 1.0.0. The interface is in French and English;
+Free and open source, version 1.0.0, in beta. The interface is in French and English;
 the developer documentation is in French.
 
 ## Download
