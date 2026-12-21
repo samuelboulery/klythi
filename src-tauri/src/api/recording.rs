@@ -214,9 +214,14 @@ pub struct LiveTranscriptLine {
 }
 
 /// The live transcript of the recording under way, a preview: the meeting
-/// is transcribed again after the stop. Emitted on every change.
+/// is transcribed again after the stop. Emitted on every change, with only
+/// the new lines (`first`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
 pub struct LiveTranscript {
+    /// The `id` of the first of `lines`. The command answers every line (0);
+    /// an event carries only the lines added since the one before it, the
+    /// earlier ones unchanged (0 again: a new recording starts over).
+    pub first: u32,
     /// In the order they were heard.
     pub lines: Vec<LiveTranscriptLine>,
     /// Tracks where a voice was heard that is not written yet.
@@ -880,7 +885,8 @@ fn step(app: &AppHandle) {
         return;
     };
     let now = Instant::now();
-    if watch().poll_due(now) {
+    // Calls are looked at again once a start the watch made is through.
+    if !STARTING.load(std::sync::atomic::Ordering::Acquire) && watch().poll_due(now) {
         let meeting = crate::settings::get_settings(app).klythi.meeting;
         let live = manager.live();
         // As on the Mac, nothing is read while detection is off and nothing
@@ -892,7 +898,7 @@ fn step(app: &AppHandle) {
         };
         let act = watch().observe(now, users, live.as_ref(), &meeting);
         match act {
-            Some(Act::Start(target)) => start_for_call(app, &manager, target),
+            Some(Act::Start(target)) => start_aside(app, &manager, target),
             Some(Act::Stop) => {
                 log::info!("The recorded app let go of the microphone: the meeting stops");
                 if let Err(e) = manager.stop() {
@@ -909,6 +915,29 @@ fn step(app: &AppHandle) {
             wanted.target.as_ref(),
             wanted.carnet,
         );
+    }
+}
+
+/// A start made by the watch ("Toujours"), on a thread of its own: on a
+/// Mac's first meeting it waits up to a minute for the system sound's
+/// permission, while the watch keeps the pastille and the windows going.
+static STARTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn start_aside(app: &AppHandle, manager: &Arc<MeetingManager>, target: AppRef) {
+    use std::sync::atomic::Ordering;
+    if STARTING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let (handle, starter) = (app.clone(), Arc::clone(manager));
+    let spawned = thread::Builder::new()
+        .name("meeting-start".into())
+        .spawn(move || {
+            start_for_call(&handle, &starter, target);
+            STARTING.store(false, Ordering::Release);
+        });
+    if let Err(e) = spawned {
+        STARTING.store(false, Ordering::Release);
+        warn!("The proposed meeting did not start: {e}");
     }
 }
 

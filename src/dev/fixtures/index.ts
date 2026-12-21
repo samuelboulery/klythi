@@ -316,6 +316,7 @@ export const commandFixtures: CommandFixtures = {
   listFileJobs: () => transcriptions.listFileJobs(),
   cancelFileJob: (a) => transcriptions.cancelFileJob(a.id as string),
   dismissFileJob: (a) => transcriptions.dismissFileJob(a.id as string),
+  retryFileJob: (a) => transcriptions.retryFileJob(a.id as string),
   exportProjectText: (a) =>
     reunions.connait(a.id as string)
       ? reunions.texteExporte(a.id as string)
@@ -384,6 +385,7 @@ export const commandFixtures: CommandFixtures = {
   listUnnamedVoices: (a) => reunions.voixSansNom(a.id as string),
   separateVoices: ok,
   openMeetingRecordingsFolder: ok,
+  openLibraryFolder: ok,
   retryMeetingJob: ok,
   dismissMeetingJob: () => undefined,
 

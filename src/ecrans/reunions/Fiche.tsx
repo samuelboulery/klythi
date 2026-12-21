@@ -1,3 +1,4 @@
+import { phraseLocale } from "@/lib/erreurs";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -119,7 +120,7 @@ export const Fiche = ({ id }: { id: string }) => {
       setStatut(t("fiche.copie"));
     } catch (e) {
       console.error("clipboard write failed:", e);
-      dire(e instanceof Error ? e.message : String(e));
+      dire(phraseLocale("pressePapiers"));
     }
   };
 
@@ -146,7 +147,7 @@ export const Fiche = ({ id }: { id: string }) => {
       });
     } catch (e) {
       console.error("save dialog failed:", e);
-      return dire(e instanceof Error ? e.message : String(e));
+      return dire(phraseLocale("dialogue"));
     }
     if (!chemin) return;
     const r = await appeler(

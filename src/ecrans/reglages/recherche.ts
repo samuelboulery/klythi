@@ -87,6 +87,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "apropos.version",
     "apropos.credit",
     "apropos.licences",
+    "apropos.licencesTierces",
     "apropos.maj.titre",
     "apropos.maj.auto",
     "apropos.maj.nouveautes",

@@ -659,7 +659,7 @@ mod tests {
         assert!(md.contains("Me: Première phrase."), "{md}");
         assert!(md.contains("Speaker 1: Deuxième phrase."), "{md}");
         let csv = render_text(&project, ExportFormat::Csv, &ExportOptions::default(), en).unwrap();
-        assert!(csv.starts_with("start,end,text\n"), "{csv}");
+        assert!(csv.starts_with("\u{FEFF}start,end,text\n"), "{csv}");
         let template = ExportOptions {
             template: "{speaker}|{text}".into(),
             ..ExportOptions::default()

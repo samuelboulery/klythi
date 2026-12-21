@@ -81,18 +81,11 @@
     "transcription": "Transcribing the {{piste}} track",
     "voix": "Identifying speakers",
     "compteRendu": "Writing the summary ({{etape}} of {{total}})",
-    "echec": "{{titre}}: {{message}}",
+    "echec": "{{titre}}: processing stopped. {{phrase}}",
+    "arrete": "Processing stopped",
     "sansModele": "{{titre}} is waiting for a transcription model. The audio is kept: install a model, then try again.",
     "ouvrirModeles": "Open Models",
-    "moteurTexte": "{{titre}}: Klythi’s text engine didn’t start, so the summary wasn’t written. The transcript is kept.",
-    "voirJournal": "View the log",
-    "journal": {
-      "titre": "Text engine log",
-      "texte": "Its last lines say why it stopped. Copy them to send with your feedback.",
-      "copier": "Copy",
-      "vide": "The text engine wrote nothing before it stopped.",
-      "copieImpossible": "The log could not be copied."
-    },
+    "moteurTexte": "{{titre}}: Klythi’s text engine didn’t start, so the summary wasn’t written. The transcript is kept in the library.",
     "abandon": {
       "titre": "Discard “{{titre}}”?",
       "texte": "The meeting leaves this list and won’t be transcribed. Its audio stays in the recordings folder.",

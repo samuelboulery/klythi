@@ -222,8 +222,8 @@ const jobs = (): MeetingJob[] =>
           title: "Débrief",
           step: {
             state: "failed",
-            message: "The text model did not answer",
-            code: null,
+            message: "No text model is ready: none is chosen",
+            code: "no_text_model",
           },
         },
         {

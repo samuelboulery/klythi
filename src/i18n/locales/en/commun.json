@@ -74,7 +74,25 @@
     "cancelled": "Canceled.",
     "io": "A file could not be read or written: check that the folder exists and that you can write to it.",
     "network": "The network does not answer.",
-    "internal": "Something went wrong in Klythi."
+    "internal": "Klythi could not finish. Try again; if it happens again, quit and reopen Klythi.",
+    "pressePapiers": "The text could not be copied to the clipboard.",
+    "dialogue": "The save window could not open. Try again.",
+    "ouverture": "The file picker could not open. Try again.",
+    "lecture": "The audio could not be played: the file may have been moved or deleted."
+  },
+  "detailTechnique": {
+    "titre": "Technical details",
+    "copier": "Copy the details",
+    "copie": "Details copied"
+  },
+  "journalMoteur": {
+    "voir": "View the log",
+    "titre": "Text engine log",
+    "texte": "Its last lines say why it stopped. Copy them to send with your feedback.",
+    "copier": "Copy",
+    "fermer": "Close",
+    "vide": "The text engine wrote nothing before it stopped.",
+    "copieImpossible": "The log could not be copied."
   },
   "nouveautes": {
     "titre": "What’s new",

@@ -65,7 +65,14 @@
     "attente": "Waiting",
     "fini": "Transcription finished",
     "annulee": "Transcription canceled",
-    "echec": "Failed: {{message}}",
+    "echec": {
+      "unreadable": "Unreadable file: its format may not be supported, or it’s damaged.",
+      "empty": "This file has no sound.",
+      "transcription": "The transcription model failed. Try again, or choose another model in Models.",
+      "not_saved": "The transcript couldn’t be saved: check the disk space, then try again.",
+      "other": "The transcription stopped. Try again."
+    },
+    "reessayer": "Try again",
     "ouvrir": "Open",
     "retirer": "Remove"
   },

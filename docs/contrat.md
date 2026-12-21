@@ -139,8 +139,9 @@ Events:
 
 - `HudState { phase, mode_name, mode_id, preview, mode_list, listening_since_ms, audio_ms }`
   on every change, to every window. `phase`: `hidden`, `listening { locked }`,
-  `transcribing`, `formatting`, `error { message }` (3 s, split at the first
-  ". " into title and detail). `mode_name` is null for a raw mode (no chip, no
+  `transcribing`, `formatting`, `error { message, notice }` (3 s, split at the
+  first ". " into title and detail; `notice`, the `Notice` it words: the HUD
+  shows its translated title and explanation instead). `mode_name` is null for a raw mode (no chip, no
   tint, as on the Mac); `mode_id` is the dictation's mode, raw ones included,
   and marks it in the list. `mode_list`: show the list of modes for 2 s after
   `next_mode` during a dictation.
@@ -159,8 +160,8 @@ Kept from Handy: `change_binding`,
 whole words, case and accents ignored, applied before the mode),
 `update_custom_words`, `change_overlay_position_setting`,
 `change_overlay_style_setting`. To retire once `HudState` is emitted: the
-untyped `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready`,
-`overlay-notice`.
+untyped `show-overlay`, `hide-overlay`, `mic-level`, `recording-ready`
+(`overlay-notice` is gone: the notice rides in `HudState`).
 
 ## Modes (`modes.rs`, D)
 
@@ -276,9 +277,12 @@ Events:
   marker, silent, starting, recording.
 - `NotebookChanged { lines: { id, position_ms, text | null }[] }`, null text is
   a marker.
-- `LiveTranscript { lines: { id, track, start_ms, end_ms, text }[], pending,
-behind, running, failed }`, on each change while a meeting records with
-  `meeting.live_transcript` on, and once empty at the stop. `track` is
+- `LiveTranscript { first, lines: { id, track, start_ms, end_ms, text }[],
+pending, behind, running, failed }`, on each change while a meeting records
+  with `meeting.live_transcript` on, and once empty at the stop. An event
+  carries only the lines added since the one before: `first` is the `id` of
+  its first line, the earlier ones are unchanged (0: start over, as at a new
+  recording); `get_meeting_transcript` answers them all (`first` 0). `track` is
   `Moi` or `Autres`; `pending` the tracks where a voice was heard that is not
   written yet; `behind`: the machine skipped audio to catch up. A preview:
   the meeting is transcribed again from its files after the stop, and none
@@ -295,7 +299,8 @@ Kept (`meetings::commands`): `get_meetings_state`, `stop_meeting_recording`,
 and `MeetingsState { recording, jobs, revision }`. The contract adds
 `RecordingStatus.paused` and `MeetingStep` `pending`,
 `separating_voices { percent }` (already in `meetings/mod.rs`, unused), and
-`code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode` or null.
+`code` on `MeetingStep` `failed { message, code }`: an `ApiErrorCode`, `io` or
+`internal` when no other fits (always set since the UX audit; the type keeps null).
 `no_transcription_model` when the recording was to be transcribed with no
 model: its audio is kept, `retry_meeting_job` goes on once one is downloaded.
 `text_engine_failed` (or another code of the text model) when the summary
@@ -398,6 +403,7 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `restore_project(file) -> string`                    | back in the library, returns the id; `file` is a `TrashedItem`'s                                                                           | `not_found`, `invalid_input`, `io`         | Transcriptions, Meetings |
 | `purge_project(file)`                                | erased for good, with a meeting's recording in `enregistrements` unless another project points at it; a user's media is never touched      | `not_found`, `io`                          | Transcriptions, Meetings |
 | `reveal_project_source(id)`                          | media in the file manager                                                                                                                  | `not_found`, `io`                          | Transcriptions, Meetings |
+| `open_library_folder()`                              | the library's folder in the file manager, where a `LibraryUnreadable` notice's files lie                                                   | `io`                                       | notices                  |
 
 `EditOp` (tag `op`): `set_text { index, text }`, `merge_with_next { index }`,
 `split { index, at_char }` (time pro rata of characters, speaker and favorite
@@ -415,16 +421,19 @@ and `rename_meeting_speaker`, which answer a `MeetingDetail`. Seam for P:
 
 ## Files (`files.rs`, L)
 
-| Command                                      | Does                                     | Errors                                    | Emits             | Called from                            |
-| -------------------------------------------- | ---------------------------------------- | ----------------------------------------- | ----------------- | -------------------------------------- |
-| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions (button, drag and drop) |
-| `list_file_jobs() -> FileJob[]`              |                                          |                                           |                   | Transcriptions                         |
-| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                               | `FileJobsChanged` | Transcriptions                         |
-| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                       | `FileJobsChanged` | Transcriptions                         |
+| Command                                      | Does                                     | Errors                                                 | Emits             | Called from                            |
+| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ | ----------------- | -------------------------------------- |
+| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model`              | `FileJobsChanged` | Transcriptions (button, drag and drop) |
+| `list_file_jobs() -> FileJob[]`              |                                          |                                                        |                   | Transcriptions                         |
+| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                                            | `FileJobsChanged` | Transcriptions                         |
+| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                                    | `FileJobsChanged` | Transcriptions                         |
+| `retry_file_job(id)`                         | failed or cancelled ones, same files     | `not_found`, `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions                         |
 
 Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 `transcribing { percent }`, `done { project_id }`, `cancelled`,
-`failed { message }`. Accepted: `FILE_EXTENSIONS`.
+`failed { message, reason }` (`reason`: `unreadable`, `empty`,
+`transcription`, `not_saved`, `other`, worded by the interface; `message`
+is English, a folded detail). Accepted: `FILE_EXTENSIONS`.
 
 ## Export (`export.rs`, L)
 
@@ -551,14 +560,21 @@ that fails leaves the state as it was.
 | `check_for_update() -> UpdateState` | asks GitHub; the state ends `up_to_date`, `available` or `failed`                                       | `busy` (a check or download runs), `unsupported`                                                       | `UpdateState`                             | settings (About), tray    |
 | `install_update()`                  | checks again, downloads, installs, restarts through the event loop (a meeting is closed as on any quit) | `busy` (recording, or a download runs), `unsupported`; a failed download or install also sets `failed` | `UpdateState` (progress by whole percent) | settings (About)          |
 
-Event `UpdateState { supported, current_version, phase }`, `phase` tagged:
+Event `UpdateState { supported, store_package, current_version, phase }`,
+`phase` tagged:
 `idle`, `checking`, `up_to_date`, `available { version }`,
 `downloading { version, progress: number \| null }` (0 to 1),
 `restarting { version }`, `failed { code, message }`.
+`store_package` is true on Windows when Klythi runs from its Store package
+(MSIX: `GetCurrentPackageFullName` answers a length, not
+`APPMODEL_ERROR_NO_PACKAGE`), false for the NSIS installer of the GitHub
+releases and off Windows.
 The tray's "Rechercher des mises à jour" opens Settings at About and checks
-on macOS; on Windows it opens the Store's "Downloads and updates"
-(`ms-windows-store://downloadsandupdates`, also Settings, About's "Ouvrir le
-Store"), whose button checks. The sidebar shows a found version with
+on macOS; on Windows, from the Store package, it opens the Store's
+"Downloads and updates" (`ms-windows-store://downloadsandupdates`, also
+Settings, About's "Ouvrir le Store"), whose button checks. The NSIS install
+never updates itself: the tray drops the item, and Settings, About says to
+download the installer again from klythi.app. The sidebar shows a found version with
 "Mettre à jour", which calls `install_update`, then its progress. The
 automatic check that finds a version sends a system notification, once per
 version (below).
@@ -675,7 +691,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-209 commands, 202 called by the interface. Generated from
+211 commands, 204 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -697,6 +713,7 @@ open) or is to retire.
 | `api::files`           | `dismiss_file_job`                           | yes                     |
 | `api::files`           | `list_file_jobs`                             | yes                     |
 | `api::files`           | `queue_files`                                | yes                     |
+| `api::files`           | `retry_file_job`                             | yes                     |
 | `api::history`         | `copy_dictation`                             | yes                     |
 | `api::history`         | `empty_dictation_trash`                      | yes                     |
 | `api::history`         | `export_dictations`                          | yes                     |
@@ -713,6 +730,7 @@ open) or is to retire.
 | `api::library`         | `list_library`                               | yes                     |
 | `api::library`         | `list_library_tags`                          | yes                     |
 | `api::library`         | `list_trashed_projects`                      | yes                     |
+| `api::library`         | `open_library_folder`                        | yes                     |
 | `api::library`         | `open_project`                               | yes                     |
 | `api::library`         | `purge_project`                              | yes                     |
 | `api::library`         | `restore_project`                            | yes                     |

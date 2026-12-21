@@ -21,6 +21,7 @@ import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
 import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
+import { suivreDirect } from "./direct";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
@@ -72,7 +73,9 @@ export const Carnet = () => {
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
   useEvenement(events.pastilleState, setEtat);
-  useEvenement(events.liveTranscript, setDirect);
+  useEvenement(events.liveTranscript, (d) =>
+    setDirect((avant) => suivreDirect(avant, d)),
+  );
 
   const avecDirect = aUnDirect(direct);
   const vue = avecDirect ? onglet : "notes";
@@ -326,7 +329,7 @@ const LigneParole = ({
   const moi = qui === "Moi";
   return (
     <li data-ligne="parole" className="flex flex-col gap-fin">
-      <span className="flex items-center gap-demi text-mention">
+      <span className="flex items-center gap-demi">
         <span
           aria-hidden
           className={cx(
@@ -336,13 +339,13 @@ const LigneParole = ({
         />
         <span
           className={cx(
-            "font-semibold",
+            "text-second font-semibold",
             moi ? "text-accent-obsidienne" : "text-voix-2",
           )}
         >
           {moi ? t("panneau.moi") : t("panneau.autres")}
         </span>
-        <span className="tabular-nums text-encre-second">
+        <span className="text-mention tabular-nums text-encre-second">
           {horloge(ms / 1000)}
         </span>
       </span>

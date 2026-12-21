@@ -325,7 +325,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => recommencer({ focus: true }) });
   const region = el(
     "div",
-    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "region", "aria-label": "Démonstration de la transcription d’un fichier" },
+    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "group", "aria-label": "Démonstration de la transcription d’un fichier" },
     el("p", { class: "d-fichiers-consigne", text: nb("Déposez le fichier d’exemple dans la zone, ou choisissez « Transcrire un fichier ».") }),
     fenetre,
     el("div", { class: "d-fichiers-commandes" }, boutonRecommencer),

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   getKeyName,
+  isBareKey,
   libelleRaccourci,
   modificateursPossibles,
 } from "./keyboard.ts";
@@ -62,3 +63,20 @@ assert.equal(modificateursPossibles(false, "fr"), "Ctrl, Alt, Maj, Win");
 assert.equal(modificateursPossibles(false, "en"), "Ctrl, Alt, Shift, Win");
 
 console.log("keyboard: all assertions passed");
+
+// A lone plain key is refused as a global shortcut; a modifier, alone or
+// side-specific (handy-keys), or a function key alone is kept.
+for (const bare of ["a", "tab", "space", "a+b"]) {
+  assert.equal(isBareKey(bare), true, bare);
+}
+for (const kept of [
+  "ctrl+space",
+  "option+space",
+  "fn",
+  "option_right",
+  "ctrl_left+a",
+  "F13",
+  "f5",
+]) {
+  assert.equal(isBareKey(kept), false, kept);
+}

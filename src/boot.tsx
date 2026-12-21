@@ -1,14 +1,17 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { platform } from "@tauri-apps/plugin-os";
 import App from "./App";
 
-// Set platform before render so CSS can scope per-platform (e.g. scrollbar styles)
-document.documentElement.dataset.platform = platform();
+// Platform and color theme on <html> before the first render
+// (src/lib/demarrage.ts), as in the gallery.
+import { preparerDocument } from "./lib/demarrage";
+preparerDocument();
 
-// Draw in the chosen color theme and follow it (src/lib/theme.ts).
-import { suivreTheme } from "./lib/theme";
-suivreTheme();
+// No webview menu ("Reload", "Print"…) on a right click, except in text
+// fields, which keep Copy and Paste (audit MW-08). The simulator keeps it,
+// for the developer tools.
+import { bloquerMenuContextuel } from "./lib/menuContextuel";
+if (import.meta.env.PROD) bloquerMenuContextuel(window);
 
 // Initialize i18n
 import "./i18n";

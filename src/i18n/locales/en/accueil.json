@@ -15,14 +15,17 @@
     "fait": "{{etape}}, done",
     "reste_one": "{{count}} more step, 1 min",
     "reste_other": "{{count}} more steps, {{minutes}} min",
-    "plusTard": "Finish later"
+    "plusTard": "Finish later",
+    "passee": "{{etape}}, skipped",
+    "reprendre": "To pick up later: Settings, About, Getting started."
   },
   "pied": {
     "retour": "Back",
     "passer": "Skip",
     "continuer": "Continue",
     "commencer": "Get started",
-    "ouvrir": "Open Klythi"
+    "ouvrir": "Open Klythi",
+    "telechargerContinuer": "Download and continue"
   },
   "bienvenue": {
     "legende": "Welcome",
@@ -156,7 +159,8 @@
     "attente": "The model is still downloading, dictation will work in a moment.",
     "chargement": "The model is loading…",
     "sansModele": "No model chosen: go back to the Model step.",
-    "echec": "The model could not load: {{message}}"
+    "echec": "The model could not load. Try again, or go back to the Model step to choose another one.",
+    "reessayer": "Try again"
   },
   "modes": {
     "legende": "Modes",
@@ -234,7 +238,10 @@
     "texteNon": "Raw voice only",
     "proposees": "Offered when a call starts",
     "manuelles": "Started by hand",
-    "revoir": "To see this again: Settings, About."
+    "revoir": "To see this again: Settings, About.",
+    "titreSansModele": "Klythi needs a model to dictate",
+    "texteSansModele": "Everything else is set. Choose a transcription model: without one, Klythi can’t write anything.",
+    "choisirModele": "Choose a model"
   },
   "invitation": {
     "titre": "New: get started in two minutes",

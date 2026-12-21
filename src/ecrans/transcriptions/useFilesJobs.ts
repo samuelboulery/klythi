@@ -36,5 +36,6 @@ export const useFilesJobs = () => {
     erreur,
     annuler: (id: string) => agir(commands.cancelFileJob(id)),
     retirer: (id: string) => agir(commands.dismissFileJob(id)),
+    reessayer: (id: string) => agir(commands.retryFileJob(id)),
   };
 };

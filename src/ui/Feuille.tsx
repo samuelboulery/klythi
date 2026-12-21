@@ -5,6 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
  * Escape closes. Mounted only while open. The Mac's detail of a dictation
  * and the news are sheets; `Dialogue` (one question, one filled button) is
  * for a decision. A sheet's "Fermer" is a soft button, never a filled one.
+ * Closed, it gives the focus back to what opened it (WCAG 2.4.3): unmounted,
+ * the dialog is gone before the browser could.
  */
 export const Feuille = ({
   idTitre,
@@ -22,8 +24,15 @@ export const Feuille = ({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialogue = ref.current;
+    const declencheur =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     if (dialogue && !dialogue.open) dialogue.showModal();
-    return () => dialogue?.close();
+    return () => {
+      dialogue?.close();
+      if (declencheur?.isConnected) declencheur.focus();
+    };
   }, []);
   return (
     <dialog

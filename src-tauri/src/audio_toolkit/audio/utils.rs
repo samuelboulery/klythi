@@ -5,11 +5,15 @@ use std::path::Path;
 
 /// Read a WAV file and return normalised f32 samples.
 pub fn read_wav_samples<P: AsRef<Path>>(file_path: P) -> Result<Vec<f32>> {
+    let bytes = std::fs::metadata(file_path.as_ref())?.len() as usize;
     let reader = WavReader::open(file_path.as_ref())?;
-    let samples = reader
-        .into_samples::<i16>()
-        .map(|s| s.map(|v| v as f32 / i16::MAX as f32))
-        .collect::<Result<Vec<f32>, _>>()?;
+    // Sized once: a 2 h meeting track grown by doubling peaked near 800 MB.
+    // The header's count is bounded by the file, which a crash can leave
+    // shorter than its header says.
+    let mut samples = Vec::with_capacity((reader.len() as usize).min(bytes / 2));
+    for sample in reader.into_samples::<i16>() {
+        samples.push(sample? as f32 / i16::MAX as f32);
+    }
     Ok(samples)
 }
 
@@ -47,4 +51,23 @@ pub fn save_wav_file<P: AsRef<Path>>(file_path: P, samples: &[f32]) -> Result<()
     writer.finalize()?;
     debug!("Saved WAV file: {:?}", file_path.as_ref());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn samples_read_back_as_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("piste.wav");
+        let written: Vec<f32> = (0..1_000).map(|i| (i as f32 / 1_000.0) - 0.5).collect();
+        save_wav_file(&path, &written).unwrap();
+        let read = read_wav_samples(&path).unwrap();
+        assert_eq!(read.len(), written.len());
+        assert_eq!(read.capacity(), written.len());
+        for (a, b) in read.iter().zip(&written) {
+            assert!((a - b).abs() < 1e-3);
+        }
+    }
 }

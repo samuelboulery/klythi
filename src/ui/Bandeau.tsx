@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { DetailTechnique } from "./DetailTechnique";
+import { cx } from "./cx";
 import { Icone } from "./icones/Icone";
 
 export interface BandeauProps {
@@ -14,6 +16,11 @@ export interface BandeauProps {
   icone?: ReactNode;
   /** The button that settles it. */
   actions?: ReactNode;
+  /**
+   * What the backend said, English: folded under the message, never in it
+   * (audit ET1, ET8).
+   */
+  detail?: string | null;
 }
 
 /**
@@ -25,16 +32,27 @@ export const Bandeau = ({
   ton = "alerte",
   icone,
   actions,
+  detail,
 }: BandeauProps) => (
   <div
     role={ton === "alerte" ? "alert" : "status"}
-    className="flex items-center gap-petit rounded-controle border border-arete-bandeau bg-surface-repos px-moyen py-petit text-encre-titre"
+    className={cx(
+      "flex gap-petit rounded-controle border border-arete-bandeau bg-surface-repos px-moyen py-petit text-encre-titre",
+      detail ? "items-start" : "items-center",
+    )}
   >
     {icone ??
       (ton === "alerte" && (
         <Icone symbole="exclamationmark.triangle" cote={14} />
       ))}
-    <p className="min-w-0 flex-1 select-text text-corps">{message}</p>
+    {detail ? (
+      <div className="flex min-w-0 flex-1 flex-col gap-serre">
+        <p className="select-text text-corps">{message}</p>
+        <DetailTechnique texte={detail} />
+      </div>
+    ) : (
+      <p className="min-w-0 flex-1 select-text text-corps">{message}</p>
+    )}
     {actions && (
       <div className="flex shrink-0 items-center gap-petit">{actions}</div>
     )}

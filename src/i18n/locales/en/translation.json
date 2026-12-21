@@ -127,7 +127,9 @@
     "modelLoadFailedTitle": "Model not loaded",
     "noModelSelected": "Download or choose a transcription model in Models.",
     "noModelSelectedTitle": "No model chosen",
-    "modelDownloadFailed": "Download failed",
+    "modelDownloadFailed": "Download of {{nom}} stopped",
+    "modelDownloadFailedExplanation": "Check the connection and the disk space, then try again.",
+    "retry": "Try again",
     "pasteFailedTitle": "Can’t paste",
     "pasteFailed": "The text couldn’t be pasted into the frontmost app. It stays in Dictations.",
     "pasteBlockedElevatedTitle": "Can’t paste into an admin app",
@@ -157,6 +159,8 @@
     "transcriptionFailed": "Nothing was pasted. Try again; if it fails again, choose another transcription model.",
     "recordingFailed": "Klythi couldn’t open the microphone. Check that no other app is using it, or choose another one in Settings.",
     "fileTranscriptionFailed": "The file wasn’t transcribed. Check that it contains readable audio, then start it again from Transcriptions.",
+    "ouvrirConfidentialite": "Open the privacy settings",
+    "afficherDossier": "Show the folder",
     "ouvrirRubrique": "Open {{rubrique}}"
   },
   "secureInput": {

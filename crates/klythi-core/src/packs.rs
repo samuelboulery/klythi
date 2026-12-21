@@ -14,6 +14,7 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::replacements::Replacement;
 use crate::vocabulary::Term;
 
 /// The only format this build reads.
@@ -89,6 +90,15 @@ impl Pack {
                 aliases: t.alias.clone(),
                 exact: true,
             })
+            .collect()
+    }
+
+    /// The replacements, for `replacements::apply` after the person's own
+    /// (`replacements::merge`, so that theirs win).
+    pub fn replacements(&self) -> Vec<Replacement> {
+        self.remplacements
+            .iter()
+            .map(|r| Replacement::new(&r.de, &r.vers))
             .collect()
     }
 }

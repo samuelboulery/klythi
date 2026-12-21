@@ -604,7 +604,7 @@ class Texte {
     // « Version 1.0.0 bêta 15 » ne se coupe pas en fin de ligne.
     const version = `Version ${this.v.version}`.replaceAll(" ", "\u00a0");
     if (genre === "court") {
-      el.setInnerContent(`${version}, licence MIT`);
+      el.setInnerContent(`Gratuit et open source. ${version}`);
     } else if (genre === "long") {
       const date = this.v.date ? `, publiée le ${this.v.date}` : "";
       el.setInnerContent(`${version}${date}`);
@@ -708,7 +708,8 @@ async function repondre(request, env, ctx) {
     stable.headers.set("Cache-Control", CACHE_STABLE);
     return stable;
   }
-  if (request.method !== "GET" || !type.includes("text/html")) return reponse;
+  if (!type.includes("text/html")) return reponse;
+  if (request.method !== "GET") return pageHtml(reponse);
   if (reponse.status === 200 || reponse.status === 304) await mesurer(request, env, "vue", pageDe(pathname));
   let v;
   try {
@@ -717,13 +718,19 @@ async function repondre(request, env, ctx) {
     v = null;
   }
   const store = lienStore(env);
-  if (!v && !store) return reponse;
+  if (!v && !store) return pageHtml(reponse);
   let reecriture = new HTMLRewriter();
   if (v) reecriture = reecriture.on("[data-version]", new Texte(v)).on("article[data-note]", new NoteAVenir(v));
   if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
-  const page = reecriture.transform(reponse);
-  // La page change quand une release sort : pas de cache navigateur long.
-  const sortie = new Response(page.body, page);
-  sortie.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return pageHtml(reecriture.transform(reponse));
+}
+
+// Une page HTML change quand une release sort : pas de cache navigateur long.
+// no-transform empêche Cloudflare d’y injecter son script Web Analytics
+// (beacon.min.js), que la CSP bloque et que la politique ne prévoit pas.
+export const CACHE_HTML = "public, max-age=0, must-revalidate, no-transform";
+function pageHtml(reponse) {
+  const sortie = new Response(reponse.body, reponse);
+  sortie.headers.set("Cache-Control", CACHE_HTML);
   return sortie;
 }

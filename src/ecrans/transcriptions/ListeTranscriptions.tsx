@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
-import { useNavigation } from "@/app/navigation";
+import { useNavigation, useRetourALaLigne } from "@/app/navigation";
 import {
   Bandeau,
   Bouton,
@@ -88,6 +88,7 @@ export const ListeTranscriptions = () => {
   };
   const { liste, tags, erreur, setErreur, recharger } =
     useBibliotheque(requete);
+  useRetourALaLigne(liste !== null);
   const files = useFilesJobs();
   // A tag no project carries any more must not keep an empty list.
   const tagActif = tags.includes(tag) ? tag : "";
@@ -157,6 +158,7 @@ export const ListeTranscriptions = () => {
         jobs={files.jobs}
         surAnnuler={(id) => void files.annuler(id)}
         surRetirer={(id) => void files.retirer(id)}
+        surReessayer={(id) => void files.reessayer(id)}
         surOuvrir={(projet, job) => {
           void files.retirer(job);
           ouvrir(projet);

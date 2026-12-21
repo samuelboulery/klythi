@@ -31,6 +31,7 @@ import {
 } from "../regles";
 import { horloge } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
+import { noticeDisplay } from "@/lib/notices";
 
 /** Width of the bubble (Fenetre.swift, ApparenceFenetre.largeurClassique, largeurMini). */
 const LARGEUR_CLASSIQUE = 392;
@@ -97,6 +98,8 @@ interface Consigne {
 
 export const Hud = () => {
   const { t, i18n } = useTranslation("fenetres");
+  // The notices' texts live in the shared namespace (src/lib/notices.ts).
+  const { t: tCommun } = useTranslation();
   const [hud, setHud] = useState<HudState | null>(null);
   const [niveau, setNiveau] = useState(0);
   const [onde, setOnde] = useState<number[]>(() => CLOCHE.map(() => 0));
@@ -109,6 +112,7 @@ export const Hud = () => {
   const minuteurChoix = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  const listeModes = useRef<HTMLDivElement>(null);
   const mac = estMac();
 
   const phaseRecue = useRef<string | null>(null);
@@ -176,6 +180,17 @@ export const Hud = () => {
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
   useEvenement(reglagesChanges, () => void lireReglages());
 
+  // The chosen mode stays in sight when the list scrolls.
+  useEffect(() => {
+    const liste = listeModes.current;
+    const ligne = liste?.querySelector<HTMLElement>("[data-choisi]");
+    if (!liste || !ligne) return;
+    const haut = ligne.offsetTop;
+    if (haut < liste.scrollTop) liste.scrollTop = haut;
+    else if (haut + ligne.offsetHeight > liste.scrollTop + liste.clientHeight)
+      liste.scrollTop = haut + ligne.offsetHeight - liste.clientHeight;
+  }, [choix, hud?.mode_id, modes]);
+
   const phase = hud?.phase;
   const ecoute = phase?.state === "listening";
   const maintenant = useMaintenant(ecoute && hud?.listening_since_ms != null);
@@ -220,6 +235,19 @@ export const Hud = () => {
       : null;
   const dureeSon = hud?.audio_ms ? horloge(hud.audio_ms / 1000) : null;
 
+  // A notice shows its translated title, then its explanation; Rust's raw
+  // detail (often English) only when the notice has no explanation.
+  const erreur = (() => {
+    if (phase?.state !== "error") return null;
+    const notice = phase.notice;
+    if (!notice) return scinder(phase.message);
+    const affichage = noticeDisplay(notice.code);
+    return {
+      titre: tCommun(affichage.title),
+      detail: affichage.explanation?.(tCommun) ?? notice.detail?.trim() ?? "",
+    };
+  })();
+
   const ligne = (() => {
     if (echec) {
       return (
@@ -229,11 +257,11 @@ export const Hud = () => {
         </div>
       );
     }
-    if (phase?.state === "error") {
+    if (erreur) {
       return (
         <div className="flex items-center gap-petit text-encre-titre">
           <Icone symbole="exclamationmark.triangle" cote={14} />
-          <span className="min-w-0 flex-1">{scinder(phase.message).titre}</span>
+          <span className="min-w-0 flex-1">{erreur.titre}</span>
         </div>
       );
     }
@@ -288,7 +316,7 @@ export const Hud = () => {
         />
         <span className="flex-1" />
         {!mini && hud?.mode_name && (
-          <span className="truncate rounded-[6px] bg-surface-repos px-[7px] py-fin text-mention font-semibold">
+          <span className="truncate rounded-[6px] bg-surface-repos px-[7px] py-fin text-second font-semibold">
             {nomMode(hud.mode_name)}
           </span>
         )}
@@ -309,55 +337,66 @@ export const Hud = () => {
     if (choix && ecoute && modes.length > 0) {
       return (
         <div
-          className="flex flex-col gap-fin"
+          className="flex min-h-0 flex-col gap-fin"
           aria-label={t("hud.mode", {
             nom: nomMode(modes[choisi]?.name ?? ""),
           })}
           role="group"
         >
-          <div className="pb-fin">
+          <div className="shrink-0 pb-fin">
             <Legende>{t("hud.changerDeMode")}</Legende>
           </div>
-          {modes.map((m, rang) => (
-            <div
-              key={m.id}
-              aria-current={rang === choisi || undefined}
-              className={cx(
-                "relative flex items-center gap-petit rounded-controle py-demi pl-[10px] pr-petit",
-                rang === choisi && "bg-surface-choisie",
-              )}
-            >
-              {rang === choisi && (
-                <span className="absolute left-0 h-4 w-fil rounded-full bg-accent-obsidienne" />
-              )}
-              <span className="w-[9px] text-mention tabular-nums text-encre-second">
-                {rang + 1}
-              </span>
-              <span
+          {/* As many rows as the window holds, the rest scrolls: the
+              bubble's line above never leaves the window. */}
+          <div
+            ref={listeModes}
+            className="relative flex min-h-0 flex-col gap-fin overflow-y-auto"
+            data-hud="modes"
+          >
+            {modes.map((m, rang) => (
+              <div
+                key={m.id}
+                data-choisi={rang === choisi || undefined}
+                aria-current={rang === choisi || undefined}
                 className={cx(
-                  "truncate",
-                  rang === choisi ? "text-encre-titre" : "text-encre-corps",
+                  "relative flex items-center gap-petit rounded-controle py-demi pl-[10px] pr-petit",
+                  rang === choisi && "bg-surface-choisie",
                 )}
               >
-                {nomMode(m.name)}
-              </span>
-            </div>
-          ))}
-          <div className="flex items-center gap-demi pt-serre">
+                {rang === choisi && (
+                  <span className="absolute left-0 h-4 w-fil rounded-full bg-accent-obsidienne" />
+                )}
+                <span className="w-[9px] text-mention tabular-nums text-encre-second">
+                  {rang + 1}
+                </span>
+                <span
+                  className={cx(
+                    "truncate",
+                    rang === choisi ? "text-encre-titre" : "text-encre-corps",
+                  )}
+                >
+                  {nomMode(m.name)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="flex shrink-0 items-center gap-demi pt-serre">
             {consigne.raccourci && (
               <Touche libelle={consigne.raccourci} compacte />
             )}
-            <span className="truncate text-mention text-encre-second">
+            <span className="truncate text-second text-encre-second">
               {consigne.suite}
             </span>
           </div>
         </div>
       );
     }
-    if (phase?.state === "error") {
-      const { detail } = scinder(phase.message);
-      return detail ? (
-        <p className="text-mention text-encre-second">{detail}</p>
+    if (erreur) {
+      // The small HUD has no room for a paragraph: the title alone.
+      return erreur.detail && !mini ? (
+        <p className="text-second text-encre-second" data-hud="detail">
+          {erreur.detail}
+        </p>
       ) : null;
     }
     if (phase?.state === "formatting") {
@@ -397,12 +436,12 @@ export const Hud = () => {
         data-phase={echec ? "echec" : phase?.state}
         role="status"
         aria-live="polite"
-        className="surface-taillee mouvement-doux overflow-hidden rounded-carte text-corps text-encre-corps shadow-flottant transition-[opacity,scale] starting:scale-96 starting:opacity-0"
+        className="surface-taillee mouvement-doux flex max-h-full flex-col overflow-hidden rounded-carte text-corps text-encre-corps shadow-flottant transition-[opacity,scale] starting:scale-96 starting:opacity-0"
         style={{ width: largeur }}
       >
-        <div className="px-large py-moyen">{ligne}</div>
+        <div className="shrink-0 px-large py-moyen">{ligne}</div>
         {pied && (
-          <div className="mouvement-doux border-t border-arete-filet px-large pb-petit pt-petit transition-opacity starting:opacity-0">
+          <div className="mouvement-doux flex min-h-0 flex-col border-t border-arete-filet px-large pb-petit pt-petit transition-opacity starting:opacity-0">
             {pied}
           </div>
         )}

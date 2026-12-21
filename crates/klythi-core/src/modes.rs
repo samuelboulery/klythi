@@ -17,10 +17,9 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use uuid::Uuid;
 
 use crate::library::null_as_default;
-use crate::summary::{self, language_name};
+use crate::summary::language_name;
 use crate::text::{prefix, trim_spaces};
 use crate::text_models::strip_thinking;
-use crate::Segment;
 
 /// What the text model does with the recognised text (`Traitement`), with
 /// the raw values of the Mac.
@@ -619,10 +618,22 @@ pub fn prepare(
     })
 }
 
-/// The text as the Mac sends it (`Resume.transformer`): one segment through
-/// the plain text export, cut at `limit`.
+/// The text sent to the model, cut at `limit` characters on a blank. Its
+/// line breaks stay: the Mac (`Resume.transformer`) sends one line, but a
+/// selected email, list or piece of code, or a dictated "à la ligne",
+/// would come back without its structure.
 fn sent(text: &str, limit: usize) -> String {
-    summary::text(&[Segment::new(text, 0, 0)], limit).0
+    let text = text.trim();
+    let head = prefix(text, limit);
+    if head.len() == text.len() {
+        return text.to_string();
+    }
+    let end = head
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_whitespace())
+        .map_or(head.len(), |(i, _)| i);
+    head[..end].trim_end().to_string()
 }
 
 /// Second half of `Modes.appliquer`: the answer of the model for the
@@ -905,7 +916,10 @@ mod tests {
         assert!(
             request.instructions.contains("message") && request.instructions.contains("français")
         );
-        assert_eq!(request.text, "bonjour euh ça va\n");
+        assert_eq!(request.text, "bonjour euh ça va");
+        // A dictated line break reaches the model.
+        let request = ask(prepare(message, "Bonjour,\n\nà demain", "fr", None, LIMIT));
+        assert_eq!(request.text, "Bonjour,\n\nà demain");
         assert_eq!(
             accept(
                 message,
@@ -996,7 +1010,20 @@ mod tests {
             LIMIT,
         ));
         assert!(request.instructions.contains("« plus court »"));
-        assert_eq!(request.text, "Un très long texte.\n");
+        assert_eq!(request.text, "Un très long texte.");
+        // A selection on several lines keeps them, indentation included,
+        // and a long one is cut on a blank.
+        let lines = "Bonjour,\n\n- un\n    - deux\n\nÀ bientôt";
+        let request = ask(prepare(
+            &mode,
+            "plus court",
+            "fr",
+            Some(&selected(lines)),
+            LIMIT,
+        ));
+        assert_eq!(request.text, lines);
+        assert_eq!(sent("Bonjour,\n\nà demain", 11), "Bonjour,");
+        assert_eq!(sent("un deux\ntrois", 11), "un deux");
         assert_eq!(
             accept(&mode, "plus court", Answer::Text(" Texte court. ")),
             Applied {

@@ -126,8 +126,9 @@ pub fn parse(bytes: &[u8]) -> Result<Read, VocabularyFileError> {
         })
         .collect();
     let bad_packs = before - file.packs.len();
-    file.remplacements
-        .retain(|r| !r.from.trim().is_empty() && !r.to.trim().is_empty());
+    // Only a rule with nothing to find is dropped: an empty target removes
+    // a word ("euh"), a line break is what "à la ligne" writes.
+    file.remplacements.retain(|r| !r.from.trim().is_empty());
     Ok(Read { file, bad_packs })
 }
 
@@ -224,6 +225,20 @@ mod tests {
         assert_eq!(read.file.packs.len(), 1);
         assert_eq!(read.bad_packs, 1);
         assert_eq!(read.file.remplacements.len(), 1);
+    }
+
+    #[test]
+    fn rules_that_remove_a_word_or_break_a_line_come_back() {
+        let mut file = sample();
+        file.remplacements.extend([
+            Replacement::new("euh", ""),
+            Replacement::new("à la ligne", "\n"),
+            Replacement::new("nouveau paragraphe", "\n\n"),
+            Replacement::new("", "rien à trouver"),
+        ]);
+        let read = parse(to_json(&file).as_bytes()).unwrap();
+        file.remplacements.pop();
+        assert_eq!(read.file.remplacements, file.remplacements);
     }
 
     #[test]

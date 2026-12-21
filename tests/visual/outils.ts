@@ -13,13 +13,45 @@ export const RUBRIQUES = [
   { id: "modeles", nom: "Modèles" },
 ] as const;
 
-/** Opens the main window on the simulated backend and waits for the shell. */
+/** The twelve color themes of tokens.css, the first one the default. */
+export const THEMES = [
+  "obsidienne",
+  "nuit",
+  "ardoise",
+  "aubergine",
+  "lagune",
+  "porcelaine",
+  "sauge",
+  "glycine",
+  "lin",
+  "brume",
+  "contraste-sombre",
+  "contraste-clair",
+] as const;
+export type Theme = (typeof THEMES)[number];
+
+/** `?plateforme=` and `?theme=` of the simulator, only those set. */
+const recherche = (plateforme: "windows" | "macos", theme?: Theme) => {
+  const p = new URLSearchParams();
+  if (plateforme === "macos") p.set("plateforme", "macos");
+  if (theme) p.set("theme", theme);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+};
+
+/**
+ * Opens the main window on the simulated backend and waits for the shell,
+ * drawn in `theme` when given.
+ */
 export const ouvrirCoquille = async (
   page: Page,
   plateforme: "windows" | "macos" = "windows",
+  theme?: Theme,
 ) => {
-  await page.goto(plateforme === "macos" ? "/?plateforme=macos" : "/");
+  await page.goto(`/${recherche(plateforme, theme)}`);
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  if (theme)
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 };
 
 export const allerA = async (page: Page, nom: string) => {
@@ -67,11 +99,18 @@ export const attendreStable = (page: Page) =>
     );
   });
 
-export const ouvrirGalerie = async (page: Page) => {
-  await page.goto("/?galerie");
+export const ouvrirGalerie = async (
+  page: Page,
+  plateforme: "windows" | "macos" = "windows",
+  theme?: Theme,
+) => {
+  const suite = recherche(plateforme, theme);
+  await page.goto(suite ? `/${suite}&galerie` : "/?galerie");
   await expect(
     page.getByRole("heading", { level: 1, name: "Galerie" }),
   ).toBeVisible();
+  if (theme)
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 };
 
 /** Commands the screens called without a fixture (src/dev/fixtures). */

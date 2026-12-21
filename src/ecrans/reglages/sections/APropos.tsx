@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { resolveResource } from "@tauri-apps/api/path";
+import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
 import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
@@ -23,8 +24,12 @@ import { useKlythi } from "../useKlythi";
 const HANDY = "https://github.com/cjpais/Handy";
 /** Klythi's own licence, the LICENSE of its repository. */
 const LICENCE = "https://github.com/samuelboulery/klythi/blob/main/LICENSE";
+/** The third-party notices, generated at build (scripts/licences-tierces.mjs). */
+const LICENCES_TIERCES = "licences/THIRD-PARTY-NOTICES.txt";
 /** The Store's "Downloads and updates", whose button checks at once. */
 const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
+/** The landing's downloads, where the NSIS installer of a new version is. */
+const TELECHARGER = "https://klythi.app/#telecharger";
 
 /** Version, updates (macOS), Klythi's licence, then the credit to Handy. */
 export const APropos = () => {
@@ -51,6 +56,14 @@ export const APropos = () => {
       console.error("open url failed:", e);
       setEchec(t("apropos.lienEchec", { url }));
     });
+
+  const ouvrirLicencesTierces = () =>
+    resolveResource(LICENCES_TIERCES)
+      .then(openPath)
+      .catch((e) => {
+        console.error("open third-party notices failed:", e);
+        setEchec(t("apropos.licencesTiercesEchec"));
+      });
 
   return (
     <>
@@ -105,6 +118,14 @@ export const APropos = () => {
             {t("apropos.voir")}
           </Bouton>
         </Rangee>
+        <Rangee
+          libelle={t("apropos.licencesTierces")}
+          aide={t("apropos.licencesTiercesAide")}
+        >
+          <Bouton onClick={() => void ouvrirLicencesTierces()}>
+            {t("apropos.voirLicences")}
+          </Bouton>
+        </Rangee>
         <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>
           <Bouton onClick={() => void ouvrir(HANDY)}>
             {t("apropos.projet")}
@@ -112,17 +133,30 @@ export const APropos = () => {
         </Rangee>
       </Groupe>
       {maj?.supported && <MisesAJour maj={maj} signaler={setEchec} />}
-      {/* Windows: the Store updates Klythi, the row says so (audit U20). */}
+      {/* Windows: the Store updates its package (audit U20); the NSIS
+          installer of the GitHub releases never updates itself, the row
+          says where to get a new version (audit MW-01). */}
       {maj && !maj.supported && os === "windows" && (
         <Groupe titre={t("apropos.maj.titre")}>
-          <Rangee
-            libelle={t("apropos.maj.store")}
-            aide={t("apropos.maj.storeAide")}
-          >
-            <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
-              {t("apropos.maj.storeOuvrir")}
-            </Bouton>
-          </Rangee>
+          {maj.store_package ? (
+            <Rangee
+              libelle={t("apropos.maj.store")}
+              aide={t("apropos.maj.storeAide")}
+            >
+              <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
+                {t("apropos.maj.storeOuvrir")}
+              </Bouton>
+            </Rangee>
+          ) : (
+            <Rangee
+              libelle={t("apropos.maj.installeur")}
+              aide={t("apropos.maj.installeurAide")}
+            >
+              <Bouton onClick={() => void ouvrir(TELECHARGER)}>
+                {t("apropos.maj.installeurOuvrir")}
+              </Bouton>
+            </Rangee>
+          )}
         </Groupe>
       )}
     </>
