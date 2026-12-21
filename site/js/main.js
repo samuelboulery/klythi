@@ -349,7 +349,13 @@ async function monterAvant(cible) {
 }
 
 function cibleDe(hash) {
-  const id = decodeURIComponent((hash || "").slice(1));
+  // Une ancre mal encodée (/#%E0) ne vise rien et n’arrête pas la page.
+  let id;
+  try {
+    id = decodeURIComponent((hash || "").slice(1));
+  } catch {
+    return null;
+  }
   return id ? document.getElementById(id) : null;
 }
 
