@@ -154,9 +154,10 @@ impl fmt::Display for EngineError {
 
 impl std::error::Error for EngineError {}
 
-/// See [`EngineSupervisor::cancel_mark`].
+/// See [`EngineSupervisor::cancel_mark`]. `None` for background work
+/// ([`EngineSupervisor::background_mark`]), which a cancel never stops.
 #[derive(Debug, Clone, Copy)]
-pub struct CancelMark(u64);
+pub struct CancelMark(Option<u64>);
 
 /// The result of one stream feed, handed to the stream's callback.
 pub struct StreamProgress {
@@ -184,7 +185,7 @@ enum Command {
     Transcribe {
         pcm: Vec<f32>,
         run: RunOptions,
-        epoch: u64,
+        epoch: Option<u64>,
         reply: Reply<Result<Transcript, EngineError>>,
     },
     StreamBegin {
@@ -310,6 +311,11 @@ impl Shared {
         self.epoch() != epoch
     }
 
+    /// [`Self::cancelled_since`] for work that may be background work.
+    fn cancelled(&self, epoch: Option<u64>) -> bool {
+        epoch.is_some_and(|epoch| self.cancelled_since(epoch))
+    }
+
     fn next_id(&self) -> u64 {
         self.next_id.fetch_add(1, Ordering::Relaxed) + 1
     }
@@ -318,6 +324,8 @@ impl Shared {
 struct InFlight {
     what: &'static str,
     control: Arc<Control>,
+    /// False for background work: a cancel leaves it running.
+    cancellable: bool,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -413,7 +421,14 @@ impl EngineSupervisor {
     /// [`cancel`](Self::cancel) after it was taken, so the runs that make up
     /// one transcription (its chunks) stop together, even between runs.
     pub fn cancel_mark(&self) -> CancelMark {
-        CancelMark(self.shared.epoch())
+        CancelMark(Some(self.shared.epoch()))
+    }
+
+    /// A mark for background work (a meeting, a file, the live transcript):
+    /// a [`cancel`](Self::cancel) is the dictation's, and never stops or
+    /// kills it. Background work stops between runs, by its own control.
+    pub fn background_mark(&self) -> CancelMark {
+        CancelMark(None)
     }
 
     /// [`transcribe`](Self::transcribe), cancelled by any cancel since `mark`.
@@ -472,11 +487,14 @@ impl EngineSupervisor {
     /// Stop the transcription or stream in progress, and any queued behind
     /// it. Bypasses the queue. The worker doing the work is killed, so the
     /// next use starts a fresh one and reloads the model. Model loads are
-    /// never cancelled.
+    /// never cancelled, nor background work (see
+    /// [`background_mark`](Self::background_mark)): a run of it in progress
+    /// goes on, and so does its worker.
     pub fn cancel(&self) {
         self.shared.cancel_epoch.fetch_add(1, Ordering::SeqCst);
         // Taking the call tells the owner its worker was killed.
-        if let Some(call) = lock(&self.shared.in_flight).take() {
+        let call = lock(&self.shared.in_flight).take_if(|call| call.cancellable);
+        if let Some(call) = call {
             info!(
                 "Cancelling the {} by stopping its worker (pid {})",
                 call.what, call.control.pid
@@ -862,7 +880,7 @@ impl Owner {
         request: &Request,
         pcm: Option<&[f32]>,
         deadline: Duration,
-        epoch: u64,
+        epoch: Option<u64>,
     ) -> Result<Response, Failure> {
         let worker = self.worker.as_mut().expect("caller ensured a worker");
         let frame = encode_request(request, pcm)?;
@@ -871,13 +889,14 @@ impl Owner {
             // bumping the epoch: either this sees the cancel and sends
             // nothing, or the cancel sees the call and kills its worker.
             let mut in_flight = lock(&self.shared.in_flight);
-            if self.shared.cancelled_since(epoch) {
+            if self.shared.cancelled(epoch) {
                 return Err(Failure::Cancelled);
             }
             let sent = worker.control.send(frame);
             *in_flight = Some(InFlight {
                 what: request_name(request),
                 control: Arc::clone(&worker.control),
+                cancellable: epoch.is_some(),
             });
             sent
         };
@@ -889,7 +908,7 @@ impl Owner {
         // Gone if cancel() took the call, which means it killed the worker
         // (possibly just after it answered).
         let killed = lock(&self.shared.in_flight).take().is_none();
-        if killed || self.shared.cancelled_since(epoch) {
+        if killed || self.shared.cancelled(epoch) {
             if killed || result.as_ref().is_err_and(Failure::worker_lost) {
                 // The next use starts a fresh worker.
                 self.worker = None;
@@ -914,7 +933,7 @@ impl Owner {
         &mut self,
         pcm: &[f32],
         run: &RunOptions,
-        epoch: u64,
+        epoch: Option<u64>,
     ) -> Result<Transcript, EngineError> {
         // A stream left open would make the worker refuse the run.
         self.end_stream();
@@ -923,7 +942,7 @@ impl Owner {
         };
         let mut retried = false;
         loop {
-            if self.shared.cancelled_since(epoch) {
+            if self.shared.cancelled(epoch) {
                 return Err(EngineError::Cancelled);
             }
             // A respawn here runs under the load deadline; the run's own
@@ -1009,7 +1028,7 @@ impl Owner {
             .deadlines()
             .audio(pcm.len() + ms_to_samples(stream.pending_ms));
         let started = Instant::now();
-        match self.call_work(&Request::Feed, Some(pcm), deadline, epoch) {
+        match self.call_work(&Request::Feed, Some(pcm), deadline, Some(epoch)) {
             Ok(Response::Fed { update, text }) => {
                 let Some(stream) = self.stream.as_mut() else {
                     return;
@@ -1058,7 +1077,12 @@ impl Owner {
         }
         let deadline = self.deadlines().audio(ms_to_samples(stream.pending_ms));
         let started = Instant::now();
-        match self.call_work(&Request::Finalize { want_language }, None, deadline, epoch) {
+        match self.call_work(
+            &Request::Finalize { want_language },
+            None,
+            deadline,
+            Some(epoch),
+        ) {
             Ok(Response::Finalized {
                 update,
                 text,
@@ -1770,6 +1794,31 @@ mod tests {
         assert!(!engine.shared.gpu_unavailable());
         engine.transcribe(pcm, RunOptions::default()).unwrap();
         set_fault(None, false);
+    }
+
+    /// A dictation's cancel leaves background work alone: its run in
+    /// progress answers from the same worker, which nobody killed.
+    #[test]
+    #[ignore]
+    fn cancel_leaves_background_work_running() {
+        set_fault(None, false);
+        let engine = EngineSupervisor::new(true);
+        engine.load(spec()).unwrap();
+        let run = {
+            let engine = engine.clone();
+            thread::spawn(move || {
+                engine.transcribe_since(
+                    engine.background_mark(),
+                    long_pcm(30),
+                    RunOptions::default(),
+                )
+            })
+        };
+        wait_in_flight(&engine, "transcription");
+        engine.cancel();
+        assert!(lock(&engine.shared.in_flight).is_some(), "run still going");
+        run.join().unwrap().unwrap();
+        assert_eq!(worker_count(), 1);
     }
 
     /// An unload reads as unloaded at once, even while it waits behind a

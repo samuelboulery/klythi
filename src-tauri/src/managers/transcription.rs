@@ -28,7 +28,7 @@ use policy::{batch_decode, live_decode, BatchDecode, ModelTraits};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
@@ -281,6 +281,10 @@ pub struct TranscriptionManager {
     file_job_active: Arc<AtomicBool>,
     /// A meeting's tracks are being transcribed: the same hold as a file's.
     meeting_job_active: Arc<AtomicBool>,
+    /// klythi: live transcripts running (`meetings::direct`), each holding
+    /// the model for its meeting. A count: one that ends late never lets go
+    /// of the next one's hold.
+    live_holds: Arc<AtomicUsize>,
     /// klythi's spoken-language detector, loaded in this process on first
     /// use and unloaded with the model.
     language_detector: Arc<LanguageDetector>,
@@ -306,6 +310,7 @@ impl TranscriptionManager {
             job_active: Arc::new(AtomicBool::new(false)),
             file_job_active: Arc::new(AtomicBool::new(false)),
             meeting_job_active: Arc::new(AtomicBool::new(false)),
+            live_holds: Arc::new(AtomicUsize::new(0)),
             language_detector: Arc::new(LanguageDetector::default()),
         };
 
@@ -805,6 +810,20 @@ impl TranscriptionManager {
         self.job_active.load(Ordering::Acquire)
             || self.file_job_active.load(Ordering::Acquire)
             || self.meeting_job_active.load(Ordering::Acquire)
+            || self.live_holds.load(Ordering::Acquire) > 0
+    }
+
+    /// A meeting's live transcript takes (true) or lets go of (false) the
+    /// model: a dictation that unloads it "immediately", the idle timer, a
+    /// switch or a delete would stop it for the rest of the meeting.
+    pub fn hold_for_live(&self, held: bool) {
+        if held {
+            self.live_holds.fetch_add(1, Ordering::AcqRel);
+        } else {
+            let _ = self
+                .live_holds
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1));
+        }
     }
 
     /// The meetings' queue hold on the model while it transcribes a
