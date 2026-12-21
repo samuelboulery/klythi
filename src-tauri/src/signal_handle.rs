@@ -11,6 +11,28 @@ use signal_hook::iterator::Signals;
 #[cfg(unix)]
 use std::thread;
 
+/// Whether another program may start a dictation (`--toggle-transcription`,
+/// SIGUSR2). On macOS only with `KlythiSettings::command_line_control`: the
+/// system gives the microphone app by app, and a program refused it would
+/// otherwise record with Klythi's, then read the text in the history.
+/// Elsewhere any program of the user can open the microphone itself.
+pub fn remote_control_allowed(app: &AppHandle) -> bool {
+    !cfg!(target_os = "macos")
+        || crate::settings::get_settings(app)
+            .klythi
+            .command_line_control
+}
+
+/// [`send_transcription_input`] from another program, if
+/// [`remote_control_allowed`].
+pub fn send_remote_transcription_input(app: &AppHandle, binding_id: &str, source: &str) {
+    if remote_control_allowed(app) {
+        send_transcription_input(app, binding_id, source);
+    } else {
+        warn!("Ignored a dictation asked by {source}: command-line control is off");
+    }
+}
+
 /// Send a transcription input to the coordinator.
 /// Used by signal handlers, CLI flags, and any other external trigger.
 pub fn send_transcription_input(app: &AppHandle, binding_id: &str, source: &str) {
@@ -40,7 +62,7 @@ pub fn setup_signal_handler(app_handle: AppHandle) {
         for sig in signals.forever() {
             if sig == SIGUSR2 {
                 debug!("Received SIGUSR2");
-                send_transcription_input(&app_handle, "transcribe", "SIGUSR2");
+                send_remote_transcription_input(&app_handle, "transcribe", "SIGUSR2");
             }
         }
     });

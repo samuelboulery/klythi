@@ -2,6 +2,8 @@
 // A screen that calls a command missing here fails loudly, naming it: add the
 // command below (data in the file of its section, invented and neutral).
 import type {
+  AppSettings,
+  BindingResponse,
   commands,
   MacPermission,
   OverlayPosition,
@@ -66,6 +68,38 @@ const ok = () => null;
 /** Rust's `settings-changed { setting }`, after the command answered. */
 const annoncer = (setting: string) =>
   setTimeout(() => void emit("settings-changed", { setting }), 0);
+
+/** A setter of Réglages: writes its argument `arg` into `champ`, as Rust does. */
+const regler =
+  <C extends keyof AppSettings>(champ: C, arg: string) =>
+  (args: Args): null => {
+    settings[champ] = args[arg] as AppSettings[C];
+    return null;
+  };
+
+/** A device picker: "default" is stored as no choice, as in Rust. */
+const appareil =
+  (champ: "selected_microphone" | "selected_output_device") =>
+  (args: Args): null => {
+    const nom = args.deviceName as string;
+    settings[champ] = nom === "default" ? null : nom;
+    return null;
+  };
+
+/** `change_binding`: an empty shortcut is refused, any other one kept. */
+const lier = (id: string, raccourci: string): BindingResponse => {
+  if (!raccourci.trim()) throw "Binding cannot be empty";
+  const actuel = settings.bindings?.[id];
+  if (!actuel)
+    return {
+      success: false,
+      binding: null,
+      error: `Binding with id '${id}' not found in defaults`,
+    };
+  const binding = { ...actuel, current_binding: raccourci };
+  settings.bindings = { ...settings.bindings, [id]: binding };
+  return { success: true, binding, error: null };
+};
 
 export const commandFixtures: CommandFixtures = {
   // Boot
@@ -201,6 +235,79 @@ export const commandFixtures: CommandFixtures = {
     return null;
   },
   getKlythiSettings: () => klythiSettings,
+  changeAirpodsModeSetting: regler("airpods_mode", "enabled"),
+  changeAppendTrailingSpaceSetting: regler("append_trailing_space", "enabled"),
+  changeAudioFeedbackSetting: regler("audio_feedback", "enabled"),
+  changeAudioFeedbackVolumeSetting: regler("audio_feedback_volume", "volume"),
+  changeAutoSubmitKeySetting: regler("auto_submit_key", "key"),
+  changeAutoSubmitSetting: regler("auto_submit", "enabled"),
+  changeAutostartSetting: regler("autostart_enabled", "enabled"),
+  changeChineseScriptSetting: regler("chinese_script", "script"),
+  changeClipboardHandlingSetting: regler("clipboard_handling", "handling"),
+  changeDebugModeSetting: regler("debug_mode", "enabled"),
+  changeExperimentalEnabledSetting: regler("experimental_enabled", "enabled"),
+  changeExtraRecordingBufferSetting: regler("extra_recording_buffer_ms", "ms"),
+  changeHoldThresholdMsSetting: regler("hold_threshold_ms", "ms"),
+  changeLanguageDetectionSetting: regler("language_detection", "mode"),
+  changeLanguageDetectionWindowSetting: regler(
+    "language_detection_window_secs",
+    "secs",
+  ),
+  changeLazyStreamCloseSetting: regler("lazy_stream_close", "enabled"),
+  changeLongFormChunkingSetting: regler("long_form_chunking", "enabled"),
+  changeMeetingNotesDirSetting: regler("meeting_notes_dir", "dir"),
+  changeMeetingTemplateSetting: regler("meeting_template", "template"),
+  changeMuteWhileRecordingSetting: regler("mute_while_recording", "enabled"),
+  changePasteDelayAfterMsSetting: regler("paste_delay_after_ms", "ms"),
+  changePasteDelayMsSetting: regler("paste_delay_ms", "ms"),
+  changePasteMethodSetting: regler("paste_method", "method"),
+  changeReliablePasteSetting: regler("reliable_paste", "enabled"),
+  changeShowTrayIconSetting: regler("show_tray_icon", "enabled"),
+  changeSoundThemeSetting: regler("sound_theme", "theme"),
+  changeSpokenLanguagesSetting: regler("spoken_languages", "languages"),
+  changeStartHiddenSetting: regler("start_hidden", "enabled"),
+  changeThemeSetting: regler("theme", "theme"),
+  changeTranscribeAcceleratorSetting: regler(
+    "transcribe_accelerator",
+    "accelerator",
+  ),
+  changeTranscribeGpuDevice: regler("transcribe_gpu_device", "device"),
+  changeTranslateToEnglishSetting: regler("translate_to_english", "enabled"),
+  changeTypingToolSetting: regler("typing_tool", "tool"),
+  changeVadBackendSetting: regler("vad_backend", "backend"),
+  changeVadEnabledSetting: regler("vad_enabled", "enabled"),
+  changeWordCorrectionThresholdSetting: regler(
+    "word_correction_threshold",
+    "threshold",
+  ),
+  updateMicrophoneMode: regler("always_on_microphone", "alwaysOn"),
+  setLogLevel: regler("log_level", "level"),
+  setSelectedChannel: regler("selected_channel", "channel"),
+  setClamshellMicrophone: regler("clamshell_microphone", "deviceName"),
+  setSelectedMicrophone: appareil("selected_microphone"),
+  setSelectedOutputDevice: appareil("selected_output_device"),
+  changeBinding: (a) => lier(a.id as string, a.binding as string),
+  resetBinding: (a) => {
+    const id = a.id as string;
+    return lier(id, settings.bindings?.[id]?.default_binding ?? "");
+  },
+  stopHandyKeysRecording: ok,
+  playTestSound: () => undefined,
+  isLaptop: () => true,
+  // A short listen with Secure Input off: counts only, as in Rust.
+  runKeyboardDiagnostic: () => ({
+    secure_input_enabled: false,
+    culprit_pid: null,
+    culprit_name: null,
+    key_down: 4,
+    key_up: 4,
+    flags_changed: 2,
+    mouse: 0,
+    duration_ms: 3000,
+  }),
+  rescanLocalModels: ok,
+  openRecordingsFolder: ok,
+  openMicrophonePrivacySettings: ok,
 
   // Vocabulaire
   getVocabulary: () => vocabulaire.lire(),
@@ -409,6 +516,7 @@ export const commandFixtures: CommandFixtures = {
   getPastilleLayout: () => ({ edge: "right", notch_width: null }),
   getMeetingNotebook: () => notebook,
   getMeetingTranscript: () => transcriptionDirect,
+  getLiveTranscriptDefault: () => true,
   addMeetingNote: ({ text }) => ajouterNote(text),
   startMeeting: (a) => reunions.demarrer(a.request),
   openMainWindow: ok,

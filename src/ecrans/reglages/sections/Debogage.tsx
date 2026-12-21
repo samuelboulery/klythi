@@ -11,6 +11,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { Bouton, Groupe, Icone, Interrupteur, Rangee, Selecteur } from "@/ui";
 import { ChampNombre } from "../controles";
+import { useKlythi } from "../useKlythi";
 
 /**
  * The debug page (Ctrl+Shift+D, Cmd+Shift+D on the Mac), on the art
@@ -50,6 +51,7 @@ export const Debogage = () => {
             />
           </Rangee>
         )}
+        {os === "macos" && <ControleLigneCommande />}
         <Rangee
           libelle={t("settings.debug.holdThreshold.title")}
           aide={t("settings.debug.holdThreshold.description", {
@@ -95,6 +97,32 @@ export const Debogage = () => {
       </Groupe>
       <Journaux />
     </>
+  );
+};
+
+/**
+ * `--toggle-transcription` and SIGUSR2 on macOS, off by default: a program
+ * refused the microphone would record with Klythi's (audit SEC1). Windows
+ * lets them through, every program there opening the microphone itself.
+ */
+const ControleLigneCommande = () => {
+  const { t } = useTranslation();
+  const { reglages, modifier } = useKlythi();
+  if (!reglages) return null;
+  return (
+    <Rangee
+      libelle={t("settings.debug.commandLineControl.title")}
+      aide={t("settings.debug.commandLineControl.description")}
+    >
+      <Interrupteur
+        actif={reglages.command_line_control}
+        onChange={(v) =>
+          void modifier((s) => {
+            s.command_line_control = v;
+          })
+        }
+      />
+    </Rangee>
   );
 };
 

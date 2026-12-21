@@ -47,6 +47,11 @@ pub struct KlythiSettings {
     /// Klythi keeps running. Written by `api::windows::close_main_window`
     /// only; `set_klythi_settings` keeps what is stored.
     pub close_explained: bool,
+    /// Let another program start or stop a dictation, by
+    /// `--toggle-transcription` or SIGUSR2 (`signal_handle`). Off by default
+    /// on macOS: a program refused the microphone would record with
+    /// Klythi's. Elsewhere it is always allowed, and `--cancel` everywhere.
+    pub command_line_control: bool,
 }
 
 /// A color theme: only the color tokens change, never the interface.
@@ -85,6 +90,7 @@ impl Default for KlythiSettings {
             vocabulary: Vec::new(),
             vocabulary_packs: Vec::new(),
             close_explained: false,
+            command_line_control: false,
         }
     }
 }
@@ -127,8 +133,9 @@ pub struct MeetingSettings {
     /// Write what is said in the carnet while the meeting records (the
     /// Mac's `enregistrementDirect`, there off by default and for the
     /// others only). A preview: the meeting is transcribed again after the
-    /// stop.
-    pub live_transcript: bool,
+    /// stop, so it doubles the work. `None`: nobody chose, on with a model
+    /// that keeps up only (`meetings::direct::on_by_default`).
+    pub live_transcript: Option<bool>,
     /// Where the pastille sits, kept from its last drop.
     pub pastille_dock: PastilleDock,
     /// Give a known person's name to a voice that matches (the Mac's
@@ -181,7 +188,7 @@ impl Default for MeetingSettings {
         Self {
             detect_calls: false,
             process_after_stop: true,
-            live_transcript: true,
+            live_transcript: None,
             pastille_dock: PastilleDock::default(),
             recognize_voices: true,
             summary_instructions: String::new(),
