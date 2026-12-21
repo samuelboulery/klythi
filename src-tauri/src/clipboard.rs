@@ -9,7 +9,7 @@ use std::process::Command;
 #[cfg(target_os = "linux")]
 use std::sync::OnceLock;
 use std::sync::{mpsc, Mutex, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
@@ -688,13 +688,12 @@ fn send_key_combo_via_wtype(paste_method: &PasteMethod) -> Result<(), String> {
 /// Send a key combination (e.g., Ctrl+V) via dotool.
 #[cfg(target_os = "linux")]
 fn send_key_combo_via_dotool(paste_method: &PasteMethod) -> Result<(), String> {
-    let command;
-    match paste_method {
-        PasteMethod::CtrlV => command = "echo key ctrl+v | dotool",
-        PasteMethod::ShiftInsert => command = "echo key shift+insert | dotool",
-        PasteMethod::CtrlShiftV => command = "echo key ctrl+shift+v | dotool",
+    let command = match paste_method {
+        PasteMethod::CtrlV => "echo key ctrl+v | dotool",
+        PasteMethod::ShiftInsert => "echo key shift+insert | dotool",
+        PasteMethod::CtrlShiftV => "echo key ctrl+shift+v | dotool",
         _ => return Err("Unsupported paste method".into()),
-    }
+    };
     use std::process::Stdio;
     let status = Command::new("sh")
         .arg("-c")
@@ -874,14 +873,28 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     // paste still runs as usual; only what klythi reports changes.
     let blocked =
         sends_keys(settings.paste_method) && crate::utils::foreground_window_is_elevated();
+    // The log tells how it went, never the text: its length only.
+    let (method, chars, started) = (settings.paste_method, text.chars().count(), Instant::now());
     let result = paste_as_configured(text, app_handle, settings);
-    if !blocked {
-        return result.map(|()| PasteOutcome::Pasted);
+    let outcome = if !blocked {
+        result.map(|()| PasteOutcome::Pasted)
+    } else {
+        if let Err(e) = result {
+            log::warn!("Paste into an elevated window failed: {e}");
+        }
+        Ok(PasteOutcome::Blocked)
+    };
+    match &outcome {
+        Ok(done) => info!(
+            "Paste {done:?} ({method:?}, {chars} characters, {:?})",
+            started.elapsed()
+        ),
+        Err(_) => log::warn!(
+            "Paste failed ({method:?}, {chars} characters, {:?})",
+            started.elapsed()
+        ),
     }
-    if let Err(e) = result {
-        log::warn!("Paste into an elevated window failed: {e}");
-    }
-    Ok(PasteOutcome::Blocked)
+    outcome
 }
 
 fn paste_as_configured(

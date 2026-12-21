@@ -787,7 +787,7 @@ fn replace_in(
 // MARK: Commands
 
 /// The projects that match, in the query's order.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_library(meetings: Meetings<'_>, query: LibraryQuery) -> ApiResult<Vec<LibraryItem>> {
     Ok(list(&meetings.library(), &query))
@@ -796,7 +796,7 @@ pub fn list_library(meetings: Meetings<'_>, query: LibraryQuery) -> ApiResult<Ve
 /// Opens a project for reading and editing, with an empty undo stack. Opening
 /// one that is already open keeps its stack. `NotFound`; `Busy` while it is
 /// a meeting still being processed.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn open_project(meetings: Meetings<'_>, id: String) -> ApiResult<ProjectDetail> {
     let id = parse_id(&id)?;
@@ -854,7 +854,7 @@ pub fn undo_project(
 /// Replaces the project's tags and returns them as kept: trimmed, without
 /// duplicates up to case and accents, a tag already in use keeping its
 /// spelling. `NotFound`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn set_project_tags(
     meetings: Meetings<'_>,
@@ -868,7 +868,7 @@ pub fn set_project_tags(
 }
 
 /// Every tag in use in the library, in alphabetical order.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_library_tags(meetings: Meetings<'_>) -> ApiResult<Vec<String>> {
     Ok(meetings.library().tags())
@@ -950,7 +950,7 @@ fn recording_folder(recordings: &Path, source: &Path) -> Option<PathBuf> {
 
 /// Shows the project's media (a meeting's first track) in the file manager.
 /// `NotFound`; `Io` when the file is gone.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn reveal_project_source(app: AppHandle, meetings: Meetings<'_>, id: String) -> ApiResult<()> {
     use tauri_plugin_opener::OpenerExt;

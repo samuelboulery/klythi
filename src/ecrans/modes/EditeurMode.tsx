@@ -17,6 +17,8 @@ import {
   ChampTexte,
   cx,
 } from "@/ui";
+import { adresseLocale } from "@/ecrans/modeles/format";
+import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { appeler } from "./appel";
 import { EnregistreurRaccourci } from "./EnregistreurRaccourci";
 import { IconeMode } from "./IconeMode";
@@ -86,6 +88,11 @@ export const EditeurMode = ({
   surActiver: () => void;
 }) => {
   const { t } = useTranslation("modes");
+  // The context goes where the text model is: another machine for an Ollama
+  // whose address isn't local.
+  const texte = useKlythi().reglages?.text_model;
+  const ollamaDistant =
+    texte?.source === "ollama" && !adresseLocale(texte.ollama_url);
   const [brouillon, setBrouillon] = useState(
     () => useBrouillons.getState().brouillons[mode.id] ?? mode,
   );
@@ -262,7 +269,11 @@ export const EditeurMode = ({
         )}
         <Rangee
           libelle={t("editeur.contexte")}
-          aide={t("editeur.contexteAide")}
+          aide={t(
+            ollamaDistant
+              ? "editeur.contexteAideDistant"
+              : "editeur.contexteAide",
+          )}
           desactive={brut}
         >
           <Interrupteur

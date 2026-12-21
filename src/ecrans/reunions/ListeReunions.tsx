@@ -262,7 +262,7 @@ export const ListeReunions = () => {
                   })}
                   className="focus-contour mouvement-doux flex min-h-12 w-full cursor-pointer items-baseline gap-moyen rounded-carte px-large py-moyen text-left transition-colors hover:bg-surface-effleuree"
                 >
-                  <span className="w-10 shrink-0 text-corps tabular-nums text-encre-second">
+                  <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
                     {heure(r.started_at)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-fin">

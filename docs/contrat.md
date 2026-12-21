@@ -120,7 +120,12 @@ every struct, defaults from the Mac):
 Kept in `AppSettings` with their commands: language, shortcut and
 hold-or-toggle, paste, sounds, microphone, filler words, replacements
 (`text_replacements`), vocabulary, HUD style and position, history limit,
-audio retention, `meeting_template` and `meeting_notes_dir`. A meeting's summary follows
+audio retention, `meeting_template` and `meeting_notes_dir`. Event
+`settings-changed { setting }` (untyped, kept from Handy): after a change of
+`app_language`, `selected_language`, `spoken_languages`, `bindings`,
+`shortcut_activation`, `overlay_position`, `overlay_style` and a few others;
+the HUD and the panneau read `get_app_settings` again, the settings store too
+(`settings::announce_changed`). A meeting's summary follows
 `MeetingSettings::process_after_stop`, whenever a text model is ready.
 
 ## Dictation and HUD (`dictation.rs`, D)

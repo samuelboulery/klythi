@@ -152,9 +152,15 @@ export const premierLancement = () =>
   (location.search.includes("accueil") ||
     new URLSearchParams(location.search).has("premiermodele"));
 
-/** The model a first launch has chosen: its first download, or none. */
+/** `set_active_model` since the page loaded: it wins, as in Rust. */
+let choisi: string | null = null;
+export const choisirModele = (id: string) => {
+  choisi = id;
+};
+
+/** The model chosen; on a first launch, its first download, or none. */
 export const modeleCourant = () =>
-  premierLancement() ? ([...telecharges][0] ?? "") : MODELE_COURANT;
+  choisi ?? (premierLancement() ? ([...telecharges][0] ?? "") : MODELE_COURANT);
 
 /** Models finished downloading since the page loaded (the mock's own state). */
 const telecharges = new Set<string>();

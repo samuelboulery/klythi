@@ -24,21 +24,34 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Klythi",
-    "url": "https://klythi.app/",
-    "description": "Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre ordinateur, même hors ligne.",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Windows 10, Windows 11, macOS 13.3",
-    "inLanguage": ["fr", "en"],
-    "image": "https://klythi.app/assets/klythi-256.png",
-    "screenshot": "https://klythi.app/assets/partage.png",
-    "downloadUrl": "https://klythi.app/#telecharger",
-    "releaseNotes": "https://klythi.app/nouveautes/",
-    "license": "https://opensource.org/license/mit",
-    "isAccessibleForFree": true,
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-    "sameAs": "https://github.com/samuelboulery/klythi"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Klythi",
+        "url": "https://klythi.app/",
+        "inLanguage": "fr"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Klythi",
+        "url": "https://klythi.app/",
+        "description": "Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre ordinateur, même hors ligne.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Windows 10, Windows 11, macOS 13.3",
+        "inLanguage": ["fr", "en"],
+        "image": "https://klythi.app/assets/klythi-256.png",
+        "screenshot": [
+          "https://klythi.app/nouveautes/images/2026-12-19/vocabulaire.webp",
+          "https://klythi.app/nouveautes/images/2026-12-21/carnet-direct.webp"
+        ],
+        "downloadUrl": "https://klythi.app/#telecharger",
+        "releaseNotes": "https://klythi.app/nouveautes/",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": "https://github.com/samuelboulery/klythi"
+      }
+    ]
   }
   </script>
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -300,18 +313,19 @@ On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.<
             <li class="plateforme carte-taillee">
               <h3>Mac</h3>
               <p>Apple Silicon, macOS 13.3 ou plus récent. Signée par son éditeur, notarisée par Apple. Klythi signale les mises à jour et les installe en un clic.</p>
-              <a class="bouton bouton--plein" data-telecharger="mac" href="/telecharger/mac"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour Mac</a>
+              <a class="bouton bouton--plein" data-telecharger="mac" href="/telecharger/mac"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span>Télécharger pour Mac <span class="bouton__poids" data-poids>(.dmg, 35 Mo)</span></span></a>
             </li>
             <li class="plateforme carte-taillee">
               <h3>Windows</h3>
               <p>Windows 10 ou 11 en x64, Windows 11 en ARM64. Pas encore signé, sans mise à jour automatique.</p>
-              <a class="bouton bouton--plein" data-telecharger="windows" href="/telecharger/windows-x64"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg>Télécharger pour PC</a>
-              <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="/telecharger/windows-arm64">version ARM64</a>.</p>
+              <a class="bouton bouton--plein" data-telecharger="windows" href="/telecharger/windows-x64"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span>Télécharger pour PC <span class="bouton__poids" data-poids>(.exe, 31 Mo)</span></span></a>
+              <p class="plateforme__variante">PC ARM (Copilot+ Snapdragon) : <a href="/telecharger/windows-arm64">version ARM64 <span data-poids>(.exe, 33 Mo)</span></a>.</p>
             </li>
           </ul>
           <div class="plateformes__notes">
             <p class="note">Sur Windows, au message « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Pour une nouvelle version, retéléchargez l’installeur.</p>
             <p class="note">Signée par Microsoft et mise à jour seule, la version du Microsoft Store est en bêta privée : <a href="#beta-windows">demander l’accès</a>.</p>
+            <p class="note"><a href="nouveautes/">Voir l’app en images</a>, dans les nouveautés.</p>
           </div>
         </div>
 
