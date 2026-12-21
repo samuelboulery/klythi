@@ -269,8 +269,8 @@
     },
     "taille": {
       "libelle": "Taille du texte",
-      "aide": "Tout l’affichage de la fenêtre. Aussi au clavier : ⌘+ et ⌘−, ⌘0 pour revenir à 100 %.",
-      "aideWindows": "Tout l’affichage de la fenêtre, en plus de la taille du texte de Windows. Aussi au clavier : Ctrl+ et Ctrl−, Ctrl+0 pour revenir à 100 %."
+      "aide": "Tout l’affichage de la fenêtre. Aussi au clavier\u00a0: ⌘+ et ⌘−, ⌘0 pour revenir à 100\u00a0%.",
+      "aideWindows": "Tout l’affichage de la fenêtre, en plus de la taille du texte de Windows. Aussi au clavier\u00a0: Ctrl+ et Ctrl−, Ctrl+0 pour revenir à 100\u00a0%."
     },
     "theme": "Thème",
     "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte.",
