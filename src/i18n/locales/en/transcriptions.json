@@ -153,6 +153,7 @@
   "edition": {
     "phrases": "Merge into sentences",
     "nettoyer": "Clean up the text",
+    "nettoyerAide": "Removes annotations ([laughter], *music*), segments repeated in a row and words said three times in a row.",
     "decaler": "Shift everything by {{decalage}}",
     "annuler": "Undo the edit",
     "annulerAide": "Undo the last edit ({{touches}})"
@@ -173,7 +174,8 @@
     "fin": "End {{decalage}}",
     "inserer": "Add a segment after",
     "supprimer": "Delete the segment",
-    "supprimerTout": "Delete all occurrences",
+    "supprimerTout": "Delete identical segments",
+    "supprimerToutAide": "This one and every one with the same text, ignoring case and accents.",
     "lireDepuis": "Play from {{heure}}",
     "champ": "Segment {{rang}}",
     "locuteur": "Person",
@@ -184,7 +186,8 @@
     "apercu": "Preview the custom format…",
     "apercuTitre": "Custom format preview",
     "apercuAide": "Custom format set in Settings, Files.",
-    "aCote": "Write next to the original file",
+    "aCote": "Export as .txt next to the media",
+    "aCoteAide": "In the custom format, in the media’s folder, without replacing any file.",
     "mots": "Segments and timed words .json",
     "ecrit": "Written to {{chemin}}",
     "copie": "Transcript copied.",

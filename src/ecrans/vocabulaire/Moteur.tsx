@@ -4,7 +4,7 @@ import { commands, type VocabularyStatus } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { appeler } from "@/ecrans/vocabulaire/appel";
 import { MAX_VOCABULAIRE } from "@/ecrans/reglages/dictionnaire";
-import { Carte, Icone } from "@/ui";
+import { Carte, Etiquette, Icone } from "@/ui";
 
 const CLE = {
   "while-listening": "pendant",
@@ -48,9 +48,9 @@ export const Moteur = ({ nombre }: { nombre: number }) => {
           {t(`moteur.${cle}.detail`)}
         </span>
       </span>
-      <span className="shrink-0 rounded-icone bg-surface-repos px-demi text-corps text-encre-corps tabular-nums">
+      <Etiquette className="shrink-0 tabular-nums">
         {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
-      </span>
+      </Etiquette>
     </Carte>
   );
 };

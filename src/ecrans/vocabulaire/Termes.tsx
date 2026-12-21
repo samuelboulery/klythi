@@ -5,7 +5,15 @@ import {
   MAX_VOCABULAIRE,
   termesVocabulaire,
 } from "@/ecrans/reglages/dictionnaire";
-import { Bouton, Carte, ChampRecherche, EtatVide, Icone, cx } from "@/ui";
+import {
+  Bouton,
+  Carte,
+  ChampRecherche,
+  EtatVide,
+  Etiquette,
+  Icone,
+  cx,
+} from "@/ui";
 import { notify } from "@/stores/noticeStore";
 import { Essai } from "./Essai";
 import { FicheTerme } from "./FicheTerme";
@@ -217,14 +225,14 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     {/* Named by what it shows: type and pronunciations
                         too (audit A11Y-04). */}
                     <span className="sr-only">{t("termes.prefixe")} </span>
-                    <span className="w-35 shrink-0 truncate text-corps font-medium text-encre-titre">
+                    <span className="w-35 shrink-0 truncate text-nom text-encre-titre">
                       {terme.form}
                     </span>
                     {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}
                     <span className="w-24 shrink-0">
-                      <span className="rounded-icone bg-surface-repos px-demi text-corps text-encre-corps">
+                      <Etiquette>
                         {t(`types.${terme.kind ?? "other"}`)}
-                      </span>
+                      </Etiquette>
                     </span>
                     <span className="min-w-0 flex-1 truncate text-corps text-encre-second">
                       {alias && t("termes.seDit", { alias })}

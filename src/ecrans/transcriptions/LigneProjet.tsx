@@ -2,7 +2,7 @@ import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
 import { attributLigne } from "@/app/navigation";
 import type { LibraryItem } from "@/bindings";
-import { Icone, LigneListe, Menu, type ElementMenu } from "@/ui";
+import { Etiquette, Icone, LigneListe, Menu, type ElementMenu } from "@/ui";
 import { motsDe, pastilles } from "./logique";
 import { duree } from "@/lib/duree";
 import { titreProjet } from "@/lib/nomsLivres";
@@ -121,18 +121,11 @@ export const LigneProjet = ({
         </span>
       </span>
       <span className="flex gap-serre">
-        {autreLangue && (
-          <span className="whitespace-nowrap rounded-full border border-arete-controle px-demi py-fin text-corps text-encre-corps">
-            {nomLangue}
-          </span>
-        )}
+        {autreLangue && <Etiquette>{nomLangue}</Etiquette>}
         {pastilles(projet.tags).map((tag) => (
-          <span
-            key={tag}
-            className="max-w-30 truncate rounded-full bg-surface-repos px-demi py-fin text-corps text-encre-second"
-          >
+          <Etiquette key={tag} className="max-w-30 truncate">
             {tag}
-          </span>
+          </Etiquette>
         ))}
       </span>
       <span className="w-controle shrink-0" aria-hidden="true" />

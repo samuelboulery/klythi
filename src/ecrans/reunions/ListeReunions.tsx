@@ -196,7 +196,11 @@ export const ListeReunions = () => {
               ]}
             />
           </div>
-          <QuestionATous surOuvrir={ouvrir} />
+          {/* Its own group, a page's gap under the search that filters
+              the list (UI audit HV-06). */}
+          <div className="pt-petit">
+            <QuestionATous surOuvrir={ouvrir} />
+          </div>
         </>
       ) : null}
 

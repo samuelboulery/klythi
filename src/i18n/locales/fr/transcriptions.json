@@ -153,6 +153,7 @@
   "edition": {
     "phrases": "Fusionner en phrases",
     "nettoyer": "Nettoyer le texte",
+    "nettoyerAide": "Retire les annotations ([rires], *musique*), les segments répétés à la suite et les mots dits trois fois de suite.",
     "decaler": "Tout décaler de {{decalage}}",
     "annuler": "Annuler la modification",
     "annulerAide": "Annuler la dernière modification ({{touches}})"
@@ -173,7 +174,8 @@
     "fin": "Fin {{decalage}}",
     "inserer": "Ajouter un segment après",
     "supprimer": "Supprimer le segment",
-    "supprimerTout": "Supprimer toutes les occurrences",
+    "supprimerTout": "Supprimer les segments identiques",
+    "supprimerToutAide": "Celui-ci et tous ceux au même texte, sans compter majuscules et accents.",
     "lireDepuis": "Lire depuis {{heure}}",
     "champ": "Segment {{rang}}",
     "locuteur": "Personne",
@@ -184,7 +186,8 @@
     "apercu": "Aperçu du format personnalisé…",
     "apercuTitre": "Aperçu du format personnalisé",
     "apercuAide": "Format personnalisé réglé dans Réglages, Fichiers.",
-    "aCote": "Écrire à côté du média",
+    "aCote": "Exporter en .txt à côté du média",
+    "aCoteAide": "Au format personnalisé, dans le dossier du média, sans remplacer de fichier.",
     "mots": "Segments et mots horodatés .json",
     "ecrit": "Écrit dans {{chemin}}",
     "copie": "Transcription copiée.",

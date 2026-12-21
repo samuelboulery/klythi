@@ -265,20 +265,25 @@ export const Editeur = ({ id }: { id: string }) => {
             action: () => setPersonne(s),
             icone: <Coche vrai={personne === s} />,
           })),
-          ...detail.speakers.map((s) => ({
-            libelle: t("affichage.renommer", { nom: nomVoix(s) }),
-            action: () => setDialogue({ type: "locuteurRenommer", nom: s }),
-            desactive: lectureSeule,
-          })),
         ]
       : []),
+    // What is shown above, what changes the whole transcription under the
+    // line (UI audit PE14).
+    ...detail.speakers.map((s, i) => ({
+      libelle: t("affichage.renommer", { nom: nomVoix(s) }),
+      action: () => setDialogue({ type: "locuteurRenommer", nom: s }),
+      desactive: lectureSeule,
+      separe: i === 0,
+    })),
     {
       libelle: t("edition.phrases"),
       action: () => void executer({ op: "merge_into_sentences" }),
       desactive: lectureSeule,
+      separe: detail.speakers.length === 0,
     },
     {
       libelle: t("edition.nettoyer"),
+      aide: t("edition.nettoyerAide"),
       action: () => void executer({ op: "clean" }),
       desactive: lectureSeule,
     },
@@ -297,6 +302,7 @@ export const Editeur = ({ id }: { id: string }) => {
     { libelle: t("export.apercu"), action: () => void exports.apercuPerso() },
     {
       libelle: t("export.aCote"),
+      aide: t("export.aCoteAide"),
       action: () => void exports.ecrireACote(),
       desactive: !detail.source,
     },
