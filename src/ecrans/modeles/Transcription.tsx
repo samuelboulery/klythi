@@ -145,12 +145,14 @@ export const Modele = ({
   const store = useModelStore.getState;
   const taille = formatOctets(info.size_mb * 1_000_000, i18n.language);
   const systeme = info.id === SYSTEME;
-  const detail = [
+  const etiquettes = [
     courant ? t("transcription.utilise") : null,
+    usage === "precis" ? t("transcription.recommande") : null,
+  ].filter((e): e is string => e !== null);
+  const detail = [
     courant && echecMoteur !== null
       ? t("transcription.echecMoteurCourt")
       : null,
-    usage === "precis" ? t("transcription.recommande") : null,
     usage && usage !== "systeme" ? t(`transcription.usages.${usage}`) : null,
     systeme ? t("transcription.apple.detail") : taille,
   ]
@@ -257,6 +259,7 @@ export const Modele = ({
       {dialogue}
       <Ligne
         nom={systeme ? t("transcription.apple.nom") : info.name}
+        etiquettes={etiquettes}
         detail={detail}
         apercu={
           systeme ? undefined : apercuModele(info, i18n.language, parlee, t)

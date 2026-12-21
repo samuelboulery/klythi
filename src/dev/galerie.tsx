@@ -30,6 +30,7 @@ import {
   Selecteur,
   SYMBOLES,
   Touche,
+  Etiquette,
   Touches,
   ZoneTexte,
 } from "@/ui";
@@ -265,11 +266,16 @@ const Galerie = () => {
             />
           </Section>
 
-          <Section titre="Touche, Roue, BarreDouce">
+          <Section titre="Touche, Etiquette, Roue, BarreDouce">
             <Ligne>
               <Touche libelle="Ctrl" />
               <Touches libelle="Ctrl+Maj+Espace" />
               <Touches libelle="⇧⌘Espace" />
+            </Ligne>
+            <Ligne>
+              <Etiquette>Conseillé</Etiquette>
+              <Etiquette>Nom propre</Etiquette>
+              <Etiquette className="tabular-nums">12 / 800</Etiquette>
             </Ligne>
             <Ligne>
               <Roue />

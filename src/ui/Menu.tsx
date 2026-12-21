@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useId,
   useLayoutEffect,
   useRef,
@@ -15,6 +16,10 @@ export interface ElementMenu {
   action: () => void;
   icone?: ReactNode;
   desactive?: boolean;
+  /** What the entry does when its name can't say it: a line under it. */
+  aide?: string;
+  /** A hairline above the entry: it opens another group (UI audit PE14). */
+  separe?: boolean;
 }
 
 export interface MenuProps {
@@ -250,21 +255,45 @@ export const Menu = ({
           }}
         >
           {elements.map((element, rang) => (
-            <button
-              // By rank: two modes or people may share a name (audit FE6).
-              key={rang}
-              type="button"
-              role="menuitem"
-              disabled={element.desactive}
-              onClick={() => {
-                fermer();
-                element.action();
-              }}
-              className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
-            >
-              {element.icone}
-              {element.libelle}
-            </button>
+            // By rank: two modes or people may share a name (audit FE6).
+            <Fragment key={rang}>
+              {element.separe && rang > 0 && (
+                <div
+                  role="separator"
+                  className="mx-petit my-serre h-px shrink-0 bg-arete-filet"
+                />
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={element.desactive}
+                // Named by its name alone, the help line read as a description.
+                aria-label={element.aide ? element.libelle : undefined}
+                aria-describedby={
+                  element.aide ? `${id}-aide-${rang}` : undefined
+                }
+                onClick={() => {
+                  fermer();
+                  element.action();
+                }}
+                className="flex min-h-controle cursor-pointer items-center gap-petit rounded-controle px-petit py-serre text-left text-corps text-encre-corps focus-contour shrink-0 hover:bg-surface-survol hover:text-encre-titre focus-visible:bg-surface-survol focus-visible:text-encre-titre disabled:pointer-events-none disabled:opacity-42"
+              >
+                {element.icone}
+                {element.aide ? (
+                  <span className="flex flex-col gap-fin">
+                    <span>{element.libelle}</span>
+                    <span
+                      id={`${id}-aide-${rang}`}
+                      className="max-w-70 text-encre-second"
+                    >
+                      {element.aide}
+                    </span>
+                  </span>
+                ) : (
+                  element.libelle
+                )}
+              </button>
+            </Fragment>
           ))}
         </div>
       )}
