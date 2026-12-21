@@ -1777,13 +1777,16 @@ fn post_process_transcription_text(
 /// klythi: the user's replacements on a recognized text, as on the Mac
 /// (`Remplacements.swift`, after the hesitations in `Coordinateur.swift`):
 /// whole words, case and accents ignored, an empty `to` removes the match.
-/// A text left without a letter or a digit is empty.
+/// Then those of the active vocabulary packs, unless the user has a rule
+/// for the same words. A text left without a letter or a digit is empty.
 pub(crate) fn replace_text(text: &str, settings: &AppSettings) -> String {
-    let rules: Vec<klythi_core::replacements::Replacement> = settings
+    let own: Vec<klythi_core::replacements::Replacement> = settings
         .text_replacements
         .iter()
         .map(|rule| klythi_core::replacements::Replacement::new(&rule.from, &rule.to))
         .collect();
+    let (rules, _) =
+        klythi_core::replacements::merge(&own, &crate::api::packs::active_replacements(settings));
     let text = klythi_core::replacements::apply(&rules, text)
         .trim()
         .to_string();

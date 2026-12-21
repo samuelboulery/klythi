@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ModelInfo } from "@/bindings";
+import { commands, events, type ModelInfo } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import { useModelStore } from "@/stores/modelStore";
@@ -8,6 +8,7 @@ import {
   Bandeau,
   BarreDouce,
   Bouton,
+  DetailTechnique,
   Groupe,
   Roue,
   useConfirmation,
@@ -26,6 +27,36 @@ import {
 import type { TFunction } from "i18next";
 
 const VISIBLES = 4;
+
+/**
+ * Why the transcription engine failed to load its model, or null: Dictations
+ * sends here when it did, so this screen says it too (audit ET4).
+ */
+const useEchecMoteur = () => {
+  const [echec, setEchec] = useState<string | null>(null);
+  useEffect(() => {
+    let vivant = true;
+    commands
+      .getEngineState()
+      .then((r) => {
+        if (vivant && r.status === "ok")
+          setEchec(
+            r.data.status.state === "failed" ? r.data.status.message : null,
+          );
+      })
+      .catch((e) => console.error("get_engine_state failed:", e));
+    const ecoute = events.engineState.listen(({ payload }) =>
+      setEchec(
+        payload.status.state === "failed" ? payload.status.message : null,
+      ),
+    );
+    return () => {
+      vivant = false;
+      void ecoute.then((retirer) => retirer()).catch(() => undefined);
+    };
+  }, []);
+  return echec;
+};
 
 export { SYSTEME };
 
@@ -81,11 +112,14 @@ export const Modele = ({
   courant,
   usage,
   parlee,
+  echecMoteur = null,
 }: {
   info: ModelInfo;
   courant: boolean;
   /** The spoken language the measurements are given in, as the cards'. */
   parlee: string;
+  /** The engine's English reason when this model, in use, did not load. */
+  echecMoteur?: string | null;
   /** Its use in the getting-started's cards, if it fills one: only the
    * "accurate and fast" one is recommended, so the word still means
    * something (FON-21, RED-09). */
@@ -97,8 +131,15 @@ export const Modele = ({
   const downloadingModels = useModelStore((s) => s.downloadingModels);
   const verifyingModels = useModelStore((s) => s.verifyingModels);
   const downloadProgress = useModelStore((s) => s.downloadProgress);
+  const failedDownloads = useModelStore((s) => s.failedDownloads);
   const etat = downloadStateOf(
-    { models, downloadingModels, verifyingModels, downloadProgress },
+    {
+      models,
+      downloadingModels,
+      verifyingModels,
+      downloadProgress,
+      failedDownloads,
+    },
     info.id,
   );
   const store = useModelStore.getState;
@@ -106,6 +147,9 @@ export const Modele = ({
   const systeme = info.id === SYSTEME;
   const detail = [
     courant ? t("transcription.utilise") : null,
+    courant && echecMoteur !== null
+      ? t("transcription.echecMoteurCourt")
+      : null,
     usage === "precis" ? t("transcription.recommande") : null,
     usage && usage !== "systeme" ? t(`transcription.usages.${usage}`) : null,
     systeme ? t("transcription.apple.detail") : taille,
@@ -140,9 +184,40 @@ export const Modele = ({
     );
   } else if (etat.state === "checking") {
     actions = <Roue libelle={t("transcription.verification")} />;
+  } else if (etat.state === "failed") {
+    actions = (
+      <Bouton
+        aria-label={t("transcription.telechargerNom", { nom: info.name })}
+        onClick={() => void store().downloadModel(info.id)}
+      >
+        {t("transcription.reessayer")}
+      </Bouton>
+    );
+    bas = (
+      <div role="alert" className="flex flex-col gap-serre">
+        <p className="text-corps text-encre-titre">
+          {t("transcription.echecTelechargement", { nom: info.name })}
+        </p>
+        <DetailTechnique texte={failedDownloads[info.id] ?? ""} />
+      </div>
+    );
   } else if (etat.state === "ready") {
+    if (courant && echecMoteur !== null)
+      bas = (
+        <div role="alert" className="flex flex-col gap-serre">
+          <p className="text-corps text-encre-titre">
+            {t("transcription.echecMoteur", { nom: info.name })}
+          </p>
+          <DetailTechnique texte={echecMoteur} />
+        </div>
+      );
     actions = (
       <>
+        {courant && echecMoteur !== null && (
+          <Bouton onClick={() => void store().selectModel(info.id)}>
+            {t("transcription.reessayer")}
+          </Bouton>
+        )}
         {!courant && (
           <Bouton onClick={() => void store().selectModel(info.id)}>
             {t("transcription.choisir")}
@@ -212,11 +287,16 @@ export const Transcription = () => {
   const models = useModelStore((s) => s.models);
   const courant = useModelStore((s) => s.currentModel);
   const erreur = useModelStore((s) => s.error);
+  const chargement = useModelStore((s) => s.loading);
+  const echecMoteur = useEchecMoteur();
   const [tous, setTous] = useState(false);
 
   const usages = profils(models, langue);
   const usage = (m: ModelInfo) => usages.find((u) => u.info.id === m.id);
+  const echecs = useModelStore((s) => s.failedDownloads);
   const rang = (m: ModelInfo) => {
+    // A download that stopped comes first, where its Try again is seen.
+    if (echecs[m.id] !== undefined) return -1;
     const i = usages.findIndex((u) => u.info.id === m.id);
     return i < 0 ? usages.length : i;
   };
@@ -230,10 +310,18 @@ export const Transcription = () => {
     <div className="flex flex-col gap-large">
       {erreur && <Bandeau message={erreur} />}
       <Groupe titre={t("transcription.titre")} intro={t("transcription.note")}>
-        {surDisque.length === 0 && (
-          <p className="px-large py-moyen text-corps text-encre-second">
-            {t("transcription.aucun")}
-          </p>
+        {/* Not "no model" while the list is still being read (audit ET11). */}
+        {chargement && models.length === 0 ? (
+          <div className="flex items-center gap-petit px-large py-moyen text-corps text-encre-second">
+            <Roue libelle={t("transcription.chargement")} />
+            {t("transcription.chargement")}
+          </div>
+        ) : (
+          surDisque.length === 0 && (
+            <p className="px-large py-moyen text-corps text-encre-second">
+              {t("transcription.aucun")}
+            </p>
+          )
         )}
         {surDisque.map((m) => (
           <Modele
@@ -242,6 +330,7 @@ export const Transcription = () => {
             courant={m.id === courant}
             usage={usage(m)?.profil}
             parlee={langue}
+            echecMoteur={m.id === courant ? echecMoteur : null}
           />
         ))}
       </Groupe>

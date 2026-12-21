@@ -1,0 +1,6 @@
+/* Reasons of macOS's permission prompts, in English. Same keys as
+   Info.plist; fr.lproj holds the French. Bundled by bundle.macOS.files
+   (tauri.conf.json). */
+"NSMicrophoneUsageDescription" = "Klythi listens to your microphone during a dictation or a meeting, and transcribes on this Mac only.";
+"NSSpeechRecognitionUsageDescription" = "Klythi transcribes your voice with the speech recognition of macOS, on this Mac only.";
+"NSAudioCaptureUsageDescription" = "Klythi records the sound of your calls to transcribe your meetings, on this Mac only.";

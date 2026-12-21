@@ -46,3 +46,7 @@ pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> 
 }
 
 pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}
+
+pub fn store_package() -> bool {
+    false
+}

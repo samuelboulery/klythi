@@ -28,6 +28,8 @@ const LICENCE = "https://github.com/samuelboulery/klythi/blob/main/LICENSE";
 const LICENCES_TIERCES = "licences/THIRD-PARTY-NOTICES.txt";
 /** The Store's "Downloads and updates", whose button checks at once. */
 const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
+/** The landing's downloads, where the NSIS installer of a new version is. */
+const TELECHARGER = "https://klythi.app/#telecharger";
 
 /** Version, updates (macOS), Klythi's licence, then the credit to Handy. */
 export const APropos = () => {
@@ -131,17 +133,30 @@ export const APropos = () => {
         </Rangee>
       </Groupe>
       {maj?.supported && <MisesAJour maj={maj} signaler={setEchec} />}
-      {/* Windows: the Store updates Klythi, the row says so (audit U20). */}
+      {/* Windows: the Store updates its package (audit U20); the NSIS
+          installer of the GitHub releases never updates itself, the row
+          says where to get a new version (audit MW-01). */}
       {maj && !maj.supported && os === "windows" && (
         <Groupe titre={t("apropos.maj.titre")}>
-          <Rangee
-            libelle={t("apropos.maj.store")}
-            aide={t("apropos.maj.storeAide")}
-          >
-            <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
-              {t("apropos.maj.storeOuvrir")}
-            </Bouton>
-          </Rangee>
+          {maj.store_package ? (
+            <Rangee
+              libelle={t("apropos.maj.store")}
+              aide={t("apropos.maj.storeAide")}
+            >
+              <Bouton onClick={() => void ouvrir(STORE_MISES_A_JOUR)}>
+                {t("apropos.maj.storeOuvrir")}
+              </Bouton>
+            </Rangee>
+          ) : (
+            <Rangee
+              libelle={t("apropos.maj.installeur")}
+              aide={t("apropos.maj.installeurAide")}
+            >
+              <Bouton onClick={() => void ouvrir(TELECHARGER)}>
+                {t("apropos.maj.installeurOuvrir")}
+              </Bouton>
+            </Rangee>
+          )}
         </Groupe>
       )}
     </>

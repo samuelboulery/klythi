@@ -5,6 +5,7 @@ import {
   ouvrirCoquille,
   ouvrirGalerie,
   RUBRIQUES,
+  THEMES,
 } from "./outils";
 
 // Art direction rules of the Mac app (Theme.swift, recette.md) that a browser
@@ -24,7 +25,9 @@ const PROPRIETES = [
 ] as const;
 
 /**
- * Every --color-* token of tokens.css, as the browser computes it. Plain
+ * Every --color-* token of tokens.css, as the browser computes it in the
+ * theme drawn: the names come from every rule, the values from the probe
+ * under <html data-theme>, so another theme's colors are not allowed. Plain
  * arrays in the page: the test transpiler mangles iteration over a Set.
  */
 const palette = (page: Page) =>
@@ -164,36 +167,69 @@ const unSeulPleinParEntete = async (page: Page) => {
   }
 };
 
-test.describe("coquille", () => {
-  for (const { id, nom } of RUBRIQUES) {
-    test(`${id} : règles de la DA`, async ({ page }) => {
-      await ouvrirCoquille(page);
-      await allerA(page, nom);
+// Every theme on both platforms (DS-03): a color is judged against the
+// palette of the theme drawn, and the Windows scale (text 14, controls 32)
+// differs from the Mac's. One page per theme walks every section, to keep the
+// run short.
+for (const plateforme of ["windows", "macos"] as const) {
+  for (const theme of THEMES) {
+    test(`coquille, ${theme} (${plateforme}) : règles de la DA`, async ({
+      page,
+    }) => {
+      await ouvrirCoquille(page, plateforme, theme);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-platform",
+        plateforme,
+      );
+      const permises = await palette(page);
+      for (const { nom } of RUBRIQUES) {
+        await allerA(page, nom);
+        await unSeulPleinParEntete(page);
+        expect(
+          await horsPalette(page, COQUILLE, permises),
+          `couleurs hors palette dans la coquille, ${nom}`,
+        ).toEqual([]);
+        expect(await rouges(page), `aucun rouge, ${nom}`).toEqual([]);
+        expect(
+          await petitesCibles(page, COQUILLE),
+          `cibles de moins de 24 px dans la coquille, ${nom}`,
+        ).toEqual([]);
+      }
+      expect(await commandesSansFixture(page)).toEqual([]);
+    });
 
+    test(`galerie, ${theme} (${plateforme}) : règles de la DA`, async ({
+      page,
+    }) => {
+      await ouvrirGalerie(page, plateforme, theme);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-platform",
+        plateforme,
+      );
       await unSeulPleinParEntete(page);
       expect(
-        await horsPalette(page, COQUILLE, await palette(page)),
-        "couleurs hors palette dans la coquille",
+        await horsPalette(page, "body", await palette(page)),
+        "couleurs hors palette",
       ).toEqual([]);
       expect(await rouges(page), "aucun rouge").toEqual([]);
       expect(
-        await petitesCibles(page, COQUILLE),
-        "cibles de moins de 24 px dans la coquille",
+        await petitesCibles(page, "main"),
+        "cibles de moins de 24 px",
       ).toEqual([]);
-      expect(await commandesSansFixture(page)).toEqual([]);
     });
   }
-});
+}
 
-test("galerie : règles de la DA", async ({ page }) => {
-  await ouvrirGalerie(page);
-  await unSeulPleinParEntete(page);
-  expect(
-    await horsPalette(page, "body", await palette(page)),
-    "couleurs hors palette",
-  ).toEqual([]);
-  expect(await rouges(page), "aucun rouge").toEqual([]);
-  expect(await petitesCibles(page, "main"), "cibles de moins de 24 px").toEqual(
-    [],
+test("la palette est celle du thème appliqué, pas celle de tous", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page, "windows", "obsidienne");
+  const sombre = await palette(page);
+  await ouvrirCoquille(page, "windows", "porcelaine");
+  const claire = await palette(page);
+  const fond = await page.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
   );
+  expect(claire).toContain(fond);
+  expect(sombre).not.toContain(fond);
 });

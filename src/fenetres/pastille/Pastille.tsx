@@ -37,6 +37,7 @@ import {
 } from "../commun";
 import { libelleRaccourci, pourcentPreparation, replieApres } from "../regles";
 import { horloge } from "@/lib/duree";
+import { phraseErreur } from "@/lib/erreurs";
 
 /** The rounded join between the rail and the screen's edge, in px. */
 const JOINT = 18;
@@ -678,7 +679,10 @@ export const Pastille = () => {
       case "failed": {
         // No transcription model: said in the app's words, and Models opened.
         const sansModele = forme.code === "no_transcription_model";
-        const texte = sansModele ? t("pastille.sansModele") : forme.message;
+        // Any other code in the app's words; Rust's English only logged.
+        const texte = sansModele
+          ? t("pastille.sansModele")
+          : phraseErreur(forme.code ? { code: forme.code } : null, "reunions");
         return (
           <Carte libelle={t("pastille.nom")}>
             <span className="flex items-start gap-serre text-encre-titre">

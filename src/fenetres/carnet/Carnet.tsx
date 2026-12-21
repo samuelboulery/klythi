@@ -329,7 +329,7 @@ const LigneParole = ({
   const moi = qui === "Moi";
   return (
     <li data-ligne="parole" className="flex flex-col gap-fin">
-      <span className="flex items-center gap-demi text-mention">
+      <span className="flex items-center gap-demi">
         <span
           aria-hidden
           className={cx(
@@ -339,13 +339,13 @@ const LigneParole = ({
         />
         <span
           className={cx(
-            "font-semibold",
+            "text-second font-semibold",
             moi ? "text-accent-obsidienne" : "text-voix-2",
           )}
         >
           {moi ? t("panneau.moi") : t("panneau.autres")}
         </span>
-        <span className="tabular-nums text-encre-second">
+        <span className="text-mention tabular-nums text-encre-second">
           {horloge(ms / 1000)}
         </span>
       </span>

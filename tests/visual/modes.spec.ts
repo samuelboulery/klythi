@@ -120,7 +120,9 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await expect(enregistrer).toHaveCount(0);
 
   // The shortcut of Courriel is taken.
-  await page.getByRole("button", { name: "Raccourci", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Raccourci : Définir le raccourci" })
+    .click();
   await page.keyboard.press("Control+Alt+M");
   await enregistrer.click();
   await expect(
@@ -217,7 +219,7 @@ test("erreur de lecture : la phrase du code, et Réessayer", async ({
 }) => {
   await ouvrir(page, "?modes=erreur");
   await expect(page.getByRole("alert")).toContainText(
-    "Une erreur est survenue dans Klythi.",
+    "Klythi n’a pas pu terminer. Réessayez",
   );
   await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/modes-erreur.png` });

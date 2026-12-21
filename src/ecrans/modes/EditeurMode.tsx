@@ -208,6 +208,7 @@ export const EditeurMode = ({
             cote={20}
           />
           <Selecteur
+            aria-label={t("editeur.teinte")}
             largeur={170}
             options={TEINTES.map((valeur) => ({
               valeur,

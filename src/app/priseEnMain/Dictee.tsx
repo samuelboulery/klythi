@@ -5,7 +5,7 @@ import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
 import { libelleRaccourci } from "@/lib/utils/keyboard";
-import { Bandeau, BarreDouce, Touches } from "@/ui";
+import { Bandeau, BarreDouce, Bouton, Touches } from "@/ui";
 import { EnteteEtape } from "./Cadre";
 
 /** The dictation shortcut as keys, and how it is pressed. */
@@ -106,7 +106,19 @@ export const EtapeDictee = ({
       {etat === "missing" && <EnAttente />}
       {moteur?.status.state === "failed" && (
         <Bandeau
-          message={t("dictee.echec", { message: moteur.status.message })}
+          message={t("dictee.echec")}
+          detail={moteur.status.message}
+          actions={
+            <Bouton
+              onClick={() =>
+                void useModelStore
+                  .getState()
+                  .selectModel(useModelStore.getState().currentModel)
+              }
+            >
+              {t("dictee.reessayer")}
+            </Bouton>
+          }
         />
       )}
     </>

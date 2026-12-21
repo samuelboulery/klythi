@@ -1,0 +1,6 @@
+/* Raisons des demandes d’autorisation de macOS, en français. Les mêmes
+   clés que Info.plist ; en.lproj porte l’anglais. Embarqués par
+   bundle.macOS.files (tauri.conf.json). */
+"NSMicrophoneUsageDescription" = "Klythi écoute votre micro pendant une dictée ou une réunion, et transcrit sur ce Mac uniquement.";
+"NSSpeechRecognitionUsageDescription" = "Klythi transcrit votre voix avec la reconnaissance vocale de macOS, sur ce Mac uniquement.";
+"NSAudioCaptureUsageDescription" = "Klythi enregistre le son de vos appels pour transcrire vos réunions, sur ce Mac uniquement.";

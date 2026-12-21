@@ -26,7 +26,9 @@ Dans son dossier de données, sur votre ordinateur :
 - l'historique des dictées, avec le nom de l'app où le texte a été écrit ;
 - les **empreintes vocales** des personnes que vous nommez dans une réunion,
   pour les reconnaître à la suivante. C'est une donnée biométrique : elle ne
-  quitte pas votre ordinateur, et « Supprimer », dans la rubrique Modèles, l’efface ;
+  quitte pas votre ordinateur, et « Supprimer », dans la rubrique Modèles, l’efface.
+  Celles des voix restées sans nom partent avec leur réunion, quand elle est
+  supprimée de la corbeille ;
 - vos réglages et un journal technique, qui ne contient ni texte dicté ni
   titre de réunion.
 

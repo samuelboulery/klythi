@@ -50,7 +50,8 @@ tauri_panel! {
 // titles need nearly all of it.
 //
 // klythi: the HUD's bubble is 392 wide with 16 of shadow on each side, and
-// the list of modes (4 rows) must fit above it: one size for every state,
+// the list of modes (4 rows) fits above it; with more modes the list scrolls
+// so the bubble never leaves the window (Hud.tsx). One size for every state,
 // the bubble pinned to the window's bottom (or top) edge by the page.
 const OVERLAY_WIDTH: f64 = 424.0;
 const OVERLAY_HEIGHT: f64 = 320.0;
@@ -678,7 +679,11 @@ pub fn show_processing_overlay(app_handle: &AppHandle) {
 /// [`NOTICE_HOLD`] unless something newer has shown. With the overlay off, it
 /// still hides the session's overlay in case the setting changed mid-session.
 pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
-    crate::api::dictation::hud_error(app_handle, hud_message(app_handle, notice));
+    crate::api::dictation::hud_error(
+        app_handle,
+        hud_message(app_handle, notice),
+        Some(notice.clone()),
+    );
     if !OVERLAY_ENABLED.load(Ordering::Relaxed) {
         hide_recording_overlay(app_handle);
         return;

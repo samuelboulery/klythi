@@ -31,6 +31,11 @@ pub const STORE_UPDATES_URL: &str = "ms-windows-store://downloadsandupdates";
 pub struct UpdateState {
     /// False off macOS: the interface shows nothing about updates.
     pub supported: bool,
+    /// Windows: true when Klythi runs from its Store package, which the
+    /// Store updates; false for the NSIS installer, which never updates
+    /// itself (the interface says where to download a new version). False
+    /// off Windows.
+    pub store_package: bool,
     /// The version running.
     pub current_version: String,
     pub phase: UpdatePhase,
@@ -71,6 +76,7 @@ fn phase() -> MutexGuard<'static, UpdatePhase> {
 fn state(app: &AppHandle) -> UpdateState {
     UpdateState {
         supported: cfg!(target_os = "macos"),
+        store_package: crate::platform::store_package(),
         current_version: app.package_info().version.to_string(),
         phase: phase().clone(),
     }

@@ -22,9 +22,9 @@ import { attendreStable, commandesSansFixture } from "./outils";
 // Captures: test-results/captures/fenetre-<window>-<state>.png.
 const DOSSIER = "test-results/captures";
 
-/** Window sizes: HUD bubble plus its 16 px shadow margin, the Mac's others. */
+/** Window sizes: the HUD's is overlay.rs's (OVERLAY_HEIGHT), the Mac's others. */
 const TAILLES = {
-  hud: { width: 392 + 32, height: 260 },
+  hud: { width: 392 + 32, height: 320 },
   pastille: { width: 420, height: 360 },
   carnet: { width: 372, height: 480 },
   panneau: { width: 308, height: 640 },
@@ -376,6 +376,140 @@ test.describe("HUD", () => {
     await expect(page.locator('[data-fenetre="hud"]')).toBeHidden();
   });
 
+  test("une notice : son titre et son explication traduits, pas le détail brut (audit ET3)", async ({
+    page,
+  }) => {
+    await ouvrir(page, "hud");
+    const brut =
+      "Failed to open stream: The requested device is no longer available";
+    await emettre(
+      page,
+      "hud-state",
+      hud(
+        {
+          state: "error",
+          message: `Accès au micro refusé. ${brut}`,
+          notice: {
+            code: "MicPermissionDenied",
+            level: "error",
+            source: "dictation",
+            detail: brut,
+          },
+        },
+        { mode_name: null },
+      ),
+    );
+    await expect(
+      page.getByText("Accès au micro refusé", { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('[data-hud="detail"]')).toContainText(
+      /Autorisez|Activez/,
+    );
+    await expect(page.getByText(brut)).toHaveCount(0);
+    const taille = await page
+      .locator('[data-hud="detail"]')
+      .evaluate((e) => getComputedStyle(e).fontSize);
+    expect(taille).toBe("12px");
+    await capturer(page, "hud-erreur-notice", false);
+
+    // Without an explanation, the notice's own detail comes second.
+    await emettre(
+      page,
+      "hud-state",
+      hud(
+        {
+          state: "error",
+          message: "Fichier non transcrit. essai.wav",
+          notice: {
+            code: "FileTranscriptionFailed",
+            level: "error",
+            source: "dictation",
+            detail: "essai.wav",
+          },
+        },
+        { mode_name: null },
+      ),
+    );
+    await expect(
+      page.getByText("Fichier non transcrit", { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('[data-hud="detail"]')).toContainText(
+      "Le fichier n’a pas été transcrit",
+    );
+  });
+
+  test("huit modes : la liste défile, la bulle reste dans la fenêtre (audit HV-02)", async ({
+    page,
+  }) => {
+    await ouvrir(page, "hud");
+    const noms = [
+      "Voix brute",
+      "Nettoyage",
+      "Message",
+      "Courriel",
+      "Note",
+      "Consigne",
+      "Compte rendu",
+      "Traduction",
+    ];
+    await emettre(page, "modes-changed", {
+      modes: noms.map((name, i) => ({
+        id: idMode(i + 1),
+        name,
+        icon: "text",
+        tint: "blue",
+        processing: "cleanup",
+        instructions: "",
+        apps: [],
+        context: [],
+        shortcut: null,
+      })),
+      active_id: idMode(1),
+    });
+    await emettre(
+      page,
+      "hud-state",
+      hud(
+        { state: "listening", locked: false },
+        {
+          mode_name: "Traduction",
+          mode_id: idMode(8),
+          mode_list: true,
+          listening_since_ms: Date.now() - 4000,
+        },
+      ),
+    );
+    await expect(page.locator("[aria-current]")).toContainText("Traduction");
+    const fenetre = page.viewportSize()?.height ?? 0;
+    const bulle = await page
+      .locator('[data-fenetre="hud"]')
+      .evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+    expect(bulle.top).toBeGreaterThanOrEqual(0);
+    expect(bulle.bottom).toBeLessThanOrEqual(fenetre);
+    await expect(page.getByRole("meter")).toBeInViewport({ ratio: 1 });
+    // The chosen mode, the last one, is scrolled into sight.
+    await expect(page.locator("[aria-current]")).toBeInViewport({ ratio: 1 });
+    const liste = page.locator('[data-hud="modes"]');
+    const { defile, visibleChoisi } = await liste.evaluate((l) => {
+      const choisi = l.querySelector<HTMLElement>("[aria-current]");
+      const b = l.getBoundingClientRect();
+      const c = choisi?.getBoundingClientRect();
+      return {
+        defile: l.scrollHeight > l.clientHeight,
+        visibleChoisi:
+          !!c && c.top >= b.top - 0.5 && c.bottom <= b.bottom + 0.5,
+      };
+    });
+    expect(defile).toBe(true);
+    expect(visibleChoisi).toBe(true);
+    // The mode chip and the hint are useful text: 12 px (audit HV-04).
+    const consigne = page.getByText(/mode suivant, relâchez/);
+    expect(await consigne.evaluate((e) => getComputedStyle(e).fontSize)).toBe(
+      "12px",
+    );
+    await capturer(page, "hud-huit-modes", true);
+  });
+
   test.describe("mouvement permis", () => {
     test.use({ reducedMotion: "no-preference" });
     test("l'onde traverse la jauge", async ({ page }) => {
@@ -490,11 +624,12 @@ const FORMES: {
     nom: "echec",
     shape: {
       shape: "failed",
-      message: "La transcription a échoué.",
+      message: "No text model is ready: none is chosen",
       openable: true,
-      code: null,
+      code: "no_text_model",
     },
-    texte: "La transcription a échoué.",
+    // The code in the app's words, never Rust's English (audit ET1).
+    texte: "Aucun modèle de texte n’est prêt",
     ambre: false,
   },
   {

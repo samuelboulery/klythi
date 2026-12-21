@@ -12,6 +12,9 @@ export interface LocalNotice {
   id: string;
   level: NoticeLevel;
   title: string;
+  /** What to do, in the app's words: shown before the detail. */
+  explanation?: string;
+  /** Raw, for a bug report: folded under "Technical details". */
   detail?: string;
   action?: { label: string; onClick: () => void };
   /** Waits in the footer after its toast, like a backend notice. */
@@ -20,6 +23,7 @@ export interface LocalNotice {
 
 export interface NotifyOptions {
   title: string;
+  explanation?: string;
   detail?: string;
   level?: NoticeLevel;
   action?: LocalNotice["action"];
@@ -101,13 +105,21 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     if (!changed) set({ notices });
   },
 
-  notify: ({ title, detail, level = "error", action, key }) =>
+  notify: ({ title, explanation, detail, level = "error", action, key }) =>
     set(({ local, toasts, panelOpen }) => {
       // The same failure twice is one row.
       const id = key ?? `${title}|${detail ?? ""}`;
       return {
         local: [
-          { id, level, title, detail, action, kept: key !== undefined },
+          {
+            id,
+            level,
+            title,
+            explanation,
+            detail,
+            action,
+            kept: key !== undefined,
+          },
           ...local.filter((notice) => notice.id !== id),
         ],
         toasts: panelOpen ? toasts : [...new Set([...toasts, id])],

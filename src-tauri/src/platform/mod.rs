@@ -105,6 +105,15 @@ pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
     imp::set_over_menu_bar(window, over)
 }
 
+/// True when Klythi runs from its Microsoft Store package (MSIX), which the
+/// Store keeps up to date; false for the NSIS installer of the GitHub
+/// releases, which never updates itself, and on other systems. Read once:
+/// a process keeps its package identity for its whole life.
+pub fn store_package() -> bool {
+    static PACKAGED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *PACKAGED.get_or_init(imp::store_package)
+}
+
 /// A window's frame in physical pixels: x, y, width, height.
 pub type ScreenRect = (i32, i32, i32, i32);
 
@@ -225,6 +234,7 @@ pub fn check() -> i32 {
             "running_apps": report(running),
             "selected_text_chars": report(selection),
             "own_process": report(own),
+            "store_package": store_package(),
         })
     );
     0
