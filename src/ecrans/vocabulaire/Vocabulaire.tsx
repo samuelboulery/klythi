@@ -41,7 +41,7 @@ export const Vocabulaire = () => {
     compterPacks();
     setLecture((n) => n + 1);
   };
-  const regles = settings?.text_replacements?.length ?? 0;
+  const regles = settings && (settings.text_replacements?.length ?? 0);
 
   return (
     <Page
@@ -51,20 +51,17 @@ export const Vocabulaire = () => {
       actions={
         <>
           <Fichier surImport={apresImport} surBilan={setBilan} />
-          <Bouton
-            variante="plein"
-            onClick={() => {
-              setOnglet("termes");
-              setAjout(true);
-            }}
-          >
-            {t("ajouter")}
-          </Bouton>
+          {/* The other tabs add with their own buttons (UX-PE26). */}
+          {onglet === "termes" && (
+            <Bouton variante="plein" onClick={() => setAjout(true)}>
+              {t("ajouter")}
+            </Bouton>
+          )}
         </>
       }
     >
       {erreur && <Bandeau message={erreur} />}
-      <Moteur nombre={termes?.length ?? 0} />
+      <Moteur nombre={termes?.length ?? null} />
       <Resultat bilan={bilan} />
       <Onglets
         aria-label={t("onglets.nom")}
@@ -73,15 +70,24 @@ export const Vocabulaire = () => {
         options={[
           {
             valeur: "termes",
-            libelle: t("onglets.termes", { n: termes?.length ?? 0 }),
+            // No count until the list is read: 0 would be wrong (UX-ET19).
+            libelle: termes
+              ? t("onglets.termes", { n: termes.length })
+              : t("onglets.termesSeul"),
           },
           {
             valeur: "packs",
-            libelle: t("packs.onglet", { count: actifs ?? 0 }),
+            libelle:
+              actifs === null
+                ? t("packs.ongletSeul")
+                : t("packs.onglet", { count: actifs }),
           },
           {
             valeur: "remplacements",
-            libelle: t("onglets.remplacements", { n: regles }),
+            libelle:
+              regles === null
+                ? t("onglets.remplacementsSeul")
+                : t("onglets.remplacements", { n: regles }),
           },
         ]}
       />

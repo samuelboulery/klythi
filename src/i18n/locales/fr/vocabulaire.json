@@ -4,7 +4,9 @@
   "onglets": {
     "nom": "Vocabulaire",
     "termes": "Termes · {{n}}",
-    "remplacements": "Remplacements · {{n}}"
+    "remplacements": "Remplacements · {{n}}",
+    "termesSeul": "Termes",
+    "remplacementsSeul": "Remplacements"
   },
   "moteur": {
     "macos": "La reconnaissance de macOS",
@@ -85,7 +87,7 @@
     "ponctuationAide": "Ajoute « virgule », « à la ligne », « point d’interrogation »… en français",
     "importer": "Importer…",
     "exporter": "Exporter…",
-    "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus.",
+    "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus. Le signe ↵ est un saut de ligne.",
     "trop": "{{n}} règles après ajout, {{max}} au plus : rien n’est ajouté.",
     "ajoutees_one": "{{count}} règle ajoutée. Déjà présentes, écartées\u00a0: {{ecartees}}.",
     "ajoutees_other": "{{count}} règles ajoutées. Déjà présentes, écartées\u00a0: {{ecartees}}.",
@@ -150,7 +152,9 @@
     "telecharge_other": "{{nom}} téléchargé et activé\u00a0: {{count}} termes.",
     "misAJour_one": "{{nom}} passe en version {{version}}\u00a0: {{count}} terme.",
     "misAJour_other": "{{nom}} passe en version {{version}}\u00a0: {{count}} termes.",
-    "telechargementEchec": "{{nom}} n’a pas pu être téléchargé. Réessayez plus tard."
+    "telechargementEchec": "{{nom}} n’a pas pu être téléchargé. Réessayez plus tard.",
+    "ongletSeul": "Packs",
+    "installes": "Installés"
   },
   "fichier": {
     "menu": "Exporter ou importer le vocabulaire",

@@ -12,6 +12,7 @@ import {
   type Remplacement,
 } from "@/ecrans/reglages/dictionnaire";
 import { notify } from "@/stores/noticeStore";
+import { avecSauts, sansSauts } from "./logique";
 import { Resultat, type Bilan } from "./Resultat";
 
 /**
@@ -212,8 +213,8 @@ export const Remplacements = () => {
             className="min-w-0 flex-1"
             placeholder={t("remplacements.remplace")}
             aria-label={t("remplacements.remplaceRegle", { n: i + 1 })}
-            value={r.to}
-            onChange={(e) => modifier(i, "to", e.target.value)}
+            value={avecSauts(r.to)}
+            onChange={(e) => modifier(i, "to", sansSauts(e.target.value))}
             onBlur={() => enregistrer(lignes)}
           />
           <Bouton

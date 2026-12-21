@@ -4,9 +4,11 @@ import type { VocabularyTerm } from "@/bindings";
 import {
   aliasDepuis,
   avec,
+  avecSauts,
   dejaLa,
   filtrer,
   remplacerEntendu,
+  sansSauts,
   segments,
 } from "./logique.ts";
 
@@ -47,5 +49,10 @@ assert.equal(
   "Je branche Supabase, et sous pas basement.",
 );
 assert.equal(remplacerEntendu("rien", "  ", "X"), "rien");
+
+// A line break shows as ↵ in the one-line field, and comes back as one.
+assert.equal(avecSauts("\n\n"), "↵↵");
+assert.equal(avecSauts("a\r\nb"), "a↵b");
+assert.equal(sansSauts("a↵b"), "a\nb");
 
 console.log("vocabulaire/logique: ok");

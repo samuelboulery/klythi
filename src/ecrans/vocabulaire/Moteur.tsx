@@ -14,9 +14,10 @@ const CLE = {
 
 /**
  * Whether the chosen model hears the list while it listens, or only gets
- * corrected after: what the person can expect from their terms.
+ * corrected after: what the person can expect from their terms. `nombre` is
+ * null until the list is read.
  */
-export const Moteur = ({ nombre }: { nombre: number }) => {
+export const Moteur = ({ nombre }: { nombre: number | null }) => {
   const { t } = useTranslation("vocabulaire");
   const { settings } = useSettings();
   const [etat, setEtat] = useState<VocabularyStatus | null>(null);
@@ -48,9 +49,11 @@ export const Moteur = ({ nombre }: { nombre: number }) => {
           {t(`moteur.${cle}.detail`)}
         </span>
       </span>
-      <Etiquette className="shrink-0 tabular-nums">
-        {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
-      </Etiquette>
+      {nombre !== null && (
+        <Etiquette className="shrink-0 tabular-nums">
+          {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
+        </Etiquette>
+      )}
     </Carte>
   );
 };
