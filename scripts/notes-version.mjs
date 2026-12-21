@@ -8,7 +8,8 @@
 //                 optional "systemes" (macos, windows)
 //     fr.md       the short article for the site, in French
 //     en.md       the same in English
-//     *.webp      one or two images, 1040 px wide
+//     *.webp      one or two images, 1600 px wide, each with a copy
+//                 800 px wide named <image>-800.webp for small screens
 //
 // node scripts/notes-version.mjs            writes the app and site files
 // node scripts/notes-version.mjs --github [--deja <dates>] [--depuis <date>]
@@ -96,6 +97,11 @@ const lire = () =>
       );
       const images = note.images ?? [];
       if (images.length > 2) throw new Error(`${date} : deux images au plus`);
+      if (
+        note.version !== undefined &&
+        !/^\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/.test(note.version)
+      )
+        throw new Error(`${date} : version « ${note.version} » mal formée`);
       for (const im of images) {
         const fichier = path.join(dossier, im.fichier);
         if (!fs.existsSync(fichier))
@@ -113,7 +119,14 @@ const lire = () =>
           throw new Error(
             `${date} : texte alternatif de ${im.fichier} manquant`,
           );
-        Object.assign(im, { largeur: l, hauteur: h });
+        // La copie de 800 px, servie aux petits écrans (audit M14).
+        const reduite = im.fichier.replace(/\.webp$/, "-800.webp");
+        if (!fs.existsSync(path.join(dossier, reduite)))
+          throw new Error(`${date} : ${reduite} manque (800 px de large)`);
+        const [lr] = tailleWebp(path.join(dossier, reduite));
+        if (lr !== 800)
+          throw new Error(`${date} : ${reduite} ne fait pas 800 px de large`);
+        Object.assign(im, { largeur: l, hauteur: h, reduite });
       }
       const textes = {};
       for (const l of LANGUES) {
@@ -126,7 +139,14 @@ const lire = () =>
           ),
         };
       }
-      return { id: i + 1, date, systemes: note.systemes, images, textes };
+      return {
+        id: i + 1,
+        date,
+        version: note.version,
+        systemes: note.systemes,
+        images,
+        textes,
+      };
     });
 
 const echapper = (s) =>
@@ -189,11 +209,17 @@ ${corps.join("\n")}
 const PAGE = {
   fr: {
     titre: "Nouveautés de Klythi",
-    description: "Ce qui change dans Klythi, version après version.",
+    titreDocument:
+      "Nouveautés de Klythi, dictée et comptes rendus de réunion en local",
+    description:
+      "Ce qui change dans Klythi, l’app de dictée et de comptes rendus de réunion qui tourne sur votre Mac ou votre PC : chaque version, en images.",
     chapeau:
       "Ce qui change dans Klythi, version après version. Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
     accueil: "Retour à l'accueil",
     accueilLien: "/",
+    telecharger: "Télécharger la dernière version",
+    telechargerSuite: "pour Mac ou Windows.",
+    telechargerLien: "/#telecharger",
     image:
       "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
     autre: "English",
@@ -206,15 +232,20 @@ const PAGE = {
   },
   en: {
     titre: "What's new in Klythi",
-    description: "What changes in Klythi, release after release.",
+    titreDocument: "What’s new in Klythi, local dictation and meeting notes",
+    description:
+      "What changes in Klythi, the dictation and meeting notes app that runs on your Mac or PC: every release, with screenshots.",
     chapeau:
       "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
-    // The home page is French only: English readers go to the English README.
-    accueil: "Klythi on GitHub",
-    accueilLien:
-      "https://github.com/samuelboulery/klythi/blob/HEAD/README.en.md",
+    // The home page is in French only, but it is where the download is.
+    accueil: "klythi.app (in French)",
+    accueilLien: `${SITE}/`,
+    telecharger: "Download the latest release",
+    telechargerSuite: "for Mac or Windows.",
+    telechargerLien: `${SITE}/#telecharger`,
+    // The share image is in French: say so rather than translate it (audit SEO6).
     image:
-      "Klythi: you speak, the text writes itself. Dictation and meeting notes, on your computer.",
+      "The Klythi logo and its French tagline, “Vous parlez, le texte s’écrit.” (You speak, the text writes itself.), with “Dictation and meeting notes, on your computer. Windows and macOS” below, in French.",
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
@@ -225,13 +256,27 @@ const PAGE = {
   },
 };
 
+// Largeur affichée des captures (nouveautes.css) : le bloc fait 820 px au
+// plus, deux captures s'y partagent la ligne dès 768 px, et sous 640 px
+// elles prennent tout l'écran.
+const tailles = (nombre) =>
+  nombre === 2
+    ? "(min-width: 1024px) 402px, (min-width: 768px) 46vw, 100vw"
+    : "(min-width: 1024px) 820px, 100vw";
+
+/** "1.0.0-beta.20" → "1.0.0 bêta 20" (as the site's worker writes it). */
+const libelleVersion = (version, l) =>
+  version
+    .replace(/-beta\.?/, l === "fr" ? " bêta " : " beta ")
+    .replace(/-([a-z]+)\.?/, " $1 ");
+
 const htmlNote = (n, l) => {
   const t = n.textes[l];
   const figures = n.images
     .map(
       (im) =>
         // Affichée sur 400 px environ : un lien ouvre la capture en taille réelle (audit L16).
-        `<figure class="version__figure"><a class="version__agrandir" href="/nouveautes/images/${n.date}/${im.fichier}"><img src="/nouveautes/images/${n.date}/${im.fichier}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async"><span class="lecteur-seul"> ${PAGE[l].agrandir}</span></a></figure>`,
+        `<figure class="version__figure"><a class="version__agrandir" href="/nouveautes/images/${n.date}/${im.fichier}"><img src="/nouveautes/images/${n.date}/${im.fichier}" srcset="/nouveautes/images/${n.date}/${im.reduite} 800w, /nouveautes/images/${n.date}/${im.fichier} ${im.largeur}w" sizes="${tailles(n.images.length)}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async"><span class="lecteur-seul"> ${PAGE[l].agrandir}</span></a></figure>`,
     )
     .join("\n          ");
   const systemes = n.systemes
@@ -240,7 +285,7 @@ const htmlNote = (n, l) => {
   // data-note : le worker du site retire la note tant que sa release n'est pas publiée.
   return `<article class="version" id="${n.date}" data-note="${n.date}" aria-labelledby="titre-${n.date}">
         <div class="version__date">
-          <p class="legende"><time datetime="${n.date}">${dateLisible(n.date, l)}</time></p>
+          <p class="legende"><time datetime="${n.date}">${dateLisible(n.date, l)}</time>${n.version ? ` · ${libelleVersion(n.version, l)}` : ""}</p>
           ${systemes}
         </div>
         <div class="version__contenu">
@@ -267,10 +312,11 @@ const ecrireSite = (notes) => {
     for (const im of n.images) {
       const cible = path.join(dossierSite, "images", n.date);
       fs.mkdirSync(cible, { recursive: true });
-      fs.copyFileSync(
-        path.join(dossierNotes, n.date, im.fichier),
-        path.join(cible, im.fichier),
-      );
+      for (const fichier of [im.fichier, im.reduite])
+        fs.copyFileSync(
+          path.join(dossierNotes, n.date, fichier),
+          path.join(cible, fichier),
+        );
     }
   for (const l of LANGUES) {
     const p = PAGE[l];
@@ -284,7 +330,7 @@ const ecrireSite = (notes) => {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>${p.titre}</title>
+  <title>${p.titreDocument}</title>
   <meta name="description" content="${p.description}">
   <meta name="theme-color" content="#07080a">
   <meta name="color-scheme" content="dark">
@@ -293,7 +339,7 @@ const ecrireSite = (notes) => {
   <meta property="og:site_name" content="Klythi">
   <meta property="og:locale" content="${l === "fr" ? "fr_FR" : "en_US"}">
   <meta property="og:url" content="${SITE}${p.lien}">
-  <meta property="og:title" content="${p.titre}">
+  <meta property="og:title" content="${p.titreDocument}">
   <meta property="og:description" content="${p.description}">
   <meta property="og:image" content="${SITE}/assets/partage.png">
   <meta property="og:image:width" content="1200">
@@ -302,6 +348,7 @@ const ecrireSite = (notes) => {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="fr" href="${SITE}/nouveautes/">
   <link rel="alternate" hreflang="en" href="${SITE}/nouveautes/en/">
+  <link rel="alternate" hreflang="x-default" href="${SITE}/nouveautes/en/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/assets/klythi-256.png">
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -328,6 +375,7 @@ const ecrireSite = (notes) => {
     <header class="versions__tete">
       <h1>${p.titre}</h1>
       <p class="chapeau">${p.chapeau}</p>
+      <p class="note"><a href="${p.telechargerLien}">${p.telecharger}</a> ${p.telechargerSuite}</p>
     </header>
 
       ${articles}
@@ -335,7 +383,7 @@ const ecrireSite = (notes) => {
 
   <footer class="pied">
     <div class="conteneur">
-      <p class="pied__mention"><a href="${p.accueilLien}">${p.accueil}</a> · ${p.mention}</p>
+      <p class="pied__mention"><a href="${p.accueilLien}">${p.accueil}</a> · <a href="${p.telechargerLien}">${p.telecharger}</a> · ${p.mention}</p>
     </div>
   </footer>
 </body>
@@ -352,15 +400,39 @@ const ecrireSite = (notes) => {
   ecrirePlan(notes);
 };
 
-// --- Sitemap (audit L5): the site's pages, the news dated by the last note.
+// --- Sitemap (audit L5, SEO9): each page dated by what it says of itself.
+// The news by their last note, the privacy policy by its "last updated"
+// line. The home page changes with each release, its text and the version
+// the worker writes in: no date rather than a wrong one.
+const MOIS_NUMERO = Object.fromEntries(
+  LANGUES.flatMap((l) => MOIS[l].map((m, i) => [m.toLowerCase(), i + 1])),
+);
+const dateDeMiseAJour = (fichier) => {
+  const html = fs.readFileSync(path.join(racine, fichier), "utf8");
+  const fr = /Dernière mise à jour\s*:\s*(\d{1,2})\s+(\p{L}+)\s+(\d{4})/u.exec(
+    html,
+  );
+  const en = /Last updated:\s*(\p{L}+)\s+(\d{1,2}),\s+(\d{4})/u.exec(html);
+  const [jour, mois, annee] = fr
+    ? [fr[1], fr[2], fr[3]]
+    : en
+      ? [en[2], en[1], en[3]]
+      : [];
+  const m = mois && MOIS_NUMERO[mois.toLowerCase()];
+  if (!m) throw new Error(`${fichier} : date de mise à jour introuvable`);
+  return `${annee}-${String(m).padStart(2, "0")}-${jour.padStart(2, "0")}`;
+};
 const ecrirePlan = (notes) => {
   const derniere = notes.at(-1)?.date;
   const pages = [
-    ["/", derniere],
+    ["/"],
     ["/nouveautes/", derniere],
     ["/nouveautes/en/", derniere],
-    ["/confidentialite/"],
-    ["/confidentialite/en/"],
+    ["/confidentialite/", dateDeMiseAJour("site/confidentialite/index.html")],
+    [
+      "/confidentialite/en/",
+      dateDeMiseAJour("site/confidentialite/en/index.html"),
+    ],
   ];
   const urls = pages
     .map(

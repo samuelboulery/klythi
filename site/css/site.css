@@ -938,6 +938,11 @@ kbd {
   height: 16px;
   flex: none;
 }
+/* Format et poids du fichier, dans le lien (audit A4). */
+.plateforme .bouton__poids {
+  font-weight: 400;
+  white-space: nowrap;
+}
 
 /* Étapes numérotées : le numéro dans une pastille, le texte à côté. */
 .etapes {

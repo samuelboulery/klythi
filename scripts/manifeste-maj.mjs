@@ -3,7 +3,10 @@
 // `node -e` sans rien vérifier : un champ vide partait en ligne et l'app
 // refusait la mise à jour sans qu'on le sache.
 //
-//   node scripts/manifeste-maj.mjs <version> <fichier .sig> <url> <numéro>
+//   node scripts/manifeste-maj.mjs <version> <fichier .sig> <url> <numéro> [fichier des notes]
+//
+// Les notes sont celles de la version (notes-version.mjs --github) ; sans
+// elles, ou vides, « Bêta N. ».
 //
 // Sort le JSON sur stdout, ou échoue avec la raison.
 
@@ -13,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const VERSION = /^\d+\.\d+\.\d+-beta\.(\d+)$/;
 
 /** Le manifeste, ou une erreur qui dit quel champ ne va pas. */
-export function manifeste({ version, signature, url, numero, date }) {
+export function manifeste({ version, signature, url, numero, date, notes }) {
   const v = VERSION.exec(version ?? "");
   if (!v) {
     throw new Error(`version « ${version} » : attendu x.y.z-beta.N`);
@@ -49,22 +52,28 @@ export function manifeste({ version, signature, url, numero, date }) {
   }
   return {
     version,
-    notes: `Bêta ${numero}.`,
+    notes: (notes ?? "").trim() || `Bêta ${numero}.`,
     pub_date: (date ?? new Date()).toISOString(),
     platforms: { "darwin-aarch64": { signature: sig, url } },
   };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [version, fichierSig, url, numero] = process.argv.slice(2);
+  const [version, fichierSig, url, numero, fichierNotes] =
+    process.argv.slice(2);
   try {
     if (!fichierSig)
       throw new Error(
-        "usage : manifeste-maj.mjs <version> <fichier .sig> <url> <numéro>",
+        "usage : manifeste-maj.mjs <version> <fichier .sig> <url> <numéro> [fichier des notes]",
       );
     const signature = readFileSync(fichierSig, "utf8");
+    const notes = fichierNotes ? readFileSync(fichierNotes, "utf8") : "";
     console.log(
-      JSON.stringify(manifeste({ version, signature, url, numero }), null, 2),
+      JSON.stringify(
+        manifeste({ version, signature, url, numero, notes }),
+        null,
+        2,
+      ),
     );
   } catch (e) {
     console.error(`latest.json : ${e.message}`);
