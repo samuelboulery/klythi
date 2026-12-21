@@ -41,7 +41,8 @@ fn invalid(message: impl Into<String>) -> ApiError {
 }
 
 fn io(what: &str, path: &Path, e: impl std::fmt::Display) -> ApiError {
-    log::error!("vocabulary file: failed to {what} {}: {e}", path.display());
+    // Not the path: a folder's name can be a person's.
+    log::error!("vocabulary file: failed to {what} it");
     ApiError::new(
         ApiErrorCode::Io,
         format!("Failed to {what} {}: {e}", path.display()),
@@ -164,11 +165,13 @@ fn plan(settings: &AppSettings, stored: &[Stored], read: core::Read) -> ApiResul
     };
     let mut to_store = Vec::new();
     for saved in file.packs {
-        let source = match saved.origine {
-            Origin::Telecharge => PackSource::Downloaded,
-            Origin::Importe => PackSource::Imported,
-        };
         let pack = saved.pack;
+        // A file only says it was downloaded: it does not take the place of
+        // a pack Klythi ships, which comes back through the catalogue.
+        let source = match saved.origine {
+            Origin::Telecharge if packs::bundled(&pack.id).is_none() => PackSource::Downloaded,
+            _ => PackSource::Imported,
+        };
         let here = stored
             .iter()
             .map(|s| &s.pack)
@@ -215,7 +218,8 @@ fn plan(settings: &AppSettings, stored: &[Stored], read: core::Read) -> ApiResul
 pub fn export_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFileReport> {
     let target = absolute(&path)?;
     let file = file_of(&settings::get_settings(&app), &packs::stored());
-    std::fs::write(target, core::to_json(&file)).map_err(|e| io("write", target, e))?;
+    // Through a temporary file: a failed write leaves the old file whole.
+    crate::api::export::write_atomic(target, core::to_json(&file).as_bytes())?;
     Ok(VocabularyFileReport {
         terms: file.termes.len() as u32,
         replacements: file.remplacements.len() as u32,
@@ -240,10 +244,10 @@ pub fn import_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFi
         .map_err(|e| io("read", source, e))?;
     let read = core::parse(&bytes).map_err(|e| invalid(format!("Not a vocabulary file: {e}")))?;
 
-    let plan = {
-        let settings = settings::get_settings(&app);
-        plan(&settings, &packs::stored(), read)?
-    };
+    // Held from the plan to the write: a change made meanwhile (a rule
+    // added in the window) is part of the merge instead of being lost.
+    let _write = settings::write_lock();
+    let plan = plan(&settings::get_settings(&app), &packs::stored(), read)?;
     let mut report = plan.report;
     for (pack, source) in &plan.packs {
         match packs::store(&app, pack, *source) {
@@ -257,7 +261,6 @@ pub fn import_vocabulary(app: AppHandle, path: String) -> ApiResult<VocabularyFi
         .map(|(p, _)| p.id.clone())
         .collect();
 
-    let _write = settings::write_lock();
     let mut current = settings::get_settings(&app);
     vocabulary::store(&mut current, &plan.terms);
     current.text_replacements = plan.replacements;
@@ -427,6 +430,11 @@ mod tests {
                     origine: Origin::Importe,
                     pack: pack("developpement", "9.0.0"),
                 },
+                // A file that says it downloaded it does not take its place.
+                SavedPack {
+                    origine: Origin::Telecharge,
+                    pack: pack("design-ux", "99.0.0"),
+                },
             ],
         );
         let list = vec![
@@ -438,8 +446,9 @@ mod tests {
         let p = plan(&get_default_settings(), &list, read).unwrap();
         let ids: Vec<&str> = p.packs.iter().map(|(p, _)| p.id.as_str()).collect();
         assert_eq!(ids, ["bureau"]);
-        // "maison" is older here, "developpement" is an included pack.
-        assert_eq!(p.report.ignored, 2);
+        // "maison" is older here, "developpement" and "design-ux" are
+        // included packs.
+        assert_eq!(p.report.ignored, 3);
     }
 
     #[test]

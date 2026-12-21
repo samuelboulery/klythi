@@ -260,7 +260,7 @@ fn write_unique(path: &Path, bytes: &[u8]) -> ApiResult<PathBuf> {
     })
 }
 
-fn write_atomic(path: &Path, bytes: &[u8]) -> ApiResult<()> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> ApiResult<()> {
     check_target(path)?;
     let (Some(name), Some(parent)) = (path.file_name(), path.parent()) else {
         return Err(invalid(format!("No file name in {}", path.display())));
