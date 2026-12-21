@@ -3058,7 +3058,12 @@ active_mode_id: string | null; dictation: DictationSettings; meeting: MeetingSet
 /**
  * The color theme of every window (`src/styles/tokens.css`).
  */
-theme: ColorTheme; updates: UpdateSettings; 
+theme: ColorTheme; 
+/**
+ * Zoom of the main window, in percent: the text size macOS does not
+ * pass on to the webview (audit A11Y-03). Kept within `ZOOM_RANGE`.
+ */
+zoom: number; updates: UpdateSettings; 
 /**
  * What Klythi announces in the system's notification centre
  * (`system_notifications.rs`).

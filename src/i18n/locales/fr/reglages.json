@@ -2,7 +2,8 @@
   "sommaire": {
     "nom": "Sections des réglages",
     "chercher": "Rechercher un réglage",
-    "aucun": "Aucun réglage trouvé."
+    "aucun": "Aucun réglage trouvé.",
+    "section": "Aller à la section"
   },
   "sections": {
     "dictee": {
@@ -265,6 +266,11 @@
       "libelle": "Langue de l’interface",
       "aide": "Fenêtres, menus et icône de la barre des menus. La langue que vous dictez se règle dans Dictée.",
       "aideWindows": "Fenêtres, menus et icône de la zone de notification. La langue que vous dictez se règle dans Dictée."
+    },
+    "taille": {
+      "libelle": "Taille du texte",
+      "aide": "Tout l’affichage de la fenêtre. Aussi au clavier : ⌘+ et ⌘−, ⌘0 pour revenir à 100 %.",
+      "aideWindows": "Tout l’affichage de la fenêtre, en plus de la taille du texte de Windows. Aussi au clavier : Ctrl+ et Ctrl−, Ctrl+0 pour revenir à 100 %."
     },
     "theme": "Thème",
     "note": "Seules les couleurs changent. Tous les thèmes respectent les contrastes du RGAA ; les deux thèmes à contraste élevé visent 7 :1 sur le texte.",
