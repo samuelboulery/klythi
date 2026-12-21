@@ -89,8 +89,7 @@ test("transcriptions : la corbeille se montre et restaure", async ({
     .filter({ hasText: "Mémo vocal du lundi" });
   await ligne.hover();
   await ligne.getByRole("button", { name: /Actions pour/ }).click();
-  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
-  await page.getByRole("button", { name: "Mettre à la corbeille" }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
   await expect(page.getByText("Mémo vocal du lundi")).toHaveCount(0);
 
   await page
@@ -116,11 +115,7 @@ test("réunions : une réunion mise à la corbeille se restaure", async ({
   const ligne = page.locator(".group").filter({ hasText: "Revue de projet" });
   await ligne.hover();
   await ligne.getByRole("button", { name: /^Actions pour/ }).click();
-  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
-  await page
-    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
-    .last()
-    .click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
   await expect(page.getByText("Revue de projet")).toHaveCount(0);
   await page.getByRole("button", { name: /^Afficher la corbeille/ }).click();
   await page

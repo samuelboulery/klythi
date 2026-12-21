@@ -25,7 +25,7 @@ import {
 } from "@/ui";
 import { useDirect } from "@/hooks/useDirect";
 import { appeler, lire } from "./appel";
-import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
+import { DialogueRenommer } from "./Dialogues";
 import {
   CarteEnregistrement,
   DialogueEnregistrer,
@@ -35,6 +35,7 @@ import { libelleErreur } from "./erreurs";
 import { parJour, titreJour } from "./liste";
 import { duree } from "@/lib/duree";
 import { Corbeille } from "@/ecrans/transcriptions/Corbeille";
+import { direMisEnCorbeille } from "@/ecrans/transcriptions/avisCorbeille";
 import { QuestionATous } from "./QuestionATous";
 import { useEtatReunions } from "./useEtat";
 import { titreProjet } from "@/lib/nomsLivres";
@@ -62,7 +63,6 @@ export const ListeReunions = () => {
   const [reglages, setReglages] = useState<KlythiSettings | null>(null);
   const [enregistrer, setEnregistrer] = useState(false);
   const [aRenommer, setARenommer] = useState<MeetingListItem | null>(null);
-  const [aSupprimer, setASupprimer] = useState<MeetingListItem | null>(null);
   const direct = useDirect(reglages?.meeting.live_transcript);
 
   useEffect(() => {
@@ -120,10 +120,11 @@ export const ListeReunions = () => {
     else setErreurAction(libelleErreur(t, r));
   };
   const supprimer = async (item: MeetingListItem) => {
-    setASupprimer(null);
     const r = await appeler(commands.deleteMeeting(item.id));
-    if (r.ok) void recharger();
-    else setErreurAction(libelleErreur(t, r));
+    if (r.ok) {
+      void recharger();
+      direMisEnCorbeille(item.id, "meeting", () => void recharger());
+    } else setErreurAction(libelleErreur(t, r));
   };
   const ouvrirDossier = async () => {
     const r = await appeler(commands.openMeetingRecordingsFolder());
@@ -284,7 +285,7 @@ export const ListeReunions = () => {
                       },
                       {
                         libelle: t("ligne.supprimer"),
-                        action: () => setASupprimer(r),
+                        action: () => void supprimer(r),
                       },
                     ]}
                   />
@@ -324,12 +325,6 @@ export const ListeReunions = () => {
         ouvert={aRenommer !== null}
         surFermer={() => setARenommer(null)}
         surRenommer={(titre) => aRenommer && void renommer(aRenommer, titre)}
-      />
-      <DialogueSupprimer
-        titre={titreProjet(aSupprimer?.title ?? "")}
-        ouvert={aSupprimer !== null}
-        surFermer={() => setASupprimer(null)}
-        surSupprimer={() => aSupprimer && void supprimer(aSupprimer)}
       />
     </Page>
   );

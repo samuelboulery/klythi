@@ -65,28 +65,3 @@ export const DialogueRenommer = ({
     </Dialogue>
   );
 };
-
-/** Confirmation before the meeting goes to the library's trash folder. */
-export const DialogueSupprimer = ({
-  titre,
-  ouvert,
-  surFermer,
-  surSupprimer,
-}: {
-  titre: string;
-  ouvert: boolean;
-  surFermer: () => void;
-  surSupprimer: () => void;
-}) => {
-  const { t } = useTranslation("reunions");
-  return (
-    <Dialogue
-      ouvert={ouvert}
-      titre={t("supprimer.titre", { titre })}
-      texte={t("supprimer.texte")}
-      annuler={t("annuler")}
-      onFermer={surFermer}
-      confirmer={{ libelle: t("supprimer.confirmer"), action: surSupprimer }}
-    />
-  );
-};
