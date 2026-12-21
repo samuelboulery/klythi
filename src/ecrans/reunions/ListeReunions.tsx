@@ -22,6 +22,7 @@ import {
   Page,
   Roue,
 } from "@/ui";
+import { useDirect } from "@/hooks/useDirect";
 import { appeler, lire } from "./appel";
 import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
 import {
@@ -61,6 +62,7 @@ export const ListeReunions = () => {
   const [enregistrer, setEnregistrer] = useState(false);
   const [aRenommer, setARenommer] = useState<MeetingListItem | null>(null);
   const [aSupprimer, setASupprimer] = useState<MeetingListItem | null>(null);
+  const direct = useDirect(reglages?.meeting.live_transcript);
 
   useEffect(() => {
     const attente = setTimeout(
@@ -166,7 +168,7 @@ export const ListeReunions = () => {
         <CarteEnregistrement
           enregistrement={enregistrement}
           traitementAuto={reglages?.meeting.process_after_stop ?? true}
-          direct={reglages?.meeting.live_transcript ?? false}
+          direct={direct}
           surErreur={setErreurAction}
         />
       )}

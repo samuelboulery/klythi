@@ -70,6 +70,10 @@
         "title": "Hold threshold",
         "description": "Only for “{{geste}}”: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
       },
+      "commandLineControl": {
+        "title": "Command-line control",
+        "description": "Lets another program start or stop a dictation with klythi --toggle-transcription or the SIGUSR2 signal. Off, only --cancel answers: a program without microphone access can't record with Klythi's."
+      },
       "reliablePaste": {
         "title": "Reliable paste (beta)",
         "description": "Puts the clipboard back only once the app has read the dictation, instead of after a fixed delay. Fixes the old content being pasted when the computer is busy. Clipboard paste only, macOS and Windows."

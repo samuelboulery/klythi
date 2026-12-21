@@ -459,7 +459,7 @@ impl MeetingManager {
         let device = settings.selected_microphone;
         // A live transcript that can't start leaves the meeting without one.
         let mut direct_failed = false;
-        let (direct, tap) = if settings.klythi.meeting.live_transcript {
+        let (direct, tap) = if direct::wanted(&self.app) {
             match direct::Direct::start(&self.app) {
                 Ok((direct, tap)) => (Some(direct), Some(tap)),
                 Err(e) => {
