@@ -1,5 +1,6 @@
 {
   "ajouter": "Ajouter un terme",
+  "annuler": "Annuler",
   "onglets": {
     "nom": "Vocabulaire",
     "termes": "Termes · {{n}}",
@@ -32,16 +33,18 @@
   "termes": {
     "chercher": "Rechercher un terme",
     "importer": "Importer une liste…",
+    "importerAide": "Importer une liste\u00a0: un terme par ligne, en .txt ou .csv. Les termes sont ajoutés aux vôtres, sans doublon.",
+    "prefixe": "Modifier",
     "seDit": "se dit {{alias}}",
     "vide": {
       "titre": "Aucun terme",
       "texte": "Ajoutez les noms, sigles et mots de métier que le modèle de transcription écrit mal. Klythi les corrigera après chaque dictée."
     },
     "aucunResultat": "Aucun résultat pour «\u00a0{{q}}\u00a0».",
-    "ouvrir": "Modifier {{forme}}",
     "trop": "{{n}} termes, {{max}} au plus\u00a0: rien n’est gardé.",
     "importe_one": "{{count}} terme ajouté. Déjà présents, écartés\u00a0: {{ecartes}}.",
     "importe_other": "{{count}} termes ajoutés. Déjà présents, écartés\u00a0: {{ecartes}}.",
+    "retire": "{{forme}} retiré du vocabulaire, avec ses prononciations.",
     "aucunTerme": "Aucun terme dans {{nom}}.",
     "illisible": "Fichier illisible ({{nom}}).",
     "echec": "Sauvegarde impossible. {{detail}}"
@@ -77,6 +80,7 @@
     "remplaceRegle": "Remplacé par, règle {{n}}",
     "supprimer": "Supprimer la règle {{n}}",
     "ajouter": "Ajouter",
+    "fichiersAide": "Importer ajoute les règles d’un fichier .json ou .csv à la liste\u00a0; Exporter l’écrit en .json.",
     "ponctuation": "Ponctuation dictée",
     "ponctuationAide": "Ajoute « virgule », « à la ligne », « point d’interrogation »… en français",
     "importer": "Importer…",
@@ -109,6 +113,7 @@
     "onglet_one": "Packs · {{count}} actif",
     "onglet_other": "Packs · {{count}} actifs",
     "intro": "Un pack ajoute le vocabulaire d’un métier. Ses termes sont corrigés tels qu’écrits, sans rapprochement par le son\u00a0; vos propres termes passent toujours devant.",
+    "fichiersAide": "Importer un pack ajoute et active un fichier .klythipack reçu. Partager écrit vos termes dans un .klythipack, pour une autre personne.",
     "importer": "Importer un pack…",
     "partager": "Partager mes termes…",
     "nomPartage": "Mes termes",
@@ -150,6 +155,8 @@
   "fichier": {
     "menu": "Exporter ou importer le vocabulaire",
     "exporter": "Exporter tout le vocabulaire…",
+    "exporterAide": "Termes, remplacements et packs dans un fichier .klythivocab, pour un autre ordinateur",
+    "importerAide": "Un fichier .klythivocab\u00a0: ajoute ce qui manque, vos termes et règles restent",
     "importer": "Importer un vocabulaire…",
     "nom": "Vocabulaire Klythi",
     "termes_one": "{{count}} terme",

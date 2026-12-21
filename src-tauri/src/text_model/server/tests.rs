@@ -212,12 +212,12 @@ fn the_server_starts_with_the_macs_arguments_and_waits_for_health() {
         [
             "-c",
             "8192",
-            "-ngl",
-            "99",
             "--no-webui",
             "--jinja",
             "-np",
             "1",
+            "-ngl",
+            "99",
         ]
         .map(String::from),
     );
@@ -464,6 +464,82 @@ fn an_illegal_instruction_at_the_first_request_is_retried_on_x64() {
     assert_eq!(answer, "answer");
     assert_eq!(b.supervisor.variant(), Some("win-x64"));
     assert_eq!(b.spawned().len(), 2);
+}
+
+/// What Windows reports for an access violation, as an exit code.
+const ACCESS_VIOLATION: i32 = 0xC000_0005_u32 as i32;
+
+fn on_the_processor(args: &[String]) -> bool {
+    args.windows(2).any(|w| w == ["--device", "none"]) && !args.contains(&"99".to_string())
+}
+
+#[test]
+fn a_crash_with_the_graphics_card_at_start_goes_on_the_processor() {
+    let (port, _) = fake_endpoint(0, "ok");
+    let b = bench(&["win-x64"], &["win-x64"], port);
+    b.host
+        .world
+        .lock()
+        .unwrap()
+        .plans
+        .push_back(Plan::ExitsAtOnce(ACCESS_VIOLATION));
+    b.supervisor.ensure(&b.layout, &b.model).unwrap();
+    let spawned = b.spawned();
+    assert_eq!(spawned.len(), 2);
+    assert!(!on_the_processor(&spawned[0].1));
+    assert!(on_the_processor(&spawned[1].1));
+    // Until klythi quits: the next start stays there.
+    b.supervisor.stop();
+    b.supervisor.ensure(&b.layout, &b.model).unwrap();
+    assert!(on_the_processor(&b.spawned()[2].1));
+}
+
+#[test]
+fn a_crash_with_the_graphics_card_during_a_request_is_retried_on_the_processor() {
+    let (port, _) = fake_endpoint(0, "ok");
+    let b = bench(&["win-x64"], &["win-x64"], port);
+    let calls = AtomicUsize::new(0);
+    let answer = b
+        .supervisor
+        .with(&b.layout, &b.model, &|_| {
+            if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+                *b.host.world.lock().unwrap().exits[0].lock().unwrap() =
+                    Some(Some(ACCESS_VIOLATION));
+                return Err(ApiError::new(ApiErrorCode::Network, "connection reset"));
+            }
+            Ok("answer")
+        })
+        .unwrap();
+    assert_eq!(answer, "answer");
+    let spawned = b.spawned();
+    assert_eq!(spawned.len(), 2);
+    assert!(on_the_processor(&spawned[1].1));
+}
+
+#[test]
+fn a_crash_on_the_processor_or_on_the_mac_is_an_error() {
+    let (port, _) = fake_endpoint(0, "ok");
+    let b = bench(&["win-x64"], &["win-x64"], port);
+    for _ in 0..2 {
+        b.host
+            .world
+            .lock()
+            .unwrap()
+            .plans
+            .push_back(Plan::ExitsAtOnce(ACCESS_VIOLATION));
+    }
+    assert!(b.supervisor.ensure(&b.layout, &b.model).is_err());
+    assert_eq!(b.spawned().len(), 2, "one try on the processor");
+
+    let mac = bench(&["macos-arm64"], &["macos-arm64"], port);
+    mac.host
+        .world
+        .lock()
+        .unwrap()
+        .plans
+        .push_back(Plan::ExitsAtOnce(ACCESS_VIOLATION));
+    assert!(mac.supervisor.ensure(&mac.layout, &mac.model).is_err());
+    assert_eq!(mac.spawned().len(), 1);
 }
 
 #[test]

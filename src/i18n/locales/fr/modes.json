@@ -9,10 +9,9 @@
     "ordre": "Dans l’ordre de «\u00a0mode suivant\u00a0»",
     "vide": "Aucun mode. Sans mode, la dictée est collée telle qu’elle est reconnue.",
     "choisir": "Choisissez un mode à gauche pour le modifier.",
+    "prefixe": "Mode",
     "parDefaut": "actif",
     "nonEnregistre": "non validé",
-    "ariaMode": "Mode {{nom}}",
-    "ariaModeDefaut": "Mode {{nom}}, actif",
     "apps_one": "{{count}} app",
     "apps_other": "{{count}} apps"
   },
@@ -89,6 +88,7 @@
   "pied": {
     "langue": "Traitement en {{langue}}, par le modèle de texte.",
     "nonEnregistre": "Modifications non validées.",
+    "abandonner": "Abandonner les modifications",
     "enregistrer": "Valider",
     "activer": "Activer",
     "actif": "Mode actif"

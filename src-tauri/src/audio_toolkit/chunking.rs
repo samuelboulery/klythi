@@ -495,7 +495,7 @@ static UNSPACED: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
         r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Bopomofo}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}\x{3000}-\x{303f}\x{ff00}-\x{ffef}]",
     )
-    .unwrap()
+    .expect("constant pattern")
 });
 
 fn is_unspaced(c: char) -> bool {

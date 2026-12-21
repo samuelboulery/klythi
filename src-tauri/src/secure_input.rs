@@ -209,7 +209,7 @@ mod imp {
             if !self.is_sustained() {
                 return false;
             }
-            let fallback = self.fallback.lock().unwrap();
+            let fallback = self.fallback.lock().unwrap_or_else(|e| e.into_inner());
             !fallback.degraded.is_empty() || !fallback.uncovered.is_empty()
         }
     }
@@ -257,8 +257,12 @@ mod imp {
         // Culprit discovery shells out to ioreg and is intentionally performed
         // only by the monitor (or the blocking diagnostic), never by this
         // synchronous Tauri command.
-        let culprit = state.culprit.lock().unwrap().clone();
-        let fallback = state.fallback.lock().unwrap();
+        let culprit = state
+            .culprit
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        let fallback = state.fallback.lock().unwrap_or_else(|e| e.into_inner());
         SecureInputStatus {
             enabled,
             sustained: state.sustained.load(Ordering::SeqCst),
@@ -317,8 +321,11 @@ mod imp {
                         }
                         None => info!("SecureInput ENABLED (no visible holder)"),
                     }
-                    *state.enabled_since.lock().unwrap() = Some(Instant::now());
-                    *state.culprit.lock().unwrap() = culprit;
+                    *state
+                        .enabled_since
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+                    *state.culprit.lock().unwrap_or_else(|e| e.into_inner()) = culprit;
                 }
 
                 if !now_enabled {
@@ -328,8 +335,11 @@ mod imp {
                     let was_blocked = state.recorder_blocked.swap(false, Ordering::SeqCst);
                     if was_enabled {
                         info!("SecureInput DISABLED");
-                        *state.enabled_since.lock().unwrap() = None;
-                        *state.culprit.lock().unwrap() = None;
+                        *state
+                            .enabled_since
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) = None;
+                        *state.culprit.lock().unwrap_or_else(|e| e.into_inner()) = None;
                     }
 
                     if state.sustained.swap(false, Ordering::SeqCst) {
@@ -346,7 +356,7 @@ mod imp {
                     let held_long_enough = state
                         .enabled_since
                         .lock()
-                        .unwrap()
+                        .unwrap_or_else(|e| e.into_inner())
                         .map(|t| t.elapsed() >= SUSTAIN_THRESHOLD)
                         .unwrap_or(false);
                     if held_long_enough {
@@ -461,10 +471,13 @@ mod imp {
     /// Replacing a held push-to-talk registration loses its release. See #1999.
     pub fn reconcile_fallback(app: &AppHandle) {
         let state = app.state::<SecureInputState>();
-        let _operation = state.fallback_operation.lock().unwrap();
+        let _operation = state
+            .fallback_operation
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
 
         let previous = {
-            let mut fallback = state.fallback.lock().unwrap();
+            let mut fallback = state.fallback.lock().unwrap_or_else(|e| e.into_inner());
             std::mem::take(&mut *fallback)
         };
 
@@ -579,7 +592,7 @@ mod imp {
             debug!("SecureInput fallback deferred until shortcuts are initialized");
         }
 
-        *state.fallback.lock().unwrap() = next;
+        *state.fallback.lock().unwrap_or_else(|e| e.into_inner()) = next;
         drop(_operation);
 
         // The tray sync diffs against what is displayed, so this is free when

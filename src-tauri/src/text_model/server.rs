@@ -67,8 +67,24 @@ fn executable_name(variant: &str) -> String {
     }
 }
 
-/// The server's arguments (MoteurLocal.swift, `assurer`).
-pub fn server_args(port: u16, model: &Path) -> Vec<String> {
+/// Whether an end of llama-server is a crash on the graphics card, worth
+/// a start on the processor: an exception code on Windows (0xC..., negative
+/// as an `i32`), not an exit of its own (a model it can't read: 1), nor the
+/// illegal instruction the x64 build answers. The Windows builds only: they
+/// are Vulkan's, with their processor backends beside (llama.cpp loads
+/// what works; no Vulkan driver is already the processor).
+fn crashed_on_gpu(variant: &str, code: Option<i32>) -> bool {
+    variant.starts_with("win-") && code.is_some_and(|c| c < 0 && c != ILLEGAL_INSTRUCTION)
+}
+
+/// The server's arguments (MoteurLocal.swift, `assurer`). Without `gpu`, no
+/// layer goes to a graphics card, after one crashed there.
+pub fn server_args(port: u16, model: &Path, gpu: bool) -> Vec<String> {
+    let layers: &[&str] = if gpu {
+        &["-ngl", "99"]
+    } else {
+        &["-ngl", "0", "--device", "none"]
+    };
     [
         "--host",
         "127.0.0.1",
@@ -78,14 +94,13 @@ pub fn server_args(port: u16, model: &Path) -> Vec<String> {
         &model.to_string_lossy(),
         "-c",
         &klythi_core::text_models::CONTEXT_TOKENS.to_string(),
-        "-ngl",
-        "99",
         "--no-webui",
         "--jinja",
         "-np",
         "1",
     ]
     .iter()
+    .chain(layers)
     .map(|arg| arg.to_string())
     .collect()
 }
@@ -235,6 +250,8 @@ struct Inner {
     child: Option<Box<dyn ServerProcess>>,
     model: Option<PathBuf>,
     variant: Option<&'static str>,
+    /// The running server may put layers on a graphics card.
+    gpu: bool,
     pid_file: Option<PathBuf>,
     last_used: Instant,
 }
@@ -274,6 +291,10 @@ pub struct Supervisor<H: Host> {
     watching: AtomicBool,
     /// Set by `close`: klythi is quitting, nothing starts any more.
     closing: AtomicBool,
+    /// llama-server crashed on the graphics card (`crashed_on_gpu`): it runs
+    /// on the processor until klythi quits. Not remembered: a driver
+    /// updated by then gets another try.
+    gpu_failed: AtomicBool,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -307,6 +328,7 @@ impl<H: Host> Supervisor<H> {
                 child: None,
                 model: None,
                 variant: None,
+                gpu: false,
                 pid_file: None,
                 last_used: now,
             }),
@@ -314,6 +336,7 @@ impl<H: Host> Supervisor<H> {
             state: Mutex::new(TextServerState::Stopped),
             watching: AtomicBool::new(false),
             closing: AtomicBool::new(false),
+            gpu_failed: AtomicBool::new(false),
         }
     }
 
@@ -446,11 +469,25 @@ impl<H: Host> Supervisor<H> {
             std::thread::sleep(Duration::from_millis(200));
         }
         let Some(code) = exited else { return false };
-        let variant = inner.variant;
+        let (variant, gpu) = (inner.variant, inner.gpu);
         self.stop_locked(&mut inner);
         warn!("llama-server ended during a request (exit code {code:?})");
-        code == Some(ILLEGAL_INSTRUCTION)
+        if code == Some(ILLEGAL_INSTRUCTION)
             && variant.is_some_and(|v| layout.fall_back(self.variants, v).is_some())
+        {
+            return true;
+        }
+        gpu && variant.is_some_and(|v| self.gpu_crash(v, code))
+    }
+
+    /// After a crash of `variant`: true when it ran on the graphics card and
+    /// may run on the processor instead, from now on.
+    fn gpu_crash(&self, variant: &str, code: Option<i32>) -> bool {
+        if !crashed_on_gpu(variant, code) || self.gpu_failed.swap(true, Ordering::SeqCst) {
+            return false;
+        }
+        warn!("llama-server ({variant}) crashed with the graphics card (exit code {code:?}); using the processor");
+        true
     }
 
     /// The server ready on `model`, started when needed. Returns once
@@ -487,8 +524,9 @@ impl<H: Host> Supervisor<H> {
     }
 
     fn start_locked(&self, inner: &mut Inner, layout: &Layout, model: &Path) -> ApiResult<()> {
-        // One attempt per variant at most: each crash moves to the next one.
-        for _ in 0..self.variants.len().max(1) {
+        // One attempt per variant at most: each crash moves to the next one,
+        // and one more on the processor after a crash on the graphics card.
+        for _ in 0..self.variants.len().max(1) + 1 {
             self.stop_locked(inner);
             if self.closing.load(Ordering::SeqCst) {
                 return Err(ApiError::new(
@@ -512,9 +550,10 @@ impl<H: Host> Supervisor<H> {
                 )
             })?;
             self.current_port.store(port, Ordering::SeqCst);
+            let gpu = !self.gpu_failed.load(Ordering::SeqCst);
             let child = self
                 .host
-                .spawn(&exe, &server_args(port, model), &layout.log_file())
+                .spawn(&exe, &server_args(port, model, gpu), &layout.log_file())
                 .map_err(|e| {
                     ApiError::new(
                         ApiErrorCode::TextEngineFailed,
@@ -531,6 +570,7 @@ impl<H: Host> Supervisor<H> {
             inner.child = Some(child);
             inner.model = Some(model.to_path_buf());
             inner.variant = Some(variant);
+            inner.gpu = gpu;
             inner.pid_file = Some(layout.pid_file());
             match self.wait_ready(inner) {
                 Ok(()) => {
@@ -542,6 +582,9 @@ impl<H: Host> Supervisor<H> {
                     if code == Some(ILLEGAL_INSTRUCTION)
                         && layout.fall_back(self.variants, variant).is_some()
                     {
+                        continue;
+                    }
+                    if gpu && self.gpu_crash(variant, code) {
                         continue;
                     }
                     return Err(ApiError::new(

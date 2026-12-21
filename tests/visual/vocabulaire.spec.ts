@@ -81,14 +81,18 @@ test("vocabulaire : remplacements, ponctuation, import et export", async ({
   await allerA(page, "Vocabulaire");
   await page.getByRole("tab", { name: /^Remplacements/ }).click();
   await page.getByRole("button", { name: "Ponctuation dictée" }).click();
-  await expect(page.getByText(/règles ajoutées/)).toBeVisible();
+  await expect(
+    page.locator("[data-notices]").getByText(/règles ajoutées/),
+  ).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "Mot dicté, règle 16" }),
   ).toHaveValue(/.+/);
   await page.screenshot({ path: `${DOSSIER}/vocabulaire-remplacements.png` });
   await page.getByRole("button", { name: "Importer…" }).click();
   await expect(
-    page.getByText(/règles? ajoutées?\. Ignorées\s: \d+/),
+    page
+      .locator("[data-notices]")
+      .getByText(/règles? ajoutées?\. Ignorées\s: \d+/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Exporter…" }).click();
   await expect(page.getByText(/règles exportées\./)).toBeVisible();

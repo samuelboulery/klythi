@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
 import { open } from "@tauri-apps/plugin-dialog";
 import { commands, type SummaryTemplate } from "@/bindings";
+import { useDirect } from "@/hooks/useDirect";
 import { useSettings } from "@/hooks/useSettings";
 import {
   Bandeau,
@@ -28,6 +29,7 @@ export const Reunions = () => {
   const { reglages, erreur, modifier } = useKlythi();
   const [gabarits, setGabarits] = useState<SummaryTemplate[]>([]);
   const [echec, setEchec] = useState<string | null>(null);
+  const direct = useDirect(reglages?.meeting.live_transcript);
 
   useEffect(() => {
     commands
@@ -94,7 +96,7 @@ export const Reunions = () => {
         </Rangee>
         <Rangee libelle={t("reunions.direct")} aide={t("reunions.directAide")}>
           <Interrupteur
-            actif={reunion.live_transcript}
+            actif={direct}
             onChange={(v) =>
               void modifier((s) => {
                 s.meeting.live_transcript = v;

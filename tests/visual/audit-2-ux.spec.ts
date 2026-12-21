@@ -15,7 +15,7 @@ const ouvrirFiche = async (page: Page, titre: string) => {
   await ouvrirCoquille(page);
   await allerA(page, "Réunions");
   await page
-    .getByRole("button", { name: new RegExp(`Ouvrir la réunion ${titre}`) })
+    .getByRole("button", { name: new RegExp(`^\\S+(\\s[AP]M)? ${titre}`) })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: titre }),
@@ -30,7 +30,7 @@ const ouvrirDetailDictee = async (page: Page) => {
   await allerA(page, "Dictées");
   await page
     .getByRole("button", {
-      name: /Détails de la dictée .* La réunion de suivi/,
+      name: /^\d\d:\d\d La réunion de suivi/,
     })
     .click();
   const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
@@ -188,10 +188,12 @@ test("PE03 : le menu d'une transcription nomme le gestionnaire de fichiers", asy
   await figerHorloge(page);
   await ouvrirCoquille(page);
   await allerA(page, "Transcriptions");
+  // Shown under the pointer or on focus, like every row's actions.
   await page
     .getByRole("button", { name: /Actions pour/ })
     .first()
-    .click();
+    .focus();
+  await page.keyboard.press("Enter");
   await expect(
     page.getByRole("menuitem", {
       name: "Afficher le fichier dans l’Explorateur",

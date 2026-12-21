@@ -199,7 +199,7 @@
     "detecter": "Offer to record when a meeting starts",
     "detecterAide": "The meeting pill offers it when Zoom, Teams, Meet in a browser… takes the microphone.",
     "direct": "Transcribe live while recording",
-    "directAide": "What Me and Others say is written in the notebook a few seconds later. The full transcript is made again when it stops.",
+    "directAide": "What Me and Others say is written in the notebook a few seconds later. The full transcript is made again when it stops. Unless you choose, on only when the model keeps up on this machine.",
     "enchainer": "Transcribe and summarize as soon as recording stops",
     "enchainerAide": "Tracks, speakers, title and summary, one after another, without a click.",
     "gabarit": "Summary template",

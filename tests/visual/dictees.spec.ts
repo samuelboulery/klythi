@@ -84,7 +84,7 @@ test("détail : mesures, texte brut, retraitement, remplacement", async ({
   await ouvrir(page);
   await page
     .getByRole("button", {
-      name: /Détails de la dictée .* La réunion de suivi/,
+      name: /^\d\d:\d\d La réunion de suivi/,
     })
     .click();
   const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
@@ -195,20 +195,23 @@ test("beaucoup de dictées : la suite au défilement, ou par le bouton", async (
   page,
 }) => {
   await ouvrir(page, "beaucoup");
-  await expect(
-    page.getByRole("button", { name: /Détails de la dictée/ }),
-  ).toHaveCount(50);
+  await expect(page.getByRole("button", { name: /^\d\d:\d\d / })).toHaveCount(
+    50,
+  );
   // Reaching the end of the list loads the next page, without a click.
   await page
     .getByRole("button", { name: "Afficher plus" })
     .scrollIntoViewIfNeeded();
-  await expect(
-    page.getByRole("button", { name: /Détails de la dictée/ }),
-  ).toHaveCount(100);
-  await page.getByRole("button", { name: "Afficher plus" }).click();
-  await expect(
-    page.getByRole("button", { name: /Détails de la dictée/ }),
-  ).toHaveCount(120);
+  await expect(page.getByRole("button", { name: /^\d\d:\d\d / })).toHaveCount(
+    100,
+  );
+  // A click without scrolling: in view, the button would load by itself.
+  await page
+    .getByRole("button", { name: "Afficher plus" })
+    .evaluate((bouton: HTMLButtonElement) => bouton.click());
+  await expect(page.getByRole("button", { name: /^\d\d:\d\d / })).toHaveCount(
+    120,
+  );
   await expect(page.getByRole("button", { name: "Afficher plus" })).toHaveCount(
     0,
   );
@@ -281,7 +284,7 @@ test("détail : un mot sélectionné rejoint le vocabulaire", async ({ page }) =
   await ouvrir(page);
   await page
     .getByRole("button", {
-      name: /Détails de la dictée .* La réunion de suivi/,
+      name: /^\d\d:\d\d La réunion de suivi/,
     })
     .click();
   const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });
@@ -319,7 +322,7 @@ test("détail : « Corriger un mot » ouvre la fiche au clavier", async ({
   await ouvrir(page);
   await page
     .getByRole("button", {
-      name: /Détails de la dictée .* La réunion de suivi/,
+      name: /^\d\d:\d\d La réunion de suivi/,
     })
     .click();
   const detail = page.getByRole("dialog", { name: "Dictée dans Courriel" });

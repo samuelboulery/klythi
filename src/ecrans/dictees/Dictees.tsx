@@ -20,6 +20,7 @@ import {
   useConfirmation,
 } from "@/ui";
 import { useNavigation } from "@/app/navigation";
+import { notify } from "@/stores/noticeStore";
 import { useEphemere } from "@/hooks/useEphemere";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
@@ -144,15 +145,27 @@ export const Dictees = () => {
     } else setErreurAction(r.message);
   };
 
+  // Put in the trash at once, with an "Undo" in the toast: the trash keeps
+  // it anyway, a confirmation would only slow down (audit UX-PE06).
   const mettreALaCorbeille = (id: number) =>
     agir(commands.trashDictations([id]), () => {
       setListe((l) => (l ? retirer(l, id) : l));
       setDetail((d) => (d?.id === id ? null : d));
+      notify({
+        level: "info",
+        title: t("corbeille.misEnCorbeille"),
+        action: {
+          label: t("corbeille.annulerCorbeille"),
+          onClick: () =>
+            void agir(commands.restoreDictation(id), () => void recharger()),
+        },
+      });
     });
   const restaurer = (id: number) =>
-    agir(commands.restoreDictation(id), () =>
-      setListe((l) => (l ? retirer(l, id) : l)),
-    );
+    agir(commands.restoreDictation(id), () => {
+      setListe((l) => (l ? retirer(l, id) : l));
+      notify({ level: "info", title: t("corbeille.restauree") });
+    });
   const supprimerDefinitivement = (id: number) =>
     agir(commands.purgeDictation(id), () =>
       setListe((l) => (l ? retirer(l, id) : l)),
@@ -525,29 +538,33 @@ const DerniereDictee = ({
     <Carte>
       <div className="flex flex-col gap-moyen">
         <div className="flex items-center gap-petit">
-          <Legende>{t("derniere.legende")}</Legende>
+          <div className="shrink-0 whitespace-nowrap">
+            <Legende>{t("derniere.legende")}</Legende>
+          </div>
           {entree.app_name && (
             <>
               <span aria-hidden="true" className="text-encre-second">
                 ·
               </span>
-              <span className="text-corps text-encre-second">
+              <span className="min-w-0 truncate text-corps text-encre-second">
                 {entree.app_name}
               </span>
             </>
           )}
           <span className="flex-1" />
-          <span className="text-corps text-encre-second">
+          <span className="shrink-0 whitespace-nowrap text-corps text-encre-second">
             {new Intl.RelativeTimeFormat(langue, { numeric: "always" }).format(
               valeur,
               unite,
             )}
           </span>
-          <span className="text-corps text-encre-second tabular-nums">
+          <span className="shrink-0 whitespace-nowrap text-corps text-encre-second tabular-nums">
             {t("derniere.mots", { count: motsDe(entree.text) })}
           </span>
         </div>
-        <p className="select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-titre">
+        {/* Four lines at most: a long dictation would push the history
+            under the fold; the detail shows it whole (audit UX-ET15). */}
+        <p className="line-clamp-4 select-text whitespace-pre-wrap text-corps leading-[22px] text-encre-titre">
           {entree.text}
         </p>
         <div className="flex gap-moyen">

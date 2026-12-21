@@ -1,17 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { NoticeLevel } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
 import { noticeDisplay } from "@/lib/notices";
-import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
+import {
+  type LocalLevel,
+  type LocalNotice,
+  useNoticeStore,
+} from "@/stores/noticeStore";
 import { Bouton, DetailTechnique, Icone } from "@/ui";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
 const TOAST_MS = 8000;
 
 interface NoticeRowProps {
-  level: NoticeLevel;
+  level: LocalLevel;
   title: string;
   explanation?: string;
   detail?: string | null;
@@ -31,12 +34,17 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   onDismiss,
 }) => {
   const { t } = useTranslation();
-  // No red in the art direction: the glyph tells an error from a warning.
+  // No red in the art direction: the glyph tells an error from a warning,
+  // and a check says a click did what it said.
   return (
     <div className="flex items-start gap-petit px-moyen py-petit">
       <Icone
         symbole={
-          level === "error" ? "xmark.circle" : "exclamationmark.triangle"
+          level === "error"
+            ? "xmark.circle"
+            : level === "info"
+              ? "checkmark"
+              : "exclamationmark.triangle"
         }
         cote={14}
         className="mt-fin text-encre-titre"
@@ -213,7 +221,13 @@ export const NoticePanel: React.FC = () => {
         title,
         explanation,
         detail,
-        action,
+        action: action && {
+          label: action.label,
+          onClick: () => {
+            clearLocal(id);
+            action.onClick();
+          },
+        },
         onDismiss: () => clearLocal(id),
       })),
     ...notices

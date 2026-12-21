@@ -15,6 +15,7 @@ if (import.meta.env.PROD) bloquerMenuContextuel(window);
 
 // Initialize i18n
 import "./i18n";
+import "./i18n/tout";
 
 // Initialize model store (loads models and sets up event listeners)
 import { useModelStore } from "./stores/modelStore";

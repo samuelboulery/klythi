@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
-import { Bouton, Groupe } from "@/ui";
+import { Bouton, Groupe, LigneListe } from "@/ui";
 import { lignesNotes, rangVoix } from "./liste";
 import { horloge } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
@@ -54,15 +54,9 @@ export const NotesEtReperes = ({
       </>
     );
     return action ? (
-      <button
-        key={cle}
-        type="button"
-        onClick={action}
-        title={t("notes.aller")}
-        className="focus-contour mouvement-doux flex w-full cursor-pointer items-baseline gap-moyen px-large py-petit text-left hover:bg-surface-effleuree"
-      >
+      <LigneListe key={cle} compacte onClick={action} title={t("notes.aller")}>
         {contenu}
-      </button>
+      </LigneListe>
     ) : (
       <div
         key={cle}

@@ -1,5 +1,6 @@
 {
   "ajouter": "Add a term",
+  "annuler": "Undo",
   "onglets": {
     "nom": "Vocabulary",
     "termes": "Terms · {{n}}",
@@ -32,16 +33,18 @@
   "termes": {
     "chercher": "Search terms",
     "importer": "Import a list…",
+    "importerAide": "Import a list: one term per line, as .txt or .csv. The terms are added to yours, without duplicates.",
+    "prefixe": "Edit",
     "seDit": "heard as {{alias}}",
     "vide": {
       "titre": "No terms",
       "texte": "Add the names, acronyms and industry terms the transcription model gets wrong. Klythi fixes them after every dictation."
     },
     "aucunResultat": "No term matches “{{q}}”.",
-    "ouvrir": "Edit {{forme}}",
     "trop": "{{n}} terms, {{max}} at most: nothing is saved.",
     "importe_one": "{{count}} term added; {{ecartes}} already in the list, skipped.",
     "importe_other": "{{count}} terms added; {{ecartes}} already in the list, skipped.",
+    "retire": "{{forme}} removed from the vocabulary, with its pronunciations.",
     "aucunTerme": "No terms in {{nom}}.",
     "illisible": "Unreadable file ({{nom}}).",
     "echec": "Could not save: {{detail}}"
@@ -77,6 +80,7 @@
     "remplaceRegle": "Replaced by, rule {{n}}",
     "supprimer": "Delete rule {{n}}",
     "ajouter": "Add",
+    "fichiersAide": "Import adds the rules of a .json or .csv file to the list; Export writes it as .json.",
     "ponctuation": "Dictated punctuation",
     "ponctuationAide": "Adds “virgule”, “à la ligne”, “point d’interrogation”… in French",
     "importer": "Import…",
@@ -109,6 +113,7 @@
     "onglet_one": "Packs · {{count}} active",
     "onglet_other": "Packs · {{count}} active",
     "intro": "A pack adds an industry’s vocabulary. Its terms are fixed as spelled, never matched by sound; your own terms always come first.",
+    "fichiersAide": "Import a pack adds and activates a .klythipack file you received. Share writes your terms to a .klythipack, for someone else.",
     "importer": "Import a pack…",
     "partager": "Share my terms…",
     "nomPartage": "My terms",
@@ -150,6 +155,8 @@
   "fichier": {
     "menu": "Export or import the vocabulary",
     "exporter": "Export the whole vocabulary…",
+    "exporterAide": "Terms, replacements and packs in a .klythivocab file, for another computer",
+    "importerAide": "A .klythivocab file: adds what is missing, keeps your terms and rules",
     "importer": "Import a vocabulary…",
     "nom": "Klythi vocabulary",
     "termes_one": "{{count}} term",
