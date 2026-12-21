@@ -51,4 +51,3 @@ setSelectedMicrophone
 setSelectedOutputDevice
 stopHandyKeysRecording
 updateMicrophoneMode
-updateRecordingRetentionPeriod

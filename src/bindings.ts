@@ -772,7 +772,11 @@ async updateHistoryLimit(limit: number) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async updateRecordingRetentionPeriod(period: string) : Promise<Result<null, string>> {
+/**
+ * Sets how long a dictation's audio is kept, then removes the audio it no
+ * longer keeps. The texts stay: only the audio goes.
+ */
+async updateRecordingRetentionPeriod(period: RecordingRetentionPeriod) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_recording_retention_period", { period }) };
 } catch (e) {
@@ -3557,7 +3561,30 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "LibraryUnreadable" | "MeetingDiskFull"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "LibraryUnreadable" | 
+/**
+ * The settings file couldn't be read: set aside, the last good copy
+ * taken back.
+ */
+"SettingsRestored" | 
+/**
+ * The settings file couldn't be read: set aside, the defaults taken.
+ */
+"SettingsReset" | 
+/**
+ * The settings file couldn't be opened nor set aside: left as it is,
+ * and nothing changed this session is kept.
+ */
+"SettingsLocked" | 
+/**
+ * The history's database couldn't be opened: set aside, a new one made.
+ */
+"HistoryReset" | 
+/**
+ * The history's database couldn't be opened nor made again: this
+ * session's dictations are not kept.
+ */
+"HistoryUnavailable" | "MeetingDiskFull"
 export type NoticeLevel = 
 /**
  * Nothing came out, or klythi can't do its job.
@@ -3573,6 +3600,14 @@ export type NoticeLevel =
  * `Model` is a switch the user made in Settings or the tray.
  */
 export type NoticeSource = "dictation" | "file" | "model" | 
+/**
+ * The settings file, read at launch.
+ */
+"settings" | 
+/**
+ * The dictation history's database, opened at launch.
+ */
+"history" | 
 /**
  * A meeting being recorded, or one that could not start.
  */
@@ -3806,7 +3841,24 @@ export type RecordingPhase =
  * The session was cancelled.
  */
 "cancelled"
-export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
+/**
+ * How long a dictation's audio is kept (« Garder l'audio des dictées »).
+ * Only the audio: the text follows the history's own limits
+ * (`history_limit`, `klythi.dictation.history_days`).
+ * 
+ * The durations are named as specta names them (`days_3`), which is what
+ * the interface sends; serde's own `snake_case` would read `days3`, kept as
+ * an alias.
+ */
+export type RecordingRetentionPeriod = 
+/**
+ * The audio is not kept.
+ */
+"never" | 
+/**
+ * Kept as long as its dictation.
+ */
+"preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type RecordingStateEvent = { phase: RecordingPhase }
 export type RecordingStatus = { title: string; elapsed_secs: number; tracks: TrackStatus[]; 
 /**

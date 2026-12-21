@@ -374,12 +374,20 @@
 }
 [data-forme="proposee"] .d-reunion-puce-arc {
   stroke: var(--accent-obsidienne);
+}
+/* C'est le <svg> entier qui tourne, pas le cercle : la rotation d'un
+   élément interne au SVG force une mise en page à chaque image, celle de
+   la boîte du <svg> reste au compositeur. Le fond, un cercle plein, ne
+   change pas en tournant. */
+[data-forme="proposee"] .d-reunion-puce-anneau {
   animation: d-reunion-tourne 9s linear infinite;
-  transform-origin: 22px 22px;
 }
 @keyframes d-reunion-tourne {
+  from {
+    transform: rotate(-90deg);
+  }
   to {
-    transform: rotate(360deg);
+    transform: rotate(270deg);
   }
 }
 .est-en-pause .d-reunion-puce {
@@ -1227,9 +1235,13 @@
   .d-reunion-commandes > div {
     flex: 1 1 100%;
   }
+  /* Un libellé ne passe jamais sur deux lignes à côté de son icône : quand
+     deux boutons ne tiennent plus côte à côte, ils passent l'un sous
+     l'autre. */
   .d-reunion-commandes .bouton {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     padding-inline: 8px;
+    white-space: nowrap;
   }
 }
 

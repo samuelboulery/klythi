@@ -42,3 +42,18 @@ test("anglais : apostrophes seulement", () => {
     "<p>It’s here: yes?</p>",
   );
 });
+
+test("après une balise de texte, et guillemets anglais (audit CT14)", () => {
+  assert.equal(
+    typographier("<p><strong>Mot</strong> : suite</p>", "fr"),
+    `<p><strong>Mot</strong>${N}: suite</p>`,
+  );
+  assert.equal(
+    typographier("<p>Nouveau</p>\n  : rien", "fr"),
+    "<p>Nouveau</p>\n  : rien",
+  );
+  assert.equal(
+    typographier(`<p title="a "b"">Press "Delete".</p>`, "en"),
+    `<p title="a "b"">Press “Delete”.</p>`,
+  );
+});

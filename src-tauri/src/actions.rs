@@ -619,13 +619,16 @@ impl ShortcutAction for TranscribeAction {
 
                             // History: what was pasted, as the Mac keeps it.
                             // Nothing pasted, or history off: the audio goes.
+                            // « Garder l'audio » off: the text alone is kept.
                             let alert = shaped.applied.alert.clone();
-                            if wav_saved
+                            let keep_audio = settings.recording_retention_period
+                                != crate::settings::RecordingRetentionPeriod::Never;
+                            if (wav_saved || !keep_audio)
                                 && settings.klythi.dictation.keep_history
                                 && !shaped.applied.text.is_empty()
                             {
                                 let saved = hm.save_dictation(NewDictation {
-                                    file_name,
+                                    file_name: if keep_audio { file_name } else { String::new() },
                                     recognized: transcription,
                                     replaced: shaped.replaced.clone(),
                                     text: shaped.applied.text.clone(),
@@ -635,7 +638,7 @@ impl ShortcutAction for TranscribeAction {
                                     audio_ms,
                                 });
                                 match saved {
-                                    Ok(_) => audio.kept = true,
+                                    Ok(_) => audio.kept = keep_audio,
                                     Err(err) => {
                                         error!("Failed to save history entry: {}", err)
                                     }

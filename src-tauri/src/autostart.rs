@@ -58,11 +58,11 @@ mod store {
     const TASK: &str = "KlythiStartup";
 
     fn set(enabled: bool) -> windows::core::Result<()> {
-        let task = StartupTask::GetAsync(&HSTRING::from(TASK))?.get()?;
+        let task = StartupTask::GetAsync(&HSTRING::from(TASK))?.join()?;
         if enabled {
             // No prompt for a desktop app. A task the user turned off in
             // Windows' own startup settings stays off: theirs to turn on.
-            let state = task.RequestEnableAsync()?.get()?;
+            let state = task.RequestEnableAsync()?.join()?;
             log::debug!("Startup task: {state:?}");
         } else {
             task.Disable()?;

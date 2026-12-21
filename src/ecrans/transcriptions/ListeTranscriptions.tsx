@@ -44,7 +44,7 @@ type Tri = "modified" | "created" | "title";
  * under the header of VueFichiers): search, filters, the queue, the list.
  */
 export const ListeTranscriptions = () => {
-  const { t } = useTranslation("transcriptions");
+  const { t, i18n } = useTranslation("transcriptions");
   const { t: tc } = useTranslation("commun");
   const ouvrir = useNavigation((s) => s.ouvrir);
   const idTri = useId();
@@ -229,7 +229,7 @@ export const ListeTranscriptions = () => {
         <Groupe
           titre={
             t("decompte", { count: liste.length }) +
-            (total >= 60 ? `, ${duree(total)}` : "")
+            (total >= 60 ? `, ${duree(total, i18n.language)}` : "")
           }
           actions={
             <>

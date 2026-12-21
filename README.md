@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://klythi.app/#telecharger">Télécharger</a> ·
   <a href="LICENSE">Licence MIT</a> ·
   <a href="docs/confidentialite.md">Confidentialité</a> ·
   <a href="BUILD.md">Construire</a> ·
@@ -19,12 +20,19 @@
 ---
 
 Maintenez un raccourci, parlez, relâchez : le texte s'écrit dans l'app que vous
-utilisez. En réunion, l'app enregistre votre micro et le son de la visio,
-transcrit, sépare les voix et rédige le compte rendu. La reconnaissance vocale
+utilisez. En réunion, l'app enregistre votre micro et le son de l'ordinateur
+(dont la visio), transcrit, sépare les voix et rédige le compte rendu. La reconnaissance vocale
 et le modèle de texte tournent sur la machine, même hors ligne une fois les
 modèles téléchargés.
 
-Version 1.0.0, en bêta privée sur le Microsoft Store.
+Gratuit et open source, version 1.0.0.
+
+## Télécharger
+
+- **Windows et Mac** : sur [klythi.app](https://klythi.app/#telecharger), ou
+  la [dernière version sur GitHub](https://github.com/samuelboulery/klythi/releases/latest).
+- **Microsoft Store** : une version signée par Microsoft, en bêta privée.
+  L'accès se demande sur [klythi.app](https://klythi.app/#beta-windows).
 
 ## Ce que fait l'app
 
@@ -41,23 +49,25 @@ plan.
 
 **Vocabulaire.** Les noms, sigles et termes de métier que le modèle écrit mal :
 Klythi les lui donne pendant l'écoute quand il sait les recevoir, ou corrige
-juste après la dictée. Les remplacements changent un mot dicté en un autre
+juste après la dictée ; la liste s'exporte et s'importe. Les remplacements changent un mot dicté en un autre
 (ponctuation dictée comprise), et dix packs métier (droit, santé,
 développement, finance…) s'activent en un clic.
 
 **Réunions.** Deux pistes enregistrées, la vôtre et celle des autres.
-L'app peut proposer d'enregistrer dès qu'une app de visio prend le micro. À
-l'arrêt, elle transcrit, distingue les personnes, et retient les voix que vous
+L'app peut proposer d'enregistrer dès qu'une app de visio prend le micro, et
+la transcription s'affiche en direct pendant l'enregistrement. À l'arrêt, elle transcrit, distingue les personnes, et retient les voix que vous
 nommez pour les reconnaître à la réunion suivante. Le compte rendu, les
 actions et les réponses aux questions (« qu'a-t-on décidé sur le budget ? »,
-posée à une réunion ou à toutes) viennent du modèle de texte local.
+posée à une réunion ou à toutes) viennent du modèle de texte local ; le
+compte rendu suit le gabarit de votre choix.
 
 **Transcriptions.** Déposez un fichier audio ou vidéo, ou un fichier par
 personne à fusionner dans l'ordre du temps. Un éditeur corrige le texte, les
 noms et l'horodatage. Export en txt, Markdown, srt, vtt, csv, html, json,
 Word, ou selon un modèle de ligne à vous.
 
-Sur Mac, le panneau de la barre des menus change de mode, copie la dernière
+Un clic sur l'icône de Klythi (barre des menus sur Mac, zone de notification
+sur Windows) ouvre un panneau qui change de mode, copie la dernière
 dictée, lance une réunion ou transcrit un fichier. L'interface est en français
 ou en anglais, en douze thèmes : sombres, clairs ou à contraste élevé.
 
@@ -66,7 +76,8 @@ ou en anglais, en douze thèmes : sombres, clairs ou à contraste élevé.
 Rien n'est livré avec l'installeur : chaque modèle se télécharge une fois,
 depuis la rubrique Modèles, puis reste sur l'ordinateur. Sous macOS 26, les
 modèles intégrés au système (reconnaissance vocale, Apple Intelligence)
-dictent et résument sans rien télécharger.
+dictent et résument sans rien télécharger depuis Klythi (macOS les obtient
+auprès d'Apple, Apple Intelligence activé).
 
 | Usage                                    | Modèles proposés                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------- |
@@ -74,8 +85,9 @@ dictent et résument sans rien télécharger.
 | Texte (modes, comptes rendus, questions) | Gemma 4 E2B et E4B, Qwen3 1,7B, via un `llama-server` embarqué ; ou Ollama |
 | Voix des réunions                        | pyannote 3.0 (segmentation), CAM++ (empreintes), 36 Mo                     |
 
-Prévoir de 30 Mo à 1,7 Go pour le modèle de dictée, et 1,3 à 4,6 Go de plus
-pour le modèle de texte des modes et des comptes rendus (2,8 Go par défaut).
+Prévoir de 35 Mo à 2,4 Go pour le modèle de dictée (davantage pour les plus
+gros de la liste), 36 Mo pour les voix, et 1,3 à 4,6 Go de plus pour le modèle
+de texte des modes et des comptes rendus (2,8 Go par défaut).
 
 ## Confidentialité
 
@@ -85,7 +97,8 @@ télécharger un modèle quand vous le demandez (`huggingface.co`), lire la list
 `klythi.app` quand vous ouvrez l'onglet Packs, chercher une mise à jour sur
 `github.com` (macOS, au lancement puis toutes les 6 heures, réglable dans
 À propos), et joindre un serveur Ollama si vous en désignez un sur une autre
-machine. Le journal technique ne contient ni texte dicté ni titre de réunion.
+machine : il reçoit alors le texte confié au modèle de texte, transcriptions de
+réunion comprises. Le journal technique ne contient ni texte dicté ni titre de réunion.
 
 Les empreintes vocales sont des données biométriques : « Supprimer », dans
 Modèles, les efface. Prévenez les personnes avant d'enregistrer une
@@ -95,7 +108,7 @@ réunion. Le détail est dans [docs/confidentialite.md](docs/confidentialite.md)
 
 - **Windows 10 ou 11** en x64, **Windows 11** en ARM64 : la séparation des voix y
   tourne en émulation x64.
-- **macOS 11 ou plus récent**, Apple Silicon. Enregistrer le son des autres
+- **macOS 13.3 ou plus récent**, Apple Silicon. Enregistrer le son des autres
   apps demande macOS 14.2. Il faut autoriser le micro, l'accessibilité (pour
   coller le texte) et l'enregistrement audio du système.
 

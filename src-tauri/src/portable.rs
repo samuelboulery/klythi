@@ -24,20 +24,9 @@ pub fn init() {
         let marker_path = exe_dir.join("portable");
         let data_dir = exe_dir.join("Data");
 
-        let is_portable = if is_valid_portable_marker(&marker_path) {
-            true
-        } else if marker_path.exists() && data_dir.exists() {
-            // Migration: v0.8.0 created an empty marker file. If we find an
-            // empty/invalid marker alongside an existing Data/ dir, this is a
-            // real portable install — upgrade the marker in place.
-            eprintln!("[portable] upgrading legacy empty marker to magic string");
-            let _ = std::fs::write(&marker_path, "klythi Portable Mode");
-            true
-        } else {
-            false
-        };
-
-        if is_portable {
+        // Only the magic string counts: the empty marker of Handy 0.8 never
+        // came with Klythi (audit LIV16).
+        if is_valid_portable_marker(&marker_path) {
             if !data_dir.exists() {
                 std::fs::create_dir_all(&data_dir).ok()?;
             }

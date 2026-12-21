@@ -194,7 +194,7 @@ test("PE03 : le menu d'une transcription nomme le gestionnaire de fichiers", asy
     .click();
   await expect(
     page.getByRole("menuitem", {
-      name: "Afficher le média dans l’Explorateur",
+      name: "Afficher le fichier dans l’Explorateur",
     }),
   ).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain("{{");

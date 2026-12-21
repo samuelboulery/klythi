@@ -233,8 +233,12 @@ keeps its button for the keyboard.
 Event `DictationHistoryChanged`: `added { entry }`, `updated { entry }`,
 `purged { id }`, `reset`.
 
-Kept: `update_history_limit` (default 200),
-`update_recording_retention_period`.
+Kept: `update_history_limit` (default 200: the newest unsaved dictations
+kept, whatever the audio), `update_recording_retention_period { period:
+RecordingRetentionPeriod }`: how long a dictation's audio is kept, `never`
+(the text alone is saved), `preserve_limit` (as long as its dictation),
+`days_3`, `weeks_2`, `months_3`. A duration removes the audio only, never the
+text (`audio_file` turns `null`).
 
 ## Recording, pastille, carnet, detection (`recording.rs`, R)
 

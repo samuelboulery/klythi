@@ -136,7 +136,7 @@ export const ListeReunions = () => {
     }).format(new Date(iso));
   const sousTitre = (r: MeetingListItem) =>
     [
-      r.duration_secs !== null ? duree(r.duration_secs) : null,
+      r.duration_secs !== null ? duree(r.duration_secs, langue) : null,
       r.actions_left > 0 ? t("sous.actions", { count: r.actions_left }) : null,
       r.has_summary ? null : t("sous.sansCompteRendu"),
     ]
@@ -161,6 +161,7 @@ export const ListeReunions = () => {
         <CarteEnregistrement
           enregistrement={enregistrement}
           traitementAuto={reglages?.meeting.process_after_stop ?? true}
+          direct={reglages?.meeting.live_transcript ?? false}
           surErreur={setErreurAction}
         />
       )}
