@@ -148,17 +148,42 @@ pub(crate) fn words(text: &str) -> Vec<String> {
 }
 
 /// True when a bullet or a line only says there is nothing ("Rien",
-/// "Aucune action décidée"): four words at most, starting with one of these.
+/// "Aucune action décidée", "None", "No action items", "N/A"): four words
+/// at most, starting with one of these.
 pub(crate) fn says_nothing(words: &[String]) -> bool {
+    let word = |i: usize| words.get(i).map_or("", String::as_str);
     words.len() <= 4
-        && words
-            .first()
-            .is_some_and(|w| ["rien", "aucun", "aucune"].contains(&w.as_str()))
+        && (["rien", "aucun", "aucune", "none", "nothing"].contains(&word(0))
+            || (word(0) == "no" && word(1).starts_with("action"))
+            || (word(0), word(1), words.len()) == ("n", "a", 2))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nothing_in_french_and_english() {
+        for nothing in [
+            "Rien",
+            "Aucune action décidée",
+            "None",
+            "Nothing.",
+            "No action",
+            "No action items",
+            "N/A",
+        ] {
+            assert!(says_nothing(&words(nothing)), "{nothing}");
+        }
+        for something in [
+            "Noémie envoie le devis",
+            "No one disagrees with the plan",
+            "Nothing blocks the release before Friday",
+            "Nora sends the quote",
+        ] {
+            assert!(!says_nothing(&words(something)), "{something}");
+        }
+    }
 
     #[test]
     fn folds_case_accents_and_width() {

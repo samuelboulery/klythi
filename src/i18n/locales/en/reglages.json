@@ -184,7 +184,7 @@
       "caracteresAide": "0: no line break.",
       "lignes": "Several lines per subtitle",
       "format": "Custom format",
-      "formatAide": "One line per segment, fields {numero}, {debut}, {fin}, {duree}, {texte}, {personne}."
+      "formatAide": "One line per segment, fields {number}, {start}, {end}, {duration}, {text}, {speaker}."
     },
     "fin": {
       "titre": "End of a transcription",
