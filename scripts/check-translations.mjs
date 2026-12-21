@@ -104,7 +104,6 @@ const typographie = (text) =>
 // Texts another change owns, to fix there; this list may only shrink.
 const TYPOGRAPHIE_EN_ATTENTE = new Set([
   "reglages:raccourcis.modes.toggle",
-  "translation:settings.debug.holdThreshold.description",
   "translation:settings.debug.keyboardDiagnostic.run",
 ]);
 for (const namespace of [...namespaces].sort()) {

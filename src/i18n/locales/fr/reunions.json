@@ -163,7 +163,7 @@
     "personnesAide": "Un nom existant fusionne les deux personnes.",
     "renommer": "Renommer {{nom}}",
     "renommerChamp": "Nom",
-    "fusion": "« {{nom}} » existe déjà dans cette réunion : les deux personnes seront fusionnées.",
+    "fusion": "«\u00a0{{nom}}\u00a0» existe déjà dans cette réunion\u00a0: les deux personnes seront fusionnées.",
     "distinguer": "Distinguer les voix",
     "distinguerAction": "Distinguer les voix",
     "distinguerAide": "Distingue les personnes dans le son de l’ordinateur, sans rien envoyer.",
