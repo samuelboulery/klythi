@@ -100,12 +100,9 @@
     }
   },
   "common": {
-    "resetSetting": "Rétablir la valeur par défaut de {{setting}}",
-    "loading": "Chargement…",
     "close": "Fermer",
     "copy": "Copier",
-    "clear": "Effacer",
-    "noOptionsFound": "Aucune option trouvée"
+    "clear": "Effacer"
   },
   "errors": {
     "loadDirectory": "Dossier illisible\u00a0: {{error}}",
@@ -138,6 +135,8 @@
     "selectionTooLong": "Une consigne travaille sur 2 000 caractères au plus : rien n’a été collé, la sélection est restée telle quelle.",
     "libraryUnreadableTitle": "Transcriptions illisibles",
     "libraryUnreadable": "Klythi n’a pas pu lire ces fichiers de la bibliothèque. Ils restent en place, intacts, et n’apparaissent pas dans la liste.",
+    "meetingDiskFullTitle": "Disque plein",
+    "meetingDiskFull": "Il ne reste plus assez de place sur le disque pour enregistrer une réunion. Si une réunion est en cours, son enregistrement s’est arrêté\u00a0: arrêtez-la pour transcrire ce qui a déjà été enregistré, puis libérez de l’espace.",
     "fileTranscriptionFailedTitle": "Fichier non transcrit",
     "transcriptionFailedTitle": "Transcription impossible",
     "transcriptionFailed": "Rien n’a été collé. Réessayez\u00a0; si l’échec revient, choisissez un autre modèle de transcription.",

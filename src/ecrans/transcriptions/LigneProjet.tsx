@@ -1,3 +1,4 @@
+import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@/bindings";
 import { Icone, Menu, type ElementMenu } from "@/ui";
@@ -69,7 +70,9 @@ export const LigneProjet = ({
     })),
     { libelle: t("etiquettes.nouvelle"), action: surNouvelleEtiquette },
     {
-      libelle: t("menu.reveler"),
+      libelle: t("menu.reveler", {
+        gestionnaire: platform() === "macos" ? "Finder" : t("explorateur"),
+      }),
       action: surReveler,
       desactive: !projet.source_name,
     },

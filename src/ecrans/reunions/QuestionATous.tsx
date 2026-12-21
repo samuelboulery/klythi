@@ -66,7 +66,7 @@ export const QuestionATous = ({
               onClick={() => surOuvrir(p.meeting_id)}
               className="focus-contour mouvement-doux flex w-full cursor-pointer items-baseline gap-moyen px-large py-petit text-left hover:bg-surface-effleuree"
             >
-              <span className="w-10 text-corps tabular-nums text-encre-second">
+              <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
                 [{p.number}]
               </span>
               <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">

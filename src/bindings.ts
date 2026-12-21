@@ -2819,8 +2819,8 @@ chars_per_line: number;
  */
 multiple_lines: boolean; 
 /**
- * Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` between
- * braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
+ * Line of `Perso`, with `klythi_core::export::TEMPLATE_FIELDS` (or
+ * their English names, `ENGLISH_TEMPLATE_FIELDS`) between braces; at most `klythi_core::export::MAX_TEMPLATE_LENGTH` characters.
  */
 template: string; 
 /**
@@ -3550,7 +3550,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "LibraryUnreadable"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "InstructionNotApplied" | "SelectionTooLong" | "FileTranscriptionFailed" | "LibraryUnreadable" | "MeetingDiskFull"
 export type NoticeLevel = 
 /**
  * Nothing came out, or klythi can't do its job.
@@ -3565,7 +3565,11 @@ export type NoticeLevel =
  * overlay: a file job finishes while the user is doing something else, and
  * `Model` is a switch the user made in Settings or the tray.
  */
-export type NoticeSource = "dictation" | "file" | "model"
+export type NoticeSource = "dictation" | "file" | "model" | 
+/**
+ * A meeting being recorded, or one that could not start.
+ */
+"meeting"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.

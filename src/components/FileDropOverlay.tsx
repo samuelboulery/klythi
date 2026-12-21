@@ -50,6 +50,7 @@ export const FileDropOverlay = (_props: FileDropOverlayProps) => {
     return () => {
       void ecoute.then((f) => f());
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribed once; `lancer` reads the latest state
   }, []);
 
   return (

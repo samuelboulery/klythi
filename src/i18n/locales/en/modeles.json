@@ -51,6 +51,7 @@
     "sources": {
       "local": "Bundled model (Gemma, Qwen…)",
       "ollama": "Ollama (on this computer)",
+      "ollamaDistant": "Ollama (on another machine)",
       "apple": "Apple Intelligence (on this Mac)"
     },
     "local": {

@@ -100,12 +100,9 @@
     }
   },
   "common": {
-    "resetSetting": "Reset {{setting}} to default",
-    "loading": "Loading…",
     "close": "Close",
     "copy": "Copy",
-    "clear": "Clear",
-    "noOptionsFound": "No options found"
+    "clear": "Clear"
   },
   "errors": {
     "loadDirectory": "Unreadable folder: {{error}}",
@@ -138,6 +135,8 @@
     "selectionTooLong": "An instruction works on 2,000 characters at most: nothing was pasted and the selection was left as it was.",
     "libraryUnreadableTitle": "Unreadable transcripts",
     "libraryUnreadable": "Klythi couldn’t read these files. They stay in place, untouched, and don’t appear in the list.",
+    "meetingDiskFullTitle": "Disk full",
+    "meetingDiskFull": "There isn’t enough space left on the disk to record a meeting. If one is under way, its recording has stopped: stop it to transcribe what was already recorded, then free up some space.",
     "fileTranscriptionFailedTitle": "File not transcribed",
     "transcriptionFailedTitle": "Transcription failed",
     "transcriptionFailed": "Nothing was pasted. Try again; if it fails again, choose another transcription model.",

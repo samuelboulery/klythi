@@ -130,7 +130,7 @@
     "faire": "Write the summary",
     "refaire": "Redo",
     "copier": "Copy",
-    "actions": "More actions",
+    "titreActions": "Action items",
     "sansModele": "No text model is ready: the summary and the questions need one.",
     "ouvrirModeles": "Open Models",
     "question": {
@@ -161,6 +161,8 @@
     "personnes": "People",
     "personnesAide": "An existing name merges the two people.",
     "renommer": "Rename {{nom}}",
+    "renommerChamp": "Name",
+    "fusion": "“{{nom}}” already exists in this meeting: the two people will be merged.",
     "distinguer": "Identify speakers",
     "distinguerAction": "Identify speakers",
     "distinguerAide": "Finds the different people in the computer’s sound, on this computer.",

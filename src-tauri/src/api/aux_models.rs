@@ -102,7 +102,7 @@ fn separating_voices(app: &AppHandle) -> bool {
 }
 
 /// Deletes both voice models. `Busy` while voices are being separated.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn delete_aux_models(app: AppHandle) -> ApiResult<()> {
     let busy = VOICE_MODELS.iter().any(|m| download::is_downloading(m.id));
