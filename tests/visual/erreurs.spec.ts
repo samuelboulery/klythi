@@ -32,7 +32,8 @@ test("modèles : le modèle utilisé qui n'a pas pu se charger le dit, avec Rée
     .filter({ hasText: "n’a pas pu se charger" });
   await expect(alerte).toContainText("Canary 1B v2 n’a pas pu se charger");
   await expect(alerte.getByText("Failed to load the model file")).toBeHidden();
-  await expect(page.getByText("Utilisé · N’a pas pu se charger")).toBeVisible();
+  await expect(page.getByText("Utilisé", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^N’a pas pu se charger ·/)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Réessayer", exact: true }),
   ).toBeVisible();

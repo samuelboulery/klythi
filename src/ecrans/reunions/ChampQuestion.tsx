@@ -44,7 +44,9 @@ export const ChampQuestion = ({
         surDemander(q);
       }}
     >
-      <label htmlFor={id} className="text-corps text-encre-corps">
+      {/* A caption, as a group's title: not body text read as part of the
+          search above (UI audit HV-06). */}
+      <label htmlFor={id} className="text-legende uppercase text-encre-second">
         {libelle}
       </label>
       <div className="flex items-center gap-petit">

@@ -11,7 +11,7 @@ import {
   type Mode,
   type KlythiSettings,
 } from "@/bindings";
-import { Icone, Legende, Roue, Touche, cx } from "@/ui";
+import { Etiquette, Icone, Legende, Roue, Touche, cx } from "@/ui";
 import {
   estMac,
   executer,
@@ -316,9 +316,9 @@ export const Hud = () => {
         />
         <span className="flex-1" />
         {!mini && hud?.mode_name && (
-          <span className="truncate rounded-[6px] bg-surface-repos px-[7px] py-fin text-second font-semibold">
+          <Etiquette compacte className="truncate text-second font-semibold">
             {nomMode(hud.mode_name)}
-          </span>
+          </Etiquette>
         )}
         {hud?.listening_since_ms != null && (
           <span

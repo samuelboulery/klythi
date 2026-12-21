@@ -185,8 +185,8 @@
     },
     "fin": {
       "titre": "Fin d’une transcription",
-      "nettoyer": "Fusionner les segments répétés à la fin de chaque transcription",
-      "nettoyerAide": "Retire aussi les annotations comme [rires] et les mots répétés trois fois de suite.",
+      "nettoyer": "Nettoyer le texte à la fin de chaque transcription",
+      "nettoyerAide": "Retire les annotations comme [rires], les segments répétés à la suite et les mots dits trois fois de suite.",
       "exporter": "Exporter à la fin de chaque transcription",
       "dossier": "Dossier",
       "aCote": "À côté du fichier",

@@ -402,7 +402,7 @@ test("éditeur : nettoyer, phrases, décaler, favoris seuls", async ({
     path: `${DOSSIER}/transcriptions-menu-affichage.png`,
   });
   await page
-    .getByRole("menuitem", { name: "Fusionner les segments répétés" })
+    .getByRole("menuitem", { name: "Nettoyer le texte" })
     .click();
   await expect(
     page.getByRole("button", { name: "Annuler la modification" }),
