@@ -150,9 +150,8 @@ test("liste : menu d'une ligne, étiquettes, renommer, corbeille", async ({
 
   await ligne2.hover();
   await ligne2.getByRole("button", { name: /Actions pour/ }).click();
-  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
   await page.screenshot({ path: `${DOSSIER}/transcriptions-corbeille.png` });
-  await page.getByRole("button", { name: "Mettre à la corbeille" }).click();
   await expect(page.getByText("Mémo du mardi")).toHaveCount(0);
 });
 

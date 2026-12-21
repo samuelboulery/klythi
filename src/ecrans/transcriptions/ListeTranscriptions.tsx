@@ -6,7 +6,6 @@ import {
   Bandeau,
   Bouton,
   ChampRecherche,
-  Dialogue,
   EtatVide,
   Groupe,
   Icone,
@@ -23,6 +22,7 @@ import {
   reveler,
 } from "./actionsProjet";
 import type { Reponse } from "./appel";
+import { direMisEnCorbeille } from "./avisCorbeille";
 import { Corbeille } from "./Corbeille";
 import { DialogueEtiquette, DialogueRenommer } from "./DialoguesProjet";
 import { FileEnCours } from "./FileEnCours";
@@ -65,10 +65,6 @@ export const ListeTranscriptions = () => {
     titre: string;
   } | null>(null);
   const [etiquetage, setEtiquetage] = useState<string | null>(null);
-  const [corbeille, setCorbeille] = useState<{
-    id: string;
-    titre: string;
-  } | null>(null);
 
   useEffect(() => {
     const attente = setTimeout(
@@ -106,6 +102,11 @@ export const ListeTranscriptions = () => {
       setErreurAction(null);
       void recharger();
     } else setErreurAction(r.message);
+    return r.ok;
+  };
+  const jeter = async (id: string, genre: ProjectKind) => {
+    if (await agir(mettreALaCorbeille(id)))
+      direMisEnCorbeille(id, genre, () => void recharger());
   };
 
   const message = erreur ?? erreurAction ?? files.erreur;
@@ -267,9 +268,7 @@ export const ListeTranscriptions = () => {
                 void agir(etiqueter(p.id, basculerTag(p.tags, x)))
               }
               surReveler={() => void agir(reveler(p.id))}
-              surCorbeille={() =>
-                setCorbeille({ id: p.id, titre: titreProjet(p.title) })
-              }
+              surCorbeille={() => void jeter(p.id, p.kind)}
             />
           ))}
         </Groupe>
@@ -298,21 +297,6 @@ export const ListeTranscriptions = () => {
           const p = liste?.find((x) => x.id === etiquetage);
           setEtiquetage(null);
           if (p) void agir(etiqueter(p.id, [...p.tags, ...nouveaux]));
-        }}
-      />
-      <Dialogue
-        ouvert={corbeille !== null}
-        titre={t("corbeille.titre", { titre: corbeille?.titre ?? "" })}
-        texte={t("corbeille.texte")}
-        annuler={t("annuler")}
-        onFermer={() => setCorbeille(null)}
-        confirmer={{
-          libelle: t("corbeille.action"),
-          action: () => {
-            const id = corbeille?.id;
-            setCorbeille(null);
-            if (id) void agir(mettreALaCorbeille(id));
-          },
         }}
       />
     </Page>

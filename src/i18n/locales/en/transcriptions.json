@@ -84,7 +84,7 @@
     "ouvrir": "Open",
     "renommer": "Rename…",
     "reveler": "Show the file in {{gestionnaire}}",
-    "corbeille": "Move to trash…",
+    "corbeille": "Move to trash",
     "actions": "Actions for {{titre}}"
   },
   "etiquettes": {
@@ -100,9 +100,12 @@
     "champ": "Title"
   },
   "corbeille": {
-    "titre": "Move “{{titre}}” to the trash?",
-    "texte": "The transcript goes to the trash. The transcribed file isn’t touched.",
-    "action": "Move to trash",
+    "mis": {
+      "meeting": "Meeting moved to the trash",
+      "transcription": "Transcript moved to the trash"
+    },
+    "annulerMis": "Undo",
+    "annulerEchec": "Couldn’t restore it",
     "afficher_one": "Show the trash ({{count}} item)",
     "afficher_other": "Show the trash ({{count}} items)",
     "masquer": "Hide the trash",

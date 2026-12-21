@@ -25,7 +25,7 @@
   },
   "ligne": {
     "renommer": "Rename…",
-    "supprimer": "Move to trash…",
+    "supprimer": "Move to trash",
     "actions": "Actions for {{titre}}"
   },
   "sous": {
@@ -96,11 +96,6 @@
     "champ": "Title",
     "confirmer": "Rename"
   },
-  "supprimer": {
-    "titre": "Move “{{titre}}” to the trash?",
-    "texte": "The meeting goes to the trash. The audio stays in the recordings folder.",
-    "confirmer": "Move to the trash"
-  },
   "fiche": {
     "retour": "Meetings",
     "chargement": "Meeting",
@@ -111,7 +106,7 @@
     "renommer": "Rename…",
     "titreAuto": "Automatic title",
     "afficherSource": "Show the meeting’s files",
-    "supprimer": "Move to trash…",
+    "supprimer": "Move to trash",
     "formats": {
       "md": "Full summary (.md)"
     },

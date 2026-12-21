@@ -84,7 +84,7 @@
     "ouvrir": "Ouvrir",
     "renommer": "Renommer…",
     "reveler": "Afficher le fichier dans {{gestionnaire}}",
-    "corbeille": "Mettre à la corbeille…",
+    "corbeille": "Mettre à la corbeille",
     "actions": "Actions pour {{titre}}"
   },
   "etiquettes": {
@@ -100,9 +100,12 @@
     "champ": "Titre"
   },
   "corbeille": {
-    "titre": "Mettre «\u00a0{{titre}}\u00a0» à la corbeille\u00a0?",
-    "texte": "Vous la retrouverez dans la corbeille de Transcriptions. Le fichier transcrit n’est pas touché.",
-    "action": "Mettre à la corbeille",
+    "mis": {
+      "meeting": "Réunion mise à la corbeille",
+      "transcription": "Transcription mise à la corbeille"
+    },
+    "annulerMis": "Annuler",
+    "annulerEchec": "Restauration impossible",
     "afficher_one": "Afficher la corbeille ({{count}} élément)",
     "afficher_other": "Afficher la corbeille ({{count}} éléments)",
     "masquer": "Masquer la corbeille",

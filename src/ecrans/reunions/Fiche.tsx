@@ -13,7 +13,8 @@ import { useNavigation } from "@/app/navigation";
 import { Bandeau, Bouton, cx, Groupe, Menu, Page, Roue } from "@/ui";
 import { appeler } from "./appel";
 import { CompteRendu } from "./CompteRendu";
-import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
+import { direMisEnCorbeille } from "@/ecrans/transcriptions/avisCorbeille";
+import { DialogueRenommer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
 import { LecteurPiste } from "./LecteurPiste";
 import { segmentAu } from "./liste";
@@ -79,7 +80,6 @@ export const Fiche = ({ id }: { id: string }) => {
   const [modeles, setModeles] = useState<SummaryTemplate[]>([]);
   const [actif, setActif] = useState<number | null>(null);
   const [renommer, setRenommer] = useState(false);
-  const [supprimer, setSupprimer] = useState(false);
 
   const revision = etat?.revision ?? null;
   const charger = useCallback(async () => {
@@ -203,10 +203,11 @@ export const Fiche = ({ id }: { id: string }) => {
   };
 
   const supprimerReunion = async () => {
-    setSupprimer(false);
     const r = await appeler(commands.deleteMeeting(id));
-    if (r.ok) fermer();
-    else dire(libelleErreur(t, r));
+    if (r.ok) {
+      fermer();
+      direMisEnCorbeille(id, "meeting", () => undefined);
+    } else dire(libelleErreur(t, r));
   };
 
   const afficherSource = async () => {
@@ -331,7 +332,7 @@ export const Fiche = ({ id }: { id: string }) => {
               },
               {
                 libelle: t("fiche.supprimer"),
-                action: () => setSupprimer(true),
+                action: () => void supprimerReunion(),
               },
             ]}
           />
@@ -382,12 +383,6 @@ export const Fiche = ({ id }: { id: string }) => {
         ouvert={renommer}
         surFermer={() => setRenommer(false)}
         surRenommer={(titre) => void renommerReunion(titre)}
-      />
-      <DialogueSupprimer
-        titre={titreProjet(projet.title)}
-        ouvert={supprimer}
-        surFermer={() => setSupprimer(false)}
-        surSupprimer={() => void supprimerReunion()}
       />
     </Page>
   );

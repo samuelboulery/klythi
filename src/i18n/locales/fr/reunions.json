@@ -25,7 +25,7 @@
   },
   "ligne": {
     "renommer": "Renommer…",
-    "supprimer": "Mettre à la corbeille…",
+    "supprimer": "Mettre à la corbeille",
     "actions": "Actions pour {{titre}}"
   },
   "sous": {
@@ -96,11 +96,6 @@
     "champ": "Titre",
     "confirmer": "Renommer"
   },
-  "supprimer": {
-    "titre": "Mettre « {{titre}} » à la corbeille\u00a0?",
-    "texte": "Vous la retrouverez dans la corbeille de Transcriptions. L’audio reste dans le dossier des enregistrements.",
-    "confirmer": "Mettre à la corbeille"
-  },
   "fiche": {
     "retour": "Réunions",
     "chargement": "Réunion",
@@ -111,7 +106,7 @@
     "renommer": "Renommer…",
     "titreAuto": "Titre automatique",
     "afficherSource": "Afficher les fichiers de la réunion",
-    "supprimer": "Mettre à la corbeille…",
+    "supprimer": "Mettre à la corbeille",
     "formats": {
       "md": "Compte rendu complet (.md)"
     },

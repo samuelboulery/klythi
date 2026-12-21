@@ -307,14 +307,10 @@ test("renommer et mettre à la corbeille depuis la liste", async ({ page }) => {
     .filter({ hasText: "Revue du trimestre" });
   await ligne2.hover();
   await ligne2.getByRole("button", { name: /^Actions pour/ }).click();
-  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
   await page.screenshot({
-    path: `${DOSSIER}/reunions-confirmer-corbeille.png`,
+    path: `${DOSSIER}/reunions-corbeille.png`,
   });
-  await page
-    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
-    .last()
-    .click();
   await expect(page.getByText("Revue du trimestre")).toHaveCount(0);
 });
 
@@ -446,15 +442,19 @@ test("renommer, supprimer depuis la fiche, modifier la transcription", async ({
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Plus d’actions" }).click();
-  await page.getByRole("menuitem", { name: "Mettre à la corbeille…" }).click();
-  const dialogue = page.getByRole("dialog", {
-    name: "Mettre « Point du lundi » à la corbeille ?",
-  });
-  await expect(dialogue).toBeVisible();
-  await page.screenshot({
-    path: `${DOSSIER}/reunions-fiche-confirmer-corbeille.png`,
-  });
-  await dialogue.getByRole("button", { name: "Annuler" }).click();
+  await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
+  // Back to the list, with the undo at hand: no question before.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Réunions" }),
+  ).toBeVisible();
+  const toast = page.locator("[data-notices]");
+  await expect(toast.getByText("Réunion mise à la corbeille")).toBeVisible();
+  await toast.getByRole("button", { name: "Annuler" }).click();
+  // The library's change event reloads the list in the app; the simulator
+  // sends none, so the screen is opened again.
+  await page.getByRole("button", { name: "Dictées", exact: true }).click();
+  await page.getByRole("button", { name: "Réunions", exact: true }).click();
+  await page.getByText("Point du lundi").first().click();
 
   await page.getByRole("button", { name: "Modifier la transcription" }).click();
   // The editor of the Transcriptions section opens on this meeting.

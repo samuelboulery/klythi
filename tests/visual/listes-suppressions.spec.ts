@@ -26,6 +26,38 @@ test("UX-PE06 : une dictée mise à la corbeille se rattrape depuis le toast", a
   await expect(toast.getByText("Dictée mise à la corbeille")).toHaveCount(0);
 });
 
+for (const { rubrique, titre, avis } of [
+  {
+    rubrique: "Transcriptions",
+    titre: "Mémo vocal du lundi",
+    avis: "Transcription mise à la corbeille",
+  },
+  {
+    rubrique: "Réunions",
+    titre: "Revue de projet",
+    avis: "Réunion mise à la corbeille",
+  },
+])
+  test(`TXT-F9 (${rubrique}) : la corbeille ne demande rien et se rattrape`, async ({
+    page,
+  }) => {
+    await ouvrirCoquille(page);
+    await allerA(page, rubrique);
+    const ligne = page.locator(".group").filter({ hasText: titre });
+    await ligne.hover();
+    await ligne.getByRole("button", { name: /^Actions pour/ }).click();
+    await page.getByRole("menuitem", { name: "Mettre à la corbeille" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(ligne).toHaveCount(0);
+    const toast = page.locator("[data-notices]");
+    await expect(toast.getByText(avis)).toBeVisible();
+    await toast.getByRole("button", { name: "Annuler" }).click();
+    await expect(ligne).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Afficher la corbeille/ }),
+    ).toHaveCount(0);
+  });
+
 test("UX-ET15 : la dernière dictée tient en quatre lignes", async ({
   page,
 }) => {
