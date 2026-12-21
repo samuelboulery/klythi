@@ -110,19 +110,29 @@ test("un menu se ferme à Échap même quand son bouton a encore le focus", asyn
   await expect(menu).toBeHidden();
 });
 
-test("HV-06 : la question à toutes les réunions est un groupe à part, titré en légende", async ({
+test("HV-06 : la recherche et la question partagent un champ, avec une commande explicite", async ({
   page,
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Réunions");
-  const recherche = page.getByRole("searchbox").first();
-  const libelle = page.getByText("Poser une question à toutes vos réunions");
-  await expect(libelle).toBeVisible();
-  expect(await style(libelle, "text-transform")).toBe("uppercase");
-  // A page's gap (24 px) between the search and the question's caption.
+  const recherche = page.getByRole("searchbox", {
+    name: "Rechercher ou poser une question",
+  });
+  const demander = page.getByRole("button", { name: "Demander", exact: true });
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
+  await expect(demander).toBeVisible();
+  await expect(demander).toHaveAttribute("title", /modèle de texte/);
   const r = await boite(recherche);
-  const l = await boite(libelle);
-  expect(l.y - (r.y + r.height)).toBeGreaterThanOrEqual(24);
+  const d = await boite(demander);
+  expect(Math.abs(r.y + r.height / 2 - d.y - d.height / 2)).toBeLessThan(2);
+  expect(d.x).toBeGreaterThanOrEqual(r.x + r.width);
+  await recherche.focus();
+  await expect(
+    page.getByRole("listbox", { name: "Suggestions" }).getByRole("option"),
+  ).toHaveCount(3);
+  await recherche.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(recherche).toBeFocused();
 });
 
 test("HV-07 : Modèles, « Utilisé » en étiquette, les faits plus lisibles que l'aperçu", async ({

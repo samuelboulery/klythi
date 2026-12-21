@@ -84,6 +84,7 @@ export const LigneProjet = ({
   ];
   return (
     <LigneListe
+      data-search-result
       onClick={surOuvrir}
       {...attributLigne(projet.id)}
       actions={

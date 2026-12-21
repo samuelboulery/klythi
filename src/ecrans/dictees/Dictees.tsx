@@ -1,3 +1,4 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import { nomMode } from "@/lib/nomsLivres";
 import { phraseLocale } from "@/lib/erreurs";
 import { save } from "@tauri-apps/plugin-dialog";
@@ -56,8 +57,8 @@ export const Dictees = () => {
   const { t: tc } = useTranslation("commun");
   const os = useOsType();
   const { getSetting } = useSettings();
-  const [saisie, setSaisie] = useState("");
-  const [recherche, setRecherche] = useState("");
+  const [saisie, setSaisie] = useListSearch("dictees");
+  const [recherche, setRecherche] = useState(saisie.trim());
   const [corbeilleOuverte, setCorbeilleOuverte] = useState(false);
   const [derniere, setDerniere] = useState<Dictation | null>(null);
   const [nbCorbeille, setNbCorbeille] = useState(0);
@@ -106,10 +107,18 @@ export const Dictees = () => {
     setErreurAnnexes(echec && !echec.ok ? echec.message : null);
   }, []);
 
-  const { liste, setListe, erreur, setErreur, plusEnCours, plus, recharger } =
-    useListeDictees({ trashed: corbeilleOuverte, search: recherche }, () => {
-      void rafraichirAnnexes();
-    });
+  const {
+    loadedSearch,
+    liste,
+    setListe,
+    erreur,
+    setErreur,
+    plusEnCours,
+    plus,
+    recharger,
+  } = useListeDictees({ trashed: corbeilleOuverte, search: recherche }, () => {
+    void rafraichirAnnexes();
+  });
   const finDeListe = useSuiteAuDefilement(
     liste?.next != null && !plusEnCours,
     liste?.entries.length ?? 0,
@@ -317,7 +326,12 @@ export const Dictees = () => {
       )}
 
       <div className="flex items-center justify-between gap-petit">
-        <ChampRecherche valeur={saisie} onChange={setSaisie} />
+        <ChampRecherche
+          valeur={saisie}
+          onChange={setSaisie}
+          loadedSearch={loadedSearch}
+          suggestions={liste?.entries.map((e) => e.app_name ?? "") ?? []}
+        />
         <Menu titre={t("actions")} elements={elements} alignement="droite" />
       </div>
 
@@ -389,6 +403,7 @@ export const Dictees = () => {
                   <Bouton
                     className="actions-ligne"
                     variante="icone"
+                    data-search-result
                     aria-label={t("corbeille.restaurer")}
                     title={t("corbeille.restaurerAide")}
                     onClick={() => void restaurer(e.id)}

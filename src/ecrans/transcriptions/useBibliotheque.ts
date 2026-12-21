@@ -13,6 +13,7 @@ import { appeler } from "./appel";
  * message, never a silent empty list.
  */
 export const useBibliotheque = (requete: LibraryQuery) => {
+  const [loadedSearch, setLoadedSearch] = useState<string | null>(null);
   const [liste, setListe] = useState<LibraryItem[] | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export const useBibliotheque = (requete: LibraryQuery) => {
     ]);
     if (g !== generation.current) return;
     if (l.ok) {
+      setLoadedSearch(requeteRef.current.search ?? "");
       setListe(l.data);
       setErreur(null);
     } else setErreur(l.message);
@@ -75,5 +77,5 @@ export const useBibliotheque = (requete: LibraryQuery) => {
     };
   }, [recharger]);
 
-  return { liste, tags, erreur, setErreur, recharger };
+  return { loadedSearch, liste, tags, erreur, setErreur, recharger };
 };

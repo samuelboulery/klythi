@@ -12,6 +12,7 @@ const PAGE = 50;
  * message, never a silent empty list.
  */
 export const useListeDictees = (vue: Vue, surEvenement: () => void) => {
+  const [loadedSearch, setLoadedSearch] = useState<string | null>(null);
   const [liste, setListe] = useState<Liste | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [plusEnCours, setPlusEnCours] = useState(false);
@@ -40,6 +41,7 @@ export const useListeDictees = (vue: Vue, surEvenement: () => void) => {
     const r = await lire(null);
     if (g !== generation.current) return;
     if (r.ok) {
+      setLoadedSearch(vueRef.current.search);
       setListe({
         entries: r.data.entries,
         total: r.data.total,
@@ -99,5 +101,14 @@ export const useListeDictees = (vue: Vue, surEvenement: () => void) => {
     };
   }, [recharger]);
 
-  return { liste, setListe, erreur, setErreur, plusEnCours, plus, recharger };
+  return {
+    loadedSearch,
+    liste,
+    setListe,
+    erreur,
+    setErreur,
+    plusEnCours,
+    plus,
+    recharger,
+  };
 };

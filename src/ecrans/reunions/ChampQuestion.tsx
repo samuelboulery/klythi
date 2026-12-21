@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Bouton, ChampTexte, Icone } from "@/ui";
 
 /**
- * The field of a question to the text model, for all meetings or one: a
+ * The field of a question to the text model, for a single meeting: a
  * visible label, a bubble that tells it from the search, and a button that
  * is never greyed out. Asked with nothing typed, it says so and puts the
  * focus in the field (UI audit N4, N8, RA6).
@@ -44,8 +44,6 @@ export const ChampQuestion = ({
         surDemander(q);
       }}
     >
-      {/* A caption, as a group's title: not body text read as part of the
-          search above (UI audit HV-06). */}
       <label htmlFor={id} className="text-legende uppercase text-encre-second">
         {libelle}
       </label>

@@ -17,6 +17,11 @@ export interface Trace {
 }
 
 export const TRACES = {
+  folder: {
+    traits: [
+      "M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18",
+    ],
+  },
   "arrow.up": { traits: ["M12 20V4m-7 7 7-7 7 7"] },
   "arrow.down": { traits: ["M12 4v16m-7-7 7 7 7-7"] },
   waveform: {

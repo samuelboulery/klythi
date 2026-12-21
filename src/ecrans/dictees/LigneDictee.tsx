@@ -25,6 +25,7 @@ export const LigneDictee = ({
   const { t } = useTranslation("dictees");
   return (
     <LigneListe
+      data-search-result
       uneLigne
       onClick={surOuvrir}
       actionsVisibles={copiee}

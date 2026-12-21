@@ -1,3 +1,4 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { VocabularyTerm } from "@/bindings";
@@ -31,7 +32,7 @@ interface Props {
 /** The terms, searchable, each one opening its form; the trial on the side. */
 export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
   const { t } = useTranslation("vocabulaire");
-  const [recherche, setRecherche] = useState("");
+  const [recherche, setRecherche] = useListSearch("vocabulaire");
   const [ouvert, setOuvert] = useState<number | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
@@ -161,6 +162,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
           <ChampRecherche
             valeur={recherche}
             onChange={setRecherche}
+            suggestions={termes.slice(0, 3).map((term) => term.form)}
             invite={t("termes.chercher")}
           />
           <Bouton
@@ -213,6 +215,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                 >
                   <button
                     type="button"
+                    data-search-result
                     aria-expanded={estOuvert}
                     onClick={() => {
                       setErreur(null);

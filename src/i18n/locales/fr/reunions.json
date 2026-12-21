@@ -5,8 +5,13 @@
   "annuler": "Annuler",
   "sansTitre": "Réunion sans titre",
   "enregistrer": "Enregistrer une réunion…",
-  "recherche": "Titre ou texte",
-  "actions": "Plus d’actions",
+  "recherche": "Rechercher ou poser une question",
+  "fichiersAudio": "Fichiers audio",
+  "filtre": "Filtrer les réunions",
+  "toutes": "Toutes ({{count}})",
+  "restantes": "Actions à faire ({{count}})",
+  "aucuneAction": "Aucune action à faire",
+  "voirToutes": "Voir toutes les réunions",
   "ouvrirDossier": "Afficher le dossier des enregistrements",
   "jours": {
     "aujourdhui": "Aujourd’hui",
@@ -34,7 +39,8 @@
     "sansCompteRendu": "sans compte rendu"
   },
   "question": {
-    "libelle": "Poser une question à toutes vos réunions",
+    "decisions": "Quelles décisions ont été prises ?",
+    "actions": "Quelles actions restent à faire ?",
     "invite": "Qu’a-t-on décidé sur le budget\u00a0?",
     "manque": "Écrivez d’abord une question.",
     "demander": "Demander",

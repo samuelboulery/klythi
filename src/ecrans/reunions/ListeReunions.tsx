@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useListSearch } from "@/hooks/useListSearch";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   commands,
@@ -16,7 +17,7 @@ import {
   Bandeau,
   Bouton,
   Stamp,
-  ChampRecherche,
+  Onglets,
   EtatVide,
   Groupe,
   Icone,
@@ -38,7 +39,7 @@ import { parJour, titreJour } from "./liste";
 import { duree } from "@/lib/duree";
 import { Corbeille } from "@/ecrans/transcriptions/Corbeille";
 import { direMisEnCorbeille } from "@/ecrans/transcriptions/avisCorbeille";
-import { QuestionATous } from "./QuestionATous";
+import { QuestionATous, type SourceContext } from "./QuestionATous";
 import { useEtatReunions } from "./useEtat";
 import { titreProjet } from "@/lib/nomsLivres";
 
@@ -48,13 +49,22 @@ const ATTENTE_RECHERCHE_MS = 250;
  * Meetings list (Mac: VueReunions in Reunions.swift, and the recording window
  * of VueEnregistrement): recording, jobs, then the meetings by day.
  */
-export const ListeReunions = () => {
+export const ListeReunions = ({
+  source,
+  onSource,
+}: {
+  source: SourceContext | null;
+  onSource: (source: SourceContext | null) => void;
+}) => {
   const { t, i18n } = useTranslation("reunions");
   const { t: tc } = useTranslation("commun");
   const ouvrir = useNavigation((s) => s.ouvrir);
   const { etat, erreur: erreurEtat } = useEtatReunions();
-  const [saisie, setSaisie] = useState("");
-  const [recherche, setRecherche] = useState("");
+  const [saisie, setSaisie] = useListSearch("reunions");
+  const [recherche, setRecherche] = useState(saisie.trim());
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const [asking, setAsking] = useState(source !== null);
+  const generation = useRef(0);
   const [reunions, setReunions] = useState<MeetingListItem[] | null>(null);
   // The library holds meetings, whatever the search shows: the search field
   // and the question stay mounted (and keep their text) while a search that
@@ -80,7 +90,9 @@ export const ListeReunions = () => {
 
   const revision = etat?.revision ?? null;
   const recharger = useCallback(async () => {
+    const request = ++generation.current;
     const r = await lire(commands.listMeetings(recherche));
+    if (request !== generation.current) return;
     if (r.ok) {
       setReunions(r.data);
       if (r.data.length > 0) setPeuplee(true);
@@ -138,8 +150,15 @@ export const ListeReunions = () => {
 
   const langue = i18n.language;
   const maintenant = new Date();
-  const groupes = useMemo(() => parJour(reunions ?? []), [reunions]);
-  useRetourALaLigne(reunions !== null);
+  const pending = useMemo(
+    () => reunions?.filter((meeting) => meeting.actions_left > 0) ?? [],
+    [reunions],
+  );
+  const groupes = useMemo(
+    () => parJour(pendingOnly ? pending : (reunions ?? [])),
+    [reunions, pendingOnly, pending],
+  );
+  useRetourALaLigne(source !== null || reunions !== null);
   const enregistrement = etat?.recording ?? null;
   const detecte = reglages?.meeting.detect_calls ?? false;
   const message = erreur ?? erreurAction ?? erreurEtat;
@@ -164,15 +183,25 @@ export const ListeReunions = () => {
       titre={tc("rubriques.reunions.titre")}
       sousTitre={tc("rubriques.reunions.sousTitre")}
       actions={
-        enregistrement ? undefined : (
+        <>
           <Bouton
-            variante="plein"
-            icone={<Icone symbole="record.circle" cote={18} />}
-            onClick={() => setEnregistrer(true)}
+            variante="fantome"
+            title={t("ouvrirDossier")}
+            icone={<Icone symbole="folder" cote={18} />}
+            onClick={() => void ouvrirDossier()}
           >
-            {t("enregistrer")}
+            {t("fichiersAudio")}
           </Bouton>
-        )
+          {!enregistrement && (
+            <Bouton
+              variante="plein"
+              icone={<Icone symbole="record.circle" cote={18} />}
+              onClick={() => setEnregistrer(true)}
+            >
+              {t("enregistrer")}
+            </Bouton>
+          )}
+        </>
       }
     >
       {enregistrement && (
@@ -187,32 +216,36 @@ export const ListeReunions = () => {
         <Traitements jobs={etat.jobs} surErreur={setErreurAction} />
       )}
 
-      {peuplee || recherche !== "" ? (
+      {(peuplee || recherche !== "" || asking) && (
         <>
-          <div className="flex items-center justify-between gap-petit">
-            <ChampRecherche
-              valeur={saisie}
-              onChange={setSaisie}
-              invite={t("recherche")}
-            />
-            <Menu
-              titre={t("actions")}
-              alignement="droite"
-              elements={[
+          <QuestionATous
+            valeur={saisie}
+            onChange={setSaisie}
+            source={source}
+            onSource={onSource}
+            surOuvrir={ouvrir}
+            onAsking={setAsking}
+          />
+          {!asking && (
+            <Onglets
+              filtre
+              aria-label={t("filtre")}
+              valeur={pendingOnly ? "pending" : "all"}
+              onChange={(v) => setPendingOnly(v === "pending")}
+              options={[
                 {
-                  libelle: t("ouvrirDossier"),
-                  action: () => void ouvrirDossier(),
+                  valeur: "all",
+                  libelle: t("toutes", { count: reunions?.length ?? 0 }),
+                },
+                {
+                  valeur: "pending",
+                  libelle: t("restantes", { count: pending.length }),
                 },
               ]}
             />
-          </div>
-          {/* Its own group, a page's gap under the search that filters
-              the list (UI audit HV-06). */}
-          <div className="grain-trame carte-trame rounded-carte border p-large">
-            <QuestionATous surOuvrir={ouvrir} />
-          </div>
+          )}
         </>
-      ) : null}
+      )}
 
       {message && (
         <Bandeau
@@ -231,12 +264,22 @@ export const ListeReunions = () => {
         />
       )}
 
-      {reunions === null ? (
+      {asking ? null : reunions === null ? (
         !erreur && (
           <div className="flex justify-center py-bloc">
             <Roue cote={18} libelle={t("chargement")} />
           </div>
         )
+      ) : pendingOnly && !pending.length && !sansReunion ? (
+        <EtatVide
+          titre={t("aucuneAction")}
+          icone={<Icone symbole="magnifyingglass" cote={28} />}
+          actions={
+            <Bouton onClick={() => setPendingOnly(false)}>
+              {t("voirToutes")}
+            </Bouton>
+          }
+        />
       ) : rechercheVide ? (
         <EtatVide
           titre={t("aucunResultat.titre", { recherche })}
@@ -308,7 +351,15 @@ export const ListeReunions = () => {
                     {(r.title && titreProjet(r.title)) || t("sansTitre")}
                   </span>
                   <span className="truncate text-meta text-encre-second">
-                    <span aria-hidden="true">{heure(r.started_at)} · </span>
+                    <span aria-hidden="true">
+                      <time
+                        dateTime={r.started_at}
+                        className="inline-block whitespace-nowrap"
+                      >
+                        {heure(r.started_at)}
+                      </time>{" "}
+                      ·{" "}
+                    </span>
                     {sousTitre(r)}
                   </span>
                 </span>
@@ -319,11 +370,13 @@ export const ListeReunions = () => {
         ))
       )}
 
-      <Corbeille
-        genre="meeting"
-        signal={reunions}
-        surRestaure={() => void recharger()}
-      />
+      {!asking && (
+        <Corbeille
+          genre="meeting"
+          signal={reunions}
+          surRestaure={() => void recharger()}
+        />
+      )}
 
       <DialogueEnregistrer
         ouvert={enregistrer}

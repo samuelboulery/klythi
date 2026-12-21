@@ -215,7 +215,13 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
 
 - Use `Stamp` for the six stable library textures and `Marque` for the signature, `symboleSeul` for its decorative mark.
 - Distinguish the primary action by its accent and `shadow-action`.
-  Use error ink only for alerts, invalid fields or destructive actions, always with a label or glyph. The search occupies its own row above transcript filters. The sort picker aligns with the right edge of the list.
+  Use error ink only for alerts, invalid fields or destructive actions, always with a label or glyph. The search occupies its own row above transcript filters.
+  List searches retain their text in memory until the window closes. Ctrl+F
+  (⌘F on macOS) selects the current field. Arrows select a suggestion,
+  Enter confirms or focuses a matching result, Escape clears the text.
+  In Meetings one field handles both filtering and questions (HV-06).
+  The adjacent Ask action and Enter submit a question, with clickable sources.
+  Clearing a query preserves the open-actions filter. The sort picker aligns with the right edge of the list.
 - Use `grain-trame` for the pixel corner and `carte-trame` for the tinted
   background of featured cards. Keep list rows flat with hairline dividers.
 - `actions-ligne` reveals controls over 160 ms on hover or keyboard focus,
@@ -223,6 +229,18 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
 - Use only tokens in `tokens.css`. Every control has a 24px minimum target.
 - Every text through i18next: `useTranslation("reunions")`, keys in both
   `fr` and `en`. French is the default.
+
+## Shortcuts and editing
+
+The sidebar opens quick access with Ctrl+K (⌘K on macOS). Its commands
+use the same routes as the sections. Starting a recording always requires
+confirmation in the recording dialog. Dictation uses the configured system
+shortcut. Keyboard capture, open dialogs and menus own their keystrokes.
+
+Keep a mode or vocabulary draft in memory when switching sections. Explicit
+save and discard belong to the editor. Do not send drafts to storage.
+A reader shows segments where they exist and time divisions elsewhere.
+Moving the playhead before playback must not start audio.
 
 ## Glossary
 

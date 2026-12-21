@@ -5,8 +5,13 @@
   "annuler": "Cancel",
   "sansTitre": "Untitled meeting",
   "enregistrer": "Record a meeting",
-  "recherche": "Title or text",
-  "actions": "More actions",
+  "recherche": "Search or ask a question",
+  "fichiersAudio": "Audio files",
+  "filtre": "Filter meetings",
+  "toutes": "All ({{count}})",
+  "restantes": "Open actions ({{count}})",
+  "aucuneAction": "No open actions",
+  "voirToutes": "Show all meetings",
   "ouvrirDossier": "Show the recordings folder",
   "jours": {
     "aujourdhui": "Today",
@@ -34,7 +39,8 @@
     "sansCompteRendu": "no summary"
   },
   "question": {
-    "libelle": "Ask all your meetings a question",
+    "decisions": "What decisions were made?",
+    "actions": "Which actions are still open?",
     "invite": "What did we decide about the budget?",
     "manque": "Type a question first.",
     "demander": "Ask",

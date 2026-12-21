@@ -1,3 +1,4 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
@@ -56,8 +57,8 @@ export const ListeTranscriptions = () => {
   // Files are transcribed in Fichiers' language, else in the dictation's.
   const langueParDefaut =
     reglages?.files.language ?? settings?.selected_language ?? null;
-  const [saisie, setSaisie] = useState("");
-  const [recherche, setRecherche] = useState("");
+  const [saisie, setSaisie] = useListSearch("transcriptions");
+  const [recherche, setRecherche] = useState(saisie.trim());
   const [type, setType] = useState<Type>("transcription");
   const [favoris, setFavoris] = useState(false);
   const [tag, setTag] = useState("");
@@ -85,7 +86,7 @@ export const ListeTranscriptions = () => {
     favorites_only: favoris,
     sort: tri,
   };
-  const { liste, tags, erreur, setErreur, recharger } =
+  const { loadedSearch, liste, tags, erreur, setErreur, recharger } =
     useBibliotheque(requete);
   useRetourALaLigne(liste !== null);
   const files = useFilesJobs();
@@ -185,6 +186,10 @@ export const ListeTranscriptions = () => {
           valeur={saisie}
           onChange={setSaisie}
           invite={t("rechercheInvite")}
+          loadedSearch={loadedSearch}
+          suggestions={
+            liste?.slice(0, 3).map((p) => titreProjet(p.title)) ?? []
+          }
         />
         <Onglets
           filtre

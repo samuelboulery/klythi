@@ -75,20 +75,27 @@ test("liste groupée par jour", async ({ page }) => {
 
 test("recherche et question à toutes les réunions", async ({ page }) => {
   await ouvrir(page);
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("cadrage");
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("cadrage");
   await expect(page.getByText("Point hebdomadaire")).toHaveCount(0);
   await expect(page.getByText("Atelier de cadrage")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("zzzz");
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("zzzz");
   await expect(page.getByText("Aucun résultat pour « zzzz »")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-aucun-resultat.png` });
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("");
-  const question = page.getByRole("textbox", {
-    name: "Poser une question à toutes vos réunions",
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("");
+  const question = page.getByRole("searchbox", {
+    name: "Rechercher ou poser une question",
   });
   // Never greyed out: asked empty, it says why and goes to the field.
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(page.getByText("Écrivez d’abord une question.")).toBeVisible();
   await expect(question).toBeFocused();
+  await expect(question).toHaveAttribute("aria-invalid", "true");
   await question.fill("budget ?");
   await expect(page.getByText("Écrivez d’abord une question.")).toHaveCount(0);
   await page.getByRole("button", { name: "Demander", exact: true }).click();
@@ -102,6 +109,15 @@ test("recherche et question à toutes les réunions", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Point hebdomadaire" }),
   ).toBeVisible();
+  await page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: /Réunions/ })
+    .click();
+  await expect(question).toHaveValue("budget ?");
+  await expect(page.getByRole("button", { name: /^\[1\]/ })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Fichiers audio" }),
+  ).toHaveAttribute("title", "Afficher le dossier des enregistrements");
 });
 
 test("état vide", async ({ page }) => {

@@ -62,6 +62,9 @@
   "alertes_other": "{{count}} alertes",
   "miseAJour": "Mise à jour disponible",
   "recherche": {
+    "suggestions": "Suggestions",
+    "aide": "Utilisez les flèches pour choisir une suggestion et Entrée pour la valider ou accéder au premier résultat.",
+    "question": "Utilisez les flèches pour choisir une question et Entrée pour la poser.",
     "invite": "Rechercher",
     "effacer": "Effacer la recherche"
   },

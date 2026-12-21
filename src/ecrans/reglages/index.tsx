@@ -1,3 +1,4 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import {
   useCallback,
   useEffect,
@@ -56,7 +57,7 @@ export const EcranReglages = () => {
   const { t: tc } = useTranslation("commun");
   const { settings } = useSettings();
   const element = useNavigation((s) => s.element);
-  const [cherche, setCherche] = useState("");
+  const [cherche, setCherche] = useListSearch("reglages");
   const [courante, setCourante] = useState<SectionReglages>("dictee");
   const defilement = useRef<HTMLDivElement>(null);
   const ancres = useRef(new Map<string, HTMLElement>());
@@ -133,7 +134,10 @@ export const EcranReglages = () => {
     const premiere = visibles.find((s) =>
       libellesDe(s, os === "macos").some((cle) => repond(cle, c, texte)),
     );
-    if (premiere) aller(premiere);
+    const section =
+      premiere ??
+      visibles.find((id) => plier(t("sections." + id + ".nom")).includes(c));
+    if (section) aller(section);
   };
 
   return (
@@ -155,6 +159,9 @@ export const EcranReglages = () => {
               valeur={cherche}
               onChange={surRecherche}
               invite={t("sommaire.chercher")}
+              suggestions={visibles
+                .slice(0, 3)
+                .map((s) => t("sections." + s + ".nom"))}
               largeur={220}
             />
           </div>
@@ -183,6 +190,7 @@ export const EcranReglages = () => {
               <button
                 key={id}
                 type="button"
+                data-search-result
                 aria-current={active ? "true" : undefined}
                 onClick={() => aller(id)}
                 className={cx(
