@@ -1,7 +1,7 @@
 import { useListSearch } from "@/hooks/useListSearch";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { VocabularyTerm } from "@/bindings";
+import { commands, type VocabularyTerm } from "@/bindings";
 import {
   MAX_VOCABULAIRE,
   termesVocabulaire,
@@ -16,6 +16,8 @@ import {
   cx,
 } from "@/ui";
 import { notify } from "@/stores/noticeStore";
+import { appeler } from "./appel";
+import { sameTerm, useTermDrafts } from "./termDrafts";
 import { Essai } from "./Essai";
 import { FicheTerme } from "./FicheTerme";
 import { avec, dejaLa, filtrer } from "./logique";
@@ -24,24 +26,33 @@ import { Resultat, type Bilan } from "./Resultat";
 interface Props {
   termes: VocabularyTerm[];
   enregistrer: (liste: VocabularyTerm[]) => Promise<string | null>;
-  /** The new-term form is open (the header's button opens it). */
-  ajout: boolean;
-  setAjout: (ouvert: boolean) => void;
+  relire: () => void;
 }
 
 /** The terms, searchable, each one opening its form; the trial on the side. */
-export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
+export const Termes = ({ termes, enregistrer, relire }: Props) => {
   const { t } = useTranslation("vocabulaire");
   const [recherche, setRecherche] = useListSearch("vocabulaire");
-  const [ouvert, setOuvert] = useState<number | null>(null);
+  const { selected, drafts, select, change, discard } = useTermDrafts();
+  const ajout = selected === null;
+  const draft = selected === undefined ? undefined : drafts.get(selected);
+  const actuel = termes.find((term) => term.form === selected);
+  const original = draft?.original ?? actuel ?? null;
+  const conflict = original !== null && !sameTerm(original, actuel);
   const [erreur, setErreur] = useState<string | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
   const visibles = filtrer(termes, recherche);
+  // A term removed while a draft was open no longer has a row to reopen it.
+  const missing = [...drafts.keys()].filter(
+    (key): key is string =>
+      key !== null &&
+      key !== selected &&
+      !termes.some((term) => term.form === key),
+  );
 
   const fermer = () => {
-    setOuvert(null);
-    setAjout(false);
+    if (selected !== undefined) discard(selected, draft);
     setErreur(null);
   };
 
@@ -58,12 +69,35 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
     return true;
   };
 
-  const valider = async (terme: VocabularyTerm, index: number | null) => {
-    if (dejaLa(termes, terme.form, index ?? undefined)) {
+  // set_vocabulary replaces the whole list. Re-read before committing a
+  // restored draft so a newly added term survives and a stale row cannot
+  // overwrite a different edit or a removal.
+  const currentList = async () => {
+    const result = await appeler(commands.getVocabulary());
+    if (!result.ok) {
+      setErreur(t("termes.echec", { detail: result.message }));
+      return;
+    }
+    const index = original
+      ? result.data.findIndex((term) => term.form === original.form)
+      : null;
+    if (original && index !== null && !sameTerm(original, result.data[index])) {
+      setErreur(t("fiche.conflit"));
+      relire();
+      return;
+    }
+    return { terms: result.data, index };
+  };
+
+  const valider = async (terme: VocabularyTerm) => {
+    const current = await currentList();
+    if (!current) return;
+    const { terms, index } = current;
+    if (dejaLa(terms, terme.form, index ?? undefined)) {
       setErreur(t("fiche.doublon", { forme: terme.form }));
       return;
     }
-    if (await ecrire(avec(termes, terme, index))) fermer();
+    if (await ecrire(avec(terms, terme, index))) fermer();
   };
 
   /** The toast of a change that took several terms or a whole one, with its "Undo". */
@@ -81,10 +115,12 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
     });
 
   // No confirmation: the toast says it and can undo it (audit UX-PE07).
-  const retirer = async (index: number) => {
-    const avant = termes;
-    const forme = termes[index]?.form ?? "";
-    if (await ecrire(termes.filter((_, i) => i !== index))) {
+  const retirer = async () => {
+    const current = await currentList();
+    if (!current || current.index === null) return;
+    const { terms: avant, index } = current;
+    const forme = avant[index].form;
+    if (await ecrire(avant.filter((_, i) => i !== index))) {
       fermer();
       annoncer(t("termes.retire", { forme }), avant);
     }
@@ -145,19 +181,33 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
     }
   };
 
+  const form = (
+    <FicheTerme
+      terme={original}
+      draft={draft?.fields}
+      conflict={conflict}
+      onChange={(fields) => {
+        setErreur(null);
+        change(original, fields);
+      }}
+      erreur={conflict ? t("fiche.conflit") : erreur}
+      onValider={(term) => void valider(term)}
+      onAnnuler={fermer}
+      onRetirer={original ? () => void retirer() : undefined}
+    />
+  );
+
   return (
     <div className="flex flex-wrap items-start gap-page">
       <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-moyen">
-        {ajout && (
-          <Carte>
-            <FicheTerme
-              terme={null}
-              erreur={erreur}
-              onValider={(terme) => void valider(terme, null)}
-              onAnnuler={fermer}
-            />
-          </Carte>
-        )}
+        {missing.map((key) => (
+          <Bouton key={key} onClick={() => select(key)}>
+            <span className="truncate">
+              {t("fiche.reprendre", { forme: key })}
+            </span>
+          </Bouton>
+        ))}
+        {(ajout || (conflict && !actuel)) && <Carte>{form}</Carte>}
         <div className="flex items-center gap-petit max-ample:flex-wrap">
           <ChampRecherche
             valeur={recherche}
@@ -200,8 +250,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
         ) : (
           <ul className="surface-taillee overflow-hidden rounded-carte">
             {visibles.map((terme) => {
-              const index = termes.indexOf(terme);
-              const estOuvert = ouvert === index;
+              const estOuvert = selected === terme.form;
               const alias = (terme.aliases ?? [])
                 .map((a) => `« ${a} »`)
                 .join(", ");
@@ -219,8 +268,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     aria-expanded={estOuvert}
                     onClick={() => {
                       setErreur(null);
-                      setAjout(false);
-                      setOuvert(estOuvert ? null : index);
+                      select(estOuvert ? undefined : terme.form);
                     }}
                     className="focus-contour mouvement-doux flex w-full cursor-pointer items-center gap-moyen px-large py-moyen text-left transition-colors hover:bg-surface-survol"
                   >
@@ -239,23 +287,18 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     <span className="min-w-0 flex-1 truncate text-corps text-encre-second">
                       {alias && t("termes.seDit", { alias })}
                     </span>
+                    {!estOuvert && drafts.has(terme.form) && (
+                      <span className="shrink-0 text-meta text-encre-second">
+                        {t("fiche.brouillon")}
+                      </span>
+                    )}
                     <Icone
                       symbole={estOuvert ? "chevron.down" : "chevron.right"}
                       cote={13}
                       className="shrink-0 text-encre-second"
                     />
                   </button>
-                  {estOuvert && (
-                    <div className="px-large pb-moyen">
-                      <FicheTerme
-                        terme={terme}
-                        erreur={erreur}
-                        onValider={(t2) => void valider(t2, index)}
-                        onAnnuler={fermer}
-                        onRetirer={() => void retirer(index)}
-                      />
-                    </div>
-                  )}
+                  {estOuvert && <div className="px-large pb-moyen">{form}</div>}
                 </li>
               );
             })}

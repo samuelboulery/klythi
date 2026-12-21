@@ -52,6 +52,9 @@
     "echec": "Could not save: {{detail}}"
   },
   "fiche": {
+    "brouillon": "Draft",
+    "reprendre": "Resume draft for “{{forme}}”",
+    "conflit": "This term was changed or removed. Copy your draft, then cancel to see the updated list.",
     "forme": "Spelled",
     "formeExemple": "Villeurbanne",
     "alias": "Also heard as (optional)",

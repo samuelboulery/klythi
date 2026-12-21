@@ -9,6 +9,7 @@ import { Moteur } from "./Moteur";
 import { Packs } from "./Packs";
 import { Remplacements } from "./Remplacements";
 import { Resultat, type Bilan } from "./Resultat";
+import { useTermDrafts } from "./termDrafts";
 import { Termes } from "./Termes";
 import { useVocabulaire } from "./useVocabulaire";
 
@@ -25,7 +26,7 @@ export const Vocabulaire = () => {
   const { termes, erreur, enregistrer, relire } = useVocabulaire();
   const [onglet, setOnglet] = useState<Onglet>("termes");
   const idOnglets = useId();
-  const [ajout, setAjout] = useState(false);
+  const select = useTermDrafts((s) => s.select);
   const [actifs, setActifs] = useState<number | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
   // Bumped by an import, so that the Packs tab reads its list again.
@@ -54,7 +55,7 @@ export const Vocabulaire = () => {
           <Fichier surImport={apresImport} surBilan={setBilan} />
           {/* The other tabs add with their own buttons (UX-PE26). */}
           {onglet === "termes" && (
-            <Bouton variante="plein" onClick={() => setAjout(true)}>
+            <Bouton variante="plein" onClick={() => select(null)}>
               {t("ajouter")}
             </Bouton>
           )}
@@ -100,12 +101,7 @@ export const Vocabulaire = () => {
       >
         {onglet === "termes" ? (
           termes ? (
-            <Termes
-              termes={termes}
-              enregistrer={enregistrer}
-              ajout={ajout}
-              setAjout={setAjout}
-            />
+            <Termes termes={termes} enregistrer={enregistrer} relire={relire} />
           ) : (
             !erreur && <Roue />
           )

@@ -52,6 +52,9 @@
     "echec": "Sauvegarde impossible. {{detail}}"
   },
   "fiche": {
+    "brouillon": "Brouillon",
+    "reprendre": "Reprendre le brouillon de «\u00a0{{forme}}\u00a0»",
+    "conflit": "Ce terme a changé ou a été retiré. Copiez votre saisie, puis annulez pour retrouver la liste à jour.",
     "forme": "S’écrit",
     "formeExemple": "Villeurbanne",
     "alias": "Se dit aussi (facultatif)",
