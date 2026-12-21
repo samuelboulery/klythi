@@ -1,6 +1,8 @@
 //! Export of a transcription (txt, md, srt, vtt, csv, html, json, custom
 //! lines), the Markdown report of a meeting, and writing without ever
-//! replacing a file.
+//! replacing a file. What an export adds around the text (headings, labels,
+//! the names Klythi gives, the default title) is in the interface's
+//! `Language`; the library keeps them in French, as the Mac app writes them.
 
 use std::ffi::OsString;
 use std::fs;
@@ -12,6 +14,134 @@ use serde::{Deserialize, Serialize};
 
 use crate::library::{DetailedSegment, MeetingInfo, Project, Segment};
 use crate::text::is_newline;
+
+/// Language of what an export adds around the text: the interface's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Language {
+    #[default]
+    French,
+    English,
+}
+
+impl Language {
+    /// French for a code in "fr" ("fr", "fr-FR"), English for any other:
+    /// the interface has no third language.
+    pub fn of(code: &str) -> Self {
+        if code.to_lowercase().split(['-', '_']).next() == Some("fr") {
+            Language::French
+        } else {
+            Language::English
+        }
+    }
+
+    fn pick(self, french: &'static str, english: &'static str) -> &'static str {
+        match self {
+            Language::French => french,
+            Language::English => english,
+        }
+    }
+
+    /// What comes between a label or a name and what follows: " : " in
+    /// French, ": " in English.
+    pub fn colon(self) -> &'static str {
+        self.pick(" : ", ": ")
+    }
+
+    /// A name Klythi gives, as this language says it: the tracks "Moi" and
+    /// "Autres" and the voices "Intervenant N", which the library keeps in
+    /// French. Any other name stays as it is.
+    pub fn speaker(self, name: &str) -> String {
+        if self == Language::French {
+            return name.to_string();
+        }
+        match name {
+            crate::tracks::LABEL_ME => "Me".to_string(),
+            crate::tracks::LABEL_OTHERS => "Others".to_string(),
+            _ => match name
+                .strip_prefix(crate::actions::SPEAKER_PREFIX)
+                .and_then(|n| n.strip_prefix(' '))
+                .filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+            {
+                Some(number) => format!("Speaker {number}"),
+                None => name.to_string(),
+            },
+        }
+    }
+
+    /// The text of a segment with its track's label ("Moi : Oui", written
+    /// by `tracks::merge`) said in this language ("Me: Oui").
+    pub fn segment_text(self, text: &str) -> String {
+        if self == Language::French {
+            return text.to_string();
+        }
+        for label in [crate::tracks::LABEL_ME, crate::tracks::LABEL_OTHERS] {
+            if let Some(rest) = text.strip_prefix(label).and_then(|r| r.strip_prefix(" : ")) {
+                return format!("{}{}{rest}", self.speaker(label), self.colon());
+            }
+        }
+        text.to_string()
+    }
+
+    /// A meeting's title as this language says it: the default French
+    /// title is rewritten (`english_default_title`), a title someone gave
+    /// stays as it is.
+    pub fn title(self, title: &str) -> String {
+        match self {
+            Language::French => None,
+            Language::English => english_default_title(title),
+        }
+        .unwrap_or_else(|| title.to_string())
+    }
+
+    /// A long date: "21 novembre 2026 à 10:02", "November 21, 2026 at
+    /// 10:02 AM".
+    pub fn long_date<Tz: TimeZone>(self, date: DateTime<Utc>, zone: &Tz) -> String {
+        match self {
+            Language::French => french_long_date(date, zone),
+            Language::English => {
+                let local = date.with_timezone(zone);
+                format!(
+                    "{} {}, {} at {}",
+                    ENGLISH_MONTHS[local.month0() as usize],
+                    local.day(),
+                    local.year(),
+                    english_time(local.hour(), local.minute())
+                )
+            }
+        }
+    }
+
+    /// An abbreviated duration: `french_duration`, or "1 h 2 min 5 s".
+    pub fn duration(self, seconds: f64) -> String {
+        match self {
+            Language::French => french_duration(seconds),
+            Language::English => {
+                let total = seconds.round().max(1.0) as u64;
+                [
+                    (total / 3600, "h"),
+                    (total / 60 % 60, "min"),
+                    (total % 60, "s"),
+                ]
+                .iter()
+                .filter(|(value, _)| *value > 0)
+                .map(|(value, unit)| format!("{value} {unit}"))
+                .collect::<Vec<_>>()
+                .join(" ")
+            }
+        }
+    }
+}
+
+/// "2:05 PM", "12:05 AM".
+fn english_time(hour: u32, minute: u32) -> String {
+    let (twelve, half) = match hour {
+        0 => (12, "AM"),
+        1..=11 => (hour, "AM"),
+        12 => (12, "PM"),
+        _ => (hour - 12, "PM"),
+    };
+    format!("{twelve}:{minute:02} {half}")
+}
 
 /// Export formats, with the raw values of the Mac app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -48,6 +178,10 @@ impl Format {
 pub const DEFAULT_TEMPLATE: &str = "[{debut}] {texte}";
 /// Fields of the custom format, in the order of the help menu.
 pub const TEMPLATE_FIELDS: [&str; 6] = ["numero", "debut", "fin", "duree", "texte", "personne"];
+/// The same fields in English, in the same order, as the English help
+/// names them: either spelling works in a template.
+pub const ENGLISH_TEMPLATE_FIELDS: [&str; 6] =
+    ["number", "start", "end", "duration", "text", "speaker"];
 /// Upper bound of `ExportOptions::chars_per_line`.
 pub const MAX_CHARS_PER_LINE: usize = 200;
 /// A longer template is refused on read.
@@ -73,8 +207,8 @@ pub struct ExportOptions {
     /// the time of the segment shared in proportion to the characters.
     #[serde(rename = "lignesMultiples")]
     pub multiple_lines: bool,
-    /// Line of the custom format, with the fields of `TEMPLATE_FIELDS`
-    /// between braces; `\n` and `\t` break the line and tabulate.
+    /// Line of the custom format, with the fields of `TEMPLATE_FIELDS` (or
+    /// `ENGLISH_TEMPLATE_FIELDS`) between braces; `\n` and `\t` break the line and tabulate.
     #[serde(rename = "modele")]
     pub template: String,
 }
@@ -140,9 +274,21 @@ fn squeeze(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// The whole file in the asked format, in French (`text_in`).
+pub fn text(segments: &[Segment], format: Format, options: &ExportOptions) -> String {
+    text_in(segments, format, options, Language::French)
+}
+
 /// The whole file in the asked format. An empty segment is skipped and
 /// inner blanks are reduced to one space. Every file ends with a line break.
-pub fn text(segments: &[Segment], format: Format, options: &ExportOptions) -> String {
+/// `language`: of the html title and the csv header; the segments are
+/// written as they are (see `with_speakers_in`).
+pub fn text_in(
+    segments: &[Segment],
+    format: Format,
+    options: &ExportOptions,
+    language: Language,
+) -> String {
     let full: Vec<(&Segment, String)> = segments
         .iter()
         .map(|s| (s, squeeze(&s.text)))
@@ -184,12 +330,15 @@ pub fn text(segments: &[Segment], format: Format, options: &ExportOptions) -> St
                 .map(|l| format!("<p>{}</p>", escape_html(l)))
                 .collect();
             format!(
-                "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>Transcription</title></head><body>\n{}</body></html>\n",
+                "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>{}</title></head><body>\n{}</body></html>\n",
+                language.pick("Transcription", "Transcript"),
                 ended(paragraphs, "\n")
             )
         }
         Format::Csv => {
-            let mut lines = vec!["debut,fin,texte".to_string()];
+            let mut lines = vec![language
+                .pick("debut,fin,texte", "start,end,text")
+                .to_string()];
             lines.extend(full.iter().map(|(s, t)| {
                 [
                     timestamp(s.start, "."),
@@ -252,11 +401,27 @@ pub fn text(segments: &[Segment], format: Format, options: &ExportOptions) -> St
 /// What copy and export from the screen write: every segment with a speaker
 /// starts with the name ("Claire : ...").
 pub fn with_speakers(segments: &[Segment]) -> Vec<Segment> {
+    with_speakers_in(segments, Language::French)
+}
+
+/// `with_speakers` in `language`: the names Klythi gives and the tracks'
+/// labels said in it (`Language::speaker`, `Language::segment_text`), the
+/// speaker of the segment too, which the custom format's `{personne}` reads.
+pub fn with_speakers_in(segments: &[Segment], language: Language) -> Vec<Segment> {
     segments
         .iter()
-        .map(|s| match &s.speaker {
-            Some(name) => s.with_text(format!("{name} : {}", s.text)),
-            None => s.clone(),
+        .map(|s| {
+            let text = language.segment_text(&s.text);
+            match &s.speaker {
+                Some(name) => {
+                    let name = language.speaker(name);
+                    Segment {
+                        speaker: Some(name.clone()),
+                        ..s.with_text(format!("{name}{}{text}", language.colon()))
+                    }
+                }
+                None => s.with_text(text),
+            }
         })
         .collect()
 }
@@ -275,12 +440,12 @@ pub fn fill_template(
     let end = segment.end.max(start);
     let value = |name: &str| -> Option<String> {
         Some(match name {
-            "numero" => rank.to_string(),
-            "debut" => short_timestamp(start, options.milliseconds),
-            "fin" => short_timestamp(end, options.milliseconds),
-            "duree" => short_timestamp(end - start, options.milliseconds),
-            "texte" => text.to_string(),
-            "personne" => segment.speaker.clone().unwrap_or_default(),
+            "numero" | "number" => rank.to_string(),
+            "debut" | "start" => short_timestamp(start, options.milliseconds),
+            "fin" | "end" => short_timestamp(end, options.milliseconds),
+            "duree" | "duration" => short_timestamp(end - start, options.milliseconds),
+            "texte" | "text" => text.to_string(),
+            "personne" | "speaker" => segment.speaker.clone().unwrap_or_default(),
             _ => return None,
         })
     };
@@ -544,13 +709,8 @@ pub fn english_default_title(title: &str) -> Option<String> {
     }
     if let (Some(hour), Some(minute)) = (found.get(4), found.get(5)) {
         let hour: u32 = hour.as_str().parse().ok()?;
-        let (twelve, half) = match hour {
-            0 => (12, "AM"),
-            1..=11 => (hour, "AM"),
-            12 => (12, "PM"),
-            _ => (hour - 12, "PM"),
-        };
-        date.push_str(&format!(" at {twelve}:{} {half}", minute.as_str()));
+        let minute: u32 = minute.as_str().parse().ok()?;
+        date.push_str(&format!(" at {}", english_time(hour, minute)));
     }
     Some(format!("Meeting on {date}"))
 }
@@ -591,34 +751,43 @@ pub fn safe_file_name(title: &str) -> String {
         .collect()
 }
 
-/// The report of a meeting in Markdown: header, report, notes, transcription.
-/// The transcription is `project.segments` as they are: the "Moi : " and
+/// The report of a meeting in Markdown: header, report, notes, transcription,
+/// in `language` (`Language`). The transcription is `project.segments` as
+/// they are, the tracks' labels said in `language`: the "Moi : " and
 /// "Autres : " prefixes show, the speaker names do not (pass a project whose
-/// segments went through `with_speakers` to have them).
+/// segments went through `with_speakers_in` to have them).
 pub fn meeting_markdown<Tz: TimeZone>(
     project: &Project,
     title: &str,
     info: &MeetingInfo,
     zone: &Tz,
+    language: Language,
 ) -> String {
+    let field = |label: &str, value: &str| format!("- {label}{}{value}", language.colon());
     let mut lines = vec![
-        format!("# {title}"),
+        format!("# {}", language.title(title)),
         String::new(),
-        format!("- Date : {}", french_long_date(info.start, zone)),
+        field("Date", &language.long_date(info.start, zone)),
     ];
     if let Some(duration) = project.audio_duration {
-        lines.push(format!("- Durée : {}", french_duration(duration)));
+        lines.push(field(
+            language.pick("Durée", "Duration"),
+            &language.duration(duration),
+        ));
     }
     if let Some(app) = &info.app {
-        lines.push(format!("- App : {app}"));
+        lines.push(field("App", app));
     }
     if !info.guests.is_empty() {
-        lines.push(format!("- Invités : {}", info.guests.join(", ")));
+        lines.push(field(
+            language.pick("Invités", "Guests"),
+            &info.guests.join(", "),
+        ));
     }
     if let Some(summary) = &project.summary {
         lines.extend([
             String::new(),
-            "## Compte rendu".into(),
+            format!("## {}", language.pick("Compte rendu", "Summary")),
             String::new(),
             summary.clone(),
         ]);
@@ -632,12 +801,17 @@ pub fn meeting_markdown<Tz: TimeZone>(
                 .map(|n| format!("- {n}")),
         );
     }
-    let transcription = text(&project.segments, Format::Md, &ExportOptions::default());
+    let segments: Vec<Segment> = project
+        .segments
+        .iter()
+        .map(|s| s.with_text(language.segment_text(&s.text)))
+        .collect();
+    let transcription = text(&segments, Format::Md, &ExportOptions::default());
     let transcription = transcription.trim_matches(is_newline);
     if !transcription.is_empty() {
         lines.extend([
             String::new(),
-            "## Transcription".into(),
+            format!("## {}", language.pick("Transcription", "Transcript")),
             String::new(),
             transcription.into(),
         ]);
@@ -646,17 +820,26 @@ pub fn meeting_markdown<Tz: TimeZone>(
 }
 
 /// "2026-11-21 Point produit.md": the date first, for the order of the
-/// folder, in the given time zone.
-pub fn markdown_file_name<Tz: TimeZone>(title: &str, start: DateTime<Utc>, zone: &Tz) -> String {
+/// folder, in the given time zone; the title as `language` says it.
+pub fn markdown_file_name<Tz: TimeZone>(
+    title: &str,
+    start: DateTime<Utc>,
+    zone: &Tz,
+    language: Language,
+) -> String {
     let local = start.with_timezone(zone);
-    let clean = safe_file_name(title);
+    let clean = safe_file_name(&language.title(title));
     let clean = clean.trim_matches(crate::text::is_space);
     format!(
         "{:04}-{:02}-{:02} {}.md",
         local.year(),
         local.month(),
         local.day(),
-        if clean.is_empty() { "Réunion" } else { clean }
+        if clean.is_empty() {
+            language.pick("Réunion", "Meeting")
+        } else {
+            clean
+        }
     )
 }
 
@@ -719,40 +902,47 @@ fn docx_paragraph(text: &str, bold: bool, half_points: u32) -> String {
 /// transcription, one paragraph per segment with its start and its speaker.
 // ponytail: the Mac's docx is only the transcription text, written by
 // AppKit (Export.donnees); the sections follow the Markdown report instead.
-fn docx_body<Tz: TimeZone>(project: &Project, title: &str, zone: &Tz) -> String {
-    let mut paragraphs = vec![docx_paragraph(title, true, 36)];
+fn docx_body<Tz: TimeZone>(
+    project: &Project,
+    title: &str,
+    zone: &Tz,
+    language: Language,
+) -> String {
+    let mut paragraphs = vec![docx_paragraph(&language.title(title), true, 36)];
+    let field = |label: &str, value: &str| format!("{label}{}{value}", language.colon());
     let heading = |name: &str| docx_paragraph(name, true, 28);
     let plain = |text: &str| docx_paragraph(text, false, 24);
     let date = project
         .meeting
         .as_ref()
         .map_or(project.created, |info| info.start);
-    paragraphs.push(plain(&format!("Date : {}", french_long_date(date, zone))));
+    paragraphs.push(plain(&field("Date", &language.long_date(date, zone))));
     if let Some(duration) = project.audio_duration {
-        paragraphs.push(plain(&format!("Durée : {}", french_duration(duration))));
+        paragraphs.push(plain(&field(
+            language.pick("Durée", "Duration"),
+            &language.duration(duration),
+        )));
     }
     if let Some(app) = project.meeting.as_ref().and_then(|m| m.app.as_ref()) {
-        paragraphs.push(plain(&format!("App : {app}")));
+        paragraphs.push(plain(&field("App", app)));
     }
     // Invited people first, then the speakers heard and not already named.
-    let mut participants: Vec<&str> = project
+    let mut participants: Vec<String> = project
         .meeting
         .iter()
-        .flat_map(|m| m.guests.iter().map(String::as_str))
+        .flat_map(|m| m.guests.iter().cloned())
         .collect();
     for speaker in project.segments.iter().filter_map(|s| s.speaker.as_deref()) {
+        let speaker = language.speaker(speaker);
         if !participants.contains(&speaker) {
             participants.push(speaker);
         }
     }
     if !participants.is_empty() {
-        paragraphs.push(plain(&format!(
-            "Participants : {}",
-            participants.join(", ")
-        )));
+        paragraphs.push(plain(&field("Participants", &participants.join(", "))));
     }
     if let Some(summary) = project.summary.as_ref().filter(|s| !s.trim().is_empty()) {
-        paragraphs.push(heading("Compte rendu"));
+        paragraphs.push(heading(language.pick("Compte rendu", "Summary")));
         paragraphs.extend(summary.lines().map(&plain));
     }
     let actions = project.meeting.iter().flat_map(|m| m.actions.iter());
@@ -777,18 +967,17 @@ fn docx_body<Tz: TimeZone>(project: &Project, title: &str, zone: &Tz) -> String 
         .segments
         .iter()
         .filter_map(|s| {
-            let t = squeeze(&s.text);
+            let t = language.segment_text(&squeeze(&s.text));
             (!t.is_empty()).then(|| {
-                let who = s
-                    .speaker
-                    .as_ref()
-                    .map_or(String::new(), |n| format!("{n} : "));
+                let who = s.speaker.as_ref().map_or(String::new(), |n| {
+                    format!("{}{}", language.speaker(n), language.colon())
+                });
                 format!("[{}] {who}{t}", short_timestamp(s.start, false))
             })
         })
         .collect();
     if !lines.is_empty() {
-        paragraphs.push(heading("Transcription"));
+        paragraphs.push(heading(language.pick("Transcription", "Transcript")));
         paragraphs.extend(lines.iter().map(String::as_str).map(&plain));
     }
     format!(
@@ -797,12 +986,13 @@ fn docx_body<Tz: TimeZone>(project: &Project, title: &str, zone: &Tz) -> String 
     )
 }
 
-/// A minimal valid .docx (Word) of a project: see `docx_body` for what it
-/// holds. Speaker names come from `Segment::speaker`.
+/// A minimal valid .docx (Word) of a project, in `language`: see
+/// `docx_body` for what it holds. Speaker names come from `Segment::speaker`.
 pub fn docx<Tz: TimeZone>(
     project: &Project,
     title: &str,
     zone: &Tz,
+    language: Language,
 ) -> Result<Vec<u8>, ExportError> {
     use zip::write::SimpleFileOptions;
     let failed = |e: &dyn std::fmt::Display| ExportError::Docx(e.to_string());
@@ -817,7 +1007,7 @@ pub fn docx<Tz: TimeZone>(
             "_rels/.rels",
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>".into(),
         ),
-        ("word/document.xml", docx_body(project, title, zone)),
+        ("word/document.xml", docx_body(project, title, zone, language)),
     ];
     for (name, content) in &parts {
         zip.start_file(*name, options).map_err(|e| failed(&e))?;
@@ -826,22 +1016,23 @@ pub fn docx<Tz: TimeZone>(
     Ok(zip.finish().map_err(|e| failed(&e))?.into_inner())
 }
 
-/// Writes the Markdown report in `dir` without ever replacing a file of the
-/// folder. Returns the file written.
+/// Writes the Markdown report in `dir`, in `language`, without ever
+/// replacing a file of the folder. Returns the file written.
 pub fn write_meeting_markdown<Tz: TimeZone>(
     project: &Project,
     title: &str,
     info: &MeetingInfo,
     dir: &Path,
     zone: &Tz,
+    language: Language,
 ) -> Result<PathBuf, ExportError> {
     fs::create_dir_all(dir).map_err(|source| ExportError::Io {
         path: dir.to_path_buf(),
         source,
     })?;
     write_new(
-        &dir.join(markdown_file_name(title, info.start, zone)),
-        meeting_markdown(project, title, info, zone).as_bytes(),
+        &dir.join(markdown_file_name(title, info.start, zone, language)),
+        meeting_markdown(project, title, info, zone, language).as_bytes(),
     )
 }
 
@@ -1082,6 +1273,25 @@ mod tests {
             ),
             "3\t0:00:01.250 0:00:03.900 0:00:02.650 Claire : Bonjour\n{inconnu} {ouvert"
         );
+        // The English names give the same line.
+        let english = ENGLISH_TEMPLATE_FIELDS
+            .iter()
+            .map(|f| format!("{{{f}}}"))
+            .collect::<Vec<_>>()
+            .join("|");
+        let french = TEMPLATE_FIELDS
+            .iter()
+            .map(|f| format!("{{{f}}}"))
+            .collect::<Vec<_>>()
+            .join("|");
+        assert_eq!(
+            fill_template(&english, 3, &s, "Bonjour", &o),
+            fill_template(&french, 3, &s, "Bonjour", &o)
+        );
+        assert_eq!(
+            fill_template(&english, 3, &s, "Bonjour", &o),
+            "3|0:00:01.250|0:00:03.900|0:00:02.650|Bonjour|Claire"
+        );
         let named = with_speakers(&[s.clone(), Segment::new("Moi : Salut", 4000, 4500)]);
         assert_eq!(
             text(&named, Format::Txt, &defaults()),
@@ -1183,27 +1393,38 @@ mod tests {
     #[test]
     fn markdown_report() {
         let (project, info) = meeting();
-        let md = meeting_markdown(&project, "Point produit", &info, &paris());
+        let md = meeting_markdown(&project, "Point produit", &info, &paris(), Language::French);
         assert_eq!(
             md,
             "# Point produit\n\n- Date : 21 novembre 2026 à 14:00\n- Durée : 45\u{00A0}min\n- App : zoom.us\n- Invités : Léa Martin, Hugo\n\n## Compte rendu\n\nDécisions\n• Budget validé\n\n## Notes\n\n- 0:12  Budget à revoir\n\n## Transcription\n\nBonjour à tous\n"
         );
         let bare = Project::new("x", "fr", at(21, 14));
         assert_eq!(
-            meeting_markdown(&bare, "Sans rien", &MeetingInfo::new(at(21, 14)), &paris()),
+            meeting_markdown(
+                &bare,
+                "Sans rien",
+                &MeetingInfo::new(at(21, 14)),
+                &paris(),
+                Language::French
+            ),
             "# Sans rien\n\n- Date : 21 novembre 2026 à 14:00\n"
         );
         assert_eq!(
-            markdown_file_name("Budget 2027 : point / arbitrage", at(21, 14), &paris()),
+            markdown_file_name(
+                "Budget 2027 : point / arbitrage",
+                at(21, 14),
+                &paris(),
+                Language::French
+            ),
             "2026-11-21 Budget 2027 - point - arbitrage.md"
         );
         assert_eq!(
-            markdown_file_name("  ", at(21, 14), &paris()),
+            markdown_file_name("  ", at(21, 14), &paris(), Language::French),
             "2026-11-21 Réunion.md"
         );
         // Local day, not the UTC one; characters Windows refuses are replaced.
         assert_eq!(
-            markdown_file_name("Ça va ?", at(22, 0), &paris()),
+            markdown_file_name("Ça va ?", at(22, 0), &paris(), Language::French),
             "2026-11-22 Ça va -.md"
         );
         assert_eq!(safe_file_name("Point: équipe/lundi"), "Point- équipe-lundi");
@@ -1214,15 +1435,29 @@ mod tests {
         let (project, info) = meeting();
         let dir = tempfile::tempdir().unwrap();
         let here = dir.path().join("markdown");
-        let one =
-            write_meeting_markdown(&project, "Point produit", &info, &here, &paris()).unwrap();
-        let two =
-            write_meeting_markdown(&project, "Point produit", &info, &here, &paris()).unwrap();
+        let one = write_meeting_markdown(
+            &project,
+            "Point produit",
+            &info,
+            &here,
+            &paris(),
+            Language::French,
+        )
+        .unwrap();
+        let two = write_meeting_markdown(
+            &project,
+            "Point produit",
+            &info,
+            &here,
+            &paris(),
+            Language::French,
+        )
+        .unwrap();
         assert_eq!(one.file_name().unwrap(), "2026-11-21 Point produit.md");
         assert_eq!(two.file_name().unwrap(), "2026-11-21 Point produit-2.md");
         assert_eq!(
             fs::read_to_string(&one).unwrap(),
-            meeting_markdown(&project, "Point produit", &info, &paris())
+            meeting_markdown(&project, "Point produit", &info, &paris(), Language::French)
         );
 
         let target = dir.path().join("Point- équipe-lundi.txt");
@@ -1298,7 +1533,7 @@ mod tests {
                 reminder: None,
             }];
         }
-        let bytes = docx(&project, &project.title, &paris()).unwrap();
+        let bytes = docx(&project, &project.title, &paris(), Language::French).unwrap();
         let mut archive = zip::ZipArchive::new(io::Cursor::new(bytes)).unwrap();
         let mut names: Vec<String> = archive
             .file_names()
@@ -1333,6 +1568,97 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn exports_in_english() {
+        let en = Language::English;
+        assert_eq!(Language::of("fr-FR"), Language::French);
+        assert_eq!(Language::of("en"), en);
+        assert_eq!(Language::of("de"), en);
+        assert_eq!(
+            text_in(&sample(), Format::Csv, &defaults(), en)
+                .lines()
+                .next(),
+            Some("start,end,text")
+        );
+        assert!(
+            text_in(&sample(), Format::Html, &defaults(), en).contains("<title>Transcript</title>")
+        );
+        // Names Klythi gives and the tracks' labels; a given name stays.
+        let segments = [
+            Segment {
+                speaker: Some("Intervenant 2".into()),
+                ..Segment::new("Hello", 0, 900)
+            },
+            Segment {
+                speaker: Some("Claire".into()),
+                ..Segment::new("Hi", 900, 1000)
+            },
+            Segment::new("Moi : Yes", 1000, 1500),
+            Segment::new("Autres : No", 1500, 2000),
+            Segment::new("Moi, je pense", 2000, 2500),
+        ];
+        let named = with_speakers_in(&segments, en);
+        assert_eq!(
+            named.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(),
+            [
+                "Speaker 2: Hello",
+                "Claire: Hi",
+                "Me: Yes",
+                "Others: No",
+                "Moi, je pense"
+            ]
+        );
+        assert_eq!(named[0].speaker.as_deref(), Some("Speaker 2"));
+        assert_eq!(with_speakers(&segments)[0].text, "Intervenant 2 : Hello");
+        assert_eq!(en.speaker("Intervenant"), "Intervenant");
+        assert_eq!(en.speaker("Intervenant B"), "Intervenant B");
+        for (seconds, expected) in [(0.2, "1 s"), (2700.0, "45 min"), (3725.4, "1 h 2 min 5 s")] {
+            assert_eq!(en.duration(seconds), expected, "{seconds}");
+        }
+
+        let (mut project, info) = meeting();
+        project.segments = vec![Segment::new("Moi : Hello everyone", 0, 900)];
+        assert_eq!(
+            meeting_markdown(&project, "Point produit", &info, &paris(), en),
+            "# Point produit\n\n- Date: November 21, 2026 at 2:00 PM\n- Duration: 45 min\n- App: zoom.us\n- Guests: Léa Martin, Hugo\n\n## Summary\n\nDécisions\n• Budget validé\n\n## Notes\n\n- 0:12  Budget à revoir\n\n## Transcript\n\nMe: Hello everyone\n"
+        );
+        let default_title = "Réunion du 21 novembre 2026 à 14:00";
+        assert!(
+            meeting_markdown(&project, default_title, &info, &paris(), en)
+                .starts_with("# Meeting on November 21, 2026 at 2:00 PM\n")
+        );
+        assert_eq!(
+            markdown_file_name(default_title, at(21, 14), &paris(), en),
+            "2026-11-21 Meeting on November 21, 2026 at 2-00 PM.md"
+        );
+        assert_eq!(
+            markdown_file_name("  ", at(21, 14), &paris(), en),
+            "2026-11-21 Meeting.md"
+        );
+        assert_eq!(
+            markdown_file_name(default_title, at(21, 14), &paris(), Language::French),
+            "2026-11-21 Réunion du 21 novembre 2026 à 14-00.md"
+        );
+
+        project.segments = vec![Segment {
+            speaker: Some("Autres".into()),
+            ..Segment::new("Hello", 65_000, 66_000)
+        }];
+        let body = docx_body(&project, default_title, &paris(), en);
+        for expected in [
+            "Meeting on November 21, 2026 at 2:00 PM",
+            "Date: November 21, 2026 at 2:00 PM",
+            "Duration: 45 min",
+            "Participants: Léa Martin, Hugo, Others",
+            "Summary",
+            "Transcript",
+            "[0:01:05] Others: Hello",
+        ] {
+            assert!(body.contains(expected), "missing {expected:?} in {body}");
+        }
+        assert!(!body.contains("Compte rendu"));
     }
 
     #[test]

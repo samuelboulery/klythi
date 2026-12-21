@@ -7,8 +7,16 @@ use regex::Regex;
 use crate::library::{Action, Project};
 use crate::text::{is_space, lines, says_nothing, trim_spaces, words};
 
-/// Title of the part the actions are read from (`summary::ACTIONS_TITLE`).
-const TITLE: &str = "actions";
+/// Titles of the part the actions are read from, in lowercase:
+/// `summary::ACTIONS_TITLE`, and what a model answering in English may
+/// write instead.
+const TITLES: [&str; 3] = ["actions", "action items", "action points"];
+
+/// True when `title`, in lowercase and without its edges, names the
+/// actions part.
+pub(crate) fn is_actions_title(title: &str) -> bool {
+    TITLES.contains(&title)
+}
 
 /// Prefix of a numbered voice ("Intervenant 3"), set by the diarisation.
 pub const SPEAKER_PREFIX: &str = "Intervenant";
@@ -37,10 +45,11 @@ pub struct ActionSplit {
 
 /// Cuts the report around its "Actions" part: the bulleted lines under a
 /// line "Actions" (also "Actions :", "## Actions", "**Actions**"), up to the
-/// next part or the end. "Rien" or "Aucune" under the part: no action.
-// ponytail: only the French title "Actions" is known and "Rien" is guessed
-// from the first words; ask the model for structured output if reports in
-// other languages or shapes need it.
+/// next part or the end; "Action items" too. "Rien", "Aucune", "None" or
+/// "Nothing" under the part: no action.
+// ponytail: the titles and "Rien" are guessed from French and English
+// words; ask the model for structured output if reports in other languages
+// or shapes need it.
 pub fn split(report: &str) -> ActionSplit {
     let all = lines(report);
     let mut actions = Vec::new();
@@ -52,7 +61,7 @@ pub fn split(report: &str) -> ActionSplit {
             continue;
         }
         if title.is_none() {
-            if trim_title_edges(line).to_lowercase() == TITLE {
+            if is_actions_title(&trim_title_edges(line).to_lowercase()) {
                 title = Some(rank);
             }
             continue;
@@ -205,6 +214,9 @@ mod tests {
             "**Actions**",
             "  actions  ",
             "### **Actions :**",
+            "Action items",
+            "## Action Items:",
+            "**Action points**",
         ] {
             let report = format!(
                 "Décisions\nRien\n{title}\n•Une chose\n  \u{2013} Deux choses\n**Suite**\n* Autre"
@@ -224,6 +236,10 @@ mod tests {
             "Actions\n• Rien",
             "Actions\n- Aucune.",
             "Actions\n• Aucune action décidée",
+            "Actions\n• None",
+            "Action items\n- Nothing.",
+            "Action items\n• No action items",
+            "Actions\n• N/A",
             "Actions\n",
             "Actions\nRien\n\nDécisions\n• Budget validé",
             "Décisions\n• Budget validé",
@@ -237,6 +253,14 @@ mod tests {
             extract("Actions\n• Aucun retard sur le lot 2 : Léa prévient"),
             ["Aucun retard sur le lot 2 : Léa prévient"]
         );
+    }
+
+    #[test]
+    fn a_report_in_english() {
+        let report = "In brief\nThe launch was discussed.\n\nDecisions\n• Launch on Monday\n\nAction items\n• Alex: send the quote (Friday)\n- None\n\nNext steps\n• Review";
+        let cut = split(report);
+        assert_eq!(cut.actions, ["Alex: send the quote (Friday)"]);
+        assert_eq!(cut.after, "Next steps\n• Review");
     }
 
     #[test]

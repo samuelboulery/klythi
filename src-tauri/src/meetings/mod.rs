@@ -1408,6 +1408,7 @@ impl MeetingManager {
             &info,
             Path::new(&dir),
             &chrono::Local,
+            crate::api::export::export_language(&self.app),
         ) {
             // The file is named after the meeting: only the id is logged.
             Ok(_) => info!("Meeting report written for {id}"),
