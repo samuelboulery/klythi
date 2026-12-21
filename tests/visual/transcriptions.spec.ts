@@ -93,7 +93,7 @@ const reglesDA = async (page: Page) => {
 test("liste : chargée, recherche, filtres", async ({ page }) => {
   await ouvrir(page);
   await expect(
-    page.getByRole("button", { name: "Transcrire un fichier" }),
+    page.getByRole("button", { name: "Transcrire des fichiers…" }),
   ).toBeVisible();
   await expect(page.getByText("Entretien de saison")).toBeVisible();
   await expect(page.getByText(/^\d+ transcriptions?, /)).toBeVisible();
@@ -214,7 +214,7 @@ test("sélecteur de fichiers : les fichiers rejoignent la file", async ({
   page,
 }) => {
   await ouvrir(page);
-  await page.getByRole("button", { name: "Transcrire un fichier" }).click();
+  await page.getByRole("button", { name: "Transcrire des fichiers…" }).click();
   await expect(page.getByText("essai-un.m4a")).toBeVisible();
   await expect(page.getByText("essai-deux.wav")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/transcriptions-file-ajoutee.png` });
@@ -224,11 +224,11 @@ test("sélecteur annulé : rien ne change ; modèle absent : le message", async 
   page,
 }) => {
   await ouvrir(page, "dialogue=annule");
-  await page.getByRole("button", { name: "Transcrire un fichier" }).click();
+  await page.getByRole("button", { name: "Transcrire des fichiers…" }).click();
   await expect(page.getByText("essai-un.m4a")).toHaveCount(0);
   await page.goto("/?modele=absent");
   await allerA(page, "Transcriptions");
-  await page.getByRole("button", { name: "Transcrire un fichier" }).click();
+  await page.getByRole("button", { name: "Transcrire des fichiers…" }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Aucun modèle de transcription n’est prêt",
   );
@@ -400,12 +400,17 @@ test("éditeur : nettoyer, phrases, décaler, favoris seuls", async ({
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-menu-affichage.png`,
   });
+  // Nothing to clean in this one: said, and no undo step (audit PE19).
   await page.getByRole("menuitem", { name: "Nettoyer le texte" }).click();
+  await expect(page.locator("[data-notices]")).toContainText("Rien à nettoyer");
+  await expect(
+    page.getByRole("button", { name: "Annuler la modification" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Affichage et édition" }).click();
+  await page.getByRole("menuitem", { name: /Tout décaler de \+0,1 s/ }).click();
   await expect(
     page.getByRole("button", { name: "Annuler la modification" }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Affichage et édition" }).click();
-  await page.getByRole("menuitem", { name: /Tout décaler de \+0,1 s/ }).click();
   await expect(
     page.getByRole("button", { name: "Lire depuis 0:00" }).first(),
   ).toBeVisible();
@@ -449,7 +454,7 @@ test("éditeur : exports, copie, aperçu, mots", async ({ page }) => {
   await d.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: "Exporter" }).click();
   await page
-    .getByRole("menuitem", { name: "Segments et mots horodatés .json" })
+    .getByRole("menuitem", { name: "JSON avec les mots (.json)" })
     .click();
   await expect(page.locator("p[role=status]")).toContainText("-mots.json");
   // The editor's own edits make the words unusable.

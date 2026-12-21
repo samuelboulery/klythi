@@ -31,11 +31,11 @@
     "copie": "Copied"
   },
   "ligne": {
-    "copier": "Copy",
+    "copier": "Copy the {{heure}} dictation",
     "copierAide": "Copy the dictation",
-    "supprimer": "Move to trash",
+    "supprimer": "Move the {{heure}} dictation to the trash",
     "supprimerAide": "Move the dictation to the trash",
-    "copiee": "Copied"
+    "copiee": "{{heure}} dictation copied"
   },
   "corbeille": {
     "groupe": "Trash",
@@ -95,7 +95,8 @@
     "modeRetraite": "{{mode}} mode",
     "modeRetraiteGarde": "{{mode}} mode, kept in the history",
     "remplacer": "Replace in the history",
-    "copierCeTexte": "Copy this text"
+    "copierCeTexte": "Copy this text",
+    "ouvrirModeles": "Open Models"
   },
   "sansModele": {
     "message": "No transcription model is chosen: nothing can be dictated.",

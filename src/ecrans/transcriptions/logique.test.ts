@@ -7,7 +7,9 @@ import {
   dossierDe,
   decalageDe,
   fenetre,
+  gesteHistorique,
   horodatage,
+  memesSegments,
   nomDecalage,
   occurrences,
   pastilles,
@@ -62,4 +64,35 @@ assert.equal(f.total, 50_000);
 // A measured row moves what follows.
 assert.equal(decalageDe(new Map([[0, 80]]), 2, 50), 130);
 assert.deepEqual(fenetre(new Map(), 0, 50, 0, 200, 100).fin, 0);
+// Undo and redo: the system's modifier alone (audit MW-20).
+const touche = (key: string, m: Partial<KeyboardEvent> = {}) => ({
+  key,
+  metaKey: false,
+  ctrlKey: false,
+  altKey: false,
+  shiftKey: false,
+  ...m,
+});
+assert.equal(gesteHistorique(touche("z", { metaKey: true }), true), "annuler");
+assert.equal(gesteHistorique(touche("z", { ctrlKey: true }), true), null);
+assert.equal(
+  gesteHistorique(touche("Z", { metaKey: true, shiftKey: true }), true),
+  "retablir",
+);
+assert.equal(gesteHistorique(touche("y", { metaKey: true }), true), null);
+assert.equal(gesteHistorique(touche("z", { ctrlKey: true }), false), "annuler");
+assert.equal(gesteHistorique(touche("z", { metaKey: true }), false), null);
+assert.equal(
+  gesteHistorique(touche("y", { ctrlKey: true }), false),
+  "retablir",
+);
+assert.equal(
+  gesteHistorique(touche("z", { ctrlKey: true, altKey: true }), false),
+  null,
+);
+
+assert.ok(memesSegments([seg("a", 0)], [seg("a", 0)]));
+assert.ok(!memesSegments([seg("a", 0)], [seg("a", 1)]));
+assert.ok(!memesSegments([seg("a", 0)], []));
+
 console.log("logique: ok");

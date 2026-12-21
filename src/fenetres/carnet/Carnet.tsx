@@ -194,6 +194,7 @@ export const Carnet = () => {
         </h1>
         {etat && (
           <span
+            role="timer"
             aria-label={t("pastille.duree")}
             className={cx(
               "text-second font-semibold tabular-nums",

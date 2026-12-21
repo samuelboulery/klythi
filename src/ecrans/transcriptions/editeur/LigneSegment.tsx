@@ -140,7 +140,10 @@ export const LigneSegment = ({
                 teinteVoix(segment.speaker),
               )}
             />
-            <span className="truncate text-corps leading-5 font-medium text-encre-titre">
+            <span
+              title={nomVoix(segment.speaker)}
+              className="truncate text-corps leading-5 font-medium text-encre-titre"
+            >
               {nomVoix(segment.speaker)}
             </span>
           </>

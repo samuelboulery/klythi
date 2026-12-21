@@ -47,14 +47,14 @@
   "demarrer": {
     "titre": "Record a meeting",
     "source": "Source",
-    "enregistrer": "Record",
+    "enregistrer": "Sound to record",
     "toutLeSon": "All of the computer’s sound",
     "micro": "Add my microphone, on a separate track (“Me”)",
     "reunion": "Meeting",
     "titreChamp": "Title",
     "facultatif": "Optional",
     "sansMicro": "Without the microphone, the recording is kept as a transcript, not as a meeting.",
-    "confirmer": "Record",
+    "confirmer": "Start recording",
     "sansModele": "No transcription model is installed: the meeting couldn’t be transcribed.",
     "ouvrirModeles": "Open Models"
   },

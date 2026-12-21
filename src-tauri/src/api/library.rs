@@ -27,7 +27,8 @@
 //! undo its summary: klythi keeps all three). Consecutive `SetText` on the
 //! same segment are one undo step, as the Mac's keystrokes are. Each edit is
 //! saved to the library at once; nothing of the stack survives a restart.
-//! No redo, as on the Mac.
+//! What was undone can be done again (`redo_project`) until the next edit; the
+//! Mac has no redo.
 
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
@@ -178,6 +179,8 @@ pub struct ProjectDetail {
     pub words_exportable: bool,
     /// `undo_project` has something to undo.
     pub can_undo: bool,
+    /// `redo_project` has something to do again.
+    pub can_redo: bool,
 }
 
 /// One edit of an open project. `index` is the segment's rank in
@@ -413,7 +416,7 @@ fn tracks_of(project: &Project) -> Vec<MeetingTrackFile> {
         .collect()
 }
 
-fn detail(project: &Project, can_undo: bool) -> ProjectDetail {
+fn detail(project: &Project, stack: &Stack) -> ProjectDetail {
     let segments: Vec<SegmentView> = project.segments.iter().map(segment_view).collect();
     let mut speakers: Vec<String> = Vec::new();
     for speaker in segments.iter().filter_map(|s| s.speaker.as_ref()) {
@@ -456,7 +459,8 @@ fn detail(project: &Project, can_undo: bool) -> ProjectDetail {
                 .iter()
                 .zip(&project.segments)
                 .all(|(d, s)| d.segment == *s),
-        can_undo,
+        can_undo: !stack.levels.is_empty(),
+        can_redo: !stack.undone.is_empty(),
     }
 }
 
@@ -497,16 +501,24 @@ impl Snapshot {
 #[derive(Default)]
 struct Stack {
     levels: VecDeque<Snapshot>,
+    /// What the undos took back, the last one last. An edit forgets them.
+    undone: Vec<Snapshot>,
     /// Segment being typed in: its successive `SetText` make one level.
     typing: Option<usize>,
 }
 
 impl Stack {
+    /// The state before a new edit: what had been undone is forgotten.
     fn push(&mut self, before: &Project) {
+        self.undone.clear();
+        self.add_level(Snapshot::of(before));
+    }
+
+    fn add_level(&mut self, before: Snapshot) {
         if self.levels.len() == UNDO_LEVELS {
             self.levels.pop_front();
         }
-        self.levels.push_back(Snapshot::of(before));
+        self.levels.push_back(before);
     }
 }
 
@@ -551,7 +563,7 @@ fn open(library: &Library, id: Uuid) -> ApiResult<ProjectDetail> {
     let project = library.get(id).ok_or_else(|| not_found(id))?;
     let mut stacks = stacks();
     let stack = stacks.entry(id).or_default();
-    Ok(detail(project, !stack.levels.is_empty()))
+    Ok(detail(project, stack))
 }
 
 fn edit_error(error: editing::EditError) -> ApiError {
@@ -688,7 +700,8 @@ fn edit_in(
         if typed.is_none() {
             stack.typing = None;
         }
-        return Ok((before.clone(), detail(&before, !stack.levels.is_empty())));
+        let view = detail(&before, stack);
+        return Ok((before, view));
     }
     after.modified = now;
     library.save(after.clone()).map_err(io_error)?;
@@ -696,7 +709,7 @@ fn edit_in(
         stack.push(&before);
     }
     stack.typing = typed;
-    let view = detail(&after, true);
+    let view = detail(&after, stack);
     Ok((after, view))
 }
 
@@ -712,14 +725,42 @@ fn undo_in(
         .levels
         .pop_back()
         .ok_or_else(|| invalid("Nothing to undo"))?;
+    let undone = Snapshot::of(&project);
     snapshot.clone().restore(&mut project);
     project.modified = now;
     if let Err(error) = library.save(project.clone()) {
         stack.levels.push_back(snapshot);
         return Err(io_error(error));
     }
+    stack.undone.push(undone);
     stack.typing = None;
-    let view = detail(&project, !stack.levels.is_empty());
+    let view = detail(&project, stack);
+    Ok((project, view))
+}
+
+/// The last undo taken back: the mirror of `undo_in`.
+fn redo_in(
+    library: &mut Library,
+    id: Uuid,
+    now: DateTime<Utc>,
+) -> ApiResult<(Project, ProjectDetail)> {
+    let mut stacks = stacks();
+    let stack = stacks.get_mut(&id).ok_or_else(|| not_open(id))?;
+    let mut project = library.get(id).cloned().ok_or_else(|| not_found(id))?;
+    let snapshot = stack
+        .undone
+        .pop()
+        .ok_or_else(|| invalid("Nothing to redo"))?;
+    let before = Snapshot::of(&project);
+    snapshot.clone().restore(&mut project);
+    project.modified = now;
+    if let Err(error) = library.save(project.clone()) {
+        stack.undone.push(snapshot);
+        return Err(io_error(error));
+    }
+    stack.add_level(before);
+    stack.typing = None;
+    let view = detail(&project, stack);
     Ok((project, view))
 }
 
@@ -849,6 +890,25 @@ pub fn undo_project(
     let id = parse_id(&id)?;
     ensure_idle(&meetings, id)?;
     let (saved, view) = undo_in(&mut meetings.library(), id, now())?;
+    meetings.touch_library();
+    voices::learn_from_project(&app, &saved);
+    Ok(view)
+}
+
+/// Does again the last edit undone, saves and returns the project. A new edit
+/// forgets what was undone. `NotFound` when the project is not open;
+/// `InvalidInput` when there is nothing to redo.
+// Disk work: off the main thread, which draws the windows.
+#[tauri::command(async)]
+#[specta::specta]
+pub fn redo_project(
+    app: AppHandle,
+    meetings: Meetings<'_>,
+    id: String,
+) -> ApiResult<ProjectDetail> {
+    let id = parse_id(&id)?;
+    ensure_idle(&meetings, id)?;
+    let (saved, view) = redo_in(&mut meetings.library(), id, now())?;
     meetings.touch_library();
     voices::learn_from_project(&app, &saved);
     Ok(view)
@@ -1213,6 +1273,63 @@ mod tests {
             undo_in(&mut lib, id, at(9)).unwrap_err().code,
             ApiErrorCode::InvalidInput
         );
+        close_project(id.to_string()).unwrap();
+    }
+
+    #[test]
+    fn an_undone_edit_is_done_again_until_the_next_edit() {
+        let (_dir, mut lib, id) = opened(&["un", "deux"]);
+        let texts = |lib: &Library| -> Vec<String> {
+            let project = lib.get(id).unwrap();
+            project.segments.iter().map(|s| s.text.clone()).collect()
+        };
+        assert_eq!(
+            redo_in(&mut lib, id, at(2)).unwrap_err().code,
+            ApiErrorCode::InvalidInput
+        );
+        edit_in(&mut lib, id, &set_text(0, "Un"), at(2)).unwrap();
+        edit_in(&mut lib, id, &EditOp::DeleteSegment { index: 1 }, at(3)).unwrap();
+        undo_in(&mut lib, id, at(4)).unwrap();
+        let (_, view) = undo_in(&mut lib, id, at(5)).unwrap();
+        assert!(!view.can_undo && view.can_redo);
+        let (_, view) = redo_in(&mut lib, id, at(6)).unwrap();
+        assert!(view.can_undo && view.can_redo);
+        assert_eq!(texts(&lib), ["Un", "deux"]);
+        let (_, view) = redo_in(&mut lib, id, at(7)).unwrap();
+        assert!(view.can_undo && !view.can_redo);
+        assert_eq!(texts(&lib), ["Un"]);
+        // Undone, then edited: the old branch is gone.
+        undo_in(&mut lib, id, at(8)).unwrap();
+        let (_, view) = edit_in(&mut lib, id, &set_text(1, "Deux"), at(9)).unwrap();
+        assert!(!view.can_redo);
+        assert!(redo_in(&mut lib, id, at(9)).is_err());
+        close_project(id.to_string()).unwrap();
+    }
+
+    #[test]
+    fn an_edit_that_changes_nothing_adds_no_undo_level() {
+        let (_dir, mut lib, id) = opened(&["Bonjour à tous.", "On commence ?"]);
+        let file = lib.file(id);
+        let original = std::fs::read(&file).unwrap();
+        for op in [
+            EditOp::MergeIntoSentences,
+            EditOp::Clean,
+            EditOp::ShiftAll { delta_ms: 0 },
+            set_text(0, "Bonjour à tous."),
+            EditOp::SetSpeaker {
+                index: 0,
+                speaker: None,
+            },
+        ] {
+            let (_, view) = edit_in(&mut lib, id, &op, at(9)).unwrap();
+            assert!(!view.can_undo, "{op:?}");
+        }
+        assert_eq!(std::fs::read(&file).unwrap(), original);
+        // Nor does it forget what can be done again.
+        edit_in(&mut lib, id, &EditOp::DeleteSegment { index: 0 }, at(9)).unwrap();
+        undo_in(&mut lib, id, at(9)).unwrap();
+        let (_, view) = edit_in(&mut lib, id, &EditOp::Clean, at(9)).unwrap();
+        assert!(view.can_redo);
         close_project(id.to_string()).unwrap();
     }
 

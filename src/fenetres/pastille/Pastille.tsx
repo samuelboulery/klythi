@@ -429,6 +429,7 @@ export const Pastille = () => {
 
   const horlogeVue = enregistrement && (
     <span
+      role="timer"
       aria-label={t("pastille.duree")}
       className={cx(
         "min-w-10 text-center text-mention font-semibold tabular-nums",

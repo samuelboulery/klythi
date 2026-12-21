@@ -10,7 +10,9 @@ import { Icone } from "@/ui/icones/Icone";
  * delete show on hover and on keyboard focus, in place of the app and the
  * word count: no plate of their own, so the row's corners and its hover
  * background stay the only ones, and the text keeps its distance. The row
- * is named by what it shows, app and word count included (audit A11Y-04).
+ * is named by what it shows, app and word count included (audit A11Y-04);
+ * its buttons carry its time, or a list of buttons reads "Copy" eight times
+ * (audit A11Y-13).
  */
 export const LigneDictee = ({
   entree,
@@ -42,7 +44,9 @@ export const LigneDictee = ({
         <>
           <Bouton
             variante="icone"
-            aria-label={copiee ? t("ligne.copiee") : t("ligne.copier")}
+            aria-label={t(copiee ? "ligne.copiee" : "ligne.copier", {
+              heure,
+            })}
             title={t("ligne.copierAide")}
             onClick={surCopier}
             icone={
@@ -55,7 +59,7 @@ export const LigneDictee = ({
           />
           <Bouton
             variante="icone"
-            aria-label={t("ligne.supprimer")}
+            aria-label={t("ligne.supprimer", { heure })}
             title={t("ligne.supprimerAide")}
             onClick={surSupprimer}
             icone={<Icone symbole="trash" cote={14} />}
