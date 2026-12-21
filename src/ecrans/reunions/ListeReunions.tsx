@@ -9,6 +9,7 @@ import {
 import {
   attributLigne,
   useNavigation,
+  useQuickAction,
   useRetourALaLigne,
 } from "@/app/navigation";
 import {
@@ -64,6 +65,9 @@ export const ListeReunions = () => {
   const [reglages, setReglages] = useState<KlythiSettings | null>(null);
   const [enregistrer, setEnregistrer] = useState(false);
   const [aRenommer, setARenommer] = useState<MeetingListItem | null>(null);
+  useQuickAction((action) => {
+    if (action === "reunions" && !etat?.recording) setEnregistrer(true);
+  });
   const direct = useDirect(reglages?.meeting.live_transcript);
 
   useEffect(() => {

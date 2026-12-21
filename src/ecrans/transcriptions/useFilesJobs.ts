@@ -8,17 +8,20 @@ export const useFilesJobs = () => {
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    let vivant = true;
+    // A quick import may enqueue files while the initial snapshot is in flight.
+    // Once an event arrives, that snapshot can no longer replace the queue.
+    let lireEtat = true;
+    const ecoute = events.fileJobsChanged.listen(({ payload }) => {
+      lireEtat = false;
+      setJobs(payload.jobs);
+    });
     void appeler(commands.listFileJobs()).then((r) => {
-      if (!vivant) return;
+      if (!lireEtat) return;
       if (r.ok) setJobs(r.data);
       else setErreur(r.message);
     });
-    const ecoute = events.fileJobsChanged.listen(({ payload }) =>
-      setJobs(payload.jobs),
-    );
     return () => {
-      vivant = false;
+      lireEtat = false;
       void ecoute.then((f) => f());
     };
   }, []);

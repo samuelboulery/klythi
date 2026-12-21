@@ -10,6 +10,7 @@ import { useNoticeStore } from "@/stores/noticeStore";
 import { useMiseAJour } from "./useMiseAJour";
 import { commands, type UpdateState } from "@/bindings";
 import { BarreDouce, Bouton, cx, Icone, Marque, Touche } from "@/ui";
+import { AccesRapide } from "./AccesRapide";
 import { RUBRIQUES, SYMBOLES_RUBRIQUES, useNavigation } from "./navigation";
 
 /** Trame rail. Labels collapse to named icons at high zoom. */
@@ -31,6 +32,7 @@ export const BarreLaterale = () => {
           <Marque symboleSeul className="text-marque" />
         </span>
       </div>
+      <AccesRapide />
       <ul className="flex flex-1 flex-col gap-fin px-moyen pt-moyen max-ample:px-petit">
         {RUBRIQUES.map((r) => {
           const actif = r === rubrique;

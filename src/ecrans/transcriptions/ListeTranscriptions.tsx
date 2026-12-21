@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
-import { useNavigation, useRetourALaLigne } from "@/app/navigation";
+import {
+  useNavigation,
+  useQuickAction,
+  useRetourALaLigne,
+} from "@/app/navigation";
 import {
   Bandeau,
   Bouton,
@@ -95,6 +99,9 @@ export const ListeTranscriptions = () => {
     setErreurAction(await mettreEnFile(choix.chemins, pistes));
   };
 
+  useQuickAction((action) => {
+    if (action === "transcriptions") void lancer(true, false);
+  });
   const agir = async (suite: Promise<Reponse<unknown>>) => {
     const r = await suite;
     if (r.ok) {

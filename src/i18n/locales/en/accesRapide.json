@@ -1,0 +1,20 @@
+{
+  "titre": "Quick access",
+  "rechercher": "Search commands",
+  "mode": "Active mode",
+  "actions": "Actions",
+  "copier": "Copy latest dictation",
+  "copie": "Dictation copied",
+  "repere": "Add a marker",
+  "reperePose": "Marker added",
+  "carnet": "Open the meeting notebook",
+  "retourReunion": "Back to the meeting",
+  "enregistrer": "Record a meeting",
+  "transcrire": "Transcribe a file",
+  "autres": "Other shortcuts",
+  "corbeille": "Dictation trash",
+  "recentes": "Recent dictations",
+  "aucune": "No commands found.",
+  "modesIndisponibles": "Modes unavailable. {{raison}}",
+  "historiqueIndisponible": "History unavailable. {{raison}}"
+}

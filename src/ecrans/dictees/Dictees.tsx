@@ -20,7 +20,7 @@ import {
   type ElementMenu,
   useConfirmation,
 } from "@/ui";
-import { useNavigation } from "@/app/navigation";
+import { useNavigation, useQuickAction } from "@/app/navigation";
 import { notify } from "@/stores/noticeStore";
 import { useEphemere } from "@/hooks/useEphemere";
 import { useOsType } from "@/hooks/useOsType";
@@ -67,6 +67,16 @@ export const Dictees = () => {
     null,
   );
   const [erreurAction, setErreurAction] = useState<string | null>(null);
+  useQuickAction((action) => {
+    if (action === "corbeille") setCorbeilleOuverte(true);
+    else if (typeof action === "number") {
+      setCorbeilleOuverte(false);
+      void appeler(commands.getDictation(action)).then((r) => {
+        if (r.ok) setDetail(r.data);
+        else setErreurAction(r.message);
+      });
+    }
+  });
 
   useEffect(() => {
     const attente = setTimeout(
