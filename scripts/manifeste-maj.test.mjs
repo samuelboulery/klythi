@@ -22,6 +22,13 @@ test("un manifeste complet a la forme que lit l'updater de Tauri", () => {
   });
 });
 
+test("latest.json porte les notes de la version, « Bêta N. » sans elles", () => {
+  const notes =
+    "## La réunion s’écrit en direct\n\nLe texte arrive pendant la réunion.\n";
+  assert.equal(manifeste({ ...base, notes }).notes, notes.trim());
+  assert.equal(manifeste({ ...base, notes: " \n" }).notes, "Bêta 42.");
+});
+
 test("la signature perd le saut de ligne du fichier .sig", () => {
   const m = manifeste({ ...base, signature: `${signature}\n` });
   assert.equal(m.platforms["darwin-aarch64"].signature, signature);

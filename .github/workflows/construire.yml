@@ -66,8 +66,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
+          CIBLE: ${{ inputs.cible }}
         run: |
           set -euo pipefail
+          # Une bêta porte les trois installeurs : avec une seule cible, rien
+          # ne serait publié, sans le dire.
+          if [ "$CIBLE" != toutes ]; then
+            echo "::error::« publier » demande la cible « toutes » (ici : $CIBLE) : une bêta porte les trois installeurs."
+            exit 1
+          fi
           if [ "$REF" != "refs/heads/main" ]; then
             echo "::error::« publier » ne part que de main (ici : $REF)."
             exit 1
@@ -377,15 +384,22 @@ jobs:
         shell: pwsh
         env:
           CIBLE: ${{ matrix.id }}
+          PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
           MSIX_NAME: ${{ vars.MSIX_NAME || 'app.klythi.desktop' }}
           MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=klythi' }}
           MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'klythi' }}
         run: |
+          # Le numéro de la bêta seulement pour une bêta publiée : un paquet
+          # d'essai qui le porterait, envoyé au Store par erreur, ferait
+          # refuser la vraie bêta (le Store veut un numéro plus grand). Sans
+          # lui, a.b.c.0, plus petit que toute bêta publiée.
           $arch = if ($env:CIBLE -eq 'win-arm64') { 'arm64' } else { 'x64' }
+          $numero = @{}
+          if ($env:PUBLIER -eq 'true') { $numero.Numero = [int]$env:NUMERO }
           ./scripts/msix/empaqueter.ps1 -Arch $arch -Name $env:MSIX_NAME `
             -Publisher $env:MSIX_PUBLISHER -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME `
-            -Numero $env:NUMERO
+            @numero
 
       # ---------- macOS ----------
       - name: klythi-voix (macOS)
@@ -611,14 +625,16 @@ jobs:
             # Une release d'avant notes-version/ : rien jusqu'à sa date.
             if [ -z "$deja" ]; then depuis=$(echo "${precedente##* }" | cut -c1-10); fi
           fi
-          node scripts/notes-version.mjs --github --deja "$deja" --depuis "$depuis" > notes.md
+          node scripts/notes-version.mjs --github --deja "$deja" --depuis "$depuis" > notes-version.md
+          cp notes-version.md notes.md
           if [ -s notes.md ]; then printf '\n---\n\n' >> notes.md; fi
           cat scripts/notes-version-test.md >> notes.md
           # Le script refuse un champ vide ou incohérent plutôt que de publier
-          # un manifeste que l'app rejetterait en silence.
+          # un manifeste que l'app rejetterait en silence. latest.json porte
+          # les notes de la version (sans l'installation pour les testeurs).
           node scripts/manifeste-maj.mjs "${version}-beta.${NUMERO}" "$signature" \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Klythi-macOS.app.tar.gz" \
-            "$NUMERO" > publies/latest.json
+            "$NUMERO" notes-version.md > publies/latest.json
           # L'installeur Windows n'est pas signé : la somme publiée à côté
           # permet au moins de vérifier qu'il est celui que la CI a construit.
           (cd publies && sha256sum Klythi-* > SHA256SUMS.txt)
