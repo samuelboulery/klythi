@@ -463,6 +463,8 @@ jobs:
         shell: bash
         env:
           TAURI_BUNDLER_DMG_IGNORE_CI: "true"
+          # Jamais le pont Apple factice dans un installeur (audit LIV7).
+          KLYTHI_REQUIRE_APPLE_BRIDGE: "1"
           PUBLIER: ${{ inputs.publier && inputs.cible == 'toutes' }}
           NUMERO: ${{ needs.plan.outputs.numero }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
