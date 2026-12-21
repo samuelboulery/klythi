@@ -12,6 +12,7 @@ use std::sync::{PoisonError, RwLock};
 use std::time::Duration;
 
 use klythi_core::packs::{self as core, CatalogueEntry, Label, Pack, PackTerm};
+use klythi_core::replacements::Replacement;
 use klythi_core::vocabulary::Term;
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
@@ -263,6 +264,25 @@ fn pack_terms(settings: &AppSettings, stored: &[Stored]) -> Vec<Term> {
             !own.contains(&key) && seen.insert(key, ()).is_none()
         })
         .collect()
+}
+
+/// The replacements of the active packs, in the order of the list.
+fn pack_replacements(settings: &AppSettings, stored: &[Stored]) -> Vec<Replacement> {
+    let active = &settings.klythi.vocabulary_packs;
+    effective(stored)
+        .into_iter()
+        .map(|(p, _)| p)
+        .filter(|p| active.contains(&p.id))
+        .flat_map(Pack::replacements)
+        .collect()
+}
+
+/// The replacements the active packs add after the person's own.
+pub fn active_replacements(settings: &AppSettings) -> Vec<Replacement> {
+    if settings.klythi.vocabulary_packs.is_empty() {
+        return Vec::new();
+    }
+    pack_replacements(settings, &stored())
 }
 
 /// The terms the active packs add to the correction.
@@ -685,6 +705,17 @@ mod tests {
         // The person's own "figma" wins over the pack's "Figma".
         assert!(!terms.iter().any(|t| t.form == "Figma"));
         assert!(terms.iter().any(|t| t.form == "FigJam"));
+    }
+
+    #[test]
+    fn active_packs_add_their_replacements() {
+        let mut settings = get_default_settings();
+        assert!(active_replacements(&settings).is_empty());
+        settings.klythi.vocabulary_packs = vec!["developpement".into()];
+        let rules = pack_replacements(&settings, &[]);
+        assert!(rules.contains(&Replacement::new("pi ar", "PR")));
+        settings.klythi.vocabulary_packs.clear();
+        assert!(pack_replacements(&settings, &[]).is_empty());
     }
 
     #[test]
