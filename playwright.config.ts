@@ -44,7 +44,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec vite --port ${port} --strictPort`,
+    // --bypass-lock: Vite 8 refuses a second server in the same folder, and
+    // `tauri dev` may be running there.
+    command: `pnpm exec vite --port ${port} --strictPort --bypass-lock`,
     env: { VITE_MOCK: "1" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
