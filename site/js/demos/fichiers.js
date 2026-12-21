@@ -1,6 +1,7 @@
 // Démo « fichiers » : un fichier déposé, transcrit sur l’ordinateur, puis
 // exporté. Aucun fichier n’est jamais lu : tout dépôt joue le scénario du
 // fichier d’exemple de atelier/COPY.md.
+import { pourCent, tr } from "../langue.js";
 import { iconeRubrique } from "./icones-app.js?v=2";
 
 const NB = " ";
@@ -10,70 +11,58 @@ const nb = (s) =>
     .replace(/« /g, `«${NB}`)
     .replace(/ »/g, `${NB}»`);
 
-const FICHIER = "conference-compost-collectif.m4a";
+const FICHIER = tr("conference-compost-collectif.m4a", "community-compost-talk.m4a");
 const DUREE = "42:18";
-const TITRE = "Conférence compost collectif";
+const TITRE = tr("Conférence compost collectif", "Community compost talk");
 
 const LIGNES = [
-  ["00:02", "00:05", "Bonjour à toutes et à tous, merci d’être venus ce soir."],
-  ["00:06", "00:11", "On va parler du compost collectif, qui tourne depuis deux ans dans le quartier."],
-  ["00:12", "00:17", "Au départ, il y avait trois bacs et une dizaine de foyers."],
-  ["00:18", "00:23", "Aujourd’hui, on compte huit bacs et une quarantaine de foyers."],
+  ["00:02", "00:05", tr("Bonjour à toutes et à tous, merci d’être venus ce soir.", "Good evening everyone, thank you for coming tonight.")],
+  ["00:06", "00:11", tr("On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.", "We’re going to talk about the community compost, which has been running in the neighborhood for two years.")],
+  ["00:12", "00:17", tr("Au départ, il y avait trois bacs et une dizaine de foyers.", "At first, there were three bins and about ten households.")],
+  ["00:18", "00:23", tr("Aujourd’hui, on compte huit bacs et une quarantaine de foyers.", "Today, we have eight bins and about forty households.")],
 ];
 
-// Extraits exacts (rendu de crates/klythi-core/src/export.rs, via COPY.md).
+// Extraits composés comme crates/klythi-core/src/export.rs les écrit, avec
+// les phrases de LIGNES.
+const MOMENTS = [
+  ["00:00:02,400", "00:00:05,900"],
+  ["00:00:06,300", "00:00:11,800"],
+  ["00:00:12,200", "00:00:17,500"],
+  ["00:00:18,100", "00:00:23,600"],
+];
+const PHRASES = LIGNES.map(([, , texte]) => texte);
+const point = (t) => t.replace(",", ".");
 const EXTRAITS = {
-  srt: `1
-00:00:02,400 --> 00:00:05,900
-Bonjour à toutes et à tous, merci d’être venus ce soir.
-
-2
-00:00:06,300 --> 00:00:11,800
-On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
-
-3
-00:00:12,200 --> 00:00:17,500
-Au départ, il y avait trois bacs et une dizaine de foyers.
-
-4
-00:00:18,100 --> 00:00:23,600
-Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
+  srt: PHRASES.map((p, i) => `${i + 1}\n${MOMENTS[i][0]} --> ${MOMENTS[i][1]}\n${p}`).join("\n\n"),
   // Réglages d’export par défaut : sans horodatage (audit P21).
-  md: `Bonjour à toutes et à tous, merci d’être venus ce soir.
-
-On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
-
-Au départ, il y avait trois bacs et une dizaine de foyers.
-
-Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
-  csv: `debut;fin;texte
-00:00:02.400;00:00:05.900;Bonjour à toutes et à tous, merci d’être venus ce soir.
-00:00:06.300;00:00:11.800;On va parler du compost collectif, qui tourne depuis deux ans dans le quartier.
-00:00:12.200;00:00:17.500;Au départ, il y avait trois bacs et une dizaine de foyers.
-00:00:18.100;00:00:23.600;Aujourd’hui, on compte huit bacs et une quarantaine de foyers.`,
+  md: PHRASES.join("\n\n"),
+  csv: [
+    tr("debut;fin;texte", "start;end;text"),
+    ...PHRASES.map((p, i) => `${point(MOMENTS[i][0])};${point(MOMENTS[i][1])};${p}`),
+  ].join("\n"),
 };
 
 // Entrées du menu d’export de l’app, dans l’ordre de COPY.md.
 const FORMATS = [
-  ["txt", "Texte", ".txt"],
+  ["txt", tr("Texte", "Text"), ".txt"],
   ["md", "Markdown", ".md"],
-  ["srt", "Sous-titres", ".srt"],
-  ["vtt", "Sous-titres", ".vtt"],
+  ["srt", tr("Sous-titres", "Subtitles"), ".srt"],
+  ["vtt", tr("Sous-titres web", "Web subtitles"), ".vtt"],
   ["docx", "Word", ".docx"],
-  ["json", "Segments", ".json"],
-  ["csv", "Tableur", ".csv"],
-  ["html", "Page web", ".html"],
-  ["perso", "Format personnalisé", ".txt"],
+  ["json", "JSON", ".json"],
+  ["csv", tr("Tableur", "Spreadsheet"), ".csv"],
+  ["html", tr("Page web", "Web page"), ".html"],
+  ["perso", tr("Format personnalisé", "Custom format"), ".txt"],
 ];
 
 const LIVE = {
-  depot: "Fichier ajouté à la file d’attente.",
-  nonLu: "Votre fichier n’est pas lu : la démo transcrit toujours le fichier d’exemple.",
-  enCours: `Transcription de ${FICHIER} sur cet ordinateur.`,
-  prete: "Transcription terminée. Le bouton Ouvrir l’affiche.",
-  fin: "Transcription terminée, 4 lignes affichées.",
-  format: (f) => `Aperçu au format ${f}.`,
-  copie: "Transcription copiée.",
+  depot: tr("Fichier ajouté à la file d’attente.", "File added to the queue."),
+  nonLu: tr("Votre fichier n’est pas lu : la démo transcrit toujours le fichier d’exemple.", "Your file isn’t read: the demo always transcribes the sample file."),
+  enCours: tr(`Transcription de ${FICHIER} sur cet ordinateur.`, `Transcribing ${FICHIER} on this computer.`),
+  prete: tr("Transcription terminée. Le bouton Ouvrir l’affiche.", "Transcription done. The Open button shows it."),
+  fin: tr("Transcription terminée, 4 lignes affichées.", "Transcription done, 4 lines shown."),
+  format: (f) => tr(`Aperçu au format ${f}.`, `Preview in ${f} format.`),
+  copie: tr("Transcription copiée.", "Transcript copied."),
 };
 
 const TYPE_GLISSE = "application/x-klythi-exemple";
@@ -163,13 +152,13 @@ export function mount(root, { reducedMotion = false } = {}) {
     "div",
     { class: "d-fichiers-laterale", "aria-hidden": "true" },
     [
-      ["dictees", "Dictées"],
+      ["dictees", tr("Dictées", "Dictations")],
       ["modes", "Modes"],
       ["transcriptions", "Transcriptions"],
-      ["reunions", "Réunions"],
-      ["vocabulaire", "Vocabulaire"],
-      ["reglages", "Réglages"],
-      ["modeles", "Modèles"],
+      ["reunions", tr("Réunions", "Meetings")],
+      ["vocabulaire", tr("Vocabulaire", "Vocabulary")],
+      ["reglages", tr("Réglages", "Settings")],
+      ["modeles", tr("Modèles", "Models")],
     ].map(([id, l]) =>
       el("span", { class: `d-fichiers-lat${id === "transcriptions" ? " est-active" : ""}` }, iconeRubrique(id), el("span", { text: l })),
     ),
@@ -183,14 +172,14 @@ export function mount(root, { reducedMotion = false } = {}) {
     el("span", { class: "d-fichiers-exemple-nom", text: FICHIER }),
     el("span", { class: "d-fichiers-exemple-duree", text: DUREE }),
   );
-  const texteZone = el("p", { class: "d-fichiers-zone-texte", text: "Déposez un fichier audio ou vidéo" });
-  const boutonTranscrire = el("button", { type: "button", class: "d-fichiers-bouton-app d-fichiers-bouton-app--accent", text: "Transcrire un fichier", onclick: () => deposer({ exemple: true, focus: true }) });
+  const texteZone = el("p", { class: "d-fichiers-zone-texte", text: tr("Déposez un fichier audio ou vidéo", "Drop an audio or video file") });
+  const boutonTranscrire = el("button", { type: "button", class: "d-fichiers-bouton-app d-fichiers-bouton-app--accent", text: tr("Transcrire un fichier", "Transcribe a file"), onclick: () => deposer({ exemple: true, focus: true }) });
   const zone = el(
     "div",
     { class: "d-fichiers-zone" },
     el("span", { class: "d-fichiers-zone-icone" }, svg(ICONES.depot, 32, 32)),
     texteZone,
-    el("p", { class: "d-fichiers-second", text: "Le fichier rejoint la file d’attente des transcriptions." }),
+    el("p", { class: "d-fichiers-second", text: tr("Le fichier rejoint la file d’attente des transcriptions.", "The file joins the transcription queue.") }),
     boutonTranscrire,
   );
   const titreDepot = el("h3", { class: "d-fichiers-titre-page", tabindex: "-1", text: "Transcriptions" });
@@ -198,7 +187,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     "div",
     { class: "d-fichiers-scene d-fichiers-scene--depot" },
     titreDepot,
-    el("div", { class: "d-fichiers-exemple-rangee" }, el("span", { class: "d-fichiers-second", "aria-hidden": "true", text: "Fichier d’exemple" }), carteExemple),
+    el("div", { class: "d-fichiers-exemple-rangee" }, el("span", { class: "d-fichiers-second", "aria-hidden": "true", text: tr("Fichier d’exemple", "Sample file") }), carteExemple),
     zone,
   );
 
@@ -206,10 +195,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   const titreFile = el("h3", { class: "d-fichiers-titre-page", tabindex: "-1", text: "Transcriptions" });
   const etatFile = el("p", { class: "d-fichiers-file-etat" });
   const remplissage = el("span", { class: "d-fichiers-remplissage" });
-  const barre = el("span", { class: "d-fichiers-barre", role: "progressbar", "aria-label": "Transcription", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, remplissage);
-  const pourcent = el("span", { class: "d-fichiers-pourcent", text: `0${NB}%` });
+  const barre = el("span", { class: "d-fichiers-barre", role: "progressbar", "aria-label": tr("Transcription", "Transcribing"), "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, remplissage);
+  const pourcent = el("span", { class: "d-fichiers-pourcent", text: pourCent(0) });
   const noteNonLu = el("p", { class: "d-fichiers-note", hidden: true, text: nb(LIVE.nonLu) });
-  const boutonOuvrir = el("button", { type: "button", class: "d-fichiers-bouton-app", text: "Ouvrir", hidden: true, onclick: () => ouvrir({ focus: true }) });
+  const boutonOuvrir = el("button", { type: "button", class: "d-fichiers-bouton-app", text: tr("Ouvrir", "Open"), hidden: true, onclick: () => ouvrir({ focus: true }) });
   const coche = el("span", { class: "d-fichiers-coche", hidden: true, "aria-hidden": "true" }, svg(ICONES.coche, 14));
   const ligneFile = el(
     "div",
@@ -225,30 +214,30 @@ export function mount(root, { reducedMotion = false } = {}) {
   const titreEditeur = el("h3", { class: "d-fichiers-titre-page", tabindex: "-1", text: TITRE });
   const lignes = el(
     "ol",
-    { class: "d-fichiers-lignes", role: "list", "aria-label": "Transcription" },
+    { class: "d-fichiers-lignes", role: "list", "aria-label": tr("Transcription", "Transcript") },
     LIGNES.map(([debut, fin, texte], i) =>
       el(
         "li",
         { class: "d-fichiers-ligne", style: `--rang:${i}` },
         el("span", { class: "d-fichiers-temps" },
           el("span", { text: debut }),
-          el("span", { class: "d-fichiers-temps-fin" }, el("span", { "aria-hidden": "true", text: `→ ${fin}` }), el("span", { class: "lecteur-seul", text: ` à ${fin}` }))),
+          el("span", { class: "d-fichiers-temps-fin" }, el("span", { "aria-hidden": "true", text: `→ ${fin}` }), el("span", { class: "lecteur-seul", text: ` ${tr("à", "to")} ${fin}` }))),
         el("span", { class: "d-fichiers-ligne-texte", text: texte }),
       ),
     ),
   );
   const editeur = el(
     "section",
-    { class: "d-fichiers-editeur", "aria-label": "Transcription" },
+    { class: "d-fichiers-editeur", "aria-label": tr("Transcription", "Transcript") },
     el(
       "div",
       { class: "d-fichiers-editeur-entete" },
-      el("p", { class: "d-fichiers-legende", text: "Transcription" }),
+      el("p", { class: "d-fichiers-legende", text: tr("Transcription", "Transcript") }),
       el(
         "span",
         { class: "d-fichiers-lecture" },
-        el("button", { type: "button", class: "d-fichiers-rond", "aria-disabled": "true", "aria-label": "Lire", title: "Lecture désactivée dans la démo" }, svg(ICONES.lecture, 12)),
-        el("span", { class: "d-fichiers-second", text: "Lecture désactivée dans la démo" }),
+        el("button", { type: "button", class: "d-fichiers-rond", "aria-disabled": "true", "aria-label": tr("Lire", "Play"), title: tr("Lecture désactivée dans la démo", "Playback is off in the demo") }, svg(ICONES.lecture, 12)),
+        el("span", { class: "d-fichiers-second", text: tr("Lecture désactivée dans la démo", "Playback is off in the demo") }),
       ),
     ),
     lignes,
@@ -278,15 +267,15 @@ export function mount(root, { reducedMotion = false } = {}) {
     radios[ids[i]].focus();
   });
   const uid = Math.random().toString(36).slice(2, 8);
-  const titreExport = el("h4", { class: "d-fichiers-titre-section", id: `d-fichiers-export-${uid}`, text: "Exporter" });
+  const titreExport = el("h4", { class: "d-fichiers-titre-section", id: `d-fichiers-export-${uid}`, text: tr("Exporter", "Export") });
   groupeFormats.setAttribute("aria-labelledby", titreExport.id);
 
   const nomApercu = el("span", { class: "d-fichiers-apercu-format" });
   const code = el("code", { class: "d-fichiers-code" });
-  const pre = el("pre", { class: "d-fichiers-pre", tabindex: "0", "aria-label": "Extrait de l’export" }, code);
-  const sansExtrait = el("p", { class: "d-fichiers-sans-extrait", hidden: true, text: "Aperçu montré dans la démo pour les sous-titres (.srt), le Markdown (.md) et le tableur (.csv)." });
+  const pre = el("pre", { class: "d-fichiers-pre", tabindex: "0", "aria-label": tr("Extrait de l’export", "Excerpt of the export") }, code);
+  const sansExtrait = el("p", { class: "d-fichiers-sans-extrait", hidden: true, text: tr("Aperçu montré dans la démo pour les sous-titres (.srt), le Markdown (.md) et le tableur (.csv).", "The demo shows a preview for subtitles (.srt), Markdown (.md) and the spreadsheet (.csv).") });
   const statutCopie = el("span", { class: "d-fichiers-statut", "aria-hidden": "true" });
-  const boutonCopier = el("button", { type: "button", class: "d-fichiers-bouton-app", onclick: () => copier() }, svg(ICONES.copier, 14), el("span", { text: "Copier" }));
+  const boutonCopier = el("button", { type: "button", class: "d-fichiers-bouton-app", onclick: () => copier() }, svg(ICONES.copier, 14), el("span", { text: tr("Copier", "Copy") }));
   const corpsApercu = el("div", { class: "d-fichiers-apercu-corps" }, pre, sansExtrait);
   const apercu = el(
     "section",
@@ -294,7 +283,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     el(
       "div",
       { class: "d-fichiers-apercu-entete" },
-      el("p", { class: "d-fichiers-legende", id: `d-fichiers-apercu-${uid}`, text: "Aperçu de l’export" }),
+      el("p", { class: "d-fichiers-legende", id: `d-fichiers-apercu-${uid}`, text: tr("Aperçu de l’export", "Export preview") }),
       nomApercu,
     ),
     corpsApercu,
@@ -322,11 +311,11 @@ export function mount(root, { reducedMotion = false } = {}) {
     el("div", { class: "d-fichiers-corps" }, laterale, contenu),
   );
 
-  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => recommencer({ focus: true }) });
+  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: tr("Recommencer", "Start over"), onclick: () => recommencer({ focus: true }) });
   const region = el(
     "div",
-    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "group", "aria-label": "Démonstration de la transcription d’un fichier" },
-    el("p", { class: "d-fichiers-consigne", text: nb("Déposez le fichier d’exemple dans la zone, ou choisissez « Transcrire un fichier ».") }),
+    { class: `d-fichiers${reduit ? " d-fichiers--reduit" : ""}`, role: "group", "aria-label": tr("Démonstration de la transcription d’un fichier", "File transcription demo") },
+    el("p", { class: "d-fichiers-consigne", text: nb(tr("Déposez le fichier d’exemple dans la zone, ou choisissez « Transcrire un fichier ».", "Drop the sample file in the area, or choose “Transcribe a file”.")) }),
     fenetre,
     el("div", { class: "d-fichiers-commandes" }, boutonRecommencer),
     live,
@@ -346,7 +335,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   let profondeur = 0;
   const survol = (oui) => {
     zone.classList.toggle("est-survolee", oui);
-    texteZone.textContent = oui ? "Déposez pour transcrire" : "Déposez un fichier audio ou vidéo";
+    texteZone.textContent = oui ? tr("Déposez pour transcrire", "Drop to transcribe") : tr("Déposez un fichier audio ou vidéo", "Drop an audio or video file");
   };
   ecouter(zone, "dragenter", (e) => {
     if (etape !== "depot") return;
@@ -394,7 +383,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     ligneFile.classList.remove("est-finie");
     rejouer(ligneFile, "d-fichiers-glisse");
     regler(0);
-    etatFile.textContent = reduit ? "En attente" : `Transcription de ${FICHIER}…`;
+    etatFile.textContent = reduit ? tr("En attente", "Waiting") : tr(`Transcription de ${FICHIER}…`, `Transcribing ${FICHIER}…`);
     annoncer(`${LIVE.depot} ${exemple ? "" : `${LIVE.nonLu} `}${LIVE.enCours}`);
     if (focus) titreFile.focus();
     if (reduit) {
@@ -418,10 +407,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   function regler(v) {
     remplissage.style.setProperty("--valeur", String(v / 100));
     barre.setAttribute("aria-valuenow", String(v));
-    pourcent.textContent = `${v}${NB}%`;
+    pourcent.textContent = pourCent(v);
   }
   function terminer() {
-    etatFile.textContent = "Transcription terminée";
+    etatFile.textContent = tr("Transcription terminée", "Transcription done");
     barre.hidden = true;
     pourcent.hidden = true;
     coche.hidden = false;

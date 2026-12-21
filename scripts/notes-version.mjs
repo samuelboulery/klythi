@@ -238,6 +238,7 @@ const PAGE = {
     telechargerLien: "/#telecharger",
     image:
       "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
+    imageFichier: "partage.png",
     autre: "English",
     autreLien: "/nouveautes/en/",
     lien: "/nouveautes/",
@@ -253,15 +254,14 @@ const PAGE = {
       "What changes in Klythi, the dictation and meeting notes app that runs on your Mac or PC: every release, with screenshots.",
     chapeau:
       "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
-    // The home page is in French only, but it is where the download is.
-    accueil: "klythi.app (in French)",
-    accueilLien: `${SITE}/`,
+    accueil: "klythi.app",
+    accueilLien: "/en/",
     telecharger: "Download the latest release",
     telechargerSuite: "for Mac or Windows.",
-    telechargerLien: `${SITE}/#telecharger`,
-    // The share image is in French: say so rather than translate it (audit SEO6).
+    telechargerLien: "/en/#telecharger",
     image:
-      "The Klythi logo and its French tagline, “Vous parlez, le texte s’écrit.” (You speak, the text writes itself.), with “Dictation and meeting notes, on your computer. Windows and macOS” below, in French.",
+      "Klythi: you speak, the text is typed. Dictation and meeting summaries, on your computer.",
+    imageFichier: "partage-en.png",
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
@@ -357,7 +357,7 @@ const ecrireSite = (notes) => {
   <meta property="og:url" content="${SITE}${p.lien}">
   <meta property="og:title" content="${p.titreDocument}">
   <meta property="og:description" content="${p.description}">
-  <meta property="og:image" content="${SITE}/assets/partage.png">
+  <meta property="og:image" content="${SITE}/assets/${p.imageFichier}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${p.image}">
@@ -442,6 +442,7 @@ const ecrirePlan = (notes) => {
   const derniere = notes.at(-1)?.date;
   const pages = [
     ["/"],
+    ["/en/"],
     ["/nouveautes/", derniere],
     ["/nouveautes/en/", derniere],
     ["/confidentialite/", dateDeMiseAJour("site/confidentialite/index.html")],

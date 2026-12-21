@@ -56,6 +56,7 @@ export const typographier = (html, langue) => {
 
 export const PAGES = [
   ["site/index.html", "fr"],
+  ["site/en/index.html", "en"],
   ["site/404.html", "fr"],
   ["site/confidentialite/index.html", "fr"],
   ["site/confidentialite/en/index.html", "en"],

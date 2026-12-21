@@ -83,7 +83,7 @@
   color: var(--encre-corps);
 }
 .d-hero-champ__libelle {
-  min-width: 3.4em;
+  min-width: 4em;
   color: var(--encre-second);
 }
 

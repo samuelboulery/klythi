@@ -7,7 +7,9 @@
 // démo. Mouvement réduit : le bouton avance par étapes, le texte arrive d’un
 // coup, l’onde devient une jauge fixe.
 
-const APP = "Courrier";
+import { entreGuillemets, tr } from "../langue.js";
+
+const APP = tr("Courrier", "Mail");
 const DUREE_MIN = 500; // en dessous, on demande de maintenir plus longtemps
 const PAS_ONDE = 60;
 const MISE_EN_FORME = 900;
@@ -22,9 +24,9 @@ const NB = " ";
 const MODES = [
   {
     id: "brut",
-    nom: "Voix brute",
+    nom: tr("Voix brute", "Raw voice"),
     teinte: "var(--teinte-gray)",
-    aide: "Le texte reconnu est collé tel quel, sans passer par le modèle de texte. Le plus rapide.",
+    aide: tr("Le texte reconnu est collé tel quel, sans passer par le modèle de texte. Le plus rapide.", "The recognized text is pasted as is, without going through the text model. The fastest."),
     icone: {
       traits: [
         "M9.2 5.8A2.8 2.8 0 0 1 12 3A2.8 2.8 0 0 1 14.8 5.8V10.6A2.8 2.8 0 0 1 12 13.4A2.8 2.8 0 0 1 9.2 10.6Z",
@@ -35,9 +37,9 @@ const MODES = [
   },
   {
     id: "nettoyage",
-    nom: "Nettoyage",
+    nom: tr("Nettoyage", "Cleanup"),
     teinte: "var(--teinte-teal)",
-    aide: "Ponctuation et majuscules remises, hésitations et répétitions retirées. Les mots restent les vôtres.",
+    aide: tr("Ponctuation et majuscules remises, hésitations et répétitions retirées. Les mots restent les vôtres.", "Punctuation and capitals restored, hesitations and repetitions removed. The words stay yours."),
     icone: {
       traits: ["M5.2 18.8 14.4 9.6", "M6.3 16.2 7.8 17.7"],
       pleins: [
@@ -49,9 +51,9 @@ const MODES = [
   },
   {
     id: "message",
-    nom: "Message",
+    nom: tr("Message", "Message"),
     teinte: "var(--teinte-blue)",
-    aide: "Message prêt à envoyer : phrases courtes, ton gardé.".replace(" :", NB + ":"),
+    aide: tr("Message prêt à envoyer : phrases courtes, ton gardé.", "A message ready to send: short sentences, tone kept.").replace(" :", NB + ":"),
     icone: {
       traits: [
         "M4.2 10.6c0-3.5 3.5-6.2 7.8-6.2s7.8 2.7 7.8 6.2-3.5 6.2-7.8 6.2a10 10 0 0 1-2.4-0.3L5.2 19l0.9-3.1a5.9 5.9 0 0 1-1.9-5.3Z",
@@ -61,9 +63,9 @@ const MODES = [
   },
   {
     id: "courriel",
-    nom: "Courriel",
+    nom: tr("Courriel", "Email"),
     teinte: "var(--teinte-indigo)",
-    aide: "Courriel : formule d’appel, corps, formule de politesse.".replace(" :", NB + ":"),
+    aide: tr("Courriel : formule d’appel, corps, formule de politesse.", "An email: greeting, body, closing.").replace(" :", NB + ":"),
     icone: {
       traits: [
         "M5.4 5.6H18.6A2.2 2.2 0 0 1 20.8 7.8V16.2A2.2 2.2 0 0 1 18.6 18.4H5.4A2.2 2.2 0 0 1 3.2 16.2V7.8A2.2 2.2 0 0 1 5.4 5.6Z",
@@ -73,9 +75,9 @@ const MODES = [
   },
   {
     id: "note",
-    nom: "Note",
+    nom: tr("Note", "Note"),
     teinte: "var(--teinte-orange)",
-    aide: "Note structurée : titres, puces, décisions et actions dégagées.".replace(" :", NB + ":"),
+    aide: tr("Note structurée : titres, puces, décisions et actions dégagées.", "A structured note: headings, bullets, decisions and action items pulled out.").replace(" :", NB + ":"),
     icone: {
       traits: [
         "M6.6 3.4H17.4A2.2 2.2 0 0 1 19.6 5.6V18.4A2.2 2.2 0 0 1 17.4 20.6H6.6A2.2 2.2 0 0 1 4.4 18.4V5.6A2.2 2.2 0 0 1 6.6 3.4Z",
@@ -87,9 +89,12 @@ const MODES = [
   },
   {
     id: "consigne",
-    nom: "Consigne",
+    nom: tr("Consigne", "Instruction"),
     teinte: "var(--teinte-purple)",
-    aide: `Sélectionnez un texte, dictez ce qu’il faut en faire («${NB}plus court${NB}», «${NB}en anglais${NB}»)${NB}: il est remplacé. Sans sélection, la dictée est collée telle quelle.`,
+    aide: tr(
+      `Sélectionnez un texte, dictez ce qu’il faut en faire («${NB}plus court${NB}», «${NB}en anglais${NB}»)${NB}: il est remplacé. Sans sélection, la dictée est collée telle quelle.`,
+      "Select some text, say what to do with it (“shorter”, “in French”): it’s replaced. Without a selection, the dictation is pasted as is.",
+    ),
     icone: {
       traits: ["M4.6 6.4H19.4", "M4.6 11H19.4", "M4.6 15.6H14", "M17.4 13.8v3.6M15.6 15.6h3.6"],
     },
@@ -98,51 +103,66 @@ const MODES = [
 
 const PHRASES = [
   {
-    brut: "euh salut Karim je voulais te dire que la maquette de la page d’accueil est prête enfin presque prête il me manque juste les photos de l’atelier tu peux euh tu peux me les envoyer avant jeudi midi",
-    nettoyage: `Salut Karim, je voulais te dire que la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
-    message: `Salut Karim, la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+    brut: tr("euh salut Karim je voulais te dire que la maquette de la page d’accueil est prête enfin presque prête il me manque juste les photos de l’atelier tu peux euh tu peux me les envoyer avant jeudi midi", "um hi Karim I wanted to tell you the homepage mockup is ready well almost ready I’m just missing the workshop photos can you um can you send them to me before Thursday noon"),
+    nettoyage: tr(
+      `Salut Karim, je voulais te dire que la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+      "Hi Karim, I wanted to tell you the homepage mockup is almost ready. I’m just missing the workshop photos: can you send them to me before Thursday noon?",
+    ),
+    message: tr(
+      `Salut Karim, la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+      "Hi Karim, the homepage mockup is almost ready. I’m just missing the workshop photos: can you send them to me before Thursday noon?",
+    ),
     // Fidèle à l’invite du mode Courriel (crates/klythi-core/src/modes.rs) :
     // formule d’appel et de politesse, le tutoiement dicté gardé, rien
     // d’ajouté au fond (audit P22).
     courriel: [
-      "Salut Karim,",
-      `La maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
-      "Bonne journée,",
+      tr("Salut Karim,", "Hi Karim,"),
+      tr(
+        `La maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: tu peux me les envoyer avant jeudi midi${NB}?`,
+        "The homepage mockup is almost ready. I’m just missing the workshop photos: can you send them to me before Thursday noon?",
+      ),
+      tr("Bonne journée,", "Have a good day,"),
     ],
     note: [
-      { titre: "Maquette de la page d’accueil" },
-      { puce: "Presque prête" },
-      { puce: `Manque${NB}: les photos de l’atelier` },
-      { titre: "Action" },
-      { puce: `Karim${NB}: envoyer les photos de l’atelier, avant jeudi midi` },
+      { titre: tr("Maquette de la page d’accueil", "Homepage mockup") },
+      { puce: tr("Presque prête", "Almost ready") },
+      { puce: tr(`Manque${NB}: les photos de l’atelier`, "Missing: the workshop photos") },
+      { titre: tr("Action", "Action item") },
+      { puce: tr(`Karim${NB}: envoyer les photos de l’atelier, avant jeudi midi`, "Karim: send the workshop photos, before Thursday noon") },
     ],
   },
   {
-    brut: "et euh pense à prévenir Sophie pour la réunion de lundi",
-    nettoyage: "Et pense à prévenir Sophie pour la réunion de lundi.",
-    message: "Pense à prévenir Sophie pour la réunion de lundi.",
-    courriel: ["Bonjour,", "Pense à prévenir Sophie pour la réunion de lundi.", "Bonne journée,"],
-    note: [{ titre: "Action" }, { puce: "Prévenir Sophie pour la réunion de lundi" }],
+    brut: tr("et euh pense à prévenir Sophie pour la réunion de lundi", "and um remember to tell Sophie about Monday’s meeting"),
+    nettoyage: tr("Et pense à prévenir Sophie pour la réunion de lundi.", "And remember to tell Sophie about Monday’s meeting."),
+    message: tr("Pense à prévenir Sophie pour la réunion de lundi.", "Remember to tell Sophie about Monday’s meeting."),
+    courriel: [tr("Bonjour,", "Hello,"), tr("Pense à prévenir Sophie pour la réunion de lundi.", "Remember to tell Sophie about Monday’s meeting."), tr("Bonne journée,", "Have a good day,")],
+    note: [{ titre: tr("Action", "Action item") }, { puce: tr("Prévenir Sophie pour la réunion de lundi", "Tell Sophie about Monday’s meeting") }],
   },
 ];
 
 const SELECTION = PHRASES[0].nettoyage;
 const CONSIGNES = {
   court: {
-    dit: "plus court",
-    resultat: `Karim, la maquette de l’accueil est presque prête. Peux-tu m’envoyer les photos de l’atelier avant jeudi midi${NB}?`,
+    dit: tr("plus court", "shorter"),
+    resultat: tr(
+      `Karim, la maquette de l’accueil est presque prête. Peux-tu m’envoyer les photos de l’atelier avant jeudi midi${NB}?`,
+      "Karim, the homepage mockup is almost ready. Can you send me the workshop photos before Thursday noon?",
+    ),
   },
-  anglais: {
-    dit: "en anglais",
-    resultat:
+  // Vers l’autre langue que celle de la page.
+  traduction: {
+    dit: tr("en anglais", "in French"),
+    resultat: tr(
       "Hi Karim, the homepage mockup is almost ready. I’m only missing the workshop photos: could you send them to me before Thursday noon?",
-    lang: "en",
+      `Salut Karim, la maquette de la page d’accueil est presque prête. Il me manque juste les photos de l’atelier${NB}: peux-tu me les envoyer avant jeudi midi${NB}?`,
+    ),
+    lang: tr("en", "fr"),
   },
 };
 
 const HISTORIQUE_DEPART = [
-  { heure: "9 h 30", extrait: "Le planning du deuxième trimestre tient en trois étapes", app: "Traitement de texte", mots: 41 },
-  { heure: "9 h 12", extrait: "Idées pour le stand du salon de printemps", app: "Notes", mots: 18 },
+  { heure: tr("9 h 30", "9:30"), extrait: tr("Le planning du deuxième trimestre tient en trois étapes", "The second-quarter schedule comes down to three steps"), app: tr("Traitement de texte", "Word processor"), mots: 41 },
+  { heure: tr("9 h 12", "9:12"), extrait: tr("Idées pour le stand du salon de printemps", "Ideas for the spring fair booth"), app: tr("Notes", "Notes"), mots: 18 },
 ];
 
 const estMac = () => {
@@ -210,7 +230,7 @@ const MICRO =
 const cle = (mot) =>
   mot
     .toLowerCase()
-    .replace(/[ .,:;?!«»]/g, "")
+    .replace(/[ .,:;?!«»“”]/g, "")
     .trim();
 
 const compterMots = (texte) =>
@@ -252,7 +272,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const fixe = !!reducedMotion;
   const mac = estMac();
   const modif = mac ? "Option" : "Ctrl";
-  const raccourci = `${modif}+Espace`;
+  const raccourci = `${modif}+${tr("Espace", "Space")}`;
   const uid = `d-dictee-${Math.random().toString(36).slice(2, 8)}`;
 
   /* ------------------------------------------------------------- État */
@@ -295,7 +315,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   /* ------------------------------------------------------------- DOM */
   const cadre = el("div", "d-dictee");
   cadre.setAttribute("role", "group");
-  cadre.setAttribute("aria-label", "Démonstration de la dictée");
+  cadre.setAttribute("aria-label", tr("Démonstration de la dictée", "Dictation demo"));
   if (fixe) cadre.classList.add("d-dictee--fixe");
   const grille = el("div", "d-dictee-grille");
 
@@ -304,7 +324,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const commandes = el("div", "d-dictee-panneau d-dictee-panneau--commandes carte-taillee");
   if (!fixe) {
     commandes.append(
-      el("p", "d-dictee-usage", "Maintenez le bouton ou la barre d’espace pour dicter, puis relâchez."),
+      el("p", "d-dictee-usage", tr("Maintenez le bouton ou la barre d’espace pour dicter, puis relâchez.", "Hold the button or the space bar to dictate, then release.")),
     );
   }
 
@@ -335,12 +355,12 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const blocConsigne = el("div", "d-dictee-consignes");
   blocConsigne.append(
-    el("p", "d-dictee-consignes__texte", "Le paragraphe est sélectionné. Maintenez le bouton et choisissez la consigne à dicter."),
+    el("p", "d-dictee-consignes__texte", tr("Le paragraphe est sélectionné. Maintenez le bouton et choisissez la consigne à dicter.", "The paragraph is selected. Pick the instruction to dictate, then hold the button.")),
   );
   const choixConsignes = el("div", "d-dictee-consignes__choix");
   const boutonsConsigne = new Map();
   for (const [id, c] of Object.entries(CONSIGNES)) {
-    const b = el("button", "d-dictee-puce", `«${NB}${c.dit}${NB}»`);
+    const b = el("button", "d-dictee-puce", entreGuillemets(c.dit));
     b.type = "button";
     b.dataset.consigne = id;
     boutonsConsigne.set(id, b);
@@ -354,27 +374,27 @@ export function mount(root, { reducedMotion = false } = {}) {
   const touches = el("span", "touches d-dictee-dicter__touches");
   touches.setAttribute("aria-hidden", "true");
   const toucheModif = el("span", "touche", modif);
-  const toucheEspace = el("span", "touche", "Espace");
+  const toucheEspace = el("span", "touche", tr("Espace", "Space"));
   touches.append(toucheModif, el("span", "touches__plus", "+"), toucheEspace);
   dicter.append(dicterTexte, touches);
 
   panneau.append(groupeModes, aide);
   commandes.append(blocConsigne, dicter);
   if (!fixe) {
-    const aideClavier = el("p", "d-dictee-clavier", "Au clavier, placez-vous sur le bouton et maintenez Espace.");
+    const aideClavier = el("p", "d-dictee-clavier", tr("Au clavier, placez-vous sur le bouton et maintenez Espace.", "With the keyboard, focus the button and hold Space."));
     aideClavier.id = `${uid}-clavier`;
     dicter.setAttribute("aria-describedby", aideClavier.id);
     commandes.append(aideClavier);
   }
 
   const actions = el("div", "d-dictee-actions");
-  const voirReconnu = el("button", "bouton bouton--lien bouton--compact", "Voir le texte reconnu");
+  const voirReconnu = el("button", "bouton bouton--lien bouton--compact", tr("Voir le texte reconnu", "Show the recognized text"));
   voirReconnu.type = "button";
   voirReconnu.setAttribute("aria-expanded", "false");
   voirReconnu.setAttribute("aria-controls", `${uid}-reconnu`);
-  const autre = el("button", "bouton bouton--doux bouton--compact", "Essayer une autre phrase");
+  const autre = el("button", "bouton bouton--doux bouton--compact", tr("Essayer une autre phrase", "Try another sentence"));
   autre.type = "button";
-  const recommencer = el("button", "bouton bouton--lien bouton--compact", "Recommencer");
+  const recommencer = el("button", "bouton bouton--lien bouton--compact", tr("Recommencer", "Start over"));
   recommencer.type = "button";
   const liens = el("div", "d-dictee-liens");
   liens.append(voirReconnu, recommencer);
@@ -394,9 +414,9 @@ export function mount(root, { reducedMotion = false } = {}) {
   const laterale = el("div", "d-dictee-laterale");
   laterale.setAttribute("aria-hidden", "true");
   const dossiers = [
-    ["Boîte de réception", "M2 3h12v10H2zM3.5 4.5v4h2.75l.75 1.5h2l.75-1.5h2.75v-4z", false],
-    ["Brouillons", "M4 1.5h5.5L12 4v10.5H4zM5.5 3v10h5V5H8.5V3z", true],
-    ["Envoyés", "M1.5 7.5 14.5 2 11 14 8 9.5zM8.8 8.6l1.9 2.9 2-7z", false],
+    [tr("Boîte de réception", "Inbox"), "M2 3h12v10H2zM3.5 4.5v4h2.75l.75 1.5h2l.75-1.5h2.75v-4z", false],
+    [tr("Brouillons", "Drafts"), "M4 1.5h5.5L12 4v10.5H4zM5.5 3v10h5V5H8.5V3z", true],
+    [tr("Envoyés", "Sent"), "M1.5 7.5 14.5 2 11 14 8 9.5zM8.8 8.6l1.9 2.9 2-7z", false],
   ];
   for (const [nom, d, actif] of dossiers) {
     const l = el("div", actif ? "d-dictee-dossier d-dictee-dossier--actif" : "d-dictee-dossier");
@@ -407,19 +427,19 @@ export function mount(root, { reducedMotion = false } = {}) {
   const message = el("div", "d-dictee-message");
   const champ = (libelle, valeur) => {
     const l = el("div", "d-dictee-champ");
-    l.append(el("span", "d-dictee-champ__libelle", `${libelle}${NB}:`), el("span", "", valeur));
+    l.append(el("span", "d-dictee-champ__libelle", tr(`${libelle}${NB}:`, `${libelle}:`)), el("span", "", valeur));
     return l;
   };
   const corps = el("div", "d-dictee-corps");
   corps.setAttribute("role", "textbox");
   corps.setAttribute("aria-multiline", "true");
   corps.setAttribute("aria-readonly", "true");
-  corps.setAttribute("aria-label", "Corps du message");
+  corps.setAttribute("aria-label", tr("Corps du message", "Message body"));
   corps.tabIndex = 0;
   const zoneSel = el("div", "d-dictee-zone-sel");
   const zoneDictee = el("div", "d-dictee-zone-dictee");
   corps.append(zoneSel, zoneDictee);
-  message.append(champ("À", "Karim"), champ("Objet", "Maquette de l’accueil"), corps);
+  message.append(champ(tr("À", "To"), "Karim"), champ(tr("Objet", "Subject"), tr("Maquette de l’accueil", "Homepage mockup")), corps);
   interieur.append(laterale, message);
 
   /* HUD de l’app : bulle en bas au centre de la fenêtre */
@@ -456,10 +476,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   reconnu.id = `${uid}-reconnu`;
   reconnu.hidden = true;
   const reconnuTexte = el("p", "d-dictee-reconnu__texte");
-  reconnu.append(el("p", "legende", "Texte reconnu, avant mise en forme"), reconnuTexte);
+  reconnu.append(el("p", "legende", tr("Texte reconnu, avant mise en forme", "Recognized text, before formatting")), reconnuTexte);
 
   const blocHistorique = el("div", "d-dictee-historique");
-  const titreHistorique = el("p", "legende", "Historique");
+  const titreHistorique = el("p", "legende", tr("Historique", "History"));
   titreHistorique.id = `${uid}-historique`;
   const listeHistorique = el("ol", "d-dictee-historique__liste");
   listeHistorique.setAttribute("role", "list");
@@ -490,12 +510,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   const libelleBouton = () => {
     let t;
     if (fixe) {
-      if (etat === "ecoute" || etat === "miseEnForme") t = "Étape suivante";
-      else if (etat === "colle") t = "Dicter à nouveau";
-      else t = "Dicter";
-    } else if (etat === "ecoute") t = "Relâchez pour écrire";
-    else if (etat === "repos" && !dicte && !remplacee) t = "Maintenir pour dicter";
-    else t = "Dicter à nouveau";
+      if (etat === "ecoute" || etat === "miseEnForme") t = tr("Étape suivante", "Next step");
+      else if (etat === "colle") t = tr("Dicter à nouveau", "Dictate again");
+      else t = tr("Dicter", "Dictate");
+    } else if (etat === "ecoute") t = tr("Relâchez pour écrire", "Release to type");
+    else if (etat === "repos" && !dicte && !remplacee) t = tr("Maintenir pour dicter", "Hold to dictate");
+    else t = tr("Dicter à nouveau", "Dictate again");
     dicterTexte.textContent = t;
     const occupe = !fixe && (etat === "fin" || etat === "miseEnForme");
     if (occupe) dicter.setAttribute("aria-disabled", "true");
@@ -513,7 +533,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     for (const [id, b] of boutonsConsigne) {
       b.setAttribute("aria-pressed", String(id === consigne && mode === "consigne"));
     }
-    hudPuce.textContent = mode === "consigne" ? "Consigne" : m.nom;
+    hudPuce.textContent = m.nom;
     for (const [id, r] of radios) r.checked = id === mode;
   };
 
@@ -537,8 +557,8 @@ export function mount(root, { reducedMotion = false } = {}) {
       // Le nom du mode suivi de « … », comme dans l’app.
       hudLibelle.textContent = `${hudPuce.textContent}…`;
     } else if (e === "colle") {
-      hudLibelle.textContent = "Collé";
-      hudDuree.textContent = `${details.mots} mots`;
+      hudLibelle.textContent = tr("Collé", "Pasted");
+      hudDuree.textContent = tr(`${details.mots} mots`, `${details.mots} words`);
     }
   };
 
@@ -688,7 +708,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const rendreSelection = (anime) => {
     zoneSel.textContent = "";
-    zoneSel.append(el("p", "legende d-dictee-zone-sel__legende", "Sélection"));
+    zoneSel.append(el("p", "legende d-dictee-zone-sel__legende", tr("Sélection", "Selection")));
     const p = el("p", "d-dictee-texte-simple");
     const s = el("span", "d-dictee-selection", SELECTION);
     p.append(s);
@@ -699,7 +719,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   const rendreRemplace = (anime) => {
     const c = CONSIGNES[consigne];
     zoneSel.textContent = "";
-    zoneSel.append(el("p", "legende d-dictee-zone-sel__legende", "Remplacé par"));
+    zoneSel.append(el("p", "legende d-dictee-zone-sel__legende", tr("Remplacé par", "Replaced with")));
     const p = el("p", "d-dictee-texte-simple", c.resultat);
     if (c.lang) p.lang = c.lang;
     if (anime && !fixe) p.classList.add("d-dictee-entre", "d-dictee-remplace");
@@ -731,7 +751,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       if (i === 0 && nouvelle && !fixe) li.classList.add("d-dictee-historique__ligne--neuve");
       const heure = el("span", "d-dictee-historique__heure", h.heure);
       const extrait = el("span", "d-dictee-historique__extrait", h.extrait);
-      const app = el("span", "d-dictee-historique__app", `${h.app}, ${h.mots} mots`);
+      const app = el("span", "d-dictee-historique__app", `${h.app}, ${h.mots} ${tr("mots", "words")}`);
       li.append(heure, extrait, app);
       listeHistorique.append(li);
     });
@@ -776,7 +796,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     hudEtat("ecoute");
     demarrerOnde();
     libelleBouton();
-    annoncer(fixe ? "Écoute." : "Écoute. Relâchez pour écrire.");
+    annoncer(fixe ? tr("Écoute.", "Listening.") : tr("Écoute. Relâchez pour écrire.", "Listening. Release to type."));
     if (fixe) {
       // Le texte reconnu arrive d’un coup.
       while (motsMontres < motsAttendus.length) montrerMot();
@@ -795,7 +815,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       selectionActive = false;
       remplacee = true;
       texteColle = CONSIGNES[consigne].resultat;
-      fin = `Sélection remplacée, consigne «${NB}${CONSIGNES[consigne].dit}${NB}».`;
+      fin = `${tr("Sélection remplacée, consigne", "Selection replaced, instruction")} ${entreGuillemets(CONSIGNES[consigne].dit)}.`;
     } else if (mode === "consigne") {
       rendreFinal({ texte: PHRASES[phrase].brut }, zoneDictee, !fixe);
       texteColle = PHRASES[phrase].brut;
@@ -810,14 +830,14 @@ export function mount(root, { reducedMotion = false } = {}) {
         : cible.paragraphes
           ? cible.paragraphes.join(" ")
           : cible.texte;
-      if (mode !== "brut") fin = `Texte collé dans ${APP}, mode ${nomMode()}.`;
+      if (mode !== "brut") fin = tr(`Texte collé dans ${APP}, mode ${nomMode()}.`, `Text pasted into ${APP}, ${nomMode()} mode.`);
       dicte = true;
     }
     const mots = compterMots(texteColle);
     hudEtat("colle", { mots });
     arreterOnde();
     const extrait = texteColle.length > 60 ? `${texteColle.slice(0, 58).trimEnd()}…` : texteColle;
-    historique.unshift({ heure: `9 h ${Math.min(minute, 59)}`, extrait, app: APP, mots });
+    historique.unshift({ heure: tr(`9 h ${Math.min(minute, 59)}`, `9:${Math.min(minute, 59)}`), extrait, app: APP, mots });
     minute += 1;
     rendreHistorique(true);
     majReconnu();
@@ -830,8 +850,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (mode === "brut" || (mode === "consigne" && !remplaceSel)) {
       annoncer(
         mode === "brut"
-          ? `Texte collé dans ${APP}, sans mise en forme.`
-          : `Aucune sélection${NB}: la dictée est collée telle quelle.`,
+          ? tr(`Texte collé dans ${APP}, sans mise en forme.`, `Text pasted into ${APP}, no formatting.`)
+          : tr(`Aucune sélection${NB}: la dictée est collée telle quelle.`, "No selection: the dictation is pasted as is."),
       );
       if (fixe) coller();
       else plus("dictee", coller, 250);
@@ -840,7 +860,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     etat = "miseEnForme";
     hudEtat("miseEnForme");
     libelleBouton();
-    annoncer("Mise en forme par le modèle local.");
+    annoncer(tr("Mise en forme par le modèle local.", "Formatting with the local model."));
     if (!fixe) plus("dictee", coller, MISE_EN_FORME);
   };
 
@@ -856,7 +876,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       rendrePose();
       hudEtat("repos");
       libelleBouton();
-      annoncer("Maintenez un peu plus longtemps pour dicter.");
+      annoncer(tr("Maintenez un peu plus longtemps pour dicter.", "Hold a little longer to dictate."));
       return;
     }
     // Relâché avant la fin de la phrase : la reconnaissance se termine vite.
@@ -907,7 +927,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     majPanneau();
     libelleBouton();
     clearTimeout(modeAnnonce);
-    modeAnnonce = setTimeout(() => annoncer(`Mode ${nomMode()} choisi.`), 350);
+    modeAnnonce = setTimeout(() => annoncer(tr(`Mode ${nomMode()} choisi.`, `${nomMode()} mode selected.`)), 350);
 
     vider("transfo");
     if (mode === "consigne") {
@@ -966,7 +986,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     historique = HISTORIQUE_DEPART.slice();
     reconnu.hidden = true;
     voirReconnu.setAttribute("aria-expanded", "false");
-    voirReconnu.textContent = "Voir le texte reconnu";
+    voirReconnu.textContent = tr("Voir le texte reconnu", "Show the recognized text");
     zoneSel.textContent = "";
     zoneDictee.textContent = "";
     hudEtat("repos");
@@ -1071,7 +1091,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     const ouvert = reconnu.hidden;
     reconnu.hidden = !ouvert;
     voirReconnu.setAttribute("aria-expanded", String(ouvert));
-    voirReconnu.textContent = ouvert ? "Masquer le texte reconnu" : "Voir le texte reconnu";
+    voirReconnu.textContent = ouvert ? tr("Masquer le texte reconnu", "Hide the recognized text") : tr("Voir le texte reconnu", "Show the recognized text");
   };
   const surAutre = () => {
     if (occupe() || etat === "ecoute") return;
@@ -1086,7 +1106,7 @@ export function mount(root, { reducedMotion = false } = {}) {
   };
   const surRecommencer = () => {
     remettre();
-    annoncer("Démonstration remise à zéro.");
+    annoncer(tr("Démonstration remise à zéro.", "Demo reset."));
   };
 
   dicter.addEventListener("pointerdown", surPointeurBas);

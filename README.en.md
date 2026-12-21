@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://klythi.app/#telecharger">Download</a> ·
+  <a href="https://klythi.app/en/#telecharger">Download</a> ·
   <a href="LICENSE">MIT license</a> ·
   <a href="docs/confidentialite.md">Privacy</a> ·
   <a href="BUILD.md">Build</a> ·
@@ -29,10 +29,10 @@ the developer documentation is in French.
 
 ## Download
 
-- **Windows and Mac**: from [klythi.app](https://klythi.app/#telecharger), or
+- **Windows and Mac**: from [klythi.app](https://klythi.app/en/#telecharger), or
   the [latest release on GitHub](https://github.com/samuelboulery/klythi/releases/latest).
 - **Microsoft Store**: a version signed by Microsoft, in private beta. Ask for
-  access on [klythi.app](https://klythi.app/#beta-windows).
+  access on [klythi.app](https://klythi.app/en/#beta-windows).
 
 ## What it does
 

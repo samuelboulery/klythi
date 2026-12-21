@@ -2,6 +2,7 @@
 // transcrite, ses voix nommées, son compte rendu et des questions.
 // Tout est simulé : aucun son, aucun micro, aucune donnée réelle.
 // Textes repris de atelier/COPY.md.
+import { entreGuillemets, pourCent, tr } from "../langue.js";
 import { iconeRubrique } from "./icones-app.js?v=2";
 
 const NB = "\u00a0";
@@ -13,44 +14,44 @@ const nb = (s) =>
     .replace(/ »/g, `${NB}»`);
 
 const DUREE_REUNION = 292; // 04:52
-const TITRE = nb("Point hebdo : refonte du site de l’association");
-const META = "Jeudi 7 janvier 2027, 10 h 00 · 04:52 · Visio";
+const TITRE = nb(tr("Point hebdo : refonte du site de l’association", "Weekly check-in: redesigning the association’s website"));
+const META = tr("Jeudi 7 janvier 2027, 10 h 00 · 04:52 · Visio", "Thursday, January 7, 2027, 10:00 AM · 04:52 · Video call");
 
 /** Voix : "moi", 1 (Intervenant 1), 2 (Intervenant 2). Couleurs de l’app. */
 const COULEUR = { moi: "4", 1: "1", 2: "2" };
 const NOMS_PROPOSES = { 1: "Léa", 2: "Thomas" };
-const PAROLE = { 1: "1 min 32 de parole", 2: "1 min 48 de parole" };
+const PAROLE = { 1: tr("1 min 32 de parole", "1 min 32 of speech"), 2: tr("1 min 48 de parole", "1 min 48 of speech") };
 
 const LIGNES = [
-  ["00:04", "moi", "Bon, on fait le point sur la refonte. Léa, tu en es où des maquettes ?"],
-  ["00:11", 1, "L’accueil et la page Agenda sont faites. Il me reste la page Dons, je la finis d’ici demain."],
-  ["00:29", "moi", "Parfait. Thomas, côté hébergement ?"],
-  ["00:36", 2, "J’ai comparé trois offres. On peut rester chez l’hébergeur actuel, 120 euros par an, ou passer à 85 euros mais il faut tout migrer."],
-  ["01:02", 1, "La migration, on n’aura jamais le temps avant la mise en ligne."],
-  ["01:14", "moi", "D’accord, on reste où on est. 120 euros, ça tient dans les 400 euros prévus pour la refonte."],
-  ["01:51", 2, "Pour la date, je propose le lundi 1er février. Ça laisse deux semaines de tests."],
-  ["02:09", "moi", "Ça me va. Léa ?"],
-  ["02:13", 1, "Moi aussi, à condition d’avoir les photos de l’atelier avant le 15."],
-  ["02:38", "moi", "Je les demande à Karim aujourd’hui."],
-  ["03:17", 2, "Dernier point, le formulaire de dons. J’aimerais le faire tester par deux ou trois bénévoles."],
-  ["03:40", "moi", "Bonne idée. Tu peux t’en occuper la semaine du 18 ?"],
-  ["03:46", 2, "Oui. Je prépare un petit questionnaire pour eux."],
-  ["04:31", "moi", "On se revoit jeudi prochain. Merci à vous deux."],
+  ["00:04", "moi", tr("Bon, on fait le point sur la refonte. Léa, tu en es où des maquettes ?", "Right, let’s go over the redesign. Léa, where are you with the mockups?")],
+  ["00:11", 1, tr("L’accueil et la page Agenda sont faites. Il me reste la page Dons, je la finis d’ici demain.", "The homepage and the Calendar page are done. I still have the Donations page, I’ll finish it by tomorrow.")],
+  ["00:29", "moi", tr("Parfait. Thomas, côté hébergement ?", "Perfect. Thomas, what about hosting?")],
+  ["00:36", 2, tr("J’ai comparé trois offres. On peut rester chez l’hébergeur actuel, 120 euros par an, ou passer à 85 euros mais il faut tout migrer.", "I compared three offers. We can stay with the current host, 120 euros a year, or go down to 85 euros but then we have to migrate everything.")],
+  ["01:02", 1, tr("La migration, on n’aura jamais le temps avant la mise en ligne.", "We’ll never have time for a migration before the launch.")],
+  ["01:14", "moi", tr("D’accord, on reste où on est. 120 euros, ça tient dans les 400 euros prévus pour la refonte.", "OK, we stay where we are. 120 euros fits in the 400 euros set aside for the redesign.")],
+  ["01:51", 2, tr("Pour la date, je propose le lundi 1er février. Ça laisse deux semaines de tests.", "For the date, I suggest Monday, February 1. That leaves two weeks of testing.")],
+  ["02:09", "moi", tr("Ça me va. Léa ?", "Works for me. Léa?")],
+  ["02:13", 1, tr("Moi aussi, à condition d’avoir les photos de l’atelier avant le 15.", "Me too, as long as I get the workshop photos before the 15th.")],
+  ["02:38", "moi", tr("Je les demande à Karim aujourd’hui.", "I’ll ask Karim for them today.")],
+  ["03:17", 2, tr("Dernier point, le formulaire de dons. J’aimerais le faire tester par deux ou trois bénévoles.", "Last thing, the donation form. I’d like two or three volunteers to test it.")],
+  ["03:40", "moi", tr("Bonne idée. Tu peux t’en occuper la semaine du 18 ?", "Good idea. Can you take care of it the week of the 18th?")],
+  ["03:46", 2, tr("Oui. Je prépare un petit questionnaire pour eux.", "Yes. I’ll put together a short questionnaire for them.")],
+  ["04:31", "moi", tr("On se revoit jeudi prochain. Merci à vous deux.", "See you next Thursday. Thank you both.")],
 ].map(([t, v, x]) => ({ t, v, x: nb(x) }));
 
 const RESUME = nb(
-  "Point d’avancement sur la refonte du site. Les maquettes sont presque terminées : il ne reste que la page Dons. L’équipe garde l’hébergeur actuel et fixe la mise en ligne au lundi 1er février.",
+  tr("Point d’avancement sur la refonte du site. Les maquettes sont presque terminées : il ne reste que la page Dons. L’équipe garde l’hébergeur actuel et fixe la mise en ligne au lundi 1er février.", "Progress check on the website redesign. The mockups are almost done: only the Donations page is left. The team keeps the current host and sets the launch for Monday, February 1."),
 );
 const DECISIONS = [
-  ["Rester chez l’hébergeur actuel, 120 € par an, dans l’enveloppe de 400 € prévue pour la refonte", "01:14"],
-  ["Mise en ligne le lundi 1er février, après deux semaines de tests", "01:51"],
-  ["Faire tester le formulaire de dons par deux ou trois bénévoles", "03:17"],
+  [tr("Rester chez l’hébergeur actuel, 120 € par an, dans l’enveloppe de 400 € prévue pour la refonte", "Stay with the current host, €120 a year, within the €400 set aside for the redesign"), "01:14"],
+  [tr("Mise en ligne le lundi 1er février, après deux semaines de tests", "Launch on Monday, February 1, after two weeks of testing"), "01:51"],
+  [tr("Faire tester le formulaire de dons par deux ou trois bénévoles", "Have two or three volunteers test the donation form"), "03:17"],
 ];
 const ACTIONS = [
-  [1, "Finir la maquette de la page Dons", "vendredi 8 janvier"],
-  ["moi", "Demander les photos de l’atelier à Karim", "jeudi 7 janvier"],
-  [2, "Faire tester le formulaire de dons par des bénévoles", "semaine du 18 janvier"],
-  [2, "Préparer le questionnaire des bénévoles", "avant le 18 janvier"],
+  [1, tr("Finir la maquette de la page Dons", "Finish the Donations page mockup"), tr("vendredi 8 janvier", "Friday, January 8")],
+  ["moi", tr("Demander les photos de l’atelier à Karim", "Ask Karim for the workshop photos"), tr("jeudi 7 janvier", "Thursday, January 7")],
+  [2, tr("Faire tester le formulaire de dons par des bénévoles", "Have volunteers test the donation form"), tr("semaine du 18 janvier", "week of January 18")],
+  [2, tr("Préparer le questionnaire des bénévoles", "Prepare the volunteers’ questionnaire"), tr("avant le 18 janvier", "before January 18")],
 ];
 
 // Réponses : {1} et {2} prennent le nom courant des voix. Comme dans l’app,
@@ -59,38 +60,47 @@ const ACTIONS = [
 // leur moment.
 const QUESTIONS = [
   {
-    q: "Qu’a-t-on décidé sur le budget ?",
-    r: "On garde l’hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L’offre à 85 € a été écartée parce qu’elle demandait une migration.",
+    q: tr("Qu’a-t-on décidé sur le budget ?", "What did we decide about the budget?"),
+    r: tr("On garde l’hébergeur actuel, à 120 € par an : la somme tient dans les 400 € prévus pour la refonte. L’offre à 85 € a été écartée parce qu’elle demandait une migration.", "You keep the current host, at €120 a year: it fits in the €400 set aside for the redesign. The €85 offer was ruled out because it required a migration."),
   },
   {
-    q: "Quand le site sera-t-il en ligne ?",
-    r: "Le lundi 1er février. {2} l’a proposé pour garder deux semaines de tests, et vous l’avez accepté avec {1}.",
+    q: tr("Quand le site sera-t-il en ligne ?", "When will the site go live?"),
+    r: tr("Le lundi 1er février. {2} l’a proposé pour garder deux semaines de tests, et vous l’avez accepté avec {1}.", "Monday, February 1. {2} suggested it to leave two weeks for testing, and you and {1} agreed."),
   },
   {
-    q: "Qu’est-ce qui pourrait retarder la mise en ligne ?",
-    r: "Les photos de l’atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes. Vous avez prévu de les demander à Karim le jour même.",
+    q: tr("Qu’est-ce qui pourrait retarder la mise en ligne ?", "What could delay the launch?"),
+    r: tr("Les photos de l’atelier : {1} en a besoin avant le 15 janvier pour finir les maquettes. Vous avez prévu de les demander à Karim le jour même.", "The workshop photos: {1} needs them before January 15. You planned to ask Karim for them the same day."),
   },
 ];
 const QUESTION_TOUTES = {
-  q: "Qu’a-t-on décidé sur le budget ?",
-  r: "Le 17 décembre, l’équipe a fixé une enveloppe de 400 € pour la refonte du site [1]. Le 7 janvier, elle a choisi de garder l’hébergeur actuel à 120 € par an, dans cette enveloppe [2].",
+  q: tr("Qu’a-t-on décidé sur le budget ?", "What did we decide about the budget?"),
+  r: tr("Le 17 décembre, l’équipe a fixé une enveloppe de 400 € pour la refonte du site [1]. Le 7 janvier, elle a choisi de garder l’hébergeur actuel à 120 € par an, dans cette enveloppe [2].", "On December 17, the team set a budget of €400 for the website redesign [1]. On January 7, it chose to keep the current host at €120 a year, within that budget [2]."),
   sources: [
-    { n: 1, reunion: "Point hebdo du 17 décembre", t: "03:05" },
-    { n: 2, reunion: "Point hebdo : refonte du site de l’association", t: "01:14" },
+    { n: 1, reunion: tr("Point hebdo du 17 décembre", "Weekly check-in, December 17"), t: "03:05" },
+    { n: 2, reunion: tr("Point hebdo : refonte du site de l’association", "Weekly check-in: redesigning the association’s website"), t: "01:14" },
   ],
 };
 
-const ETAPES = ["Enregistrer", "Transcription", "Qui parlait ?", "Compte rendu", "Questions"].map(nb);
+const ETAPES = tr(
+  ["Enregistrer", "Transcription", "Qui parlait ?", "Compte rendu", "Questions"],
+  ["Record", "Transcript", "Who was talking?", "Summary", "Questions"],
+).map(nb);
 
 const LIVE = {
-  proposition: "Une app de visio utilise le micro. Klythi propose d’enregistrer, comme il peut le faire une fois l’option activée.",
-  debut: "Enregistrement de deux pistes, Moi et Autres.",
-  arret: "Enregistrement arrêté. Transcription sur cet ordinateur.",
-  transcription: "Transcription prête, 14 répliques.",
-  voix: (ancien, nom) => `${ancien} s’appelle désormais ${nom}, dans toute la réunion.`,
-  compteRendu: "Compte rendu prêt : 3 décisions, 4 actions.",
-  reponse: (n) => (n ? `Réponse prête, avec ${n} ${n > 1 ? "passages cités" : "passage cité"}.` : "Réponse prête."),
-  saut: (t) => `Transcription à ${t}.`,
+  proposition: tr("Une app de visio utilise le micro. Klythi propose d’enregistrer, comme il peut le faire une fois l’option activée.", "A video call app is using the microphone. Klythi offers to record, as it can once the option is on."),
+  debut: tr("Enregistrement de deux pistes, Moi et Autres.", "Recording two tracks, Me and Others."),
+  arret: tr("Enregistrement arrêté. Transcription sur cet ordinateur.", "Recording stopped. Transcribing on this computer."),
+  transcription: tr("Transcription prête, 14 répliques.", "Transcript ready, 14 lines."),
+  voix: (ancien, nom) => tr(`${ancien} s’appelle désormais ${nom}, dans toute la réunion.`, `${ancien} is now called ${nom}, throughout the meeting.`),
+  compteRendu: tr("Compte rendu prêt : 3 décisions, 4 actions.", "Summary ready: 3 decisions, 4 action items."),
+  reponse: (n) =>
+    n
+      ? tr(
+          `Réponse prête, avec ${n} ${n > 1 ? "passages cités" : "passage cité"}.`,
+          `Answer ready, with ${n} ${n > 1 ? "passages" : "passage"} quoted.`,
+        )
+      : tr("Réponse prête.", "Answer ready."),
+  saut: (t) => tr(`Transcription à ${t}.`, `Transcript at ${t}.`),
 };
 
 /* ------------------------------------------------------------------ Outils */
@@ -120,6 +130,7 @@ const svg = (chemin, taille = 16) => {
 const ICONES = {
   coche: '<path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   lecture: '<path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/>',
+  pause: '<path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z" fill="currentColor"/>',
 };
 const secVersHorloge = (s) => {
   const m = Math.floor(s / 60);
@@ -187,8 +198,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     crAnnonce: false,
     crVu: false,
   };
-  const nomDe = (v) => (v === "moi" ? "Moi" : etat.noms[v] ?? `Intervenant ${v}`);
-  const responsable = (v) => (v === "moi" ? "Vous" : nomDe(v));
+  const nomDe = (v) => (v === "moi" ? tr("Moi", "Me") : etat.noms[v] ?? `${tr("Intervenant", "Speaker")} ${v}`);
+  const responsable = (v) => (v === "moi" ? tr("Vous", "You") : nomDe(v));
 
   /* ------------------------------------------------------------ Annonces */
   const live = el("div", { class: "lecteur-seul", "aria-live": "polite", "aria-atomic": "true" });
@@ -217,19 +228,19 @@ export function mount(root, { reducedMotion = false } = {}) {
       el("span", { class: "d-reunion-etape-rond", "aria-hidden": "true" },
         el("span", { class: "d-reunion-etape-num", text: String(i + 1) }),
         svg(ICONES.coche, 14)),
-      el("span", { class: "lecteur-seul", text: `Étape ${i + 1}${NB}: ${libelle}` }),
+      el("span", { class: "lecteur-seul", text: tr(`Étape ${i + 1}${NB}: ${libelle}`, `Step ${i + 1}: ${libelle}`) }),
       el("span", { class: "d-reunion-etape-libelle", "aria-hidden": "true", text: libelle }),
     ),
   );
   const etapes = el(
     "ol",
-    { class: "d-reunion-etapes", role: "list", "aria-label": "Étapes" },
+    { class: "d-reunion-etapes", role: "list", "aria-label": tr("Étapes", "Steps") },
     boutonsEtapes.map((b) => el("li", { class: "d-reunion-etapes-item" }, b)),
   );
   const etapeCourante = el("p", { class: "d-reunion-etape-courante", "aria-hidden": "true" });
 
   /* ----------------------------------------------------- Fausse fenêtre */
-  const titreFenetre = el("span", { class: "d-reunion-titre-fenetre", text: "Visio" });
+  const titreFenetre = el("span", { class: "d-reunion-titre-fenetre", text: tr("Visio", "Video call") });
   const barre = el(
     "div",
     { class: "d-reunion-barre", "aria-hidden": "true" },
@@ -240,13 +251,13 @@ export function mount(root, { reducedMotion = false } = {}) {
     "div",
     { class: "d-reunion-laterale", "aria-hidden": "true" },
     [
-      ["dictees", "Dictées"],
+      ["dictees", tr("Dictées", "Dictations")],
       ["modes", "Modes"],
       ["transcriptions", "Transcriptions"],
-      ["reunions", "Réunions"],
-      ["vocabulaire", "Vocabulaire"],
-      ["reglages", "Réglages"],
-      ["modeles", "Modèles"],
+      ["reunions", tr("Réunions", "Meetings")],
+      ["vocabulaire", tr("Vocabulaire", "Vocabulary")],
+      ["reglages", tr("Réglages", "Settings")],
+      ["modeles", tr("Modèles", "Models")],
     ].map(([id, l]) =>
       el("span", { class: `d-reunion-lat${id === "reunions" ? " est-active" : ""}` }, iconeRubrique(id), el("span", { text: l })),
     ),
@@ -303,24 +314,24 @@ export function mount(root, { reducedMotion = false } = {}) {
     s.append(svgEl("circle", { cx: "15", cy: "15", r: "13", fill: "none", "stroke-width": "2.5", class: "d-reunion-niveau-fond" }), arc);
     const noeud = el(
       "span",
-      { class: `d-reunion-niveau d-reunion-niveau--${ton}`, role: "img", "aria-label": `Niveau ${nom}` },
+      { class: `d-reunion-niveau d-reunion-niveau--${ton}`, role: "img", "aria-label": tr(`Niveau, ${nom}`, `Level, ${nom}`) },
       el("span", { class: "d-reunion-niveau-rond" }, s, el("span", { class: "d-reunion-niveau-point" })),
       el("span", { class: "d-reunion-niveau-nom", text: nom, "aria-hidden": "true" }),
     );
     return { noeud, arc, lisse: 0.1 };
   };
-  const niveauMoi = creerNiveau("Moi", "moi");
-  const niveauAutres = creerNiveau("Autres", "autres");
+  const niveauMoi = creerNiveau(tr("Moi", "Me"), "moi");
+  const niveauAutres = creerNiveau(tr("Autres", "Others"), "autres");
   const filet = () => el("span", { class: "d-reunion-filet", "aria-hidden": "true" });
   const boutonRail = (libelle, icone, onclick, classe = "") => {
     const b = el("button", { type: "button", class: `d-reunion-rail-bouton ${classe}`.trim(), "aria-label": libelle, title: libelle, onclick });
     b.append(icone);
     return b;
   };
-  const boutonRepere = boutonRail("Poser un repère", iconeTrace(ICONE_DRAPEAU, 14), () => poserRepere());
-  const boutonCarnet = boutonRail("Ouvrir le carnet", iconeTrace(ICONE_CARNET, 14), () => ouvrirCarnet());
+  const boutonRepere = boutonRail(tr("Poser un repère", "Add a marker"), iconeTrace(ICONE_DRAPEAU, 14), () => poserRepere());
+  const boutonCarnet = boutonRail(tr("Ouvrir le carnet", "Open the notebook"), iconeTrace(ICONE_CARNET, 14), () => ouvrirCarnet());
   const boutonPause = boutonRail("Pause", iconeTrace(ICONE_PAUSE, 14), () => basculerPause());
-  const boutonArreter = boutonRail("Arrêter", el("span", { class: "d-reunion-carre", "aria-hidden": "true" }), () => { arreterAuto(); arreter({ focus: true }); });
+  const boutonArreter = boutonRail(tr("Arrêter", "Stop"), el("span", { class: "d-reunion-carre", "aria-hidden": "true" }), () => { arreterAuto(); arreter({ focus: true }); });
   const commandesRail = el(
     "div",
     { class: "d-reunion-rail-commandes" },
@@ -344,33 +355,33 @@ export function mount(root, { reducedMotion = false } = {}) {
   );
 
   // Cartes à côté du rail.
-  const boutonEnregistrer = el("button", { type: "button", class: "d-reunion-carte-action d-reunion-carte-action--principal", text: "Enregistrer", onclick: () => { arreterAuto(); enregistrer({ focus: true }); } });
-  const boutonToujours = el("button", { type: "button", class: "d-reunion-carte-action", text: "Toujours", title: "Enregistrer, et toujours enregistrer cette app sans demander", onclick: () => { arreterAuto(); enregistrer({ focus: true }); annoncer("Visio sera toujours enregistrée, sans demander."); } });
-  const boutonJamais = el("button", { type: "button", class: "d-reunion-carte-action", text: "Jamais", title: "Ne plus proposer pour cette app", onclick: () => { arreterAuto(); ignorer({ jamais: true }); } });
-  const boutonIgnorer = el("button", { type: "button", class: "d-reunion-carte-action", text: "Ignorer", onclick: () => { arreterAuto(); ignorer(); } });
+  const boutonEnregistrer = el("button", { type: "button", class: "d-reunion-carte-action d-reunion-carte-action--principal", text: tr("Enregistrer", "Record"), onclick: () => { arreterAuto(); enregistrer({ focus: true }); } });
+  const boutonToujours = el("button", { type: "button", class: "d-reunion-carte-action", text: tr("Toujours", "Always"), title: tr("Enregistrer, et toujours enregistrer cette app sans demander", "Record, and always record this app without asking"), onclick: () => { arreterAuto(); enregistrer({ focus: true }); annoncer(tr("Visio sera toujours enregistrée, sans demander.", "Video call will always be recorded, without asking.")); } });
+  const boutonJamais = el("button", { type: "button", class: "d-reunion-carte-action", text: tr("Jamais", "Never"), title: tr("Ne plus proposer pour cette app", "Never offer to record this app"), onclick: () => { arreterAuto(); ignorer({ jamais: true }); } });
+  const boutonIgnorer = el("button", { type: "button", class: "d-reunion-carte-action", text: tr("Ignorer", "Ignore"), onclick: () => { arreterAuto(); ignorer(); } });
   const idCarte = `d-reunion-carte-${Math.random().toString(36).slice(2, 8)}`;
   const carteProposition = el(
     "div",
     { class: "d-reunion-carte carte-taillee", role: "group", "aria-labelledby": idCarte },
-    el("span", { class: "d-reunion-carte-titre", id: idCarte, text: "Visio utilise le micro" }),
+    el("span", { class: "d-reunion-carte-titre", id: idCarte, text: tr("Visio utilise le micro", "Video call is using the microphone") }),
     el("span", { class: "d-reunion-carte-ligne" }, boutonEnregistrer, boutonToujours, boutonJamais, boutonIgnorer),
   );
   const carteInfo = el("div", { class: "d-reunion-carte carte-taillee", "aria-hidden": "true", hidden: true });
   const ancre = el("div", { class: "d-reunion-ancre", "data-forme": "proposee" }, rail, carteProposition, carteInfo);
 
-  const boutonReproposer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Recommencer", onclick: () => { allerEtape(1, { focus: true }); } });
-  const texteIgnore = el("p", { class: "d-reunion-second", hidden: true, text: "Klythi ne proposera plus d’enregistrer pour Visio." });
+  const boutonReproposer = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: tr("Recommencer", "Start over"), onclick: () => { allerEtape(1, { focus: true }); } });
+  const texteIgnore = el("p", { class: "d-reunion-second", hidden: true, text: tr("Klythi ne proposera plus d’enregistrer pour Visio.", "Klythi will no longer offer to record Video call.") });
   const ignore = el("div", { class: "d-reunion-ignore", hidden: true }, texteIgnore, boutonReproposer);
   const sceneVisio = el("div", { class: "d-reunion-scene d-reunion-scene--visio" }, visio, ancre, ignore);
 
   /* Scène 2 : traitement. */
   // Libellés de l’app : Réunions, « En cours » (reunions.json, traitement),
   // et la pastille, « Transcription N % » (audit P23).
-  const titreTraitement = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: "En cours" });
+  const titreTraitement = el("h3", { class: "d-reunion-titre-page", tabindex: "-1", text: tr("En cours", "In progress") });
   const lignesTraitement = [
-    ["Transcription", 1300],
-    ["Distinction des voix", 800],
-    ["Rédaction du compte rendu", 800],
+    [tr("Transcription", "Transcribing"), 1300],
+    [tr("Distinction des voix", "Identifying speakers"), 800],
+    [tr("Rédaction du compte rendu", "Writing the summary"), 800],
   ].map(([libelle, ms]) => {
     const remplissage = el("span", { class: "d-reunion-barre-remplie" });
     const pourcent = el("span", { class: "d-reunion-pourcent", text: "" });
@@ -394,16 +405,16 @@ export function mount(root, { reducedMotion = false } = {}) {
     el(
       "div",
       { class: "d-reunion-pistes-voix" },
-      el("div", { class: "d-reunion-piste-voix" }, el("span", { class: "d-reunion-piste-libelle", text: nb("Piste : Moi") }), segmentsPiste("moi")),
-      el("div", { class: "d-reunion-piste-voix" }, el("span", { class: "d-reunion-piste-libelle", text: nb("Piste : Autres") }), segmentsPiste("autres")),
+      el("div", { class: "d-reunion-piste-voix" }, el("span", { class: "d-reunion-piste-libelle", text: nb(tr("Piste : Moi", "Track: Me")) }), segmentsPiste("moi")),
+      el("div", { class: "d-reunion-piste-voix" }, el("span", { class: "d-reunion-piste-libelle", text: nb(tr("Piste : Autres", "Track: Others")) }), segmentsPiste("autres")),
     );
   const pistesTraitement = pistesVoix();
-  const boutonVoirFiche = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Ouvrir", hidden: true, onclick: () => montrerFiche({ focus: true }) });
+  const boutonVoirFiche = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: tr("Ouvrir", "Open"), hidden: true, onclick: () => montrerFiche({ focus: true }) });
   const sceneTraitement = el(
     "div",
     { class: "d-reunion-scene d-reunion-scene--traitement", hidden: true },
     titreTraitement,
-    el("p", { class: "d-reunion-second", text: "À l’arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur." }),
+    el("p", { class: "d-reunion-second", text: tr("À l’arrêt, la transcription et le compte rendu se font seuls, sur cet ordinateur.", "When you stop, the transcript and the summary are made on their own, on this computer.") }),
     el("ol", { class: "d-reunion-traitement", role: "list" }, lignesTraitement.map((l) => l.ligne)),
     pistesTraitement,
     boutonVoirFiche,
@@ -414,27 +425,27 @@ export function mount(root, { reducedMotion = false } = {}) {
   const uid = Math.random().toString(36).slice(2, 8);
   // Comme l’app (src/ecrans/reunions/Fiche.tsx) : une page continue, compte
   // rendu, qui parlait, question, transcription ; Exporter dans l’en-tête.
-  const page = el("div", { class: "d-reunion-panneau d-reunion-page", tabindex: "0", role: "group", "aria-label": "Fiche de la réunion" });
+  const page = el("div", { class: "d-reunion-panneau d-reunion-page", tabindex: "0", role: "group", "aria-label": tr("Fiche de la réunion", "Meeting page") });
 
   // Transcription : qui parlait, pistes, répliques.
   const noteConnue = el(
     "p",
     { class: "d-reunion-note-connue", hidden: true },
-    el("span", { class: "d-reunion-badge", text: "Déjà connu" }),
-    el("span", { text: "Klythi reconnaîtra ces voix à la prochaine réunion." }),
+    el("span", { class: "d-reunion-badge", text: tr("Déjà connu", "Already known") }),
+    el("span", { text: tr("Klythi reconnaîtra ces voix à la prochaine réunion.", "Klythi will recognize these voices in the next meeting.") }),
   );
   const lignesVoix = {};
   const champs = {};
   for (const v of [1, 2]) {
-    const ancien = `Intervenant ${v}`;
-    const champ = el("input", { type: "text", class: "d-reunion-champ", value: NOMS_PROPOSES[v], "aria-label": `Nom de ${ancien}`, autocomplete: "off", spellcheck: "false" });
+    const ancien = `${tr("Intervenant", "Speaker")} ${v}`;
+    const champ = el("input", { type: "text", class: "d-reunion-champ", value: NOMS_PROPOSES[v], "aria-label": tr(`Nom de ${ancien}`, `Name for ${ancien}`), autocomplete: "off", spellcheck: "false" });
     champs[v] = champ;
     const formulaire = el(
       "form",
       { class: "d-reunion-voix-form", onsubmit: (e) => { e.preventDefault(); arreterAuto(); nommer(v, champ.value, { focus: true }); } },
       champ,
-      el("button", { type: "submit", class: "d-reunion-bouton-app", text: "Nommer" }),
-      el("button", { type: "button", class: "d-reunion-bouton-app d-reunion-bouton-app--fantome", text: "Plus tard", onclick: () => { arreterAuto(); plusTard(v); } }),
+      el("button", { type: "submit", class: "d-reunion-bouton-app", text: tr("Nommer", "Name") }),
+      el("button", { type: "button", class: "d-reunion-bouton-app d-reunion-bouton-app--fantome", text: tr("Plus tard", "Later"), onclick: () => { arreterAuto(); plusTard(v); } }),
     );
     const entete = el(
       "div",
@@ -444,12 +455,12 @@ export function mount(root, { reducedMotion = false } = {}) {
     );
     lignesVoix[v] = el("li", { class: "d-reunion-voix" }, entete, formulaire);
   }
-  const titreQui = el("h4", { class: "d-reunion-titre-section", tabindex: "-1", text: nb("Qui parlait ?") });
+  const titreQui = el("h4", { class: "d-reunion-titre-section", tabindex: "-1", text: nb(tr("Qui parlait ?", "Who was talking?")) });
   const quiParlait = el(
     "section",
     { class: "d-reunion-qui carte-taillee", "aria-labelledby": `d-reunion-qui-${uid}` },
     titreQui,
-    el("p", { class: "d-reunion-second", text: nb("Donnez un nom à une voix : il vaut partout, dans la transcription, le compte rendu et les actions.") }),
+    el("p", { class: "d-reunion-second", text: nb(tr("Donnez un nom à une voix : il vaut partout, dans la transcription, le compte rendu et les actions.", "Give a voice a name: it applies everywhere, in the transcript, the summary and the action items.")) }),
     el("ul", { class: "d-reunion-voix-liste", role: "list" }, lignesVoix[1], lignesVoix[2]),
     noteConnue,
   );
@@ -458,10 +469,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   const lecture = el(
     "div",
     { class: "d-reunion-lecture" },
-    el("button", { type: "button", class: "d-reunion-rond-bouton", "aria-disabled": "true", "aria-label": "Lire", title: "Lecture désactivée dans la démo" }, svg(ICONES.lecture, 12)),
-    el("span", { class: "d-reunion-second", text: "Lecture désactivée dans la démo" }),
+    el("button", { type: "button", class: "d-reunion-rond-bouton", "aria-disabled": "true", "aria-label": tr("Lire", "Play"), title: tr("Lecture désactivée dans la démo", "Playback is off in the demo") }, svg(ICONES.lecture, 12)),
+    el("span", { class: "d-reunion-second", text: tr("Lecture désactivée dans la démo", "Playback is off in the demo") }),
   );
-  const repliques = el("ol", { class: "d-reunion-repliques", role: "list", "aria-label": "Transcription" });
+  const repliques = el("ol", { class: "d-reunion-repliques", role: "list", "aria-label": tr("Transcription", "Transcript") });
   const noeudsLignes = LIGNES.map((l, i) => {
     const puce = el("span", { class: "puce-voix", "data-voix": COULEUR[l.v], "data-puce": String(l.v), text: nomDe(l.v) });
     const li = el(
@@ -474,7 +485,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     repliques.append(li);
     return li;
   });
-  const titreTranscription = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-tr-${uid}`, tabindex: "-1", text: "Transcription" });
+  const titreTranscription = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-tr-${uid}`, tabindex: "-1", text: tr("Transcription", "Transcript") });
   const secTranscription = el(
     "section",
     { class: "d-reunion-bloc", "aria-labelledby": titreTranscription.id },
@@ -485,7 +496,7 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   // Compte rendu.
   const boutonTemps = (t) =>
-    el("button", { type: "button", class: "d-reunion-renvoi", "aria-label": `Aller au moment ${t} de la transcription`, onclick: () => { arreterAuto(); allerAuMoment(t); } }, t);
+    el("button", { type: "button", class: "d-reunion-renvoi", "aria-label": tr(`Aller au moment ${t} de la transcription`, `Go to ${t} in the transcript`), onclick: () => { arreterAuto(); allerAuMoment(t); } }, t);
   const listeActions = el("ul", { class: "d-reunion-actions", role: "list" });
   const remplirActions = () => {
     listeActions.replaceChildren(
@@ -517,27 +528,27 @@ export function mount(root, { reducedMotion = false } = {}) {
     );
   };
   remplirActions();
-  const titreCr = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-cr-${uid}`, tabindex: "-1", text: "Compte rendu" });
+  const titreCr = el("h4", { class: "d-reunion-titre-section", id: `d-reunion-cr-${uid}`, tabindex: "-1", text: tr("Compte rendu", "Summary") });
   const compteRendu = el(
     "div",
     { class: "d-reunion-cr" },
     titreCr,
     el("p", { class: "d-reunion-resume d-reunion-cascade", style: "--rang:0", text: RESUME }),
-    el("h5", { class: "legende d-reunion-cascade", style: "--rang:1", text: "Décisions" }),
+    el("h5", { class: "legende d-reunion-cascade", style: "--rang:1", text: tr("Décisions", "Decisions") }),
     el(
       "ul",
       { class: "d-reunion-decisions", role: "list" },
       DECISIONS.map(([texte, t], i) => el("li", { class: "d-reunion-cascade", style: `--rang:${i + 2}` }, el("span", { text: `${nb(texte)} ` }), boutonTemps(t))),
     ),
-    el("h5", { class: "legende d-reunion-cascade", style: "--rang:5", text: "Actions" }),
+    el("h5", { class: "legende d-reunion-cascade", style: "--rang:5", text: tr("Actions", "Action items") }),
     listeActions,
   );
   const secCr = el("section", { class: "d-reunion-bloc", "aria-labelledby": titreCr.id }, compteRendu);
 
   // Questions.
   const radios = {};
-  const groupePortee = el("div", { class: "d-reunion-segmente", role: "radiogroup", "aria-label": "Portée de la question" });
-  for (const [id, libelle] of [["reunion", "Cette réunion"], ["toutes", "Toutes vos réunions"]]) {
+  const groupePortee = el("div", { class: "d-reunion-segmente", role: "radiogroup", "aria-label": tr("Où chercher la réponse", "Where to look for the answer") });
+  for (const [id, libelle] of [["reunion", tr("Cette réunion", "This meeting")], ["toutes", tr("Toutes vos réunions", "All your meetings")]]) {
     radios[id] = el("button", { type: "button", role: "radio", class: "d-reunion-segment", text: libelle, onclick: () => { arreterAuto(); choisirPortee(id, { focus: false }); } });
     groupePortee.append(radios[id]);
   }
@@ -549,11 +560,11 @@ export function mount(root, { reducedMotion = false } = {}) {
   const questionsReunion = el(
     "div",
     { class: "d-reunion-questions-groupe", role: "group", "aria-labelledby": `d-reunion-qr-${uid}` },
-    el("p", { class: "legende", id: `d-reunion-qr-${uid}`, text: "Poser une question sur cette réunion" }),
+    el("p", { class: "legende", id: `d-reunion-qr-${uid}`, text: tr("Poser une question sur cette réunion", "Ask a question about this meeting") }),
     el(
       "ul",
       { class: "d-reunion-questions-liste", role: "list" },
-      QUESTIONS.map((q, i) => el("li", {}, el("button", { type: "button", class: "d-reunion-question", text: nb(`« ${q.q} »`), onclick: () => { arreterAuto(); demander(QUESTIONS[i]); } }))),
+      QUESTIONS.map((q, i) => el("li", {}, el("button", { type: "button", class: "d-reunion-question", text: entreGuillemets(nb(q.q)), onclick: () => { arreterAuto(); demander(QUESTIONS[i]); } }))),
     ),
   );
   const questionsToutes = el(
@@ -562,8 +573,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     el(
       "div",
       { class: "d-reunion-invite" },
-      el("p", { class: "d-reunion-invite-texte", text: nb("Demander à toutes vos réunions : qu’a-t-on décidé sur le budget ?") }),
-      el("button", { type: "button", class: "d-reunion-bouton-app", text: "Demander", onclick: () => { arreterAuto(); demander(QUESTION_TOUTES); } }),
+      el("p", { class: "d-reunion-invite-texte", text: nb(tr("Demander à toutes vos réunions : qu’a-t-on décidé sur le budget ?", "Ask all your meetings: what did we decide about the budget?")) }),
+      el("button", { type: "button", class: "d-reunion-bouton-app", text: tr("Demander", "Ask"), onclick: () => { arreterAuto(); demander(QUESTION_TOUTES); } }),
     ),
   );
   const reponse = el("div", { class: "d-reunion-reponse carte-taillee", hidden: true });
@@ -575,12 +586,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   const listeFormats = el(
     "ul",
     { class: "d-reunion-menu carte-taillee", role: "list", hidden: true },
-    ["Compte rendu complet (.md)", "Texte (.txt)", "Sous-titres (.srt)", "Sous-titres web (.vtt)", "Word (.docx)", "JSON (.json)", "Tableur (.csv)", "Page web (.html)", "Format personnalisé (.txt)"].map((f) =>
-      el("li", {}, el("button", { type: "button", class: "d-reunion-menu-element", text: f, onclick: () => fermerExport({ annonce: `Export ${f} simulé : aucun fichier n’est écrit dans la démo.` }) })),
+    [tr("Compte rendu complet (.md)", "Full summary (.md)"), tr("Texte (.txt)", "Text (.txt)"), tr("Sous-titres (.srt)", "Subtitles (.srt)"), tr("Sous-titres web (.vtt)", "Web subtitles (.vtt)"), "Word (.docx)", "JSON (.json)", tr("Tableur (.csv)", "Spreadsheet (.csv)"), tr("Page web (.html)", "Web page (.html)"), tr("Format personnalisé (.txt)", "Custom format (.txt)")].map((f) =>
+      el("li", {}, el("button", { type: "button", class: "d-reunion-menu-element", text: f, onclick: () => fermerExport({ annonce: tr(`Export ${f} simulé : aucun fichier n’est écrit dans la démo.`, `${f} export simulated: the demo writes no file.`) }) })),
     ),
   );
-  const boutonExporter = el("button", { type: "button", class: "d-reunion-bouton-app", text: "Exporter", "aria-expanded": "false", onclick: () => { arreterAuto(); if (listeFormats.hidden) ouvrirExport(); else fermerExport(); } });
-  const boutonModifier = el("button", { type: "button", class: "d-reunion-bouton-app d-reunion-bouton-app--fantome", text: "Modifier la transcription", onclick: () => { arreterAuto(); allerSection("transcription", { etapeVoulue: Math.max(2, etat.etape) }); focaliser(titreTranscription); } });
+  const boutonExporter = el("button", { type: "button", class: "d-reunion-bouton-app", text: tr("Exporter", "Export"), "aria-expanded": "false", onclick: () => { arreterAuto(); if (listeFormats.hidden) ouvrirExport(); else fermerExport(); } });
+  const boutonModifier = el("button", { type: "button", class: "d-reunion-bouton-app d-reunion-bouton-app--fantome", text: tr("Modifier la transcription", "Edit the transcript"), onclick: () => { arreterAuto(); allerSection("transcription", { etapeVoulue: Math.max(2, etat.etape) }); focaliser(titreTranscription); } });
   const actionsFiche = el("div", { class: "d-reunion-fiche-actions" }, boutonModifier, el("div", { class: "d-reunion-menu-ancre" }, boutonExporter, listeFormats));
   function ouvrirExport() {
     listeFormats.hidden = false;
@@ -612,12 +623,12 @@ export function mount(root, { reducedMotion = false } = {}) {
   const fenetre = el("div", { class: "d-reunion-fenetre" }, barre, el("div", { class: "d-reunion-corps" }, laterale, contenu));
 
   /* ---------------------------------------------------------- Commandes */
-  const boutonPrecedent = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Étape précédente", onclick: () => { arreterAuto(); if (etat.etape > 1) allerEtape(etat.etape - 1, { focus: true }); } });
-  const boutonSuivant = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: "Étape suivante", onclick: () => { arreterAuto(); suivant({ focus: true }); } });
-  const libelleAuto = el("span", { text: "Lancer la démo" });
+  const boutonPrecedent = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: tr("Étape précédente", "Previous step"), onclick: () => { arreterAuto(); if (etat.etape > 1) allerEtape(etat.etape - 1, { focus: true }); } });
+  const boutonSuivant = el("button", { type: "button", class: "bouton bouton--doux bouton--compact", text: tr("Étape suivante", "Next step"), onclick: () => { arreterAuto(); suivant({ focus: true }); } });
+  const libelleAuto = el("span", { text: tr("Lancer la démo", "Play the demo") });
   const iconeAuto = el("span", { class: "d-reunion-icone-auto", "aria-hidden": "true" }, svg(ICONES.lecture, 14));
   const boutonAuto = el("button", { type: "button", class: "bouton bouton--plein bouton--compact", hidden: reduit, onclick: () => (etat.auto ? arreterAuto() : lancerAuto()) }, iconeAuto, libelleAuto);
-  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--lien bouton--compact", text: "Recommencer", onclick: () => { arreterAuto(); recommencer({ focus: true }); } });
+  const boutonRecommencer = el("button", { type: "button", class: "bouton bouton--lien bouton--compact", text: tr("Recommencer", "Start over"), onclick: () => { arreterAuto(); recommencer({ focus: true }); } });
   const commandes = el(
     "div",
     { class: "d-reunion-commandes" },
@@ -627,8 +638,8 @@ export function mount(root, { reducedMotion = false } = {}) {
 
   const region = el(
     "div",
-    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "group", "aria-label": "Démonstration d’une réunion enregistrée" },
-    el("p", { class: "d-reunion-consigne", text: "Lancez l’enregistrement, puis parcourez les étapes. Tout est simulé, aucun son n’est joué." }),
+    { class: `d-reunion${reduit ? " d-reunion--reduit" : ""}`, role: "group", "aria-label": tr("Démonstration d’une réunion enregistrée", "Recorded meeting demo") },
+    el("p", { class: "d-reunion-consigne", text: tr("Lancez l’enregistrement, puis parcourez les étapes. Tout est simulé, aucun son n’est joué.", "Start the recording, then go through the steps. Everything is simulated, no sound is played.") }),
     etapes,
     etapeCourante,
     fenetre,
@@ -661,7 +672,10 @@ export function mount(root, { reducedMotion = false } = {}) {
         b.removeAttribute("tabindex");
       }
     });
-    etapeCourante.textContent = `Étape ${etat.etape} sur 5${NB}: ${ETAPES[etat.etape - 1]}`;
+    etapeCourante.textContent = tr(
+      `Étape ${etat.etape} sur 5${NB}: ${ETAPES[etat.etape - 1]}`,
+      `Step ${etat.etape} of 5: ${ETAPES[etat.etape - 1]}`,
+    );
     boutonPrecedent.disabled = etat.etape === 1;
     boutonSuivant.disabled = etat.phase === "fiche" && etat.etape === 5;
   }
@@ -674,7 +688,7 @@ export function mount(root, { reducedMotion = false } = {}) {
       if (avant && !s.hidden) rejouer(s, "d-reunion-entre");
     }
     const klythi = nom !== "visio";
-    titreFenetre.textContent = klythi ? "Klythi" : "Visio";
+    titreFenetre.textContent = klythi ? "Klythi" : tr("Visio", "Video call");
     fenetre.classList.toggle("d-reunion-fenetre--app", klythi);
   }
 
@@ -743,7 +757,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     majPause();
     etat.secondes = reduit ? DUREE_REUNION : 0;
     duree.textContent = secVersHorloge(etat.secondes);
-    carteBreve([el("span", { text: nb("Prévenez les personnes présentes") })], 3200);
+    carteBreve([el("span", { text: nb(tr("Prévenez les personnes présentes", "Let everyone know you’re recording")) })], 3200);
     if (reduit) {
       // Jauges fixes, lisibles : un instant de parole figé.
       figerNiveaux();
@@ -769,10 +783,10 @@ export function mount(root, { reducedMotion = false } = {}) {
   function poserRepere() {
     if (etat.phase !== "enregistrement") return;
     carteBreve(
-      [el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_DRAPEAU, 12), el("span", { text: `Repère à ${secVersHorloge(etat.secondes)}` }))],
+      [el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_DRAPEAU, 12), el("span", { text: `${tr("Repère à", "Marker at")} ${secVersHorloge(etat.secondes)}` }))],
       2200,
     );
-    annoncer(`Repère posé à ${secVersHorloge(etat.secondes)}.`);
+    annoncer(`${tr("Repère posé à", "Marker added at")} ${secVersHorloge(etat.secondes)}.`);
   }
 
   /* Le carnet : dans l’app une petite fenêtre, ici une carte qui l’explique. */
@@ -780,12 +794,15 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (etat.phase !== "enregistrement") return;
     carteBreve(
       [
-        el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_CARNET, 12), el("span", { text: "Carnet" })),
-        el("span", { class: "d-reunion-carte-second", text: `Une note écrite à ${secVersHorloge(etat.secondes)} garde ce moment et rejoint la réunion.` }),
+        el("span", { class: "d-reunion-carte-repere" }, iconeTrace(ICONE_CARNET, 12), el("span", { text: tr("Carnet", "Notebook") })),
+        el("span", { class: "d-reunion-carte-second", text: tr(
+          `Une note écrite à ${secVersHorloge(etat.secondes)} garde ce moment et rejoint la réunion.`,
+          `A note written at ${secVersHorloge(etat.secondes)} keeps that moment and joins the meeting.`,
+        ) }),
       ],
       3600,
     );
-    annoncer("Carnet ouvert : vos notes gardent leur moment dans la réunion.");
+    annoncer(tr("Carnet ouvert : vos notes gardent leur moment dans la réunion.", "Notebook open: your notes keep their moment in the meeting."));
   }
 
   function demarrerOndes() {
@@ -826,14 +843,14 @@ export function mount(root, { reducedMotion = false } = {}) {
     if (etat.enPause) {
       poserNiveau(niveauMoi, 0);
       poserNiveau(niveauAutres, 0);
-      carteBreve([el("span", { class: "d-reunion-carte-second", text: "En pause" })], 0);
+      carteBreve([el("span", { class: "d-reunion-carte-second", text: tr("En pause", "Paused") })], 0);
     } else {
       cacherCarteInfo();
       if (reduit) figerNiveaux();
     }
   }
   function majPause() {
-    const l = etat.enPause ? "Reprendre" : "Pause";
+    const l = etat.enPause ? tr("Reprendre", "Resume") : "Pause";
     boutonPause.setAttribute("aria-label", l);
     boutonPause.title = l;
     boutonPause.replaceChildren(iconeTrace(etat.enPause ? ICONE_REPRENDRE : ICONE_PAUSE, 14));
@@ -898,7 +915,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     l.valeur = v;
     l.remplissage.style.setProperty("--valeur", String(v / 100));
     l.barreP.setAttribute("aria-valuenow", String(v));
-    l.pourcent.textContent = v > 0 && v < 100 ? `${v}${NB}%` : "";
+    l.pourcent.textContent = v > 0 && v < 100 ? pourCent(v) : "";
     l.ligne.classList.toggle("est-finie", v >= 100);
   }
 
@@ -1043,8 +1060,8 @@ export function mount(root, { reducedMotion = false } = {}) {
     const gen = generation;
     annuler(tFrappe);
     const texte = nb(question.r.replace(/\{([12])\}/g, (_, v) => nomDe(Number(v))));
-    const titreQ = el("p", { class: "d-reunion-reponse-question", text: nb(`« ${question.q} »`) });
-    const attente = el("p", { class: "d-reunion-reponse-attente" }, el("span", { class: "roue", "aria-hidden": "true" }), el("span", { text: "Réponse par le modèle local…" }));
+    const titreQ = el("p", { class: "d-reunion-reponse-question", text: entreGuillemets(nb(question.q)) });
+    const attente = el("p", { class: "d-reunion-reponse-attente" }, el("span", { class: "roue", "aria-hidden": "true" }), el("span", { text: tr("Réponse par le modèle local…", "The local model is answering…") }));
     const corps = el("p", { class: "d-reunion-reponse-texte" });
     const curseur = el("span", { class: "d-reunion-curseur", "aria-hidden": "true" });
     reponse.hidden = false;
@@ -1128,7 +1145,7 @@ export function mount(root, { reducedMotion = false } = {}) {
     majAuto();
   }
   function majAuto() {
-    libelleAuto.textContent = etat.auto ? "Mettre en pause" : "Lancer la démo";
+    libelleAuto.textContent = etat.auto ? tr("Mettre en pause", "Pause") : tr("Lancer la démo", "Play the demo");
     iconeAuto.replaceChildren(svg(etat.auto ? ICONES.pause : ICONES.lecture, 14));
   }
   function pasAuto() {

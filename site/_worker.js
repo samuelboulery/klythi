@@ -47,6 +47,18 @@ export function libelleVersion(tag) {
   return numero ? `${base} ${nom} ${numero}` : `${base} ${nom}`;
 }
 
+/* « 1.0.0 bêta 15 » s’écrit “1.0.0 beta 15” sur la page anglaise. */
+const versionEn = (version) => version.replace("bêta", "beta");
+
+/* “December 21, 2026”, au jour de Paris comme dateFr. */
+export function dateEn(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric",
+  }).format(d);
+}
+
 export function dateFr(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
@@ -87,7 +99,7 @@ async function derniereVersion(ctx) {
   const data = await rep.json();
   const version = libelleVersion(data.tag_name);
   if (!version) return null;
-  return { version, date: dateFr(data.published_at), jour: String(data.published_at || "").slice(0, 10) };
+  return { version, date: dateFr(data.published_at), dateEn: dateEn(data.published_at), jour: String(data.published_at || "").slice(0, 10) };
 }
 
 /* Une note des nouveautés (audit L9) ne paraît qu’avec la release qui la
@@ -96,7 +108,6 @@ export function notePubliee(dateNote, jourRelease) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jourRelease || "")) return true;
   return !dateNote || dateNote <= jourRelease;
 }
-
 
 /* ------------------------------------------------ Demandes d’accès bêta */
 // Une adresse ordinaire : pas de ; , < > ni de caractère de contrôle, qui
@@ -159,7 +170,7 @@ async function sql(env, query, params = []) {
   return (await rep.json()).rows || [];
 }
 
-function reponseDemande(request, ok, statut = 400) {
+function reponseDemande(request, ok, statut = 400, accueil = "/") {
   const veutJson = (request.headers.get("Accept") || "").includes("application/json");
   if (veutJson) {
     return new Response(JSON.stringify({ ok }), {
@@ -168,7 +179,7 @@ function reponseDemande(request, ok, statut = 400) {
     });
   }
   // Sans JS : retour à la page, au message qui convient.
-  const cible = new URL(ok ? "/#beta-merci" : "/#beta-erreur", request.url);
+  const cible = new URL(`${accueil}${ok ? "#beta-merci" : "#beta-erreur"}`, request.url);
   return Response.redirect(cible.toString(), 303);
 }
 
@@ -220,7 +231,9 @@ async function demandeBeta(request, env) {
     champs = null;
   }
   if (!champs) return reponseDemande(request, false);
-  if (champs.site) return reponseDemande(request, true); // champ piège
+  // La page anglaise envoie langue=en : sans JS, on revient à elle.
+  const accueil = champs.langue === "en" ? "/en/" : "/";
+  if (champs.site) return reponseDemande(request, true, 200, accueil); // champ piège
   const email = String(champs.email || "").trim().toLowerCase().slice(0, 200);
   const prenom =
     String(champs.prenom || "")
@@ -228,7 +241,7 @@ async function demandeBeta(request, env) {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 60) || null;
-  if (!EMAIL.test(email) || !env.DATABASE_URL) return reponseDemande(request, false);
+  if (!EMAIL.test(email) || !env.DATABASE_URL) return reponseDemande(request, false, 400, accueil);
   try {
     await sql(
       env,
@@ -237,9 +250,9 @@ async function demandeBeta(request, env) {
     );
   } catch (e) {
     console.error("demande bêta", e && e.message);
-    return reponseDemande(request, false);
+    return reponseDemande(request, false, 400, accueil);
   }
-  return reponseDemande(request, true);
+  return reponseDemande(request, true, 200, accueil);
 }
 
 /* Le mot de passe d’une en-tête Authorization: Basic, ou "". */
@@ -595,20 +608,29 @@ class NoteAVenir {
   }
 }
 
+/* La version et sa date, dans la langue de la page. */
+export function texteVersion(genre, v, anglais) {
+  if (anglais) {
+    const version = `Version ${versionEn(v.version)}`.replaceAll(" ", "\u00a0");
+    if (genre === "court") return `Free and open source. ${version}`;
+    if (genre === "long") return v.dateEn ? `${version}, released on ${v.dateEn}` : version;
+    return null;
+  }
+  // « Version 1.0.0 bêta 15 » ne se coupe pas en fin de ligne.
+  const version = `Version ${v.version}`.replaceAll(" ", "\u00a0");
+  if (genre === "court") return `Gratuit et open source. ${version}`;
+  if (genre === "long") return v.date ? `${version}, publiée le ${v.date}` : version;
+  return null;
+}
+
 class Texte {
-  constructor(v) {
+  constructor(v, anglais) {
     this.v = v;
+    this.anglais = anglais;
   }
   element(el) {
-    const genre = el.getAttribute("data-version");
-    // « Version 1.0.0 bêta 15 » ne se coupe pas en fin de ligne.
-    const version = `Version ${this.v.version}`.replaceAll(" ", "\u00a0");
-    if (genre === "court") {
-      el.setInnerContent(`Gratuit et open source. ${version}`);
-    } else if (genre === "long") {
-      const date = this.v.date ? `, publiée le ${this.v.date}` : "";
-      el.setInnerContent(`${version}${date}`);
-    }
+    const texte = texteVersion(el.getAttribute("data-version"), this.v, this.anglais);
+    if (texte) el.setInnerContent(texte);
   }
 }
 
@@ -720,7 +742,7 @@ async function repondre(request, env, ctx) {
   const store = lienStore(env);
   if (!v && !store) return pageHtml(reponse);
   let reecriture = new HTMLRewriter();
-  if (v) reecriture = reecriture.on("[data-version]", new Texte(v)).on("article[data-note]", new NoteAVenir(v));
+  if (v) reecriture = reecriture.on("[data-version]", new Texte(v, pathname.startsWith("/en/"))).on("article[data-note]", new NoteAVenir(v));
   if (store) reecriture = reecriture.on("[data-store-link]", new Store(store));
   return pageHtml(reecriture.transform(reponse));
 }
