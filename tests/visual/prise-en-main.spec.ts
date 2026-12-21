@@ -48,13 +48,21 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   await capturer(page, "2-modele");
   await precis.check();
   await expect(precis).toBeChecked();
-  await expect(continuer).toBeEnabled();
-  await continuer.click();
+  // The card only selects: the download waits for the button that says so.
+  await expect(page.getByText(/^Téléchargement de /)).toHaveCount(0);
+  const telecharger = page.getByRole("button", {
+    name: "Télécharger et continuer",
+  });
+  await expect(telecharger).toBeEnabled();
+  await telecharger.click();
 
   await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+  // Leaving early says where to come back.
   await expect(
     page.getByRole("button", { name: "Terminer plus tard" }),
-  ).toBeVisible();
+  ).toHaveAccessibleDescription(
+    "Pour reprendre plus tard : Réglages, À propos, Prise en main.",
+  );
   await page.getByText("Appuyer, parler, appuyer").click();
   await expect(
     page.getByRole("radio", { name: /Appuyer, parler/ }),
@@ -219,4 +227,94 @@ test("Réglages, À propos : revoir la prise en main", async ({ page }) => {
   await page.getByRole("button", { name: "À propos" }).click();
   await page.getByRole("button", { name: /^Prise en main/ }).click();
   await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+});
+
+test("premier lancement : sans modèle, la fin le dit et le rail montre les étapes passées", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  const passer = page.getByRole("button", { name: "Passer" });
+  await passer.click();
+  await expect(titre(page, "Une touche pour parler, partout")).toBeVisible();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(titre(page, "Dites quelque chose")).toBeVisible();
+  await passer.click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+
+  await expect(titre(page, "Il manque un modèle pour dicter")).toBeVisible();
+  await expect(titre(page, "Klythi est réglé")).toHaveCount(0);
+  // Skipped is not done, for the eye and for screen readers.
+  await expect(
+    page.getByRole("button", { name: "Modèle, passée" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Première dictée, passée" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Raccourci, faite" }),
+  ).toBeVisible();
+  await capturer(page, "pret-sans-modele");
+
+  // The row leads to the model step, and Continue back to the end.
+  await page.getByRole("button", { name: "Choisir un modèle" }).click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  await page.getByRole("radio", { name: /Précis et rapide/ }).check();
+  await page.getByRole("button", { name: "Télécharger et continuer" }).click();
+  await expect(titre(page, "Klythi est réglé")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Modèle, faite" }),
+  ).toBeVisible();
+});
+
+test("premier lancement : le titre ne bouge pas d’une étape à l’autre", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  const hauts: number[] = [];
+  const noter = async () => {
+    const h1 = page.getByRole("heading", { level: 1 });
+    await attendreStable(page);
+    const boite = await h1.boundingBox();
+    hauts.push(Math.round(boite?.y ?? -1));
+  };
+  await noter();
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  await noter();
+  await page.getByRole("radio", { name: /Précis et rapide/ }).check();
+  await page.getByRole("button", { name: "Télécharger et continuer" }).click();
+  for (const nom of [
+    "Une touche pour parler, partout",
+    "Dites quelque chose",
+    "La même phrase, six façons de l’écrire",
+    "Vos visios, prises en notes",
+    "Klythi est réglé",
+  ]) {
+    await expect(titre(page, nom)).toBeVisible();
+    await noter();
+    const suite = page.getByRole("button", { name: /^(Continuer|Passer)$/ });
+    if (nom !== "Klythi est réglé") await suite.last().click();
+  }
+  expect(new Set(hauts).size, hauts.join(", ")).toBe(1);
+});
+
+test("raccourci de dictée : une touche seule est refusée", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
+  await page.getByRole("button", { name: "Réglages", exact: true }).click();
+  await page.getByRole("button", { name: "Raccourcis" }).click();
+  const dicter = page.getByRole("button", { name: /^Dicter/ });
+  const avant = await dicter.textContent();
+  await dicter.click();
+  await page.keyboard.press("a");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: /Raccourci refusé\s:\sune touche seule serait avalée/,
+    }),
+  ).toBeVisible();
+  await expect(dicter).toHaveText(avant ?? "");
+  expect(await commandesSansFixture(page)).toEqual([]);
 });

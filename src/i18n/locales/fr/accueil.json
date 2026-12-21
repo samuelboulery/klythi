@@ -15,14 +15,17 @@
     "fait": "{{etape}}, faite",
     "reste_one": "Encore {{count}} étape, 1 min",
     "reste_other": "Encore {{count}} étapes, {{minutes}} min",
-    "plusTard": "Terminer plus tard"
+    "plusTard": "Terminer plus tard",
+    "passee": "{{etape}}, passée",
+    "reprendre": "Pour reprendre plus tard : Réglages, À propos, Prise en main."
   },
   "pied": {
     "retour": "Retour",
     "passer": "Passer",
     "continuer": "Continuer",
     "commencer": "Commencer",
-    "ouvrir": "Ouvrir Klythi"
+    "ouvrir": "Ouvrir Klythi",
+    "telechargerContinuer": "Télécharger et continuer"
   },
   "bienvenue": {
     "legende": "Bienvenue",
@@ -242,7 +245,10 @@
     "texteNon": "Voix brute seulement",
     "proposees": "Proposées quand une visio démarre",
     "manuelles": "Lancées à la main",
-    "revoir": "Pour revoir cette prise en main : Réglages, À propos."
+    "revoir": "Pour revoir cette prise en main : Réglages, À propos.",
+    "titreSansModele": "Il manque un modèle pour dicter",
+    "texteSansModele": "Le reste est réglé. Choisissez un modèle de transcription : sans lui, Klythi ne peut rien écrire.",
+    "choisirModele": "Choisir un modèle"
   },
   "invitation": {
     "titre": "Nouveau : la prise en main en deux minutes",

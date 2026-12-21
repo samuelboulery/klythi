@@ -6,6 +6,7 @@ import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import {
   getKeyName,
+  isBareKey,
   MODIFIERS,
   normalizeKey,
   type OSType,
@@ -33,6 +34,7 @@ export const useShortcutCapture = (
   }: { onDone?: () => void; inert?: boolean; escapeCancels?: boolean } = {},
 ) => {
   const { t } = useTranslation();
+  const { t: tr } = useTranslation("reglages");
   const { getSetting, updateBinding } = useSettings();
   const handyKeys =
     !inert && getSetting("keyboard_implementation") === "handy_keys";
@@ -67,6 +69,12 @@ export const useShortcutCapture = (
 
   const commit = useCallback(
     async (binding: string) => {
+      // A lone key would be swallowed in every app: refused, as in Modes.
+      if (isBareKey(binding)) {
+        notify({ title: tr("raccourci.sansModificateur") });
+        await finish();
+        return;
+      }
       try {
         if (!inert) await updateBinding(bindingId, binding);
       } catch (error) {
@@ -79,7 +87,7 @@ export const useShortcutCapture = (
       }
       await finish();
     },
-    [bindingId, finish, inert, t, updateBinding],
+    [bindingId, finish, inert, t, tr, updateBinding],
   );
 
   /** Resolves to whether capture began. */

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
-import type { ModelInfo } from "@/bindings";
 import { formatOctets } from "@/ecrans/modeles/format";
 import {
   attente,
@@ -234,27 +233,23 @@ const CommentChoisir = ({
 };
 
 /**
- * The transcription model, chosen by use: the cards of `profils`, a click
- * downloads (or chooses) at once, and a second click on another card stops
- * the first download. Shared by the getting-started and the relaunch step.
+ * The card picked, and what Continue does with it: a card only selects, the
+ * download starts on Continue ("Télécharger et continuer"), as in Models
+ * where downloading is its own gesture (UX-PE12). Starts on the model in use,
+ * or the one already downloading.
  */
-export const ChoixModele = () => {
-  const { t } = useTranslation("accueil");
-  const langue = useLangueParlee();
-  const nom = useId();
+export const useChoixModele = () => {
   const models = useModelStore((s) => s.models);
   const courant = useModelStore((s) => s.currentModel);
   const telechargements = useModelStore((s) => s.downloadingModels);
-  const erreur = useModelStore((s) => s.error);
-  const liste = profils(models, langue);
-  const actuel = models.find((m) => m.id === courant);
+  const [selection, setSelection] = useState<string | null>(null);
+  const enCours = Object.keys(telechargements)[0] ?? null;
+  const id = selection ?? enCours ?? (courant || null);
+  const modele = models.find((m) => m.id === id) ?? null;
+  const aTelecharger =
+    modele !== null && !modele.is_downloaded && !telechargements[modele.id];
 
-  const enCours = (m: ModelInfo) => !!telechargements[m.id];
-  const choisi = (m: ModelInfo) =>
-    enCours(m) ||
-    (m.id === courant && Object.keys(telechargements).length === 0);
-
-  // The last card clicked: chosen when its download ends, even with another
+  // The card confirmed: chosen when its download ends, even with another
   // model already chosen (Rust only picks one when none is).
   const voulu = useRef<string | null>(null);
   useEffect(() => {
@@ -275,16 +270,45 @@ export const ChoixModele = () => {
     };
   }, []);
 
-  const choisir = async (m: ModelInfo) => {
-    voulu.current = m.id;
+  /** Starts what the card asks for: the download goes on in the background. */
+  const valider = async () => {
+    if (!modele) return;
+    voulu.current = modele.id;
     const store = useModelStore.getState();
-    for (const autre of liste) {
-      if (autre.info.id !== m.id && enCours(autre.info))
-        await store.cancelDownload(autre.info.id);
+    for (const autre of Object.keys(store.downloadingModels)) {
+      if (autre !== modele.id) await store.cancelDownload(autre);
     }
-    if (m.is_downloaded) await store.selectModel(m.id);
-    else if (!enCours(m)) await store.downloadModel(m.id);
+    if (modele.is_downloaded) {
+      if (modele.id !== store.currentModel) await store.selectModel(modele.id);
+    } else if (!store.downloadingModels[modele.id]) {
+      void store.downloadModel(modele.id);
+    }
   };
+
+  return { id, setSelection, choisi: modele !== null, aTelecharger, valider };
+};
+
+/**
+ * The transcription model, chosen by use: the cards of `profils`. A click
+ * only selects (`useChoixModele`). Shared by the getting-started and the
+ * relaunch step.
+ */
+export const ChoixModele = ({
+  choisi,
+  onChoisir,
+}: {
+  /** The model id of the card picked. */
+  choisi: string | null;
+  onChoisir: (id: string) => void;
+}) => {
+  const { t } = useTranslation("accueil");
+  const langue = useLangueParlee();
+  const nom = useId();
+  const models = useModelStore((s) => s.models);
+  const courant = useModelStore((s) => s.currentModel);
+  const erreur = useModelStore((s) => s.error);
+  const liste = profils(models, langue);
+  const actuel = models.find((m) => m.id === courant);
 
   return (
     <>
@@ -301,8 +325,8 @@ export const ChoixModele = () => {
               p={p}
               langue={langue}
               nom={nom}
-              choisi={choisi(p.info)}
-              onChoisir={() => void choisir(p.info)}
+              choisi={choisi === p.info.id}
+              onChoisir={() => onChoisir(p.info.id)}
             />
           ))}
         </div>

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getKeyName, libelleRaccourci } from "./keyboard.ts";
+import { getKeyName, isBareKey, libelleRaccourci } from "./keyboard.ts";
 
 const keyboardEvent = (value: { code?: string; key?: string }): KeyboardEvent =>
   value as KeyboardEvent;
@@ -39,3 +39,20 @@ assert.equal(libelleRaccourci("super+m", false, "fr"), "Win+M");
 assert.equal(libelleRaccourci("", false, "fr"), null);
 
 console.log("keyboard: all assertions passed");
+
+// A lone plain key is refused as a global shortcut; a modifier, alone or
+// side-specific (handy-keys), or a function key alone is kept.
+for (const bare of ["a", "tab", "space", "a+b"]) {
+  assert.equal(isBareKey(bare), true, bare);
+}
+for (const kept of [
+  "ctrl+space",
+  "option+space",
+  "fn",
+  "option_right",
+  "ctrl_left+a",
+  "F13",
+  "f5",
+]) {
+  assert.equal(isBareKey(kept), false, kept);
+}

@@ -6,7 +6,7 @@ import { RaccourciDictee } from "@/ecrans/reglages/controles";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, Groupe, Icone, Interrupteur, Rangee, cx } from "@/ui";
+import { Bandeau, Bouton, Groupe, Icone, Interrupteur, Rangee, cx } from "@/ui";
 import { ListeAutorisations } from "../Autorisations";
 import { ChoixLangue } from "../ChoixLangue";
 import type { AutorisationsMac } from "../useAutorisationsMac";
@@ -206,8 +206,17 @@ export const EtapeReunions = () => {
   );
 };
 
-/** What is set, and what is left to try. */
-export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
+/**
+ * What is set, and what is left to try. Without a model nothing can be
+ * written yet: the title says so and the row offers one (UX-PE05).
+ */
+export const EtapePret = ({
+  dicteeReussie,
+  onChoisirModele,
+}: {
+  dicteeReussie: boolean;
+  onChoisirModele: () => void;
+}) => {
   const { t } = useTranslation("accueil");
   const { t: tr } = useTranslation("reglages");
   const { libelle, activation } = useRaccourci();
@@ -224,9 +233,17 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
       ? t("pret.telechargement", { nom: nomDe(enCours) })
       : t("pret.aucun");
   const detecter = reglages?.meeting.detect_calls ?? true;
+  const sansModele = !courant && !enCours;
 
   const lignes = [
-    { nom: t("pret.modele"), valeur: modele, ok: courant !== "" },
+    {
+      nom: t("pret.modele"),
+      valeur: modele,
+      ok: courant !== "",
+      action: sansModele && (
+        <Bouton onClick={onChoisirModele}>{t("pret.choisirModele")}</Bouton>
+      ),
+    },
     {
       nom: t("pret.raccourci"),
       valeur: `${libelle} · ${tr(`raccourcis.modes.${activation}`)}`,
@@ -253,8 +270,14 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
     <>
       <EnteteEtape
         legende={t("pret.legende")}
-        titre={t("pret.titre")}
-        texte={type() === "macos" ? t("pret.texte") : t("pret.texteWindows")}
+        titre={sansModele ? t("pret.titreSansModele") : t("pret.titre")}
+        texte={
+          sansModele
+            ? t("pret.texteSansModele")
+            : type() === "macos"
+              ? t("pret.texte")
+              : t("pret.texteWindows")
+        }
       />
       <Groupe>
         {lignes.map((l) => (
@@ -273,7 +296,10 @@ export const EtapePret = ({ dicteeReussie }: { dicteeReussie: boolean }) => {
             }
             titre={l.nom}
             fin={
-              <span className="text-corps text-encre-second">{l.valeur}</span>
+              <span className="flex items-center gap-moyen">
+                <span className="text-corps text-encre-second">{l.valeur}</span>
+                {"action" in l && l.action}
+              </span>
             }
           />
         ))}

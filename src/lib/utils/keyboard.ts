@@ -226,13 +226,23 @@ export const MODIFIERS = [
 
 /**
  * A binding of one plain key ("tab", "a"): as a global shortcut it would
- * swallow that key in every app. A function key alone is fine.
+ * swallow that key in every app. A modifier alone (handy-keys records
+ * "option_right", "fn") or a function key alone is fine. The same rule as
+ * `refuse_bare_key` in Rust.
  */
 export const isBareKey = (binding: string): boolean => {
-  const keys = binding.toLowerCase().split("+").filter(Boolean);
+  const keys = binding
+    .toLowerCase()
+    .split("+")
+    .map((k) => k.trim())
+    .filter(Boolean);
+  const modificateur = (k: string) => {
+    const base = k.replace(/_(left|right)$/, "");
+    return MODIFIERS.includes(base) || base === "function";
+  };
   return (
     keys.length > 0 &&
-    !keys.some((k) => MODIFIERS.includes(k)) &&
+    !keys.some(modificateur) &&
     !keys.every((k) => /^f\d{1,2}$/.test(k))
   );
 };
