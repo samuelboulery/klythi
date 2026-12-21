@@ -192,12 +192,38 @@ pub enum AutoSubmitKey {
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
 #[serde(rename_all = "snake_case")]
+/// How long a dictation's audio is kept (« Garder l'audio des dictées »).
+/// Only the audio: the text follows the history's own limits
+/// (`history_limit`, `klythi.dictation.history_days`).
+///
+/// The durations are named as specta names them (`days_3`), which is what
+/// the interface sends; serde's own `snake_case` would read `days3`, kept as
+/// an alias.
 pub enum RecordingRetentionPeriod {
+    /// The audio is not kept.
     Never,
+    /// Kept as long as its dictation.
     PreserveLimit,
+    #[serde(rename = "days_3", alias = "days3")]
     Days3,
+    #[serde(rename = "weeks_2", alias = "weeks2")]
     Weeks2,
+    #[serde(rename = "months_3", alias = "months3")]
     Months3,
+}
+
+impl RecordingRetentionPeriod {
+    /// How long the audio stays, in seconds; `None`: as long as its entry
+    /// (`Never` keeps none to begin with).
+    pub fn audio_lifetime_secs(self) -> Option<i64> {
+        const DAY: i64 = 86_400;
+        match self {
+            Self::Never | Self::PreserveLimit => None,
+            Self::Days3 => Some(3 * DAY),
+            Self::Weeks2 => Some(14 * DAY),
+            Self::Months3 => Some(90 * DAY),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
@@ -835,11 +861,143 @@ pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     settings
 }
 
-/// The settings store, opened (and read from disk) on first use.
+/// The settings store, opened (and read from disk) on first use. The file
+/// is checked first, once (see [`check_store_file`]): the store ignores a
+/// read error and Klythi would then write the defaults over the file.
 fn settings_store(
     app: &AppHandle,
 ) -> Result<std::sync::Arc<tauri_plugin_store::Store<tauri::Wry>>, tauri_plugin_store::Error> {
-    app.store(crate::portable::store_path(SETTINGS_STORE_PATH))
+    let path = STORE_FILE.get_or_init(|| store_file(app));
+    let store = app.store(path)?;
+    let pending = PENDING_NOTICE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take();
+    if let Some(notice) = pending {
+        crate::notices::raise(app, notice);
+    }
+    Ok(store)
+}
+
+/// The file the store opens this session.
+static STORE_FILE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+/// What the check found, raised once the store is open.
+static PENDING_NOTICE: std::sync::Mutex<Option<crate::notices::Notice>> =
+    std::sync::Mutex::new(None);
+
+/// Checks the settings file and picks the one the store opens: the user's,
+/// or, when it can be neither read nor set aside, one for this session only,
+/// so nothing is written over it.
+fn store_file(app: &AppHandle) -> std::path::PathBuf {
+    use crate::notices::{Notice, NoticeCode, NoticeSource};
+    let usual = crate::portable::store_path(SETTINGS_STORE_PATH);
+    let path = match crate::portable::resolve_app_data(app, SETTINGS_STORE_PATH) {
+        Ok(path) => path,
+        Err(e) => {
+            error!("The settings folder is unknown ({e}); the settings file is not checked");
+            return usual;
+        }
+    };
+    let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+    let (code, file, aside) = match check_store_file(&path, &stamp) {
+        StoreFileCheck::Fine => return usual,
+        StoreFileCheck::Restored(aside) => (NoticeCode::SettingsRestored, usual, Some(aside)),
+        StoreFileCheck::Reset(aside) => (NoticeCode::SettingsReset, usual, Some(aside)),
+        StoreFileCheck::Locked => (
+            NoticeCode::SettingsLocked,
+            sibling(&path, ".session.json"),
+            None,
+        ),
+    };
+    let detail = aside
+        .as_deref()
+        .and_then(std::path::Path::file_name)
+        .map(|name| name.to_string_lossy().into_owned());
+    *PENDING_NOTICE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) =
+        Some(Notice::new(code, NoticeSource::Settings).with_detail(detail));
+    file
+}
+
+/// What the launch found in the settings file.
+#[derive(Debug, PartialEq)]
+enum StoreFileCheck {
+    /// Readable, or not made yet. A readable one is copied to `.bak`.
+    Fine,
+    /// Unreadable: set aside (the path given), and the `.bak` copy of the
+    /// last launch put in its place.
+    Restored(std::path::PathBuf),
+    /// Unreadable: set aside (the path given), with no readable copy to put
+    /// back: the store starts empty, from the defaults.
+    Reset(std::path::PathBuf),
+    /// Neither readable nor movable (held by another program): left as is.
+    Locked,
+}
+
+/// `path` with `suffix` added to its file name.
+fn sibling(path: &std::path::Path, suffix: &str) -> std::path::PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    std::path::PathBuf::from(name)
+}
+
+/// What the store itself can read: a JSON object.
+fn readable_store(bytes: &[u8]) -> bool {
+    serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(bytes).is_ok()
+}
+
+/// Reads `path`, trying again a little later: an antivirus holds a file for
+/// a moment.
+fn read_patiently(path: &std::path::Path) -> std::io::Result<Vec<u8>> {
+    let mut tries = 0;
+    loop {
+        match std::fs::read(path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound && tries < 3 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
+            read => return read,
+        }
+    }
+}
+
+/// Checks the settings file at `path` before the store reads it. The store
+/// writes without a temporary file: a power cut while it writes leaves a
+/// cut file. Never written over: an unreadable file is renamed
+/// `<name>.illisible-<stamp>` and the copy of the last good launch, kept
+/// beside it as `<name>.bak`, takes its place.
+fn check_store_file(path: &std::path::Path, stamp: &str) -> StoreFileCheck {
+    let backup = sibling(path, ".bak");
+    let problem = match read_patiently(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return StoreFileCheck::Fine,
+        Ok(bytes) if readable_store(&bytes) => {
+            if let Err(e) = klythi_core::library::write_atomic(&backup, &bytes) {
+                warn!("The settings were not copied to their backup: {e}");
+            }
+            return StoreFileCheck::Fine;
+        }
+        Ok(_) => "not a JSON object".to_string(),
+        Err(e) => e.to_string(),
+    };
+    warn!("The settings file can't be read ({problem}); setting it aside");
+    let aside = sibling(path, &format!(".illisible-{stamp}"));
+    if let Err(e) = std::fs::rename(path, &aside) {
+        error!("The unreadable settings file can't be set aside ({e}); left as it is");
+        return StoreFileCheck::Locked;
+    }
+    match std::fs::read(&backup) {
+        Ok(bytes) if readable_store(&bytes) => {
+            match klythi_core::library::write_atomic(path, &bytes) {
+                Ok(()) => StoreFileCheck::Restored(aside),
+                Err(e) => {
+                    error!("The settings backup could not be put back: {e}");
+                    StoreFileCheck::Reset(aside)
+                }
+            }
+        }
+        _ => StoreFileCheck::Reset(aside),
+    }
 }
 
 /// Writes `settings` into the store, or logs why it couldn't.
@@ -869,15 +1027,19 @@ pub fn try_get_settings(app: &AppHandle) -> Result<AppSettings, tauri_plugin_sto
 
     // Settings reads also persist one-time migrations. Migration helpers are
     // idempotent, so this converges after the first read of an older store.
+    let mut retired_keys = false;
     let mut settings = if let Some(settings_value) = store.get("settings") {
-        let (mut settings, mut updated) =
-            match serde_json::from_value::<AppSettings>(settings_value.clone()) {
-                Ok(settings) => (settings, false),
-                Err(e) => {
-                    warn!("Failed to parse stored settings ({e}); salvaging valid fields");
-                    (salvage_settings(&settings_value), true)
-                }
-            };
+        retired_keys = settings_value
+            .as_object()
+            .is_some_and(|stored| stored.keys().any(|key| is_retired_key(key)));
+        // Read in place: the store's copy is the only one made.
+        let (mut settings, mut updated) = match AppSettings::deserialize(&settings_value) {
+            Ok(settings) => (settings, false),
+            Err(e) => {
+                warn!("Failed to parse stored settings ({e}); salvaging valid fields");
+                (salvage_settings(&settings_value), true)
+            }
+        };
 
         if apply_settings_migrations(&mut settings, &settings_value) {
             updated = true;
@@ -906,11 +1068,7 @@ pub fn try_get_settings(app: &AppHandle) -> Result<AppSettings, tauri_plugin_sto
     // Handy's online post-processing is gone (audit C15): its settings,
     // API keys included, and its shortcut are written out of the store
     // the first time this version reads it.
-    let handy_leftovers = settings.bindings.remove(RETIRED_BINDING).is_some()
-        || store
-            .get("settings")
-            .and_then(|stored| stored.as_object().cloned())
-            .is_some_and(|stored| stored.keys().any(|key| is_retired_key(key)));
+    let handy_leftovers = settings.bindings.remove(RETIRED_BINDING).is_some() || retired_keys;
     if handy_leftovers {
         match serde_json::to_value(&settings) {
             Ok(value) => store.set("settings", value),
@@ -933,30 +1091,117 @@ fn salvage_settings(stored: &serde_json::Value) -> AppSettings {
     };
 
     let mut merged = match serde_json::to_value(get_default_settings()) {
-        Ok(serde_json::Value::Object(map)) => map,
+        Ok(value @ serde_json::Value::Object(_)) => value,
         Ok(_) | Err(_) => {
             error!("The default settings are not a JSON object; nothing salvaged");
             return get_default_settings();
         }
     };
 
-    for (key, value) in stored_map {
-        let previous = merged.insert(key.clone(), value.clone());
-        let candidate = serde_json::Value::Object(merged.clone());
-        if serde_json::from_value::<AppSettings>(candidate).is_err() {
-            // Log only the key: values may hold secrets (e.g. API keys).
-            warn!("Dropping invalid settings field '{key}', keeping its default");
-            match previous {
-                Some(previous) => merged.insert(key.clone(), previous),
-                None => merged.remove(key),
+    let valid = |candidate: &serde_json::Value| {
+        serde_json::from_value::<AppSettings>(candidate.clone()).is_ok()
+    };
+    salvage_fields(&mut merged, &mut Vec::new(), stored_map, &valid);
+
+    serde_json::from_value(merged).unwrap_or_else(|e| {
+        warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
+        get_default_settings()
+    })
+}
+
+/// Copies the `stored` fields into the object at `path` of `merged`, each
+/// one only if `merged` stays `valid`. A broken object is salvaged field by
+/// field in turn (an unknown value in one of klythi's settings no longer
+/// resets the whole `klythi` block), and a broken list keeps its valid
+/// items. Only keys are logged: values may hold secrets.
+fn salvage_fields(
+    merged: &mut serde_json::Value,
+    path: &mut Vec<String>,
+    stored: &serde_json::Map<String, serde_json::Value>,
+    valid: &dyn Fn(&serde_json::Value) -> bool,
+) {
+    fn object_at<'a>(
+        value: &'a mut serde_json::Value,
+        path: &[String],
+    ) -> Option<&'a mut serde_json::Map<String, serde_json::Value>> {
+        path.iter()
+            .try_fold(value, |value, key| value.get_mut(key))?
+            .as_object_mut()
+    }
+    fn put(
+        merged: &mut serde_json::Value,
+        path: &[String],
+        key: &str,
+        value: Option<serde_json::Value>,
+    ) {
+        if let Some(object) = object_at(merged, path) {
+            match value {
+                Some(value) => object.insert(key.to_string(), value),
+                None => object.remove(key),
             };
         }
     }
 
-    serde_json::from_value(serde_json::Value::Object(merged)).unwrap_or_else(|e| {
-        warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
-        get_default_settings()
-    })
+    for (key, value) in stored {
+        let Some(previous) = object_at(merged, path).map(|o| o.get(key).cloned()) else {
+            return;
+        };
+        put(merged, path, key, Some(value.clone()));
+        if valid(merged) {
+            continue;
+        }
+        let name = path
+            .iter()
+            .chain(std::iter::once(key))
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(".");
+        match (previous, value) {
+            (Some(previous @ serde_json::Value::Object(_)), serde_json::Value::Object(fields)) => {
+                put(merged, path, key, Some(previous));
+                path.push(key.clone());
+                salvage_fields(merged, path, fields, valid);
+                path.pop();
+            }
+            (previous, serde_json::Value::Array(items)) => {
+                put(
+                    merged,
+                    path,
+                    key,
+                    Some(serde_json::Value::Array(Vec::new())),
+                );
+                if !valid(merged) {
+                    warn!("Dropping invalid settings field '{name}', keeping its default");
+                    put(merged, path, key, previous);
+                    continue;
+                }
+                let mut kept = Vec::new();
+                for item in items {
+                    kept.push(item.clone());
+                    put(
+                        merged,
+                        path,
+                        key,
+                        Some(serde_json::Value::Array(kept.clone())),
+                    );
+                    if !valid(merged) {
+                        kept.pop();
+                    }
+                }
+                if kept.len() < items.len() {
+                    warn!(
+                        "Dropping {} invalid item(s) of settings field '{name}'",
+                        items.len() - kept.len()
+                    );
+                }
+                put(merged, path, key, Some(serde_json::Value::Array(kept)));
+            }
+            (previous, _) => {
+                warn!("Dropping invalid settings field '{name}', keeping its default");
+                put(merged, path, key, previous);
+            }
+        }
+    }
 }
 
 fn apply_settings_migrations(
@@ -1298,6 +1543,19 @@ impl Drop for SettingsWrite {
 pub fn write_settings(app: &AppHandle, settings: AppSettings) {
     if let Err(e) = try_write_settings(app, &settings) {
         error!("The settings could not be written: {e}");
+    }
+}
+
+/// Tells every window that the `AppSettings` field `setting` changed, so
+/// the ones that read the settings once (HUD, panneau, settings store) read
+/// them again. Event `settings-changed { setting }` (docs/contrat.md).
+pub fn announce_changed(app: &AppHandle, setting: &str) {
+    use tauri::Emitter;
+    if let Err(e) = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": setting }),
+    ) {
+        warn!("Failed to emit settings-changed: {e}");
     }
 }
 
@@ -2022,5 +2280,94 @@ mod tests {
         ));
         assert!(!linux_self_update_possible(Some(BundleKind::Other), all));
         assert!(!linux_self_update_possible(None, all));
+    }
+
+    #[test]
+    fn a_readable_settings_file_is_copied_and_left_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings_store.json");
+        assert_eq!(check_store_file(&path, "t"), StoreFileCheck::Fine);
+        assert!(!sibling(&path, ".bak").exists(), "nothing to copy yet");
+
+        std::fs::write(&path, r#"{"settings":{"history_limit":3}}"#).unwrap();
+        assert_eq!(check_store_file(&path, "t"), StoreFileCheck::Fine);
+        assert_eq!(
+            std::fs::read(sibling(&path, ".bak")).unwrap(),
+            std::fs::read(&path).unwrap()
+        );
+    }
+
+    #[test]
+    fn a_cut_settings_file_is_set_aside_and_the_last_copy_put_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings_store.json");
+        let good = r#"{"settings":{"history_limit":3}}"#;
+        std::fs::write(&path, good).unwrap();
+        check_store_file(&path, "t");
+        // A power cut while the store wrote.
+        std::fs::write(&path, r#"{"settings":{"hist"#).unwrap();
+
+        let aside = sibling(&path, ".illisible-t");
+        assert_eq!(
+            check_store_file(&path, "t"),
+            StoreFileCheck::Restored(aside.clone())
+        );
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), good);
+        assert_eq!(
+            std::fs::read_to_string(&aside).unwrap(),
+            r#"{"settings":{"hist"#
+        );
+    }
+
+    #[test]
+    fn an_unreadable_settings_file_without_a_copy_is_set_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings_store.json");
+        std::fs::write(&path, "").unwrap();
+        let aside = sibling(&path, ".illisible-t");
+        assert_eq!(
+            check_store_file(&path, "t"),
+            StoreFileCheck::Reset(aside.clone())
+        );
+        assert!(!path.exists(), "the store starts from the defaults");
+        assert!(aside.exists(), "and the file is kept");
+    }
+
+    #[test]
+    fn an_unknown_value_in_klythi_resets_only_that_value() {
+        let mut stored = serde_json::to_value(get_default_settings()).unwrap();
+        let klythi = stored["klythi"].as_object_mut().unwrap();
+        // A theme from a newer beta, beside the person's own choices.
+        klythi.insert("theme".into(), serde_json::json!("aurore"));
+        klythi["dictation"]["keep_history"] = serde_json::json!(false);
+        klythi["dictation"]["history_days"] = serde_json::json!(30);
+        klythi.insert("vocabulary_packs".into(), serde_json::json!(["a", 7, "b"]));
+        stored["selected_model"] = serde_json::json!("parakeet-tdt-0.6b-v3");
+        assert!(serde_json::from_value::<AppSettings>(stored.clone()).is_err());
+
+        let salvaged = salvage_settings(&stored);
+        assert_eq!(salvaged.klythi.theme, Default::default());
+        assert!(!salvaged.klythi.dictation.keep_history);
+        assert_eq!(salvaged.klythi.dictation.history_days, 30);
+        assert_eq!(salvaged.klythi.vocabulary_packs, vec!["a", "b"]);
+        assert_eq!(salvaged.selected_model, "parakeet-tdt-0.6b-v3");
+    }
+
+    #[test]
+    fn onboarding_is_done_for_an_older_store_with_a_model_only() {
+        for (model, done) in [("parakeet-tdt-0.6b-v3", true), ("", false)] {
+            let mut settings = get_default_settings();
+            settings.selected_model = model.to_string();
+            let mut raw = serde_json::to_value(&settings).unwrap();
+            raw.as_object_mut().unwrap().remove("onboarding_completed");
+            assert!(apply_settings_migrations(&mut settings, &raw));
+            assert_eq!(settings.onboarding_completed, done, "{model:?}");
+        }
+        // Already set: left as it is.
+        let mut settings = get_default_settings();
+        settings.onboarding_completed = true;
+        let raw = serde_json::to_value(&settings).unwrap();
+        apply_settings_migrations(&mut settings, &raw);
+        assert!(settings.onboarding_completed);
     }
 }

@@ -125,7 +125,7 @@ pub fn separate_voices(meetings: State<'_, Arc<MeetingManager>>, id: String) -> 
 
 /// The voices of a project that are still numbered, the most talkative
 /// first. The screen shows the first four. `NotFound`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_unnamed_voices(
     meetings: State<'_, Arc<MeetingManager>>,
@@ -138,7 +138,7 @@ pub fn list_unnamed_voices(
 }
 
 /// The people whose voice is remembered, by name.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn list_known_people(app: AppHandle) -> ApiResult<Vec<KnownPerson>> {
     let store = chain::read_store(&chain::memory_path(&app)?).map_err(memory_error)?;
@@ -148,7 +148,7 @@ pub fn list_known_people(app: AppHandle) -> ApiResult<Vec<KnownPerson>> {
 /// Renames a remembered person; onto an existing name, the two are merged.
 /// The meetings already transcribed keep the old name. `NotFound`;
 /// `InvalidInput` for an empty name. Emits `KnownPeopleChanged`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn rename_known_person(app: AppHandle, from: String, to: String) -> ApiResult<()> {
     let to = to.trim().to_string();
@@ -169,7 +169,7 @@ pub fn rename_known_person(app: AppHandle, from: String, to: String) -> ApiResul
 
 /// Forgets a person's voice: the next meetings number it again. `NotFound`.
 /// Emits `KnownPeopleChanged`.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn forget_known_person(app: AppHandle, name: String) -> ApiResult<()> {
     change_people(&app, |store| {

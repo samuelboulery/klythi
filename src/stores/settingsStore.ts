@@ -9,6 +9,7 @@ import type {
   ShortcutActivation,
   VadBackend,
   LanguageDetectionMode,
+  RecordingRetentionPeriod,
 } from "@/bindings";
 import { commands, type TextReplacement } from "@/bindings";
 import i18n from "@/i18n";
@@ -108,7 +109,7 @@ const settingUpdaters: {
         : (value as string),
     ),
   recording_retention_period: (value) =>
-    commands.updateRecordingRetentionPeriod(value as string),
+    commands.updateRecordingRetentionPeriod(value as RecordingRetentionPeriod),
   translate_to_english: (value) =>
     commands.changeTranslateToEnglishSetting(value as boolean),
   selected_language: (value) =>
@@ -187,6 +188,9 @@ const settingUpdaters: {
   language_detection_window_secs: (value) =>
     commands.changeLanguageDetectionWindowSetting(value as number),
 };
+
+/** `initialize` ran: its listeners live as long as the window. */
+let initialise = false;
 
 export const useSettingsStore = create<SettingsStore>()(
   subscribeWithSelector((set, get) => ({
@@ -455,6 +459,10 @@ export const useSettingsStore = create<SettingsStore>()(
 
     // Initialize everything
     initialize: async () => {
+      // Once: every `useSettings` mounted while loading calls it, and each
+      // call would add listeners never removed (audit FE5).
+      if (initialise) return;
+      initialise = true;
       const { refreshSettings, checkCustomSounds, loadDefaultSettings } = get();
 
       // Note: Audio devices are NOT refreshed here. The frontend (App.tsx)

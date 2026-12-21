@@ -21,13 +21,10 @@ changeLongFormChunkingSetting
 changeMeetingNotesDirSetting
 changeMeetingTemplateSetting
 changeMuteWhileRecordingSetting
-changeOverlayPositionSetting
-changeOverlayStyleSetting
 changePasteDelayAfterMsSetting
 changePasteDelayMsSetting
 changePasteMethodSetting
 changeReliablePasteSetting
-changeSelectedLanguageSetting
 changeShowTrayIconSetting
 changeSoundThemeSetting
 changeSpokenLanguagesSetting
@@ -54,4 +51,3 @@ setSelectedMicrophone
 setSelectedOutputDevice
 stopHandyKeysRecording
 updateMicrophoneMode
-updateRecordingRetentionPeriod

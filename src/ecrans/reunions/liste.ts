@@ -52,7 +52,10 @@ export const titreJour = (
     weekday: "long",
     day: "numeric",
     month: "long",
-    year: "numeric",
+    // As in Dictations: the year only when it isn't this one.
+    ...(jour.getFullYear() === maintenant.getFullYear()
+      ? {}
+      : { year: "numeric" }),
   }).format(jour);
   return titre.charAt(0).toUpperCase() + titre.slice(1);
 };

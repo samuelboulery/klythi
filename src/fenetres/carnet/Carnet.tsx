@@ -20,7 +20,7 @@ import {
 import { Bandeau, Icone, Onglets, cx } from "@/ui";
 import { BoutonPastille } from "../BoutonPastille";
 import { estMac, executer, phraseEchec, useEvenement } from "../commun";
-import { filDirect, libelleRaccourci, trierCarnet } from "../regles";
+import { aUnDirect, filDirect, libelleRaccourci, trierCarnet } from "../regles";
 import { horloge } from "@/lib/duree";
 
 export const Carnet = () => {
@@ -66,6 +66,7 @@ export const Carnet = () => {
     window.addEventListener("focus", reprendre);
     return () => window.removeEventListener("focus", reprendre);
     // Read once at mount; events keep it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
 
   useEvenement(events.notebookChanged, (n) => setLignes(trierCarnet(n.lines)));
@@ -73,7 +74,7 @@ export const Carnet = () => {
   useEvenement(events.pastilleState, setEtat);
   useEvenement(events.liveTranscript, setDirect);
 
-  const avecDirect = klythi?.meeting.live_transcript ?? false;
+  const avecDirect = aUnDirect(direct);
   const vue = avecDirect ? onglet : "notes";
   const paroles = direct?.lines ?? [];
   const fil = filDirect(paroles, lignes);

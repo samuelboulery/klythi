@@ -6,13 +6,14 @@ use rusqlite_migration::{MigrationDefinitionError, Migrations, M};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 use tauri_specta::Event;
 
 use crate::api::history::{Dictation, DictationHistoryChanged};
 use crate::api::modes::AppRef;
 use crate::language_detection::{LanguageDecision, LanguageSource};
+use crate::notices::{Notice, NoticeCode, NoticeSource};
 
 /// Database migrations for transcription history.
 /// Each migration is applied in order. The library tracks which migrations
@@ -139,6 +140,38 @@ fn split_language(language: Option<LanguageDecision>) -> (Option<String>, Option
     }
 }
 
+/// Renames an unreadable `history.db` (with its `-wal` and `-shm` files)
+/// and the recordings its entries name to `<name>.illisible-<stamp>`, so a
+/// new database starts beside them and no recording is taken for an orphan.
+/// Returns the database's new path.
+fn set_aside_database(db_path: &Path, recordings_dir: &Path, stamp: &str) -> Result<PathBuf> {
+    let aside = |path: &Path| {
+        let mut name = path.as_os_str().to_owned();
+        name.push(format!(".illisible-{stamp}"));
+        PathBuf::from(name)
+    };
+    let db_aside = aside(db_path);
+    fs::rename(db_path, &db_aside)?;
+    for suffix in ["-wal", "-shm"] {
+        let mut name = db_path.as_os_str().to_owned();
+        name.push(suffix);
+        let file = PathBuf::from(name);
+        if file.exists() {
+            let mut moved = db_aside.as_os_str().to_owned();
+            moved.push(suffix);
+            if let Err(e) = fs::rename(&file, PathBuf::from(moved)) {
+                warn!("The history's {suffix} file was not set aside: {e}");
+            }
+        }
+    }
+    if recordings_dir.exists() {
+        if let Err(e) = fs::rename(recordings_dir, aside(recordings_dir)) {
+            warn!("The recordings were not set aside with the history: {e}");
+        }
+    }
+    Ok(db_aside)
+}
+
 impl HistoryManager {
     pub fn new(app_handle: &AppHandle) -> Result<Self> {
         // Create recordings directory in app data dir
@@ -152,23 +185,89 @@ impl HistoryManager {
             debug!("Created recordings directory: {:?}", recordings_dir);
         }
 
-        let manager = Self {
+        let mut manager = Self {
             app_handle: app_handle.clone(),
             recordings_dir,
             db_path,
         };
 
-        // Initialize database and run migrations synchronously
-        manager.init_database()?;
-        manager.sweep_orphan_audio();
-
+        // Initialize database and run migrations synchronously. A database
+        // that can't be opened no longer stops the app at every launch: it
+        // is set aside with its recordings, and a new one is made.
+        let Err(e) = manager.init_database() else {
+            manager.sweep_orphan_audio();
+            return Ok(manager);
+        };
+        error!("The history database can't be opened: {e}");
+        let stamp = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+        // Held by another process: its database is fine, left alone.
+        let busy = e.chain().any(|cause| {
+            matches!(
+                cause.downcast_ref::<rusqlite::Error>(),
+                Some(rusqlite::Error::SqliteFailure(failure, _))
+                    if matches!(
+                        failure.code,
+                        rusqlite::ErrorCode::DatabaseBusy | rusqlite::ErrorCode::DatabaseLocked
+                    )
+            )
+        });
+        let set_aside = if busy {
+            Err(anyhow!("history.db is held by another process"))
+        } else {
+            set_aside_database(&manager.db_path, &manager.recordings_dir, &stamp)
+        };
+        let (code, detail) = match set_aside.and_then(|aside| {
+            fs::create_dir_all(&manager.recordings_dir)?;
+            manager.init_database()?;
+            Ok(aside)
+        }) {
+            Ok(aside) => (
+                NoticeCode::HistoryReset,
+                aside
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned()),
+            ),
+            Err(e) => {
+                // Nothing to set aside or to make: this session's history
+                // lives in a temporary database, and no recording is swept.
+                error!("A new history database can't be made either: {e}");
+                manager.db_path =
+                    std::env::temp_dir().join(format!("klythi-history-{}.db", std::process::id()));
+                let _ = fs::remove_file(&manager.db_path);
+                manager.init_database()?;
+                (NoticeCode::HistoryUnavailable, None)
+            }
+        };
+        crate::notices::raise(
+            app_handle,
+            Notice::new(code, NoticeSource::History).with_detail(detail),
+        );
         Ok(manager)
+    }
+
+    /// A database that opens, but whose pages are damaged, fails here
+    /// rather than at the first dictation.
+    fn check_integrity(conn: &Connection) -> Result<()> {
+        let verdict: String = conn.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+        if verdict == "ok" {
+            Ok(())
+        } else {
+            Err(anyhow!("history.db is damaged"))
+        }
     }
 
     fn init_database(&self) -> Result<()> {
         info!("Initializing database at {:?}", self.db_path);
 
-        let mut conn = Connection::open(&self.db_path)?;
+        let mut conn = Self::open(&self.db_path)?;
+        Self::check_integrity(&conn)?;
+        // Deleted before secure_delete: once, the free pages are dropped.
+        let free: i64 = conn.pragma_query_value(None, "freelist_count", |row| row.get(0))?;
+        if free > 0 {
+            if let Err(e) = conn.execute_batch("VACUUM") {
+                warn!("The history database was not compacted: {e}");
+            }
+        }
 
         // Handle migration from tauri-plugin-sql to rusqlite_migration
         // tauri-plugin-sql used _sqlx_migrations table, rusqlite_migration uses user_version pragma
@@ -300,7 +399,15 @@ impl HistoryManager {
     }
 
     pub(crate) fn get_connection(&self) -> Result<Connection> {
-        Ok(Connection::open(&self.db_path)?)
+        Self::open(&self.db_path)
+    }
+
+    /// Every connection zeroes what it deletes: a deleted dictation's text
+    /// must not stay readable in the file.
+    fn open(path: &Path) -> Result<Connection> {
+        let conn = Connection::open(path)?;
+        conn.pragma_update(None, "secure_delete", true)?;
+        Ok(conn)
     }
 
     fn map_history_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<HistoryEntry> {
@@ -399,24 +506,50 @@ impl HistoryManager {
         Ok(entry)
     }
 
+    /// The history's limit (`history_limit`, the newest unsaved dictations
+    /// are kept), then the audio's own retention, which never removes a text.
     pub fn cleanup_old_entries(&self) -> Result<()> {
-        let retention_period = crate::settings::get_recording_retention_period(&self.app_handle);
+        let limit = crate::settings::get_history_limit(&self.app_handle);
+        self.cleanup_by_count(limit)?;
+        self.expire_audio()
+    }
 
-        match retention_period {
-            crate::settings::RecordingRetentionPeriod::Never => {
-                // Don't delete anything
-                Ok(())
-            }
-            crate::settings::RecordingRetentionPeriod::PreserveLimit => {
-                // Use the old count-based logic with history_limit
-                let limit = crate::settings::get_history_limit(&self.app_handle);
-                self.cleanup_by_count(limit)
-            }
-            _ => {
-                // Use time-based logic
-                self.cleanup_by_time(retention_period)
-            }
+    /// Removes the dictation audio older than the retention of « Garder
+    /// l'audio des dictées ». The entries and their texts stay.
+    pub fn expire_audio(&self) -> Result<()> {
+        let period = crate::settings::get_recording_retention_period(&self.app_handle);
+        let Some(lifetime) = period.audio_lifetime_secs() else {
+            return Ok(());
+        };
+        let conn = self.get_connection()?;
+        let expired = Self::expire_audio_before(&conn, Utc::now().timestamp() - lifetime)?;
+        if !expired.is_empty() {
+            debug!("Removed the audio of {} old dictation(s)", expired.len());
+            self.remove_audio(&expired);
+            self.announce(DictationHistoryChanged::Reset);
         }
+        Ok(())
+    }
+
+    /// Forgets the audio of the dictations recorded before `cutoff` (Unix
+    /// seconds) and returns their file names. Files are left out: their
+    /// source is never removed but by hand.
+    pub(crate) fn expire_audio_before(
+        conn: &Connection,
+        cutoff: i64,
+    ) -> rusqlite::Result<Vec<String>> {
+        let condition = "source_name IS NULL AND file_name != '' AND timestamp < ?1";
+        let files = conn
+            .prepare(&format!(
+                "SELECT file_name FROM transcription_history WHERE {condition}"
+            ))?
+            .query_map([cutoff], |row| row.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        conn.execute(
+            &format!("UPDATE transcription_history SET file_name = '' WHERE {condition}"),
+            [cutoff],
+        )?;
+        Ok(files)
     }
 
     fn delete_entries_and_files(&self, entries: &[(i64, String)]) -> Result<usize> {
@@ -434,9 +567,9 @@ impl HistoryManager {
                 params![id],
             )?;
 
-            // Delete WAV file
+            // Delete WAV file (none once its audio expired)
             let file_path = self.recordings_dir.join(file_name);
-            if file_path.exists() {
+            if !file_name.is_empty() && file_path.is_file() {
                 if let Err(e) = fs::remove_file(&file_path) {
                     error!("Failed to delete WAV file {}: {}", file_name, e);
                 } else {
@@ -474,48 +607,6 @@ impl HistoryManager {
             if deleted_count > 0 {
                 debug!("Cleaned up {} old history entries by count", deleted_count);
             }
-        }
-
-        Ok(())
-    }
-
-    fn cleanup_by_time(
-        &self,
-        retention_period: crate::settings::RecordingRetentionPeriod,
-    ) -> Result<()> {
-        let conn = self.get_connection()?;
-
-        // Calculate cutoff timestamp (current time minus retention period)
-        let now = Utc::now().timestamp();
-        let cutoff_timestamp = match retention_period {
-            crate::settings::RecordingRetentionPeriod::Days3 => now - (3 * 24 * 60 * 60), // 3 days in seconds
-            crate::settings::RecordingRetentionPeriod::Weeks2 => now - (2 * 7 * 24 * 60 * 60), // 2 weeks in seconds
-            crate::settings::RecordingRetentionPeriod::Months3 => now - (3 * 30 * 24 * 60 * 60), // 3 months in seconds (approximate)
-            _ => unreachable!("Should not reach here"),
-        };
-
-        // Unsaved dictations older than the cutoff; transcribed files are only
-        // ever deleted explicitly.
-        let mut stmt = conn.prepare(
-            "SELECT id, file_name FROM transcription_history WHERE saved = 0 AND source_name IS NULL AND timestamp < ?1",
-        )?;
-
-        let rows = stmt.query_map(params![cutoff_timestamp], |row| {
-            Ok((row.get::<_, i64>("id")?, row.get::<_, String>("file_name")?))
-        })?;
-
-        let mut entries_to_delete: Vec<(i64, String)> = Vec::new();
-        for row in rows {
-            entries_to_delete.push(row?);
-        }
-
-        let deleted_count = self.delete_entries_and_files(&entries_to_delete)?;
-
-        if deleted_count > 0 {
-            debug!(
-                "Cleaned up {} old history entries based on retention period",
-                deleted_count
-            );
         }
 
         Ok(())
@@ -1093,6 +1184,34 @@ mod tests {
     fn user_version(conn: &Connection) -> i32 {
         conn.pragma_query_value(None, "user_version", |row| row.get(0))
             .expect("read user_version")
+    }
+
+    #[test]
+    fn a_damaged_database_is_set_aside_with_its_recordings() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("history.db");
+        let recordings = dir.path().join("recordings");
+        std::fs::write(&db, b"not a database, cut short").unwrap();
+        std::fs::create_dir(&recordings).unwrap();
+        std::fs::write(recordings.join("klythi-1.wav"), b"x").unwrap();
+        assert!(Connection::open(&db)
+            .map_err(anyhow::Error::from)
+            .and_then(|conn| HistoryManager::check_integrity(&conn))
+            .is_err());
+
+        let aside = set_aside_database(&db, &recordings, "t").unwrap();
+        assert_eq!(aside, dir.path().join("history.db.illisible-t"));
+        assert!(!db.exists());
+        assert!(dir
+            .path()
+            .join("recordings.illisible-t")
+            .join("klythi-1.wav")
+            .is_file());
+
+        // A new one opens in its place.
+        let mut conn = Connection::open(&db).unwrap();
+        HistoryManager::check_integrity(&conn).unwrap();
+        HistoryManager::migrate_for_tests(&mut conn);
     }
 
     #[test]

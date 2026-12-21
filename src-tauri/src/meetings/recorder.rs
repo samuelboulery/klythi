@@ -266,6 +266,8 @@ pub struct TrackMeter {
     last_sound_ms: AtomicU64,
     /// The device's last error, until it delivers audio again.
     problem: Mutex<Option<String>>,
+    /// The track stopped because the disk is full.
+    disk_full: AtomicBool,
 }
 
 impl TrackMeter {
@@ -317,6 +319,11 @@ impl TrackMeter {
 
     pub fn heard(&self) -> bool {
         self.heard.load(Ordering::Relaxed)
+    }
+
+    /// Whether the track stopped because the disk is full.
+    pub fn disk_full(&self) -> bool {
+        self.disk_full.load(Ordering::Relaxed)
     }
 
     pub fn problem(&self) -> Option<String> {
@@ -502,8 +509,90 @@ fn run_track(
     if let Err(e) = &result {
         // The screen shows it while the meeting goes on.
         meter.set_problem(Some(e.to_string()));
+        if is_disk_full(e) {
+            warn!("Meeting track {label} stopped: the disk is full");
+            meter.disk_full.store(true, Ordering::Relaxed);
+        }
     }
     result
+}
+
+/// Whether `error` comes from a disk with no space left. hound reports its
+/// I/O errors through the old `cause`, which the chain doesn't follow.
+pub fn is_disk_full(error: &anyhow::Error) -> bool {
+    error.chain().any(|cause| {
+        let io = match cause.downcast_ref::<hound::Error>() {
+            Some(hound::Error::IoError(io)) => Some(io),
+            _ => cause.downcast_ref::<std::io::Error>(),
+        };
+        io.is_some_and(io_disk_full)
+    })
+}
+
+fn io_disk_full(error: &std::io::Error) -> bool {
+    // ERROR_HANDLE_DISK_FULL (39) and ERROR_DISK_FULL (112) on Windows.
+    let raw_full = if cfg!(windows) {
+        matches!(error.raw_os_error(), Some(39) | Some(112))
+    } else {
+        false
+    };
+    error.kind() == std::io::ErrorKind::StorageFull || raw_full
+}
+
+/// The space left on the disk that holds `dir`, which may not exist yet.
+/// `None` when it can't be read.
+pub fn free_space(dir: &Path) -> Option<u64> {
+    let existing = dir.ancestors().find(|p| p.exists())?;
+    free_space_at(existing)
+}
+
+#[cfg(unix)]
+fn free_space_at(dir: &Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let path = std::ffi::CString::new(dir.as_os_str().as_bytes()).ok()?;
+    let mut stats = std::mem::MaybeUninit::<libc::statvfs>::uninit();
+    // SAFETY: `path` is a valid C string that outlives the call, and
+    // `stats` is a properly sized buffer that statvfs fills on success.
+    let done = unsafe { libc::statvfs(path.as_ptr(), stats.as_mut_ptr()) };
+    if done != 0 {
+        return None;
+    }
+    // SAFETY: statvfs returned 0, so it filled `stats`.
+    let stats = unsafe { stats.assume_init() };
+    #[allow(clippy::unnecessary_cast)]
+    Some(stats.f_bavail as u64 * stats.f_frsize as u64)
+}
+
+#[cfg(windows)]
+fn free_space_at(dir: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetDiskFreeSpaceExW(
+            directory: *const u16,
+            free_to_caller: *mut u64,
+            total: *mut u64,
+            total_free: *mut u64,
+        ) -> i32;
+    }
+    let wide: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
+    let mut free = 0u64;
+    // SAFETY: `wide` is NUL-terminated and outlives the call; `free` is a
+    // valid u64 to write to, and the two other outputs may be null.
+    let done = unsafe {
+        GetDiskFreeSpaceExW(
+            wide.as_ptr(),
+            &mut free,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    (done != 0).then_some(free)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn free_space_at(_dir: &Path) -> Option<u64> {
+    None
 }
 
 /// `run_track`'s work. `left_out` is set when the recording started without
@@ -912,6 +1001,28 @@ impl Recording {
 mod tests {
     use super::*;
     use crate::audio_toolkit::read_wav_samples;
+
+    #[test]
+    fn a_full_disk_is_told_apart_from_other_failures() {
+        let full = || std::io::Error::from(std::io::ErrorKind::StorageFull);
+        let from_hound = anyhow::Error::from(hound::Error::IoError(full()));
+        assert!(is_disk_full(&from_hound));
+        assert!(is_disk_full(
+            &anyhow::Error::from(full()).context("writing")
+        ));
+        let other = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        assert!(!is_disk_full(&anyhow::Error::from(hound::Error::IoError(
+            other
+        ))));
+        assert!(!is_disk_full(&anyhow!("the device stopped")));
+    }
+
+    #[test]
+    fn free_space_reads_the_disk_of_a_folder_not_made_yet() {
+        let dir = tempfile::tempdir().expect("a temporary folder");
+        let later = dir.path().join("pas-encore").join("cree");
+        assert!(free_space(&later).is_some_and(|free| free > 0));
+    }
 
     #[test]
     fn only_the_microphone_is_closed_during_a_pause() {

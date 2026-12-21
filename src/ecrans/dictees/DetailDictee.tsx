@@ -6,6 +6,7 @@ import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
 import { Feuille } from "@/ui/Feuille";
 import { mesures } from "./liste";
+import { duree } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
 import { Icone } from "@/ui/icones/Icone";
 
@@ -103,7 +104,7 @@ export const DetailDictee = ({
     t("detail.caracteres", { count: m.caracteres }),
     ...(m.secondes !== null && m.debit !== null
       ? [
-          t("detail.audio", { count: m.secondes }),
+          t("detail.audio", { duree: duree(m.secondes, i18n.language) }),
           t("detail.debit", { count: m.debit }),
         ]
       : []),
@@ -233,16 +234,23 @@ export const DetailDictee = ({
         )}
 
         <div className="flex items-center gap-petit pt-petit">
-          <Bouton onClick={surSupprimer}>{t("detail.supprimer")}</Bouton>
+          {/* Four buttons overflow the 412 px of the sheet on Windows: the
+              rarer two go in a menu, Copy and Close stay in view. */}
+          <Menu
+            titre={t("actions")}
+            elements={[
+              ...(entree.raw_text
+                ? [
+                    {
+                      libelle: t("detail.copierBrut"),
+                      action: () => void copier(true),
+                    },
+                  ]
+                : []),
+              { libelle: t("detail.supprimer"), action: surSupprimer },
+            ]}
+          />
           <span className="flex-1" />
-          {entree.raw_text && (
-            <Bouton
-              title={t("detail.copierBrutAide")}
-              onClick={() => void copier(true)}
-            >
-              {t("detail.copierBrut")}
-            </Bouton>
-          )}
           <Bouton onClick={() => void copier(false)}>
             {t("detail.copier")}
           </Bouton>

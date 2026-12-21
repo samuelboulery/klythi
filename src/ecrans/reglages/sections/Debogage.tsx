@@ -52,7 +52,9 @@ export const Debogage = () => {
         )}
         <Rangee
           libelle={t("settings.debug.holdThreshold.title")}
-          aide={t("settings.debug.holdThreshold.description")}
+          aide={t("settings.debug.holdThreshold.description", {
+            geste: t("commun:gestes.hold_or_toggle"),
+          })}
         >
           <ChampNombre
             nom={t("settings.debug.holdThreshold.title")}
@@ -108,11 +110,17 @@ const ThemeSonore = () => {
 
   type Theme = "marimba" | "pop" | "custom";
   const options: { valeur: Theme; libelle: string }[] = [
-    { valeur: "marimba", libelle: "Marimba" },
-    { valeur: "pop", libelle: "Pop" },
+    {
+      valeur: "marimba",
+      libelle: t("settings.debug.soundTheme.themes.marimba"),
+    },
+    { valeur: "pop", libelle: t("settings.debug.soundTheme.themes.pop") },
   ];
   if (perso.start && perso.stop)
-    options.push({ valeur: "custom", libelle: "Custom" });
+    options.push({
+      valeur: "custom",
+      libelle: t("settings.debug.soundTheme.themes.custom"),
+    });
 
   return (
     <Rangee

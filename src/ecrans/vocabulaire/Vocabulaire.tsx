@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { commands } from "@/bindings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { Bandeau, Bouton, Onglets, Page, Roue } from "@/ui";
