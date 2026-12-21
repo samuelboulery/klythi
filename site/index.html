@@ -24,21 +24,34 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Klythi",
-    "url": "https://klythi.app/",
-    "description": "Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre ordinateur, même hors ligne.",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Windows 10, Windows 11, macOS 11",
-    "inLanguage": ["fr", "en"],
-    "image": "https://klythi.app/assets/klythi-256.png",
-    "screenshot": "https://klythi.app/assets/partage.png",
-    "downloadUrl": "https://klythi.app/#telecharger",
-    "releaseNotes": "https://klythi.app/nouveautes/",
-    "license": "https://opensource.org/license/mit",
-    "isAccessibleForFree": true,
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-    "sameAs": "https://github.com/samuelboulery/klythi"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Klythi",
+        "url": "https://klythi.app/",
+        "inLanguage": "fr"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Klythi",
+        "url": "https://klythi.app/",
+        "description": "Dictée et comptes rendus de réunion pour Windows et macOS. La reconnaissance vocale et le modèle de texte tournent sur votre ordinateur, même hors ligne.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Windows 10, Windows 11, macOS 11",
+        "inLanguage": ["fr", "en"],
+        "image": "https://klythi.app/assets/klythi-256.png",
+        "screenshot": [
+          "https://klythi.app/nouveautes/images/2026-12-19/vocabulaire.webp",
+          "https://klythi.app/nouveautes/images/2026-12-21/carnet-direct.webp"
+        ],
+        "downloadUrl": "https://klythi.app/#telecharger",
+        "releaseNotes": "https://klythi.app/nouveautes/",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": "https://github.com/samuelboulery/klythi"
+      }
+    ]
   }
   </script>
   <link rel="icon" href="favicon.ico" sizes="any">
