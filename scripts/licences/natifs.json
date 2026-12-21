@@ -1,0 +1,9 @@
+[
+  {
+    "nom": "sherpa-onnx native libraries (ONNX Runtime, KISS FFT, utf8proc, PortAudio, kaldi, OpenFst)",
+    "version": "2.0.3",
+    "licence": "Apache-2.0, MIT, BSD-3-Clause",
+    "source": "https://github.com/k2-fsa/sherpa-onnx",
+    "fichiers": ["scripts/licences/sherpa-onnx-natives.txt"]
+  }
+]

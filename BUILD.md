@@ -32,7 +32,15 @@ node scripts/fetch-sidecars.mjs --target <cible>
 # sherpa-onnx vérifiée d'abord (linux-x64, win-x64, macos-arm64)
 node scripts/fetch-sherpa.mjs --target <cible> --dest /tmp/sherpa
 cd crates/klythi-voix && SHERPA_ONNX_ARCHIVE_DIR=/tmp/sherpa cargo build --release --locked
+
+# les licences tierces, sous src-tauri/resources/licences/ (Réglages > À propos)
+node scripts/licences-tierces.mjs --target <triplet Rust>
 ```
+
+`licences-tierces.mjs` liste les crates liées à `klythi` et `klythi-voix`, les
+paquets npm de l'interface et les bibliothèques natives de sherpa-onnx
+(`scripts/licences/natifs.json`), avec les fichiers de licence que chacun
+publie. Une bibliothèque native nouvelle s'ajoute à `natifs.json`.
 
 Sans `SHERPA_ONNX_ARCHIVE_DIR`, le script de build de `sherpa-onnx-sys`
 télécharge lui-même l'archive des bibliothèques natives, sans en vérifier la

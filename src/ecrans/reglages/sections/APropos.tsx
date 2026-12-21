@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { resolveResource } from "@tauri-apps/api/path";
+import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type UpdateState } from "@/bindings";
 import { useMiseAJour, useMiseAJourStore } from "@/app/useMiseAJour";
 import { pageNouveautes, useNouveautes } from "@/app/useNouveautes";
@@ -23,6 +24,8 @@ import { useKlythi } from "../useKlythi";
 const HANDY = "https://github.com/cjpais/Handy";
 /** Klythi's own licence, the LICENSE of its repository. */
 const LICENCE = "https://github.com/samuelboulery/klythi/blob/main/LICENSE";
+/** The third-party notices, generated at build (scripts/licences-tierces.mjs). */
+const LICENCES_TIERCES = "licences/THIRD-PARTY-NOTICES.txt";
 /** The Store's "Downloads and updates", whose button checks at once. */
 const STORE_MISES_A_JOUR = "ms-windows-store://downloadsandupdates";
 
@@ -51,6 +54,14 @@ export const APropos = () => {
       console.error("open url failed:", e);
       setEchec(t("apropos.lienEchec", { url }));
     });
+
+  const ouvrirLicencesTierces = () =>
+    resolveResource(LICENCES_TIERCES)
+      .then(openPath)
+      .catch((e) => {
+        console.error("open third-party notices failed:", e);
+        setEchec(t("apropos.licencesTiercesEchec"));
+      });
 
   return (
     <>
@@ -103,6 +114,14 @@ export const APropos = () => {
         >
           <Bouton onClick={() => void ouvrir(LICENCE)}>
             {t("apropos.voir")}
+          </Bouton>
+        </Rangee>
+        <Rangee
+          libelle={t("apropos.licencesTierces")}
+          aide={t("apropos.licencesTiercesAide")}
+        >
+          <Bouton onClick={() => void ouvrirLicencesTierces()}>
+            {t("apropos.voirLicences")}
           </Bouton>
         </Rangee>
         <Rangee libelle={t("apropos.credit")} aide={t("apropos.creditAide")}>
