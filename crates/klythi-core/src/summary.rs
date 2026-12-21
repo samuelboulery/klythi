@@ -10,7 +10,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 
-use crate::actions::{self, trim_title_edges, BULLET};
+use crate::actions::{self, is_actions_title, trim_title_edges, BULLET};
 use crate::export::{self, ExportOptions, Format};
 use crate::library::{normalize_tags, Segment};
 use crate::text::{is_newline, is_space, lines, prefix, says_nothing, trim_spaces, words};
@@ -89,30 +89,46 @@ impl Template {
         }
     }
 
-    /// Parts of the report, in order; none for the short summary, which
-    /// stays in bullets, nor for the user's own instructions.
+    /// Parts of the report, in order, as a report in French names them;
+    /// none for the short summary, which stays in bullets, nor for the
+    /// user's own instructions.
     pub fn parts(self) -> &'static [&'static str] {
+        self.parts_in("fr")
+    }
+
+    /// Parts of the report in the language of the answer: French titles for
+    /// French, English ones for any other language. "Actions" is the same
+    /// in both, the title `actions::split` reads.
+    pub fn parts_in(self, language: &str) -> &'static [&'static str] {
+        let french = is_french(language);
         match self {
             Template::General | Template::Custom => &[],
-            Template::Decisions => &["En bref", "Sujets abordés", "Décisions", ACTIONS_TITLE],
-            Template::Team => &["Avancées", "Blocages", "Prochaines étapes"],
-            Template::Interview => &["Sujet", "Points clés", "Citations", "Suite"],
-            Template::Course => &["Notions", "Exemples", "À retenir"],
+            Template::Decisions if french => {
+                &["En bref", "Sujets abordés", "Décisions", ACTIONS_TITLE]
+            }
+            Template::Decisions => &["In brief", "Topics discussed", "Decisions", ACTIONS_TITLE],
+            Template::Team if french => &["Avancées", "Blocages", "Prochaines étapes"],
+            Template::Team => &["Progress", "Blockers", "Next steps"],
+            Template::Interview if french => &["Sujet", "Points clés", "Citations", "Suite"],
+            Template::Interview => &["Topic", "Key points", "Quotes", "Follow-up"],
+            Template::Course if french => &["Notions", "Exemples", "À retenir"],
+            Template::Course => &["Concepts", "Examples", "Key takeaways"],
         }
     }
 
     /// Shape instruction, added to the instructions of the summary. `None`:
-    /// the short summary. `custom` is read only by `Template::Custom`; empty,
-    /// it gives the short summary. `actions` false: without the "Actions"
+    /// the short summary. `language`: of the answer, which names the parts
+    /// (`parts_in`). `custom` is read only by `Template::Custom`; empty, it
+    /// gives the short summary. `actions` false: without the "Actions"
     /// part, when they were collected apart (summary in chunks).
-    pub fn shape(self, custom: &str, actions: bool) -> Option<String> {
+    pub fn shape(self, language: &str, custom: &str, actions: bool) -> Option<String> {
         if self == Template::Custom {
             let c = prefix(custom.trim(), CUSTOM_LIMIT);
             return (!c.is_empty())
                 .then(|| format!("sous la forme que l'utilisateur demande ici : {c}\n"));
         }
-        let parts: Vec<&str> = self
-            .parts()
+        let names = self.parts_in(language);
+        let parts: Vec<&str> = names
             .iter()
             .copied()
             .filter(|p| actions || *p != ACTIONS_TITLE)
@@ -124,20 +140,44 @@ impl Template {
             "avec ces parties, dans cet ordre, chacune nommée sur sa propre ligne : {}. ",
             parts.join(", ")
         );
+        let empty = format!("« {} »", nothing_word(language));
         if self != Template::Decisions {
-            return Some(head + "Sous chaque partie, des puces courtes ; écris « Rien » sous une partie vide.");
+            return Some(
+                head + &format!(
+                    "Sous chaque partie, des puces courtes ; écris {empty} sous une partie vide."
+                ),
+            );
         }
+        let [brief, topics, decisions, ..] = names else {
+            return None;
+        };
         Some(
-            head + "En bref : deux ou trois phrases, sans puce, qui disent de quoi l'échange parlait et ce qui en ressort. "
-                + "Sujets abordés : huit puces courtes au plus, une par sujet, les sujets proches regroupés, avec l'essentiel de ce qui "
-                + "en a été dit. Décisions : une puce par chose tranchée. "
+            head + &format!("{brief} : deux ou trois phrases, sans puce, qui disent de quoi l'échange parlait et ce qui en ressort. ")
+                + &format!("{topics} : huit puces courtes au plus, une par sujet, les sujets proches regroupés, avec l'essentiel de ce qui ")
+                + &format!("en a été dit. {decisions} : une puce par chose tranchée. ")
                 + if actions {
                     "Actions : une puce par chose que quelqu'un va faire ou qu'on lui demande de faire, sous la forme « Qui : quoi (pour quand) ». "
                 } else {
                     ""
                 }
-                + "Écris « Rien » sous une partie vide.",
+                + &format!("Écris {empty} sous une partie vide."),
         )
+    }
+}
+
+/// True for a French answer: its parts and its "Rien" are in French. Any
+/// other language gets them in English.
+fn is_french(language: &str) -> bool {
+    let lower = language.to_lowercase();
+    lower.split(['-', '_']).next() == Some("fr")
+}
+
+/// What the model writes under an empty part, in the language of the answer.
+fn nothing_word(language: &str) -> &'static str {
+    if is_french(language) {
+        "Rien"
+    } else {
+        "None"
     }
 }
 
@@ -181,8 +221,9 @@ pub fn language_name(code: &str) -> String {
 
 /// Instructions of a summary sent at once.
 pub fn instructions(language: &str, template: Template, custom: &str) -> String {
+    let shape = template.shape(language, custom, true);
     let language = language_name(language);
-    match template.shape(custom, true) {
+    match shape {
         None => format!(
             "Tu résumes la transcription d'un enregistrement audio. Réponds en {language}, en trois à cinq puces courtes, sans introduction. N'invente rien qui ne soit pas dans le texte."
         ),
@@ -196,10 +237,15 @@ pub fn instructions(language: &str, template: Template, custom: &str) -> String 
 /// part; the chunk then gives them apart, under a line "Actions :", for
 /// `split_actions` to collect: the merge of a small model loses some.
 pub fn chunk_instructions(language: &str, rank: usize, total: usize, actions: bool) -> String {
+    let none = if is_french(language) {
+        "aucune"
+    } else {
+        "none"
+    };
     let language = language_name(language);
     let apart = if actions {
         format!(
-            "Puis une ligne « {ACTIONS_TITLE} : » suivie d'une puce par chose que quelqu'un dit qu'il va faire, propose de faire ou qu'on lui demande de faire, avec qui la fait, et pour quand si c'est dit ; « {ACTIONS_TITLE} : aucune » s'il n'y en a pas. "
+            "Puis une ligne « {ACTIONS_TITLE} : » suivie d'une puce par chose que quelqu'un dit qu'il va faire, propose de faire ou qu'on lui demande de faire, avec qui la fait, et pour quand si c'est dit ; « {ACTIONS_TITLE} : {none} » s'il n'y en a pas. "
         )
     } else {
         String::new()
@@ -217,8 +263,9 @@ pub fn merge_instructions(
     custom: &str,
     actions: bool,
 ) -> String {
+    let shape = template.shape(language, custom, actions);
     let language = language_name(language);
-    match template.shape(custom, actions) {
+    match shape {
         None => format!(
             "Voici, dans l'ordre, les résumés des parties successives d'un même enregistrement audio. Fais-en un seul résumé : réponds en {language}, en cinq à huit puces courtes, sans introduction et sans répéter une même idée. N'invente rien qui ne soit pas dans le texte."
         ),
@@ -373,10 +420,9 @@ pub fn split_actions(partial: &str) -> (String, Vec<String>) {
     };
     let Some(title) = all.iter().position(|line| {
         let t = bare(line).to_lowercase();
-        t == "actions"
-            || ["actions:", "actions :", "actions\u{00A0}:"]
-                .iter()
-                .any(|start| t.starts_with(start))
+        is_actions_title(&t)
+            || t.split_once(':')
+                .is_some_and(|(head, _)| is_actions_title(head.trim_end_matches([' ', '\u{00A0}'])))
     }) else {
         return (partial.to_string(), Vec::new());
     };
@@ -472,7 +518,7 @@ pub fn summarize_in_steps<E>(
     let guide = notes_guide(options.notes) + &vocabulary_guide(options.vocabulary);
     let shape_length = match template {
         Template::Custom => template
-            .shape(custom, true)
+            .shape(language, custom, true)
             .map_or(0, |s| s.chars().count()),
         _ => 0,
     };
@@ -539,7 +585,7 @@ pub fn summarize_in_steps<E>(
         // list is the one that counts.
         let split = actions::split(&answer);
         let list = if collected.is_empty() {
-            "Rien".to_string()
+            nothing_word(language).to_string()
         } else {
             collected
                 .iter()
@@ -555,7 +601,11 @@ pub fn summarize_in_steps<E>(
             .join("\n\n");
     }
     if cut {
-        answer += "\n\n(Résumé partiel : le modèle local n'a pas assez condensé le texte.)";
+        answer += if is_french(language) {
+            "\n\n(Résumé partiel : le modèle local n'a pas assez condensé le texte.)"
+        } else {
+            "\n\n(Partial summary: the local model did not condense the text enough.)"
+        };
     }
     Ok(answer)
 }
@@ -668,7 +718,7 @@ mod tests {
         assert_eq!(instructions("fr", Template::General, ""), SHORT_FR);
         assert_eq!(
             instructions("en", Template::Decisions, "ignored"),
-            "Tu fais le compte rendu de la transcription d'un enregistrement audio. Réponds en anglais, sans introduction, avec ces parties, dans cet ordre, chacune nommée sur sa propre ligne : En bref, Sujets abordés, Décisions, Actions. En bref : deux ou trois phrases, sans puce, qui disent de quoi l'échange parlait et ce qui en ressort. Sujets abordés : huit puces courtes au plus, une par sujet, les sujets proches regroupés, avec l'essentiel de ce qui en a été dit. Décisions : une puce par chose tranchée. Actions : une puce par chose que quelqu'un va faire ou qu'on lui demande de faire, sous la forme « Qui : quoi (pour quand) ». Écris « Rien » sous une partie vide. N'invente rien qui ne soit pas dans le texte."
+            "Tu fais le compte rendu de la transcription d'un enregistrement audio. Réponds en anglais, sans introduction, avec ces parties, dans cet ordre, chacune nommée sur sa propre ligne : In brief, Topics discussed, Decisions, Actions. In brief : deux ou trois phrases, sans puce, qui disent de quoi l'échange parlait et ce qui en ressort. Topics discussed : huit puces courtes au plus, une par sujet, les sujets proches regroupés, avec l'essentiel de ce qui en a été dit. Decisions : une puce par chose tranchée. Actions : une puce par chose que quelqu'un va faire ou qu'on lui demande de faire, sous la forme « Qui : quoi (pour quand) ». Écris « None » sous une partie vide. N'invente rien qui ne soit pas dans le texte."
         );
         assert_eq!(
             merge_instructions("fr", Template::Team, "", true),
@@ -732,6 +782,75 @@ mod tests {
         assert!(instructions("fr", Template::Course, "").contains("Notions, Exemples, À retenir"));
         assert!(instructions("fr", Template::Interview, "")
             .contains("Sujet, Points clés, Citations, Suite"));
+    }
+
+    #[test]
+    fn parts_in_the_language_of_the_answer() {
+        assert_eq!(
+            Template::Decisions.parts_in("fr-FR"),
+            Template::Decisions.parts()
+        );
+        assert_eq!(
+            merge_instructions("en-US", Template::Team, "", true),
+            "Voici, dans l'ordre, les résumés des parties successives d'un même enregistrement audio. Fais-en un seul compte rendu : réponds en anglais, sans introduction et sans répéter une même idée, avec ces parties, dans cet ordre, chacune nommée sur sa propre ligne : Progress, Blockers, Next steps. Sous chaque partie, des puces courtes ; écris « None » sous une partie vide. N'invente rien qui ne soit pas dans le texte."
+        );
+        assert!(
+            instructions("de", Template::Course, "").contains("Concepts, Examples, Key takeaways")
+        );
+        assert!(instructions("en", Template::Interview, "")
+            .contains("Topic, Key points, Quotes, Follow-up"));
+        assert!(chunk_instructions("en", 1, 2, true).contains("« Actions : none »"));
+        for template in Template::ALL {
+            assert_eq!(
+                template.parts_in("en").len(),
+                template.parts().len(),
+                "{template:?}"
+            );
+            // The actions part keeps the one title `actions::split` reads.
+            assert_eq!(
+                template.parts_in("en").contains(&ACTIONS_TITLE),
+                template.parts().contains(&ACTIONS_TITLE)
+            );
+        }
+    }
+
+    #[test]
+    fn english_chunks_give_their_actions_apart() {
+        for (partial, actions) in [
+            ("• Budget\nActions: none", vec![]),
+            (
+                "• Budget\nAction items:\n- Alex sends the quote",
+                vec!["Alex sends the quote"],
+            ),
+            (
+                "• Budget\n**Action items:** Alex sends the quote",
+                vec!["Alex sends the quote"],
+            ),
+            ("• Budget\nActions :\n• Nothing", vec![]),
+            ("• Budget\nActions\n• No action items", vec![]),
+        ] {
+            let (notes, found) = split_actions(partial);
+            assert_eq!(notes, "• Budget", "{partial:?}");
+            assert_eq!(found, actions, "{partial:?}");
+        }
+        let english = SummaryOptions {
+            template: Template::Decisions,
+            ..SummaryOptions::new("en", LIMIT_APPLE)
+        };
+        let answer = summarize_in_steps(
+            &long_meeting(),
+            &english,
+            |i, _| {
+                ok(if i.contains("(partie ") {
+                    "• Point\nActions: none"
+                } else {
+                    "In brief\nOne point."
+                })
+            },
+            |_, _| {},
+        )
+        .unwrap();
+        assert_eq!(answer, "In brief\nOne point.\n\nActions\nNone");
     }
 
     #[test]

@@ -53,13 +53,13 @@
     "facultatives": "Pour les réunions",
     "micro": "Micro",
     "microAide": "Pour entendre votre voix.",
-    "microRefuse": "Refusé. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Micro.",
+    "microRefuse": "Refusé. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Microphone.",
     "accessibilite": "Accessibilité",
     "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
-    "accessibiliteAttente": "Activez Klythi dans Réglages Système, Confidentialité et sécurité, Accessibilité.",
+    "accessibiliteAttente": "Activez Klythi dans Réglages Système > Confidentialité et sécurité > Accessibilité.",
     "sonSysteme": "Son des autres apps",
     "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
-    "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système, Confidentialité et sécurité, Enregistrement audio du système.",
+    "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Enregistrement audio du système.",
     "autoriser": "Autoriser…",
     "ouvrir": "Ouvrir les Réglages",
     "accordee": "Autorisé",
@@ -141,15 +141,7 @@
     "titre": "Une touche pour parler, partout",
     "texte": "Il marche dans toutes les apps, même quand Klythi est caché. Vous l’essaierez à l’étape suivante.",
     "touche": "Raccourci de dictée",
-    "comment": "Comment vous préférez parler",
-    "gestes": {
-      "push_to_talk": "Maintenir pour parler",
-      "push_to_talkAide": "Vous parlez tant que la touche est enfoncée.",
-      "toggle": "Appuyer, parler, appuyer",
-      "toggleAide": "Pour les dictées longues, mains libres.",
-      "hold_or_toggle": "Les deux",
-      "hold_or_toggleAide": "Maintenir, ou un appui bref pour commencer et un autre pour finir."
-    }
+    "comment": "Comment vous préférez parler"
   },
   "dictee": {
     "legende": "Première dictée",

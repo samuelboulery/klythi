@@ -31,7 +31,8 @@
     },
     "notifications": {
       "nom": "Notifications",
-      "detail": "Version, meetings, files"
+      "detail": "Version, meetings, files",
+      "detailWindows": "Meetings, files"
     },
     "apparence": {
       "nom": "Language and appearance",
@@ -57,7 +58,6 @@
   "raccourci": {
     "definir": "Set shortcut",
     "invite": "Type the shortcut…",
-    "sansModificateur": "Shortcut refused: a single key would be swallowed in every app. Add a modifier (Ctrl, Alt, Shift, ⌘) or use a function key.",
     "aucun": "no shortcut",
     "saisie": "{{titre}}: listening, click to cancel",
     "modifier": "{{titre}}: {{raccourci}}, change",
@@ -142,13 +142,8 @@
     "dicterAide": "Klythi keeps the combination: the app you are using does not receive it.",
     "declenchement": "Trigger",
     "declenchementAide": "Escape cancels a dictation in progress, in every mode.",
-    "modes": {
-      "push_to_talk": "Hold the key",
-      "toggle": "Two presses: start, paste",
-      "hold_or_toggle": "Hold or two presses"
-    },
     "suivant": "Next mode",
-    "suivantAide": "Switches to the next dictation mode, from any app. Its name shows next to the icon.",
+    "suivantAide": "Switches to the next dictation mode, from any app. During a dictation, the dictation bubble shows the list of modes; otherwise the active mode changes without showing.",
     "repere": "Meeting marker",
     "repereAide": "Drops a marker in the current recording. Active during a recording only.",
     "carnet": "Meeting notebook",
@@ -158,6 +153,7 @@
     "collage": {
       "titre": "Pasting",
       "avant": "Wait before {{touche}}",
+      "avantFrappe": "Wait before typing",
       "apres": "Clipboard restored after",
       "note": "Only lengthen it if an app pastes the old clipboard content."
     },
@@ -184,7 +180,7 @@
       "caracteresAide": "0: no line break.",
       "lignes": "Several lines per subtitle",
       "format": "Custom format",
-      "formatAide": "One line per segment, fields {numero}, {debut}, {fin}, {duree}, {texte}, {personne}."
+      "formatAide": "One line per segment, fields {number}, {start}, {end}, {duration}, {text}, {speaker}."
     },
     "fin": {
       "titre": "End of a transcription",
@@ -247,7 +243,6 @@
     "viderBouton": "Move to the trash…",
     "confirmer": {
       "titre": "Move the whole history to the trash?",
-      "texte": "They stay in the trash for {{jours}} days.",
       "action": "Move to trash",
       "annuler": "Cancel"
     }
@@ -262,16 +257,18 @@
     "fichiersAide": "Or a transcription that failed.",
     "essai": "Try",
     "essaiLibelle": "Send a test notification",
-    "essaiAideMac": "The first time, macOS asks for permission. If nothing shows: System Settings, Notifications, Klythi.",
-    "essaiAideWindows": "If nothing shows: Windows Settings, System, Notifications, Klythi."
+    "essaiAideMac": "The first time, macOS asks for permission. If nothing shows: System Settings > Notifications > Klythi.",
+    "essaiAideWindows": "If nothing shows: Windows Settings > System > Notifications > Klythi."
   },
   "apparence": {
     "langue": {
       "libelle": "Interface language",
-      "aide": "Windows, menus and the icon in the notification area or the menu bar. The language you dictate in is set in Dictation."
+      "aide": "Windows, menus and the icon in the menu bar. The language you dictate in is set in Dictation.",
+      "aideWindows": "Windows, menus and the icon in the notification area. The language you dictate in is set in Dictation."
     },
     "theme": "Theme",
-    "note": "Only the colors change. Every theme meets the WCAG contrast ratios; the two high contrast themes aim for 7:1 on text. On Windows, a system contrast theme still takes over.",
+    "note": "Only the colors change. Every theme meets the WCAG contrast ratios; the two high contrast themes aim for 7:1 on text.",
+    "noteWindows": "On Windows, a system contrast theme still takes over.",
     "familles": {
       "systeme": "Automatic",
       "sombres": "Dark",
@@ -327,6 +324,10 @@
     "projet": "View the project",
     "licences": "License",
     "licencesAide": "Klythi is under the MIT license, as Handy is. Models keep their own license.",
+    "licencesTierces": "Third-party licenses",
+    "licencesTiercesAide": "The libraries Klythi includes, with their licenses.",
+    "licencesTiercesEchec": "Couldn't open the third-party licenses.",
+    "voirLicences": "View the licenses",
     "voir": "View the license",
     "lienEchec": "The link could not open: {{url}}",
     "maj": {

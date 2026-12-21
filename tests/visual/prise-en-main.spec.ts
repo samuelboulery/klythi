@@ -63,10 +63,8 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   ).toHaveAccessibleDescription(
     "Pour reprendre plus tard : Réglages, À propos, Prise en main.",
   );
-  await page.getByText("Appuyer, parler, appuyer").click();
-  await expect(
-    page.getByRole("radio", { name: /Appuyer, parler/ }),
-  ).toBeChecked();
+  await page.getByText("Deux appuis", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: /^Deux appuis/ })).toBeChecked();
   await capturer(page, "3-raccourci");
   await continuer.click();
 

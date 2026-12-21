@@ -460,6 +460,17 @@ fn build_apple_intelligence_bridge() {
 
     let has_foundation_models = framework_path.exists() && !force_stub && !command_line_tools_only;
 
+    // KLYTHI_REQUIRE_APPLE_BRIDGE=1 (set by construire.yml): a release never
+    // ships the stub, the build fails instead (audit LIV7).
+    println!("cargo:rerun-if-env-changed=KLYTHI_REQUIRE_APPLE_BRIDGE");
+    if !has_foundation_models && env::var("KLYTHI_REQUIRE_APPLE_BRIDGE").as_deref() == Ok("1") {
+        panic!(
+            "KLYTHI_REQUIRE_APPLE_BRIDGE=1 but the Apple bridge would be the stub \
+             (FoundationModels missing, Command Line Tools only, or KLYTHI_FORCE_AI_STUB): \
+             build with full Xcode and an SDK that has FoundationModels."
+        );
+    }
+
     let source_file = if has_foundation_models {
         println!("cargo:warning=Building with Apple Intelligence support.");
         REAL_SWIFT_FILE

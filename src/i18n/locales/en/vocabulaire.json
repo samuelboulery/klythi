@@ -165,5 +165,11 @@
     "ignores_other": "{{count}} items already here or older are left out.",
     "exportEchec": "Export failed: {{detail}}",
     "importEchec": "Import failed: {{detail}}"
+  },
+  "erreurs": {
+    "invalid_input": "Term refused: it is empty or longer than 80 characters, it has more than 8 pronunciations, or the list has more than 200 terms.",
+    "fichier": {
+      "invalid_input": "This file isn't a valid Klythi vocabulary or pack."
+    }
   }
 }

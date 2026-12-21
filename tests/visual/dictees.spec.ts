@@ -160,7 +160,9 @@ test("tout mettre à la corbeille : confirmation", async ({ page }) => {
   });
   await expect(dialogue).toBeVisible();
   await expect(
-    dialogue.getByText("Elles restent dans la corbeille pendant 30 jours."),
+    dialogue.getByText(
+      "Les dictées restent dans la corbeille pendant 30 jours.",
+    ),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-confirmer-tout.png` });
   await dialogue

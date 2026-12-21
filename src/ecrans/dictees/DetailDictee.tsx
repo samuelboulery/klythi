@@ -6,6 +6,7 @@ import { Capture, selectionDans } from "@/ecrans/vocabulaire/Capture";
 import { appeler } from "./appel";
 import { Feuille } from "@/ui/Feuille";
 import { mesures } from "./liste";
+import { duree } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
 import { Icone } from "@/ui/icones/Icone";
 
@@ -103,7 +104,7 @@ export const DetailDictee = ({
     t("detail.caracteres", { count: m.caracteres }),
     ...(m.secondes !== null && m.debit !== null
       ? [
-          t("detail.audio", { count: m.secondes }),
+          t("detail.audio", { duree: duree(m.secondes, i18n.language) }),
           t("detail.debit", { count: m.debit }),
         ]
       : []),

@@ -53,13 +53,13 @@
     "facultatives": "For meetings",
     "micro": "Microphone",
     "microAide": "To hear your voice.",
-    "microRefuse": "Denied. Turn Klythi on in System Settings, Privacy & Security, Microphone.",
+    "microRefuse": "Denied. Turn Klythi on in System Settings > Privacy & Security > Microphone.",
     "accessibilite": "Accessibility",
     "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
-    "accessibiliteAttente": "Turn Klythi on in System Settings, Privacy & Security, Accessibility.",
+    "accessibiliteAttente": "Turn Klythi on in System Settings > Privacy & Security > Accessibility.",
     "sonSysteme": "Other apps' sound",
     "sonSystemeAide": "To record the other people. macOS asks the first time you record.",
-    "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings, Privacy & Security, System Audio Recording.",
+    "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings > Privacy & Security > System Audio Recording.",
     "autoriser": "Allow…",
     "ouvrir": "Open Settings",
     "accordee": "Allowed",
@@ -141,15 +141,7 @@
     "titre": "One key to speak, anywhere",
     "texte": "It works in every app, even when Klythi is hidden. You'll try it in the next step.",
     "touche": "Dictation shortcut",
-    "comment": "How you'd rather speak",
-    "gestes": {
-      "push_to_talk": "Hold to talk",
-      "push_to_talkAide": "You speak while the key is held down.",
-      "toggle": "Press, speak, press",
-      "toggleAide": "For long dictations, hands free.",
-      "hold_or_toggle": "Both",
-      "hold_or_toggleAide": "Hold, or tap once to start and once more to finish."
-    }
+    "comment": "How you'd rather speak"
   },
   "dictee": {
     "legende": "First dictation",
