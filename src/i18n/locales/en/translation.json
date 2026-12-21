@@ -55,7 +55,12 @@
       "soundTheme": {
         "label": "Sound theme",
         "description": "Choose a sound theme for recording start and stop feedback",
-        "ecouter": "Play the start and stop sounds"
+        "ecouter": "Play the start and stop sounds",
+        "themes": {
+          "marimba": "Marimba",
+          "pop": "Pop",
+          "custom": "Custom"
+        }
       },
       "clamshellMicrophone": {
         "title": "Microphone with the lid closed",
@@ -63,7 +68,7 @@
       },
       "holdThreshold": {
         "title": "Hold threshold",
-        "description": "Only for “Hold, or short press then next press”: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
+        "description": "Only for “{{geste}}”: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
       },
       "reliablePaste": {
         "title": "Reliable paste (beta)",
@@ -81,7 +86,7 @@
         "title": "Keyboard diagnostic",
         "description": "Checks whether keyboard events reach Klythi. Only event counts are recorded, never which keys you press.",
         "run": "Run 10s diagnostic",
-        "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
+        "running": "Listening… press your shortcut a few times (e.g. ⌥Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "enabled",
         "disabled": "disabled",
@@ -91,7 +96,7 @@
         "keyUp": "Key up",
         "flagsChanged": "Modifiers",
         "mouse": "Mouse",
-        "verdictBlocked": "Secure Input is blocking key events: shortcuts with a key can't work until it's released.",
+        "verdictBlocked": "Secure Input is blocking key events: shortcuts with a key can’t work until it’s released.",
         "verdictSuspicious": "Modifier events arrived but no key events: something suppresses keys although Secure Input reports off. Report it on GitHub.",
         "verdictOk": "Key events are reaching Klythi normally.",
         "verdictNoEvents": "No events captured. Did you press any keys during the test?",
@@ -109,13 +114,13 @@
     "micPermissionDeniedTitle": "Microphone access denied",
     "micPermissionDenied": {
       "generic": "The system denies access to the microphone. Allow Klythi in the privacy settings.",
-      "windows": "Turn on microphone access in Windows Settings → Privacy & security → Microphone, desktop app access included.",
-      "macos": "Allow the microphone in System Settings → Privacy & Security → Microphone.",
-      "linux": "Allow the microphone in the system's sound or privacy settings."
+      "windows": "Turn on microphone access in Windows Settings > Privacy & security > Microphone, desktop app access included.",
+      "macos": "Allow the microphone in System Settings > Privacy & Security > Microphone.",
+      "linux": "Allow the microphone in the system’s sound or privacy settings."
     },
     "noInputDeviceTitle": "No microphone found",
     "noInputDevice": "No microphone is connected. Connect a microphone or a headset, then try again.",
-    "microphoneSilentTitle": "The microphone is silent",
+    "microphoneSilentTitle": "Silent microphone",
     "microphoneSilent": "Your microphone sent only silence. Check that it isn’t muted, or choose a different microphone in Settings.",
     "recordingFailedTitle": "Can’t record",
     "modelLoadFailed": "Klythi couldn’t load this model. Try again or choose a different one.",
@@ -135,6 +140,16 @@
     "selectionTooLong": "An instruction works on 2,000 characters at most: nothing was pasted and the selection was left as it was.",
     "libraryUnreadableTitle": "Unreadable transcripts",
     "libraryUnreadable": "Klythi couldn’t read these files. They stay in place, untouched, and don’t appear in the list.",
+    "settingsRestoredTitle": "Settings restored",
+    "settingsRestored": "The settings file couldn’t be read. Klythi set it aside and took back the copy from the last launch: changes made since are lost.",
+    "settingsResetTitle": "Settings reset",
+    "settingsReset": "The settings file couldn’t be read, and no copy could. Klythi set it aside in the same folder and started from the default settings.",
+    "settingsLockedTitle": "Settings out of reach",
+    "settingsLocked": "Klythi couldn’t open the settings file, probably held by another program. It stays untouched, but changes made before the next launch won’t be kept.",
+    "historyResetTitle": "History set aside",
+    "historyReset": "The dictation database couldn’t be read. Klythi set it aside with its recordings, in the same folder, and started a new history.",
+    "historyUnavailableTitle": "History unavailable",
+    "historyUnavailable": "Klythi could neither open nor recreate the dictation database. This session’s dictations won’t be kept.",
     "meetingDiskFullTitle": "Disk full",
     "meetingDiskFull": "There isn’t enough space left on the disk to record a meeting. If one is under way, its recording has stopped: stop it to transcribe what was already recorded, then free up some space.",
     "fileTranscriptionFailedTitle": "File not transcribed",

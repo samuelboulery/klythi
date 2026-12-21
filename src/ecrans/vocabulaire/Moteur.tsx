@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type VocabularyStatus } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
-import { appeler } from "@/ecrans/modes/appel";
+import { appeler } from "@/ecrans/vocabulaire/appel";
 import { MAX_VOCABULAIRE } from "@/ecrans/reglages/dictionnaire";
 import { Carte, Icone } from "@/ui";
 

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { ColorTheme } from "@/bindings";
 import { appliquerTheme } from "@/lib/theme";
 import { ChoixLangue } from "@/app/ChoixLangue";
+import { useOsType } from "@/hooks/useOsType";
 import { cx, Groupe, Legende, Rangee } from "@/ui";
 import { Erreur } from "../BandeauErreur";
 import { useKlythi } from "../useKlythi";
@@ -41,6 +42,7 @@ const Miniature = ({ theme }: { theme: Exclude<ColorTheme, "systeme"> }) => (
  */
 export const Apparence = () => {
   const { t } = useTranslation("reglages");
+  const os = useOsType();
   const { reglages, erreur, modifier } = useKlythi();
   if (!reglages) return <Erreur erreur={erreur} />;
 
@@ -57,7 +59,11 @@ export const Apparence = () => {
       <Groupe>
         <Rangee
           libelle={t("apparence.langue.libelle")}
-          aide={t("apparence.langue.aide")}
+          aide={t(
+            os === "macos"
+              ? "apparence.langue.aide"
+              : "apparence.langue.aideWindows",
+          )}
         >
           <ChoixLangue />
         </Rangee>
@@ -125,7 +131,11 @@ export const Apparence = () => {
           </div>
         ))}
       </div>
-      <p className="text-corps text-encre-second">{t("apparence.note")}</p>
+      <p className="text-corps text-encre-second">
+        {os === "windows"
+          ? `${t("apparence.note")} ${t("apparence.noteWindows")}`
+          : t("apparence.note")}
+      </p>
     </>
   );
 };
