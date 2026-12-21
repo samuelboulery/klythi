@@ -3,7 +3,7 @@
 @font-face{font-family:"Schibsted Grotesk";src:url(/fonts/SchibstedGrotesk.woff2) format('woff2');font-weight:400 900;font-display:swap}
 :root{--display:"Schibsted Grotesk",var(--sans);--display-weight:495;--display-tracking:-.054em;--brand-weight:650;--brand-space:.3125em;--brand-tracking:-.02em;--bg:#f4f7fc;--ink:#07142b;--muted:#415470;--line:#cbd6e7;--accent:#0049ed;--wash:#e5edfc;--paper:#ffffff;--solid:#07142b;--on:#ffffff;--record:#a14d00;--success:#00695d;--error:#b41d36;--sans:Geist,Arial,sans-serif;--mono:'IBM Plex Mono',monospace;color-scheme:light}
 :root.dark{--bg:#050a14;--ink:#edf5ff;--muted:#a9bdd7;--line:#293952;--accent:#77b7ff;--wash:#0a1427;--paper:#101d31;--solid:#dcecff;--on:#081124;--record:#ffbc78;--success:#68ddce;--error:#ff96a3;color-scheme:dark}
-:root{--floating:0 2px 6px #051c4506,0 20px 56px #051c450b;--icon-gap:8px;--control-radius:8px;--segment-inset:4px;--segment-radius:calc(var(--control-radius) + var(--segment-inset));--panel-radius:16px;--motion-fast:160ms;--motion-panel:220ms;--ease:cubic-bezier(.2,.72,.22,1)}
+:root{--field-edge:color-mix(in srgb,var(--muted) 60%,var(--line));--floating:0 2px 6px #051c4506,0 20px 56px #051c450b;--icon-gap:8px;--control-radius:8px;--segment-inset:4px;--segment-radius:calc(var(--control-radius) + var(--segment-inset));--panel-radius:16px;--motion-fast:160ms;--motion-panel:220ms;--ease:cubic-bezier(.2,.72,.22,1)}
 body{margin:0;font:400 16px/1.5 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 /* The same two-pixel grain as the landing sections, confined to the card corner. */

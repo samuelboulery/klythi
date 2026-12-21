@@ -445,10 +445,10 @@ aside a.brand{justify-content:flex-start}
 .search-field{
  display:flex;align-items:center;height:var(--search-height);
  padding-left:14px;cursor:text;color:var(--muted);
- background:var(--inset);border:1px solid var(--line);border-radius:var(--control-radius);
+ background:var(--inset);border:1px solid var(--field-edge);border-radius:var(--control-radius);
  transition:background var(--motion-fast),border-color var(--motion-fast)
 }
-.search-field:hover{border-color:var(--edge)}
+.search-field:hover{border-color:var(--muted)}
 .search-field:has(input:focus){background:var(--paper);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .search-field:has(input:focus)>svg{color:var(--accent)}
 .search-field>svg{width:19px;height:19px}

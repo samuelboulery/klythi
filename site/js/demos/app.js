@@ -26,6 +26,7 @@ const noMic = tr(
   "Local demo · No microphone access",
 );
 const query = labels.map(() => "");
+let submittedQuestion = "";
 
 document.body.innerHTML = `<div id="app">
 <aside>
@@ -74,8 +75,9 @@ function title(actions = "") {
   return `<div class="flex mk-header"><h1>${labels[section]}</h1>${actions}</div>`;
 }
 function search(questions = false) {
+  const value = (questions && submittedQuestion) || query[section];
   return `<form class="mk-toolbar" role="search" aria-label="${labels[section]}">
- ${AppSearch.field("query", questions ? tr("Rechercher ou poser une question", "Search or ask a question") : tr("Rechercher", "Search"), query[section], { question: questions })}
+ ${AppSearch.field("query", questions ? tr("Rechercher ou poser une question", "Search or ask a question") : tr("Rechercher", "Search"), value, { question: questions })}
  </form><div id="results"></div>`;
 }
 function bindSearch(rows, render, submit) {
@@ -93,13 +95,15 @@ function bindSearch(rows, render, submit) {
       : tr("Suggestions", "Suggestions"),
     suggestions: () => (submit ? prompts : rows.map((row) => row[0])),
     change: (value) => {
+      if (submit) submittedQuestion = "";
       query[section] = value;
       draw();
     },
     submit,
     first: () => $("#results button"),
   });
-  draw();
+  if (submit && submittedQuestion) submit(submittedQuestion);
+  else draw();
 }
 function navigate(i) {
   section = i;
@@ -275,6 +279,8 @@ function listMeetings(found) {
   });
 }
 function answer(text) {
+  // A suggestion submits directly, without firing the input event used for filtering.
+  submittedQuestion = text;
   const term = clean(text);
   const tasks = /action|task/.test(term);
   const all = /decision|decid|summary|resume/.test(term);
@@ -288,6 +294,7 @@ function answer(text) {
             .split(/\W+/)
             .some((word) => word.length > 3 && term.includes(word)),
     );
+  AppSearch.status("query", ids.length);
   $("#results").innerHTML = `<div class="mk-response" role="status">${
     ids
       .map(
@@ -315,7 +322,9 @@ function meeting(i) {
  <button class="light">${icon(11)}${tr("Copier le compte rendu", "Copy summary")}</button></section>`);
   $(".back").onclick = () => {
     meetings();
-    $(`[data-id="${i}"] .mk-open`)?.focus();
+    const source = $(`.mk-source[data-id="${i}"], [data-id="${i}"] .mk-open`);
+    // Completing a task can remove this meeting from the filtered results.
+    (source || $("#query")).focus();
   };
   $(".back").focus();
   $(".light").onclick = () => copyText(decision);
