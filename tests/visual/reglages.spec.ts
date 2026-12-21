@@ -80,7 +80,7 @@ test("réglages : la recherche filtre et mène à la section", async ({
     .or(page.getByRole("textbox", { name: /Chercher/ }))
     .first()
     .fill("zzzz");
-  await expect(page.getByText("Aucun réglage trouvé.")).toBeVisible();
+  await expect(page.getByText("Aucun résultat.")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reglages-recherche-vide.png` });
 });
 

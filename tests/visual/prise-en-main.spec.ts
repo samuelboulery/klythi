@@ -43,7 +43,7 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Comment choisir ?" }).click();
   await expect(
-    page.getByText(/environ 5 min avec Parakeet Ultra/),
+    page.getByText(/environ 5\smin avec Parakeet Ultra/),
   ).toBeVisible();
   await capturer(page, "2-modele");
   await precis.check();
@@ -100,7 +100,7 @@ test("premier lancement : une étape finie se revoit depuis le rail", async ({
   await page.goto("/?priseenmain");
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
-  await page.getByRole("button", { name: "Bienvenue, faite" }).click();
+  await page.getByRole("button", { name: "Bienvenue : étape faite" }).click();
   await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
   // A step not reached yet cannot be jumped to.
   await expect(page.getByRole("button", { name: /Modes/ })).toBeDisabled();
@@ -124,7 +124,9 @@ test("premier lancement, macOS : les autorisations après la bienvenue", async (
 }) => {
   await page.goto("/?priseenmain&plateforme=macos&autorisations=manquantes");
   await page.getByRole("button", { name: "Commencer" }).click();
-  await expect(titre(page, "Deux autorisations, une fois")).toBeVisible();
+  await expect(
+    titre(page, "Les autorisations, une fois pour toutes"),
+  ).toBeVisible();
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await page

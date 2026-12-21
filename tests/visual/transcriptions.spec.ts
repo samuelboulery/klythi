@@ -181,7 +181,9 @@ test("file d'attente : progression, annulation, retrait", async ({ page }) => {
     "42",
   );
   await expect(
-    page.getByText("Échec : Le fichier est vide ou illisible."),
+    page.getByText(
+      "Transcription impossible : Le fichier est vide ou illisible.",
+    ),
   ).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/transcriptions-file.png` });
   await reglesDA(page);
@@ -262,7 +264,7 @@ test("dépôt de fichiers : un seul, puis plusieurs", async ({ page }) => {
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-depot-plusieurs.png`,
   });
-  await d.getByText("Les pistes d’un même projet").click();
+  await d.getByText("Les pistes d’une même transcription").click();
   await d.getByRole("button", { name: "Transcrire" }).click();
   await expect(page.getByText("2 pistes : moi.wav, autres.wav")).toBeVisible();
 });
@@ -396,7 +398,9 @@ test("éditeur : nettoyer, phrases, décaler, favoris seuls", async ({
   await page.screenshot({
     path: `${DOSSIER}/transcriptions-menu-affichage.png`,
   });
-  await page.getByRole("menuitem", { name: "Nettoyer le texte" }).click();
+  await page
+    .getByRole("menuitem", { name: "Fusionner les segments répétés" })
+    .click();
   await expect(
     page.getByRole("button", { name: "Annuler la modification" }),
   ).toBeEnabled();
@@ -431,7 +435,7 @@ test("éditeur : exports, copie, aperçu, mots", async ({ page }) => {
   await page.screenshot({ path: `${DOSSIER}/transcriptions-menu-export.png` });
   await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
   await expect(page.locator("p[role=status]")).toContainText(
-    "Écrit dans /exports/Entretien de saison.srt",
+    "Exporté dans /exports/Entretien de saison.srt",
   );
   await page.getByRole("button", { name: "Exporter" }).click();
   await page

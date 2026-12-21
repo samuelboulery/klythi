@@ -182,7 +182,7 @@ test("réunion : refaire le compte rendu demande, le résultat reste visible", a
   // An export's result shows below the scrolled page.
   await page.getByRole("button", { name: "Exporter" }).click();
   await page.getByRole("menuitem", { name: "Sous-titres (.srt)" }).click();
-  await expect(page.getByText(/^Exporté\s: /)).toBeInViewport();
+  await expect(page.getByText(/^Exporté dans /)).toBeInViewport();
 });
 
 test("réglages : un bouton de rangée ne s’active pas d’un clic sur le texte", async ({
@@ -204,7 +204,9 @@ test("modèles : langues, vitesse et précision de chaque modèle", async ({
   await allerA(page, "Modèles");
   await expect(
     page
-      .getByText(/30 s prêtes en [\d,]+ s · 1 mot sur \d+ à reprendre/)
+      .getByText(
+        /30\ss de dictée transcrites en [\d,]+\ss · 1 mot sur \d+ à reprendre/,
+      )
       .first(),
   ).toBeVisible();
   await expect(
