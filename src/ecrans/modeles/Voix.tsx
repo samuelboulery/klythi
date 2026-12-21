@@ -155,6 +155,7 @@ export const Voix = () => {
           >
             {toutInstalle ? (
               <Bouton
+                aria-label={t("confirmer.supprimerVoix")}
                 onClick={() =>
                   demander({
                     titre: t("confirmer.voixTitre"),

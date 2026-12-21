@@ -46,8 +46,8 @@ export interface RangeeProps {
  * all. A label with help text keeps at least `libelle` of width: below it the
  * control moves under the text, still on the right, instead of squeezing it
  * into a column of single words. Around a switch, a list or a field it is a
- * `<label>`: the control takes the label as its name and a click on the text
- * sets it. Around anything else (a button that opens something, several
+ * `<label>`: a click on the text sets the control, named by the label and
+ * described by the help. Around anything else (a button that opens something, several
  * controls) it is a group named by the label, so a click on the text does
  * nothing. With `libre` it is a plain block.
  */
@@ -59,19 +59,25 @@ export const Rangee = ({
   libre = false,
 }: RangeeProps) => {
   const id = useId();
+  const idAide = useId();
   const idControle = useId();
   const texte = (
     <span
-      id={id}
       className={cx(
         "flex min-w-0 flex-col gap-fin",
         !libre && "flex-1",
         !libre && aide && "basis-libelle",
-        desactive && "opacity-42",
+        desactive && "opacity-desactive",
       )}
     >
-      <span className="text-corps text-encre-corps">{libelle}</span>
-      {aide && <span className="text-corps text-encre-second">{aide}</span>}
+      <span id={id} className="text-corps text-encre-corps">
+        {libelle}
+      </span>
+      {aide && (
+        <span id={idAide} className="text-corps text-encre-second">
+          {aide}
+        </span>
+      )}
     </span>
   );
   if (libre) {
@@ -84,12 +90,24 @@ export const Rangee = ({
   }
   const classes =
     "flex flex-wrap items-center justify-between gap-x-moyen gap-y-petit px-large py-moyen";
+  // The label alone names the control, the help describes it: read once,
+  // after the name (audit A11Y-12).
+  const description = aide ? idAide : undefined;
+  const nomme = (props: Record<string, unknown>) =>
+    props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   if (estSaisie(children)) {
+    const saisie = children as ReactElement<Record<string, unknown>>;
     return (
       <label className={classes}>
         {texte}
         <span className="ml-auto flex shrink-0 items-center gap-petit">
-          {children}
+          {cloneElement(saisie, {
+            ...(!nomme(saisie.props) && { "aria-labelledby": id }),
+            "aria-describedby":
+              [saisie.props["aria-describedby"], description]
+                .filter(Boolean)
+                .join(" ") || undefined,
+          })}
         </span>
       </label>
     );
@@ -99,11 +117,13 @@ export const Rangee = ({
   const seul =
     isValidElement<Record<string, unknown>>(children) &&
     children.type !== Fragment &&
-    children.props["aria-label"] === undefined &&
-    children.props["aria-labelledby"] === undefined
+    // A plain value (the version) has no role: a name on it is not read.
+    children.type !== "span" &&
+    !nomme(children.props)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
           id: (children.props.id as string | undefined) ?? idControle,
           "aria-labelledby": `${id} ${(children.props.id as string | undefined) ?? idControle}`,
+          "aria-describedby": children.props["aria-describedby"] ?? description,
         })
       : null;
   const controle = children && (
@@ -115,6 +135,7 @@ export const Rangee = ({
     <div
       role={children && !seul ? "group" : undefined}
       aria-labelledby={children && !seul ? id : undefined}
+      aria-describedby={children && !seul ? description : undefined}
       className={classes}
     >
       {texte}

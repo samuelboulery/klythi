@@ -4,6 +4,7 @@ import type { MeetingListItem } from "@/bindings";
 import {
   decouperCompteRendu,
   estTitre,
+  filNotesReperes,
   lignesNotes,
   parJour,
   rangVoix,
@@ -58,6 +59,23 @@ assert.deepEqual(lignesNotes("0:47  appeler\n1:02:05  clore\nlibre"), [
   { ms: 3_725_000, texte: "clore" },
   { ms: null, texte: "libre" },
 ]);
+// Notes and markers, one list in time order (audit PE25).
+assert.deepEqual(
+  filNotesReperes(
+    "0:47  appeler\nsuite\n12:20  clore",
+    [
+      { start_ms: 0, text: "a" },
+      { start_ms: 48_000, text: "b" },
+    ],
+    (i) => i === 1,
+  ).map((l) => [l.ms, l.texte, l.repere]),
+  [
+    [47_000, "appeler", null],
+    [null, "suite", null],
+    [48_000, "b", 1],
+    [740_000, "clore", null],
+  ],
+);
 const seg = (start_ms: number) => ({
   speaker: null,
   text: "",

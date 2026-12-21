@@ -136,6 +136,8 @@
     "oublierTexte": "Klythi ne reconnaîtra plus cette voix tant que vous ne l’aurez pas renommée dans une réunion."
   },
   "confirmer": {
+    "supprimerNom": "Supprimer {{nom}}",
+    "supprimerVoix": "Supprimer les modèles de voix",
     "titre": "Supprimer {{nom}}\u00a0?",
     "texte": "Le fichier est effacé de cet ordinateur. Il faudra le télécharger de nouveau pour s’en servir.",
     "voixTitre": "Supprimer les modèles de voix\u00a0?",

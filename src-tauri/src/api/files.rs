@@ -34,6 +34,7 @@ use crate::managers::transcription::{
     panic_payload_message, ChunkControl, SpokenSpan, TranscriptionManager,
 };
 use crate::meetings::{pipeline, MeetingManager};
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings::get_settings;
 
 /// How often a job reports its progress, at most (the contract: four a
@@ -678,6 +679,11 @@ struct AppBackend {
     app: AppHandle,
 }
 
+fn has_failure(jobs: &[FileJob]) -> bool {
+    jobs.iter()
+        .any(|job| matches!(job.state, FileJobState::Failed { .. }))
+}
+
 impl Backend for AppBackend {
     // A model chosen and on disk, loaded or not: `transcribe_speech` loads it
     // (an idle engine has none loaded, which is not "no model").
@@ -734,12 +740,33 @@ impl Backend for AppBackend {
     }
 
     fn emit(&self, jobs: Vec<FileJob>) {
+        // The notice lasts as long as the queue holds a failure: gone once
+        // the file is retried or its row dismissed, not when the next file
+        // of the same drop succeeds.
+        if !has_failure(&jobs) {
+            notices::clear_matching(
+                &self.app,
+                NoticeSource::File,
+                Some(NoticeCode::FileTranscriptionFailed),
+            );
+        }
         if let Err(e) = (FileJobsChanged { jobs }).emit(&self.app) {
             log::error!("Failed to emit the file jobs: {e}");
         }
     }
 
     fn finished(&self, names: &[String], state: &FileJobState) {
+        // The system's notification passes, and can be switched off: a failure
+        // the user did not see happen also waits in the tray and the footer.
+        if matches!(state, FileJobState::Failed { .. })
+            && !crate::system_notifications::should_stay_quiet(&self.app)
+        {
+            notices::raise(
+                &self.app,
+                Notice::new(NoticeCode::FileTranscriptionFailed, NoticeSource::File)
+                    .with_detail(names.join(", ")),
+            );
+        }
         crate::system_notifications::file_done(&self.app, names, state);
     }
 }
@@ -1121,6 +1148,30 @@ mod tests {
             .unwrap();
         while queue.run_next(&failing) {}
         assert_eq!(*failing.holds.lock().unwrap(), [true, false]);
+    }
+
+    #[test]
+    fn a_failure_stays_known_past_the_next_success_until_its_row_goes() {
+        let dir = tempfile::tempdir().unwrap();
+        write_wav(&dir.path().join("a.wav"));
+        write_wav(&dir.path().join("b.wav"));
+        let queue = Queue::default();
+        let failing = Fake {
+            fail: true,
+            ..Fake::default()
+        };
+        let failed = queue
+            .add(&failing, vec![path(&dir, "a.wav")], false)
+            .unwrap();
+        queue.run_next(&failing);
+        let backend = Fake::default();
+        queue
+            .add(&backend, vec![path(&dir, "b.wav")], false)
+            .unwrap();
+        queue.run_next(&backend);
+        assert!(has_failure(&queue.list()));
+        queue.dismiss(&backend, &failed[0].id).unwrap();
+        assert!(!has_failure(&queue.list()));
     }
 
     #[test]

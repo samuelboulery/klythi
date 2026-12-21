@@ -17,9 +17,11 @@ import {
   ChampRecherche,
   ChampTexte,
   Choix,
+  DetailTechnique,
   Dialogue,
   EntetePage,
   EtatVide,
+  Feuille,
   Groupe,
   Icone,
   Interrupteur,
@@ -28,6 +30,7 @@ import {
   Menu,
   Onglets,
   Page,
+  PanneauOnglet,
   Rangee,
   Roue,
   Selecteur,
@@ -35,6 +38,7 @@ import {
   Touche,
   Etiquette,
   Touches,
+  useConfirmation,
   ZoneTexte,
 } from "@/ui";
 
@@ -87,6 +91,11 @@ const Galerie = () => {
   const [langue, setLangue] = useState("fr");
   const [onglet, setOnglet] = useState("general");
   const [dialogue, setDialogue] = useState(false);
+  const [feuille, setFeuille] = useState(false);
+  const [filtre, setFiltre] = useState("tout");
+  const [ligne, setLigne] = useState("compte-rendu");
+  const [tuile, setTuile] = useState("clair");
+  const { demander, dialogue: confirmation } = useConfirmation();
   const [theme, setTheme] = useState<ColorTheme>(themeDemande);
   const [geste, setGeste] = useState("maintenir");
   const [glyphe, setGlyphe] = useState("mic");
@@ -143,7 +152,7 @@ const Galerie = () => {
             </p>
           </Section>
 
-          <Section titre="ChampRecherche, ChampTexte">
+          <Section titre="ChampRecherche, ChampTexte, ZoneTexte">
             <Ligne>
               <ChampRecherche valeur={vide} onChange={setVide} />
               <ChampRecherche
@@ -169,6 +178,12 @@ const Galerie = () => {
                 defaultValue="Verrouillé"
                 disabled
                 className="w-40"
+              />
+              <ChampTexte
+                aria-label="Note"
+                compacte
+                placeholder="Compacte : petites fenêtres"
+                className="w-55 text-second"
               />
             </Ligne>
             <ZoneTexte
@@ -269,9 +284,10 @@ const Galerie = () => {
             </Groupe>
           </Section>
 
-          <Section titre="Onglets, Menu">
+          <Section titre="Onglets, PanneauOnglet, Menu">
             <Ligne>
               <Onglets
+                id="galerie-onglets"
                 aria-label="Sections"
                 valeur={onglet}
                 onChange={setOnglet}
@@ -299,15 +315,35 @@ const Galerie = () => {
                 alignement="droite"
                 elements={[{ libelle: "Renommer", action: () => undefined }]}
               />
+              <Onglets
+                filtre
+                aria-label="Filtre"
+                valeur={filtre}
+                onChange={setFiltre}
+                options={[
+                  { valeur: "tout", libelle: "Tout" },
+                  { valeur: "favoris", libelle: "Favoris" },
+                ]}
+              />
             </Ligne>
+            <PanneauOnglet id="galerie-onglets" valeur={onglet}>
+              <p className="text-corps text-encre-second">
+                Le panneau de l’onglet choisi ({onglet}).
+              </p>
+            </PanneauOnglet>
           </Section>
 
-          <Section titre="Bandeau">
+          <Section titre="Bandeau, DetailTechnique">
             <Bandeau
               message="Le micro n'est pas accessible."
               actions={<Bouton>Ouvrir les réglages</Bouton>}
             />
             <Bandeau message="Un bandeau sans action." />
+            <Bandeau
+              message="Un échec, et ce que le moteur en a dit."
+              detail="connection refused (os error 111)"
+            />
+            <DetailTechnique texte="No such file or directory (os error 2)" />
             <Bandeau
               ton="info"
               icone={<Icone symbole="waveform" cote={14} />}
@@ -316,16 +352,20 @@ const Galerie = () => {
             />
           </Section>
 
-          <Section titre="Touche, Etiquette, Roue, BarreDouce">
+          <Section titre="Touche, Touches, Etiquette, Roue, BarreDouce">
             <Ligne>
               <Touche libelle="Ctrl" />
               <Touches libelle="Ctrl+Maj+Espace" />
               <Touches libelle="⇧⌘Espace" />
+              <Touches libelle="⌥N" compacte />
             </Ligne>
             <Ligne>
               <Etiquette>Conseillé</Etiquette>
               <Etiquette>Nom propre</Etiquette>
               <Etiquette className="tabular-nums">12 / 800</Etiquette>
+              <Etiquette compacte className="text-second">
+                Compacte
+              </Etiquette>
             </Ligne>
             <Ligne>
               <Roue />
@@ -389,9 +429,40 @@ const Galerie = () => {
                 }))}
               />
             </Ligne>
+            <Choix
+              aria-label="Gabarit"
+              forme="ligne"
+              className="flex w-90 flex-col gap-fin"
+              valeur={ligne}
+              onChange={setLigne}
+              options={[
+                { valeur: "compte-rendu", contenu: "Compte rendu" },
+                { valeur: "decisions", contenu: "Décisions et actions" },
+                {
+                  valeur: "indisponible",
+                  contenu: "Indisponible",
+                  desactive: true,
+                },
+              ]}
+            />
+            <Choix
+              aria-label="Aperçu"
+              forme="tuile"
+              className="grid w-90 grid-cols-3 gap-petit"
+              valeur={tuile}
+              onChange={setTuile}
+              options={[
+                { valeur: "clair", libelle: "Clair", groupe: "Un groupe" },
+                { valeur: "sombre", libelle: "Sombre", groupe: "Un groupe" },
+                { valeur: "autre", libelle: "Autre", groupe: "Un second" },
+              ].map((o) => ({
+                ...o,
+                contenu: <span className="flex-1 bg-surface-repos" />,
+              }))}
+            />
           </Section>
 
-          <Section titre="Carte, EtatVide">
+          <Section titre="Carte, EtatVide, Legende">
             <Carte>
               <h3 className="text-titre-section text-encre-titre">Une carte</h3>
               <p className="text-corps text-encre-second">
@@ -408,12 +479,51 @@ const Galerie = () => {
             </Carte>
           </Section>
 
-          <Section titre="Dialogue">
+          <Section titre="Dialogue, useConfirmation, Feuille">
             <Ligne>
               <Bouton onClick={() => setDialogue(true)}>
                 Ouvrir le dialogue
               </Bouton>
+              <Bouton
+                onClick={() =>
+                  demander({
+                    titre: "Vider la corbeille ?",
+                    texte: "Trois dictées seront effacées pour de bon.",
+                    libelle: "Vider",
+                    annuler: "Annuler",
+                    action: () => undefined,
+                  })
+                }
+              >
+                Demander une confirmation
+              </Bouton>
+              <Bouton onClick={() => setFeuille(true)}>
+                Ouvrir la feuille
+              </Bouton>
             </Ligne>
+            {confirmation}
+            {feuille && (
+              <Feuille
+                idTitre="galerie-feuille"
+                onFermer={() => setFeuille(false)}
+              >
+                <div className="flex flex-col gap-moyen">
+                  <h2
+                    id="galerie-feuille"
+                    className="text-titre-section text-encre-titre"
+                  >
+                    Une feuille
+                  </h2>
+                  <Legende>Un intertitre, un niveau plus bas</Legende>
+                  <p className="text-corps text-encre-corps">
+                    Le détail d’une dictée, les nouveautés.
+                  </p>
+                  <div className="flex justify-end">
+                    <Bouton onClick={() => setFeuille(false)}>Fermer</Bouton>
+                  </div>
+                </div>
+              </Feuille>
+            )}
             <Dialogue
               ouvert={dialogue}
               titre="Supprimer la réunion ?"
@@ -441,7 +551,7 @@ const Galerie = () => {
             </div>
           </Section>
 
-          <Section titre="EntetePage avec retour">
+          <Section titre="Page, EntetePage">
             <Carte marge={false}>
               <EntetePage
                 titre="Point hebdomadaire"

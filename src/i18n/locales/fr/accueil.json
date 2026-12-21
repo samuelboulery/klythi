@@ -61,7 +61,7 @@
     "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
     "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Enregistrement audio du système.",
     "autoriser": "Autoriser…",
-    "ouvrir": "Ouvrir les Réglages",
+    "ouvrir": "Ouvrir Réglages Système",
     "accordee": "Autorisé",
     "facultatif": "Facultatif",
     "bilan": "Le micro et l’Accessibilité sont nécessaires pour dicter.",
@@ -147,9 +147,9 @@
     "legende": "Première dictée",
     "titre": "Dites quelque chose",
     "consigne": {
-      "push_to_talk": "Cliquez dans le champ, maintenez {{touche}}, lisez la phrase, puis relâchez.",
-      "toggle": "Cliquez dans le champ, appuyez sur {{touche}}, lisez la phrase, puis appuyez encore.",
-      "hold_or_toggle": "Cliquez dans le champ, maintenez {{touche}}, lisez la phrase, puis relâchez."
+      "push_to_talk": "Maintenez {{touche}}, lisez la phrase, puis relâchez.",
+      "toggle": "Appuyez sur {{touche}}, lisez la phrase, puis appuyez encore.",
+      "hold_or_toggle": "Maintenez {{touche}}, lisez la phrase, puis relâchez."
     },
     "exemple": "Par exemple, lisez",
     "phrase": "«\u00a0Je voulais te dire que la réunion de jeudi est décalée à 15 heures, il faudrait prévenir l’équipe.\u00a0»",

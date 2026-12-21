@@ -111,3 +111,12 @@ export const remplacerEntendu = (
   );
   return texte.replace(motif, () => forme);
 };
+
+/**
+ * A replacement's text in its one-line field, which would drop a line break
+ * and look empty: each break shows as ↵, and a ↵ typed there is one
+ * (UX-PE21).
+ */
+export const avecSauts = (texte: string): string =>
+  texte.replace(/\r?\n/g, "↵");
+export const sansSauts = (texte: string): string => texte.replace(/↵/g, "\n");

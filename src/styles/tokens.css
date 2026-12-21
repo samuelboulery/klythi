@@ -73,11 +73,15 @@
   --color-voix-6: #9aa8bd;
 
   /* Themes.teintes: the tint of a mode's square icon. The Mac's list less red
-     and pink (no red in the art direction), each a muted system hue. */
+     and pink (no red in the art direction), each a muted system hue: 3:1
+     at least under the white glyph, 4.5:1 or more in the high-contrast
+     themes, which set their own. The names stay English: they are the keys
+     a mode is saved with (the Swift app's format), not words of the
+     interface. */
   --color-teinte-gray: #7d8590;
   --color-teinte-blue: #4a7be0;
   --color-teinte-indigo: #6b66d4;
-  --color-teinte-orange: #cf8440;
+  --color-teinte-orange: #cc7d35;
   --color-teinte-green: #4f9d6c;
   --color-teinte-purple: #9468cc;
   --color-teinte-teal: #3f9ba3;
@@ -151,6 +155,15 @@
   --text-legende--letter-spacing: 0.6px;
   --text-mention: 11px;
   --text-mention--line-height: 14px;
+
+  /* Depth, from the page up: what sticks in it, the title strip, an open
+     menu, the drop target over a screen, the notices. A native <dialog> is
+     above them all, in the browser's top layer. */
+  --z-index-colle: 10;
+  --z-index-titre: 30;
+  --z-index-menu: 40;
+  --z-index-depot: 50;
+  --z-index-notice: 60;
 
   /* A floating surface (menu, dialog) lifts off the page. */
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
@@ -226,6 +239,16 @@
   }
 }
 
+/* Role names over the Swift ones, which say a theme ("obsidienne") or a value
+   ("blanc") that a light theme does not have. New code writes these. Inline:
+   a class reads the token itself, so an element with its own data-theme (a
+   preview) still gets its theme's color. */
+@theme inline {
+  --color-fond: var(--color-fond-obsidienne);
+  --color-accent: var(--color-accent-obsidienne);
+  --color-encre-sur-plein: var(--color-blanc);
+}
+
 /* Windows reads at 14px with 32px controls, the size of its own apps; the
    Mac keeps 13 and 28, as the Swift app. Only the main window carries
    data-platform (src/boot.tsx): the small windows keep their sizes. */
@@ -250,14 +273,11 @@
   --duree-jauge: 620ms;
   --duree-lineaire: 200ms;
 
-  /* Arete.taillee: light on top, shadow below. Four stops, not a ramp. */
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.075) 0%,
-    rgb(255 255 255 / 0.03) 14%,
-    rgb(0 0 0 / 0.28) 62%,
-    rgb(0 0 0 / 0.55) 100%
-  );
+  /* A disabled control, a control being pressed, and what waits: a gauge's
+     quiet dot, a bar that cannot sweep under reduced motion. */
+  --opacite-desactive: 0.42;
+  --opacite-appui: 0.78;
+  --opacite-attente: 0.35;
 }
 
 /* surfaceTaillee(): carved fill and its 1px gradient edge, at any radius. */
@@ -290,6 +310,16 @@
 @utility mouvement-lineaire {
   transition-duration: var(--duree-lineaire);
   transition-timing-function: var(--ease-lineaire);
+}
+
+@utility opacity-desactive {
+  opacity: var(--opacite-desactive);
+}
+@utility opacity-appui {
+  opacity: var(--opacite-appui);
+}
+@utility opacity-attente {
+  opacity: var(--opacite-attente);
 }
 
 /* One focus ring for every control: Surface.contour. */
@@ -327,10 +357,27 @@
     color: HighlightText;
     border-color: Highlight;
   }
-  [role="progressbar"] > *,
-  [role="meter"] > * {
+  /* A bar that fills its track (a div); the pastille's meter is a ring,
+     which keeps the system's text color. */
+  [role="progressbar"] > div,
+  [role="meter"] > div {
     forced-color-adjust: none;
     background-color: Highlight;
+  }
+  /* The microphone's bars and a switch's thumb are fills alone. */
+  [data-jauge] > *,
+  [role="switch"] > * > * {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  [data-jauge] > [data-eteinte] {
+    background-color: GrayText;
+  }
+  [role="switch"][aria-checked="true"] > * > * {
+    background-color: HighlightText;
+  }
+  [role="switch"]:disabled > * > * {
+    background-color: GrayText;
   }
   /* A chosen option keeps its content's colors: its frame tells it. */
   [role="radio"][aria-checked="true"] {
@@ -359,12 +406,11 @@
 
 @keyframes respire {
   to {
-    opacity: 0.35;
+    opacity: var(--opacite-attente);
   }
 }
 
 :root {
-  --scrollbar-thumb: var(--color-surface-selection);
   --scrollbar-thumb-hover: var(--color-encre-eteinte);
 }
 
@@ -378,7 +424,23 @@
  * switch, and white on the filled button (WCAG 1.4.3, 1.4.11). "systeme"
  * is resolved in script: obsidienne when the OS is dark, porcelaine when light.
  * ---------------------------------------------------------------------- */
-/* Obsidienne: the defaults above, set again so a preview inside another theme can show it. */
+/* Obsidienne, what is not a token of `@theme`: also the default of a window
+   that has no theme yet. */
+:root,
+[data-theme="obsidienne"] {
+  /* Arete.taillee: light on top, shadow below. Four stops, not a ramp. */
+  --arete-taillee: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.03) 14%,
+    rgb(0 0 0 / 0.28) 62%,
+    rgb(0 0 0 / 0.55) 100%
+  );
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+}
+/* Obsidienne, set again so a preview inside another theme can show it. Copied
+   from `@theme`, the only place to change a value, by
+   `node scripts/check-contrastes.mjs --ecrire`; the check fails on a stale copy. */
 [data-theme="obsidienne"] {
   color-scheme: dark;
   --color-fond-obsidienne: #0a0c0f;
@@ -390,18 +452,9 @@
   --color-ambre-repli: #e8a061;
   --color-eclat-comete: #9db9ff;
   --color-trait-comete: #ffffff;
-  --color-surface-contour: #5b8cff99;
-  --color-pouce-eteint: rgb(255 255 255 / 0.7);
-  --color-voile: rgb(0 0 0 / 0.5);
-  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.075) 0%,
-    rgb(255 255 255 / 0.03) 14%,
-    rgb(0 0 0 / 0.28) 62%,
-    rgb(0 0 0 / 0.55) 100%
-  );
-  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --color-encoche: #000000;
+  --color-blanc: #ffffff;
+  --color-transparent: transparent;
   --color-encre-titre: rgb(255 255 255 / 0.94);
   --color-encre-corps: rgb(255 255 255 / 0.82);
   --color-encre-second: rgb(255 255 255 / 0.58);
@@ -414,6 +467,9 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
+  --color-surface-contour: rgb(91 140 255 / 0.6);
+  --color-pouce-eteint: rgb(255 255 255 / 0.7);
+  --color-voile: rgb(0 0 0 / 0.5);
   --color-arete-filet: rgb(255 255 255 / 0.06);
   --color-arete-controle: rgb(255 255 255 / 0.08);
   --color-arete-bandeau: rgb(255 255 255 / 0.1);
@@ -425,6 +481,14 @@
   --color-voix-4: #b49be8;
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
+  --color-teinte-gray: #7d8590;
+  --color-teinte-blue: #4a7be0;
+  --color-teinte-indigo: #6b66d4;
+  --color-teinte-orange: #cc7d35;
+  --color-teinte-green: #4f9d6c;
+  --color-teinte-purple: #9468cc;
+  --color-teinte-teal: #3f9ba3;
+  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
 }
 /* Nuit: deep night blue, a touch lighter than obsidian; cards stand further off the ground. */
 [data-theme="nuit"] {
@@ -660,7 +724,7 @@
   --color-arete-survol: rgb(14 20 32 / 0.16);
   --color-arete-champ: rgb(14 20 32 / 0.5);
   --color-voix-1: #a85079;
-  --color-voix-2: #23828a;
+  --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
   --color-voix-4: #7457c2;
   --color-voix-5: #6b7d22;
@@ -708,7 +772,7 @@
   --color-arete-survol: rgb(18 30 24 / 0.16);
   --color-arete-champ: rgb(18 30 24 / 0.5);
   --color-voix-1: #a85079;
-  --color-voix-2: #23828a;
+  --color-voix-2: #1f7279;
   --color-voix-3: #4a5fb0;
   --color-voix-4: #7457c2;
   --color-voix-5: #6b7d22;
@@ -756,7 +820,7 @@
   --color-arete-survol: rgb(26 20 40 / 0.16);
   --color-arete-champ: rgb(26 20 40 / 0.5);
   --color-voix-1: #a85079;
-  --color-voix-2: #23828a;
+  --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
   --color-voix-4: #2f6db0;
   --color-voix-5: #6b7d22;
@@ -804,7 +868,7 @@
   --color-arete-survol: rgb(30 27 22 / 0.16);
   --color-arete-champ: rgb(30 27 22 / 0.5);
   --color-voix-1: #a85079;
-  --color-voix-2: #23828a;
+  --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
   --color-voix-4: #7457c2;
   --color-voix-5: #6b7d22;
@@ -852,7 +916,7 @@
   --color-arete-survol: rgb(16 24 40 / 0.16);
   --color-arete-champ: rgb(16 24 40 / 0.52);
   --color-voix-1: #a85079;
-  --color-voix-2: #23828a;
+  --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
   --color-voix-4: #7457c2;
   --color-voix-5: #6b7d22;
@@ -885,11 +949,11 @@
   --color-encre-second: rgb(255 255 255 / 0.88);
   --color-encre-eteinte: rgb(255 255 255 / 0.5);
   --color-surface-effleuree: rgb(255 255 255 / 0.08);
-  --color-surface-onglet: rgb(255 255 255 / 0.1);
+  --color-surface-onglet: rgb(255 255 255 / 0.09);
   --color-surface-repos: rgb(255 255 255 / 0.1);
   --color-surface-bouton: rgb(255 255 255 / 0.12);
-  --color-surface-choisie: rgb(255 255 255 / 0.18);
-  --color-surface-survol: rgb(255 255 255 / 0.16);
+  --color-surface-choisie: rgb(255 255 255 / 0.16);
+  --color-surface-survol: rgb(255 255 255 / 0.18);
   --color-surface-selection: rgb(255 255 255 / 0.22);
   --color-surface-piste: rgb(255 255 255 / 0.4);
   --color-arete-filet: rgb(255 255 255 / 0.4);
@@ -903,6 +967,13 @@
   --color-voix-4: #cbb6ff;
   --color-voix-5: #d2e68f;
   --color-voix-6: #c3cfe0;
+  --color-teinte-gray: #6d7580;
+  --color-teinte-blue: #3b70dd;
+  --color-teinte-indigo: #6b66d4;
+  --color-teinte-orange: #a7652a;
+  --color-teinte-green: #418259;
+  --color-teinte-purple: #8c5dc8;
+  --color-teinte-teal: #347f86;
 }
 /* Contraste élevé clair: pure white, black ink, cards drawn by a firm hairline. Text at 7:1 (AAA). */
 [data-theme="contraste-clair"] {
@@ -931,22 +1002,29 @@
   --color-encre-second: rgb(0 0 0 / 0.86);
   --color-encre-eteinte: rgb(0 0 0 / 0.45);
   --color-surface-effleuree: rgb(0 0 0 / 0.05);
-  --color-surface-onglet: rgb(0 0 0 / 0.06);
+  --color-surface-onglet: rgb(0 0 0 / 0.055);
   --color-surface-repos: rgb(0 0 0 / 0.06);
   --color-surface-bouton: rgb(0 0 0 / 0.07);
-  --color-surface-choisie: rgb(0 0 0 / 0.1);
-  --color-surface-survol: rgb(0 0 0 / 0.1);
+  --color-surface-choisie: rgb(0 0 0 / 0.09);
+  --color-surface-survol: rgb(0 0 0 / 0.12);
   --color-surface-selection: rgb(0 0 0 / 0.14);
-  --color-surface-piste: rgb(0 0 0 / 0.12);
+  --color-surface-piste: rgb(0 0 0 / 0.16);
   --color-arete-filet: rgb(0 0 0 / 0.45);
   --color-arete-controle: rgb(0 0 0 / 0.6);
   --color-arete-bandeau: rgb(0 0 0 / 0.5);
   --color-arete-survol: rgb(0 0 0 / 0.8);
   --color-arete-champ: rgb(0 0 0 / 0.75);
   --color-voix-1: #8f3c63;
-  --color-voix-2: #14666d;
+  --color-voix-2: #136168;
   --color-voix-3: #2c6942;
   --color-voix-4: #5b3fa8;
   --color-voix-5: #535f12;
   --color-voix-6: #444f63;
+  --color-teinte-gray: #535961;
+  --color-teinte-blue: #2052ba;
+  --color-teinte-indigo: #4a44ca;
+  --color-teinte-orange: #7e4d20;
+  --color-teinte-green: #316243;
+  --color-teinte-purple: #703cb2;
+  --color-teinte-teal: #276065;
 }

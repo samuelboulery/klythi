@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
-import { ChampRecherche, cx, Page, Selecteur } from "@/ui";
+import { ChampRecherche, cx, NiveauTitres, Page, Selecteur } from "@/ui";
 import {
   SECTIONS,
   libellesDe,
@@ -170,7 +170,7 @@ export const EcranReglages = () => {
             </span>
           )}
           {trouvees.length === 0 && (
-            <p className="px-[10px] py-[7px] text-corps text-encre-second">
+            <p className="px-petit py-demi text-corps text-encre-second">
               {t("sommaire.aucun")}
             </p>
           )}
@@ -183,7 +183,7 @@ export const EcranReglages = () => {
                 aria-current={active ? "true" : undefined}
                 onClick={() => aller(id)}
                 className={cx(
-                  "focus-contour mouvement-doux flex w-full cursor-pointer flex-col items-start rounded-controle px-[10px] py-[7px] text-start @max-[640px]:hidden",
+                  "focus-contour mouvement-doux flex w-full cursor-pointer flex-col items-start rounded-controle px-petit py-demi text-start @max-[640px]:hidden",
                   active ? "bg-surface-choisie" : "hover:bg-surface-effleuree",
                 )}
               >
@@ -198,7 +198,15 @@ export const EcranReglages = () => {
                   {t(`sections.${id}.nom`)}
                 </span>
                 {reglages.length === 0 ? (
-                  <span className="text-corps text-encre-second">
+                  <span
+                    className={cx(
+                      "max-w-full truncate text-corps text-encre-second",
+                      // Windows' larger text and its one section more need
+                      // 806 px of window for two lines each: below, the
+                      // names alone, the rest still read (UX-MW-16).
+                      os !== "macos" && "[@media(max-height:805px)]:sr-only",
+                    )}
+                  >
                     {/* Windows has no "Version" row under Notifications. */}
                     {os === "macos"
                       ? t(`sections.${id}.detail`)
@@ -210,7 +218,7 @@ export const EcranReglages = () => {
                   reglages.slice(0, 3).map((r) => (
                     <span
                       key={r}
-                      className="pt-[3px] text-corps text-encre-second"
+                      className="pt-fin text-corps text-encre-second"
                     >
                       {r}
                     </span>
@@ -243,7 +251,9 @@ export const EcranReglages = () => {
                   {t(`sections.${id}.nom`)}
                 </h2>
                 <div className="flex flex-col gap-large">
-                  {id === "debug" ? <Debogage /> : CORPS[id]()}
+                  <NiveauTitres value={3}>
+                    {id === "debug" ? <Debogage /> : CORPS[id]()}
+                  </NiveauTitres>
                 </div>
               </section>
             ))}

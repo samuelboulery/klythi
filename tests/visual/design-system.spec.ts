@@ -81,7 +81,7 @@ test("réglages : la recherche connaît les mots courants", async ({ page }) => 
   });
   for (const [mot, section] of [
     ["sombre", /^Langue et apparence/],
-    ["coller", /^Avancé/],
+    ["coller", /^Texte/],
     ["mise à jour", /^À propos/],
     ["démarrage", /^Dictée/],
   ] as const) {

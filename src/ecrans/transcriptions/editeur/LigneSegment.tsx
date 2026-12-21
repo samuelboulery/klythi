@@ -81,7 +81,7 @@ export const LigneSegment = ({
     ...speakers.slice(0, 9).map((s) => ({
       libelle: nomVoix(s),
       action: () => actions.locuteur(s),
-      icone: <span className={cx("size-[6px] rounded-full", teinteVoix(s))} />,
+      icone: <span className={cx("size-demi rounded-full", teinteVoix(s))} />,
     })),
     { libelle: t("segment.nouveauLocuteur"), action: actions.nouveauLocuteur },
     {
@@ -136,11 +136,14 @@ export const LigneSegment = ({
             <span
               aria-hidden="true"
               className={cx(
-                "size-[6px] shrink-0 rounded-full",
+                "size-demi shrink-0 rounded-full",
                 teinteVoix(segment.speaker),
               )}
             />
-            <span className="truncate text-corps leading-5 font-medium text-encre-titre">
+            <span
+              title={nomVoix(segment.speaker)}
+              className="truncate text-corps leading-5 font-medium text-encre-titre"
+            >
               {nomVoix(segment.speaker)}
             </span>
           </>

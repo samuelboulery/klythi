@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
 import { useNavigation, useRetourALaLigne } from "@/app/navigation";
@@ -47,7 +47,6 @@ export const ListeTranscriptions = () => {
   const { t, i18n } = useTranslation("transcriptions");
   const { t: tc } = useTranslation("commun");
   const ouvrir = useNavigation((s) => s.ouvrir);
-  const idTri = useId();
   const { reglages } = useKlythi();
   const { settings } = useSettings();
   // Files are transcribed in Fichiers' language, else in the dictation's.
@@ -110,8 +109,12 @@ export const ListeTranscriptions = () => {
   };
 
   const message = erreur ?? erreurAction ?? files.erreur;
-  const filtre =
-    recherche !== "" || favoris || tagActif !== "" || type !== "transcription";
+  const filtre = favoris || tagActif !== "" || type !== "transcription";
+  const effacerFiltres = () => {
+    setFavoris(false);
+    setTag("");
+    setType("transcription");
+  };
   const total = liste ? totalSecondes(liste) : 0;
 
   return (
@@ -174,7 +177,7 @@ export const ListeTranscriptions = () => {
           largeur={200}
         />
         <Onglets
-          encadre
+          filtre
           aria-label={t("filtres.vue")}
           valeur={favoris ? "favoris" : "tout"}
           onChange={(v) => setFavoris(v === "favoris")}
@@ -197,7 +200,7 @@ export const ListeTranscriptions = () => {
         {tags.length > 0 && (
           <Selecteur<string>
             aria-label={t("filtres.etiquette")}
-            largeur={140}
+            largeur={110}
             valeur={tagActif}
             onChange={setTag}
             options={[
@@ -206,6 +209,21 @@ export const ListeTranscriptions = () => {
             ]}
           />
         )}
+        {/* At the end of the one toolbar, level with the list's edge (UI
+            audit HV-12). Each option says it is an order: no label. */}
+        <span className="ml-auto flex">
+          <Selecteur<Tri>
+            aria-label={t("tri.titre")}
+            largeur={130}
+            valeur={tri}
+            onChange={setTri}
+            options={[
+              { valeur: "modified", libelle: t("tri.modified") },
+              { valeur: "created", libelle: t("tri.created") },
+              { valeur: "title", libelle: t("tri.title") },
+            ]}
+          />
+        </span>
       </div>
 
       {liste === null ? (
@@ -215,11 +233,28 @@ export const ListeTranscriptions = () => {
           </div>
         )
       ) : liste.length === 0 ? (
-        filtre ? (
+        filtre || recherche !== "" ? (
           <EtatVide
-            titre={t("aucunResultat.titre")}
-            texte={t("aucunResultat.texte")}
+            titre={
+              recherche !== ""
+                ? t("aucunResultat.titreRecherche", { recherche })
+                : t("aucunResultat.titre")
+            }
+            texte={t(
+              recherche === ""
+                ? "aucunResultat.texteFiltres"
+                : filtre
+                  ? "aucunResultat.texteRechercheFiltres"
+                  : "aucunResultat.texteRecherche",
+            )}
             icone={<Icone symbole="magnifyingglass" cote={28} />}
+            actions={
+              filtre && (
+                <Bouton onClick={effacerFiltres}>
+                  {t("aucunResultat.effacerFiltres")}
+                </Bouton>
+              )
+            }
           />
         ) : (
           <EtatVide
@@ -233,24 +268,6 @@ export const ListeTranscriptions = () => {
           titre={
             t("decompte", { count: liste.length }) +
             (total >= 60 ? `, ${duree(total, i18n.language)}` : "")
-          }
-          actions={
-            <>
-              <span id={idTri} className="text-corps text-encre-second">
-                {t("tri.titre")}
-              </span>
-              <Selecteur<Tri>
-                aria-labelledby={idTri}
-                largeur={140}
-                valeur={tri}
-                onChange={setTri}
-                options={[
-                  { valeur: "modified", libelle: t("tri.modified") },
-                  { valeur: "created", libelle: t("tri.created") },
-                  { valeur: "title", libelle: t("tri.title") },
-                ]}
-              />
-            </>
           }
         >
           {liste.map((p) => (

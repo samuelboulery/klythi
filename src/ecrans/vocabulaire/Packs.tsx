@@ -3,7 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { commands, type CataloguePack, type PackInfo } from "@/bindings";
 import { appeler } from "@/ecrans/vocabulaire/appel";
-import { Bouton, Interrupteur } from "@/ui";
+import { Bouton, Interrupteur, Legende } from "@/ui";
 import { Resultat, type Bilan } from "./Resultat";
 
 /** Two or three capitals standing for the pack. */
@@ -185,52 +185,56 @@ export const Packs = ({
         <Bouton onClick={() => void partager()}>{t("packs.partager")}</Bouton>
       </div>
       <Resultat bilan={bilan} />
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-moyen">
-        {(packs ?? []).map((pack) => {
-          const nom = anglais ? pack.name.en : pack.name.fr;
-          return (
-            <li
-              key={pack.id}
-              className="surface-taillee flex items-center gap-moyen rounded-carte px-large py-moyen"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
-              >
-                {sigle(nom)}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                <span className="truncate text-corps text-encre-titre">
-                  {nom}
-                </span>
-                <span className="truncate text-corps text-encre-second">
-                  {pack.sample.join(", ")}
-                </span>
-                <span className="text-corps text-encre-second">
-                  {t(SOURCE[pack.source], { count: pack.term_count })}
-                </span>
-              </span>
-              {pack.source !== "included" && (
-                <Bouton variante="fantome" onClick={() => void retirer(pack)}>
-                  {t("packs.retirer")}
-                </Bouton>
-              )}
-              <Interrupteur
-                actif={pack.active}
-                aria-label={t("packs.activer", { nom })}
-                onChange={() => void basculer(pack)}
-              />
-            </li>
-          );
-        })}
-      </ul>
       <section
-        aria-labelledby="packs-en-ligne"
+        aria-labelledby="packs-installes"
         className="flex flex-col gap-petit"
       >
-        <h3 id="packs-en-ligne" className="text-corps text-encre-titre">
-          {t("packs.enLigne")}
-        </h3>
+        <Legende id="packs-installes">{t("packs.installes")}</Legende>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-moyen">
+          {(packs ?? []).map((pack) => {
+            const nom = anglais ? pack.name.en : pack.name.fr;
+            return (
+              <li
+                key={pack.id}
+                className="surface-taillee flex items-center gap-moyen rounded-carte px-large py-moyen"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
+                >
+                  {sigle(nom)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-fin">
+                  <span className="truncate text-corps text-encre-titre">
+                    {nom}
+                  </span>
+                  <span className="truncate text-corps text-encre-second">
+                    {pack.sample.join(", ")}
+                  </span>
+                  <span className="text-corps text-encre-second">
+                    {t(SOURCE[pack.source], { count: pack.term_count })}
+                  </span>
+                </span>
+                {pack.source !== "included" && (
+                  <Bouton variante="fantome" onClick={() => void retirer(pack)}>
+                    {t("packs.retirer")}
+                  </Bouton>
+                )}
+                <Interrupteur
+                  actif={pack.active}
+                  aria-label={t("packs.activer", { nom })}
+                  onChange={() => void basculer(pack)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section
+        aria-labelledby="packs-en-ligne"
+        className="flex flex-col gap-petit pt-petit"
+      >
+        <Legende id="packs-en-ligne">{t("packs.enLigne")}</Legende>
         {enLigne.etat === "attente" && (
           <p className="text-corps text-encre-second">{t("packs.recherche")}</p>
         )}
@@ -280,7 +284,7 @@ export const Packs = ({
                           {nom}
                         </span>
                         {description && (
-                          <span className="line-clamp-2 text-corps text-encre-second">
+                          <span className="line-clamp-3 text-corps text-encre-second">
                             {description}
                           </span>
                         )}

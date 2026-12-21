@@ -4,7 +4,9 @@
   "onglets": {
     "nom": "Vocabulary",
     "termes": "Terms · {{n}}",
-    "remplacements": "Replacements · {{n}}"
+    "remplacements": "Replacements · {{n}}",
+    "termesSeul": "Terms",
+    "remplacementsSeul": "Replacements"
   },
   "moteur": {
     "macos": "macOS speech recognition",
@@ -86,7 +88,7 @@
     "ponctuationAide": "Adds “virgule”, “à la ligne”, “point d’interrogation”… in French",
     "importer": "Import…",
     "exporter": "Export…",
-    "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most.",
+    "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most. The ↵ sign is a line break.",
     "trop": "{{n}} rules after adding, {{max}} at most: nothing is added.",
     "ajoutees_one": "{{count}} rule added; {{ecartees}} already in the list, skipped.",
     "ajoutees_other": "{{count}} rules added; {{ecartees}} already in the list, skipped.",
@@ -151,7 +153,9 @@
     "telecharge_other": "{{nom}} downloaded and active: {{count}} terms.",
     "misAJour_one": "{{nom}} is now version {{version}}: {{count}} term.",
     "misAJour_other": "{{nom}} is now version {{version}}: {{count}} terms.",
-    "telechargementEchec": "{{nom}} could not be downloaded. Try again later."
+    "telechargementEchec": "{{nom}} could not be downloaded. Try again later.",
+    "ongletSeul": "Packs",
+    "installes": "Installed"
   },
   "fichier": {
     "menu": "Export or import the vocabulary",

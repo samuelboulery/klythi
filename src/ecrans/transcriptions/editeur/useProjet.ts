@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { commands, events, type EditOp, type ProjectDetail } from "@/bindings";
 import i18n from "@/i18n";
 import { appeler, type Reponse } from "../appel";
+import { memesSegments } from "../logique";
 
 /** A pause in the typing: the edit goes to Rust then (one undo per burst). */
 const PAUSE_FRAPPE_MS = 700;
@@ -140,17 +141,23 @@ export const useProjet = (id: string) => {
     return false;
   };
 
-  /** Applies an operation, the draft first. True when Rust applied it. */
+  /**
+   * Applies an operation, the draft first. False when Rust refused it;
+   * "inchange" when it left the project as it was (no undo step then).
+   */
   const executer = useCallback(
     (op: EditOp) =>
-      enfiler(async () => {
+      enfiler(async (): Promise<false | "applique" | "inchange"> => {
         if (occupeRef.current || !detailRef.current) return false;
         if (!(await envoyerBrouillon())) return false;
+        const avant = detailRef.current.segments;
         const r = await appeler(commands.editProject(id, op));
         if (r.ok) {
           setDetail(r.data);
           setErreur(null);
-          return true;
+          return memesSegments(avant, r.data.segments)
+            ? "inchange"
+            : "applique";
         }
         dire(r);
         return false;
@@ -192,6 +199,27 @@ export const useProjet = (id: string) => {
     [id, enfiler],
   );
 
+  /** What an undo took back, done again. A pending draft is a new edit: it
+   * goes first, and leaves nothing to redo. */
+  const retablir = useCallback(
+    () =>
+      enfiler(async () => {
+        if (occupeRef.current) return false;
+        await envoyerBrouillon();
+        if (!detailRef.current?.can_redo) return false;
+        const r = await appeler(commands.redoProject(id));
+        if (r.ok) {
+          setDetail(r.data);
+          setErreur(null);
+          return true;
+        }
+        dire(r);
+        return false;
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dire` and `envoyerBrouillon` read refs; stable by design
+    [id, enfiler],
+  );
+
   /** For commands outside the editor's queue (title, tags): the project, read again. */
   const relire = useCallback(() => enfiler(ouvrir), [enfiler, ouvrir]);
 
@@ -206,6 +234,7 @@ export const useProjet = (id: string) => {
     valider,
     executer,
     defaire,
+    retablir,
     relire,
   };
 };

@@ -48,7 +48,7 @@ fn strings(app: &AppHandle) -> TrayStrings {
 
 /// True when the main window shows and has the focus: then the screen
 /// already says it. No main window (headless): nothing to notify either.
-fn should_stay_quiet(app: &AppHandle) -> bool {
+pub(crate) fn should_stay_quiet(app: &AppHandle) -> bool {
     let Some(main) = app.get_webview_window("main") else {
         return true;
     };

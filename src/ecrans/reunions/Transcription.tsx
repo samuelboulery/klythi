@@ -2,7 +2,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { SegmentView } from "@/bindings";
 import { Bouton, Groupe, LigneListe } from "@/ui";
-import { lignesNotes, rangVoix } from "./liste";
+import { filNotesReperes, rangVoix } from "./liste";
 import { horloge } from "@/lib/duree";
 import { Icone } from "@/ui/icones/Icone";
 import { nomVoix } from "@/lib/nomsLivres";
@@ -32,11 +32,8 @@ export const NotesEtReperes = ({
   surAller: (rang: number | null, ms: number | null) => void;
 }) => {
   const { t } = useTranslation("reunions");
-  const lignes = lignesNotes(notes);
-  const reperes = segments
-    .map((s, i) => ({ s, i }))
-    .filter(({ s }) => s.favorite);
-  if (lignes.length === 0 && reperes.length === 0) return null;
+  const lignes = filNotesReperes(notes, segments, (i) => segments[i].favorite);
+  if (lignes.length === 0) return null;
   const ligne = (
     cle: string,
     temps: string | null,
@@ -70,18 +67,12 @@ export const NotesEtReperes = ({
     <Groupe titre={t("notes.titre")}>
       {lignes.map((l, i) =>
         ligne(
-          `n${i}`,
+          `${i}`,
           l.ms === null ? null : horloge(l.ms / 1000),
-          l.texte,
-          l.ms === null ? null : () => surAller(null, l.ms),
-        ),
-      )}
-      {reperes.map(({ s, i }) =>
-        ligne(
-          `r${i}`,
-          horloge(s.start_ms / 1000),
-          `${t("notes.repere")} : ${s.text}`,
-          () => surAller(i, null),
+          l.repere === null ? l.texte : `${t("notes.repere")} : ${l.texte}`,
+          l.repere === null && l.ms === null
+            ? null
+            : () => surAller(l.repere, l.ms),
         ),
       )}
     </Groupe>

@@ -252,7 +252,10 @@ test("sans modèle de transcription, rien ne s'enregistre", async ({ page }) => 
     }),
   ).toBeVisible();
   await expect(
-    dialogue.getByRole("button", { name: "Enregistrer", exact: true }),
+    dialogue.getByRole("button", {
+      name: "Démarrer l’enregistrement",
+      exact: true,
+    }),
   ).toBeDisabled();
   await page.screenshot({ path: `${DOSSIER}/reunions-sans-transcription.png` });
   await dialogue.getByRole("button", { name: "Ouvrir Modèles" }).click();
@@ -280,7 +283,7 @@ test("démarrer un enregistrement : source, micro, titre", async ({ page }) => {
     dialogue.getByText("Sans le micro", { exact: false }),
   ).toBeVisible();
   await dialogue
-    .getByRole("button", { name: "Enregistrer", exact: true })
+    .getByRole("button", { name: "Démarrer l’enregistrement", exact: true })
     .click();
   await expect(dialogue).toBeHidden();
   const demande = await page.evaluate(

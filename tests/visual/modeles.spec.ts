@@ -230,7 +230,9 @@ test("modèles : sur le Mac, les modèles de macOS sont proposés", async ({
   await expect(ligne).toBeVisible();
   await expect(ligne.getByText(/Intégrée à macOS/)).toBeVisible();
   await expect(ligne.getByRole("button", { name: "Utiliser" })).toBeVisible();
-  await expect(ligne.getByRole("button", { name: "Supprimer" })).toHaveCount(0);
+  await expect(ligne.getByRole("button", { name: /^Supprimer/ })).toHaveCount(
+    0,
+  );
 
   await page
     .getByRole("combobox", { name: "Modèle de texte" })

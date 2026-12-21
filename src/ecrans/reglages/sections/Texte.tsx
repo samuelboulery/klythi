@@ -4,7 +4,7 @@ import { useNavigation } from "@/app/navigation";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { libelleRaccourci } from "@/lib/utils/keyboard";
-import { Bouton, Groupe, Rangee } from "@/ui";
+import { Bouton, Groupe, Rangee, Selecteur } from "@/ui";
 import { ChampNombre, usePlage } from "../controles";
 
 // The keys each paste method presses, Mac then PC (Command stands for Ctrl
@@ -31,6 +31,25 @@ const Collage = () => {
     : t("texte.collage.avantFrappe");
   return (
     <Groupe titre={t("texte.collage.titre")} note={t("texte.collage.note")}>
+      {/* No choice on the Mac: ⌘V suits it. */}
+      {!mac && (
+        <Rangee
+          libelle={t("texte.collage.methode")}
+          aide={t("texte.collage.methodeAide")}
+        >
+          <Selecteur
+            largeur={240}
+            valeur={settings.paste_method ?? "ctrl_v"}
+            onChange={(v) => void updateSetting("paste_method", v)}
+            options={(
+              ["ctrl_v", "direct", "shift_insert", "ctrl_shift_v"] as const
+            ).map((v) => ({
+              valeur: v,
+              libelle: t(`texte.collage.methodes.${v}`),
+            }))}
+          />
+        </Rangee>
+      )}
       <Rangee libelle={avant} aide={plage(0, 500, "ms")}>
         <ChampNombre
           nom={avant}

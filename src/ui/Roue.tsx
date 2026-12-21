@@ -19,7 +19,7 @@ export const Roue = ({ cote = 14, libelle }: RoueProps) => {
       height={cote}
       viewBox="0 0 16 16"
       fill="none"
-      className="shrink-0 animate-roue stroke-accent-obsidienne"
+      className="shrink-0 animate-roue stroke-accent"
     >
       <circle
         cx="8"

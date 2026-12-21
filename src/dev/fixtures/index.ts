@@ -404,6 +404,7 @@ export const commandFixtures: CommandFixtures = {
       : transcriptions.closeProject(a.id as string),
   editProject: (a) => transcriptions.editProject(a.id as string, a.op as never),
   undoProject: (a) => transcriptions.undoProject(a.id as string),
+  redoProject: (a) => transcriptions.redoProject(a.id as string),
   setProjectTags: (a) =>
     transcriptions.setProjectTags(a.id as string, a.tags as string[]),
   revealProjectSource: (a) =>

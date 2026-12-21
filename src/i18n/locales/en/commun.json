@@ -37,7 +37,9 @@
     "modeles": {
       "titre": "Models",
       "sousTitre": "Three kinds of models: transcription listens, text writes, voices tell who’s speaking. All run on this computer."
-    }
+    },
+    "enregistrement": "Recording",
+    "enregistrementPause": "Recording paused"
   },
   "ecran": {
     "erreur": "This screen could not be shown. Switch to another section, then come back."

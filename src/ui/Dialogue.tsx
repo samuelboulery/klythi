@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useOsType } from "@/hooks/useOsType";
 import { Bouton } from "./Bouton";
+import { NiveauTitres } from "./niveau";
 
 export interface DialogueProps {
   ouvert: boolean;
@@ -83,7 +84,7 @@ export const Dialogue = ({
             {texte}
           </p>
         )}
-        {children}
+        <NiveauTitres value={3}>{children}</NiveauTitres>
         <div className="flex justify-end gap-petit pt-moyen">
           {windows && action}
           <Bouton ref={refAnnuler} onClick={onFermer}>

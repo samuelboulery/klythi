@@ -41,7 +41,7 @@
     },
     "avance": {
       "nom": "Avancé",
-      "detail": "Collage, accélération"
+      "detail": "Accélération, icône"
     },
     "apropos": {
       "nom": "À propos",
@@ -156,7 +156,15 @@
       "avant": "Attente avant {{touche}}",
       "avantFrappe": "Attente avant la frappe",
       "apres": "Presse-papiers rendu après",
-      "note": "À allonger seulement si une app colle l’ancien contenu du presse-papiers."
+      "note": "Attentes à allonger seulement si une app colle l’ancien contenu du presse-papiers.",
+      "methode": "Méthode de collage",
+      "methodeAide": "Ctrl+V convient presque partout. Changez-la si une app ne reçoit pas le texte.",
+      "methodes": {
+        "ctrl_v": "Ctrl+V",
+        "direct": "Frappe directe",
+        "shift_insert": "Maj+Inser",
+        "ctrl_shift_v": "Ctrl+Maj+V"
+      }
     },
     "vocabulaire": {
       "titre": "Vocabulaire et remplacements",
@@ -223,7 +231,7 @@
       "top": "En haut"
     },
     "ancresMac": {
-      "top": "En haut, dans l’encoche"
+      "top": "En haut, dans l’encoche s’il y en a une"
     },
     "apps": {
       "titre": "Apps mémorisées par la pastille",
@@ -299,15 +307,7 @@
   },
   "avance": {
     "titre": "Windows",
-    "note": "La façon de coller, l’accélération de la transcription, l’icône de la zone de notification.",
-    "collage": "Méthode de collage",
-    "collageAide": "Ctrl+V convient presque partout. Changez-la si une app ne reçoit pas le texte.",
-    "methodes": {
-      "ctrl_v": "Ctrl+V",
-      "direct": "Frappe directe",
-      "shift_insert": "Maj+Inser",
-      "ctrl_shift_v": "Ctrl+Maj+V"
-    },
+    "note": "L’accélération de la transcription, l’icône de la zone de notification.",
     "acceleration": {
       "titre": "Accélération de la transcription",
       "aide": "Carte graphique ou processeur. Automatique choisit le plus rapide.",
@@ -397,11 +397,11 @@
     },
     "texte": {
       "collage": {
-        "apres": "presse-papiers, coller, copier, Ctrl+V"
+        "apres": "presse-papiers, coller, copier, Ctrl+V",
+        "methode": "coller, Ctrl+V, Cmd+V, frappe, saisie"
       }
     },
     "avance": {
-      "collage": "coller, Ctrl+V, Cmd+V, frappe, saisie",
       "acceleration": {
         "titre": "GPU, carte graphique, Vulkan, Metal, processeur, vitesse"
       },

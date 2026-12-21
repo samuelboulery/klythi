@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useTitreFenetre } from "@/lib/titreFenetre";
 import { useModelStore } from "@/stores/modelStore";
 import { Bouton } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
@@ -29,6 +30,7 @@ export const useModeleEnRoute = () => {
  */
 export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
   const { t } = useTranslation("accueil");
+  useTitreFenetre(t("relanceModele.titre"));
   const aller = useNavigation((s) => s.aller);
   const enRoute = useModeleEnRoute();
   const choix = useChoixModele();

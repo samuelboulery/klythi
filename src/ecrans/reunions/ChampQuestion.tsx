@@ -54,12 +54,12 @@ export const ChampQuestion = ({
           <Icone
             symbole="bubble.left"
             cote={14}
-            className="pointer-events-none absolute left-[10px] text-encre-second"
+            className="pointer-events-none absolute left-petit text-encre-second"
           />
           <ChampTexte
             ref={champ}
             id={id}
-            className="min-w-0 flex-1 pl-[30px]"
+            className="min-w-0 flex-1 pl-7"
             placeholder={invite}
             value={question}
             invalide={manque}
