@@ -204,16 +204,21 @@ fn should_force_show_permissions_window(app: &AppHandle) -> bool {
     false
 }
 
-fn initialize_core_logic(app_handle: &AppHandle) {
-    // klythi: the transcription models go to klythi's own folder, not to
-    // the user's shared Hugging Face cache (`~/.cache/huggingface`), where
-    // gigabytes would stay after an uninstall. Before the model manager
-    // reads the variable; a portable install has set it already.
+/// klythi: the transcription models go to klythi's own folder, not to the
+/// user's shared Hugging Face cache (`~/.cache/huggingface`), where gigabytes
+/// would stay after an uninstall. Before the model manager reads the
+/// variable, in the app and on the command line alike; a portable install
+/// has set it already.
+fn use_own_hf_home(app_handle: &AppHandle) {
     if std::env::var_os("HF_HOME").is_none() {
         if let Ok(data) = portable::app_data_dir(app_handle) {
             std::env::set_var("HF_HOME", data.join("huggingface"));
         }
     }
+}
+
+fn initialize_core_logic(app_handle: &AppHandle) {
+    use_own_hf_home(app_handle);
 
     // klythi: the imported vocabulary packs, kept in memory for dictations.
     api::packs::load_imported(app_handle);
@@ -1055,6 +1060,18 @@ pub fn run(cli_args: CliArgs) {
                 .level(log::LevelFilter::Trace) // Set to most verbose level globally
                 .max_file_size(500_000)
                 .rotation_strategy(RotationStrategy::KeepOne)
+                // Local time with its offset, as the files around it: the
+                // plugin's own clock is UTC without saying so, and its local
+                // one falls back to UTC once the app has several threads.
+                .format(|out, message, record| {
+                    out.finish(format_args!(
+                        "{}[{}][{}] {}",
+                        chrono::Local::now().format("[%Y-%m-%d][%H:%M:%S%:z]"),
+                        record.target(),
+                        record.level(),
+                        message
+                    ))
+                })
                 .clear_targets()
                 .targets([
                     // Console output respects RUST_LOG environment variable. In
@@ -1189,6 +1206,8 @@ pub fn run(cli_args: CliArgs) {
             // signal handlers, and autostart that initialize_core_logic sets up.
             if headless_mode {
                 let app_handle = app.handle().clone();
+                // The models the app downloaded, found from the command line.
+                use_own_hf_home(&app_handle);
                 let model_manager = Arc::new(
                     ModelManager::new(&app_handle).expect("Failed to initialize model manager"),
                 );

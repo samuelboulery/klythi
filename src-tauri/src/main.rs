@@ -35,6 +35,15 @@ fn main() {
         std::process::exit(klythi_lib::engine_supervisor::run_worker());
     }
 
+    // Run from a terminal without a flag, the binary opens the app, or hands
+    // over to the one already running and quits at once: say which.
+    if std::env::args_os().len() == 1 && std::io::IsTerminal::is_terminal(&std::io::stderr()) {
+        eprintln!(
+            "Klythi opens its window, or shows the one already running and quits. \
+             `--help` lists the command-line options."
+        );
+    }
+
     let cli_args = CliArgs::parse();
     klythi_lib::run(cli_args)
 }
