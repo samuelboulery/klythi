@@ -13,7 +13,7 @@ use std::ops::Range;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex, MutexGuard};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use log::{info, warn};
 use tauri::{AppHandle, Manager};
@@ -51,6 +51,9 @@ const CATCH_UP: usize = 20 * RATE;
 const PEAK_FLOOR: f32 = 0.05;
 /// How often the worker checks whether dictation is done.
 const DICTATION_POLL: Duration = Duration::from_millis(200);
+/// No audio for this long on a track: the recording is paused, or nothing
+/// plays. What was said last is decoded without waiting for a pause.
+const SILENT: Duration = Duration::from_secs(1);
 
 /// One track's audio not yet transcribed, and its speech probabilities.
 struct Cutter {
@@ -63,6 +66,9 @@ struct Cutter {
     frame: usize,
     /// Loudest sample heard so far: the gain the detector scores with.
     peak: f32,
+    /// When audio last came. None comes during a pause, nor on a system
+    /// track with nothing playing on some machines.
+    heard: Instant,
 }
 
 impl Cutter {
@@ -74,6 +80,7 @@ impl Cutter {
             probs: Vec::new(),
             frame,
             peak: PEAK_FLOOR,
+            heard: Instant::now(),
         }
     }
 
@@ -104,6 +111,16 @@ impl Cutter {
     /// The stretch to decode now, if one is complete, within `audio`.
     fn ready(&self) -> Option<Range<usize>> {
         ready_span(&self.probs, self.frame, self.scored())
+    }
+
+    /// [`Self::ready`], or, once the track has gone `silent` (paused, or no
+    /// sound coming), the first stretch heard: no pause will follow it.
+    fn ready_now(&self, silent: bool) -> Option<Range<usize>> {
+        self.ready().or_else(|| {
+            silent
+                .then(|| speech_spans(&self.probs, self.frame, self.scored()))
+                .and_then(|spans| spans.into_iter().next())
+        })
     }
 
     /// Whether a voice was heard that is not transcribed yet.
@@ -170,6 +187,8 @@ fn ready_span(probs: &[f32], frame: usize, scored: usize) -> Option<Range<usize>
 #[derive(Default)]
 struct State {
     lines: Vec<LiveTranscriptLine>,
+    /// Lines already sent to the windows: an event carries only the others.
+    sent: usize,
     pending: Vec<String>,
     behind: bool,
     failed: bool,
@@ -177,9 +196,16 @@ struct State {
 }
 
 impl State {
+    /// Everything, for a window that opens (`get_meeting_transcript`).
     fn view(&self) -> LiveTranscript {
+        self.since(0)
+    }
+
+    /// The lines from the `first`.
+    fn since(&self, first: usize) -> LiveTranscript {
         LiveTranscript {
-            lines: self.lines.clone(),
+            first: first as u32,
+            lines: self.lines[first.min(self.lines.len())..].to_vec(),
             pending: self.pending.clone(),
             behind: self.behind,
             running: self.running,
@@ -188,9 +214,28 @@ impl State {
     }
 }
 
+/// Decodes one stretch: its text, `None` once stopped.
+type Decode = dyn Fn(&[f32], &dyn ChunkControl) -> anyhow::Result<Option<String>> + Send;
+
+/// What the live transcript runs on: the app's engine, voice detector and
+/// windows, or stand-ins in the tests.
+struct Deps {
+    /// Decodes one stretch (`TranscriptionManager::transcribe_span`).
+    decode: Box<Decode>,
+    /// A voice detector for one track.
+    detector: Box<dyn Fn() -> anyhow::Result<Box<dyn SpeechScorer>> + Send>,
+    /// Whether a dictation is under way: it goes first.
+    dictating: Box<dyn Fn() -> bool + Send + Sync>,
+    /// Takes (true) or lets go of (false) the model: it stays loaded while
+    /// the live transcript runs, whatever a dictation or the idle timer says.
+    hold: Box<dyn Fn(bool) + Send>,
+}
+
+type Out = Box<dyn Fn(&LiveTranscript) + Send + Sync>;
+
 /// The live transcript of the meeting under way.
 pub struct Direct {
-    app: AppHandle,
+    out: Out,
     state: Mutex<State>,
     stop: AtomicBool,
 }
@@ -198,9 +243,36 @@ pub struct Direct {
 impl Direct {
     /// Starts the worker. The returned tap goes to the recording.
     pub fn start(app: &AppHandle) -> anyhow::Result<(Arc<Self>, Tap)> {
+        let tm = app
+            .try_state::<Arc<TranscriptionManager>>()
+            .map(|tm| Arc::clone(&tm));
+        let backend = get_settings(app).vad_backend;
+        let (detector_app, dictation_app, out_app) = (app.clone(), app.clone(), app.clone());
+        let deps = Deps {
+            decode: match tm.clone() {
+                Some(tm) => Box::new(move |audio, control| tm.transcribe_span(audio, control)),
+                None => Box::new(|_, _| Err(anyhow::anyhow!("no transcription manager"))),
+            },
+            detector: Box::new(move || create_detector(backend, &detector_app)),
+            dictating: Box::new(move || crate::tray::dictation_in_progress(&dictation_app)),
+            hold: Box::new(move |held| {
+                if let Some(tm) = &tm {
+                    tm.hold_for_live(held);
+                }
+            }),
+        };
+        let out: Out = Box::new(move |transcript| {
+            if let Err(e) = transcript.clone().emit(&out_app) {
+                warn!("Failed to emit LiveTranscript: {e}");
+            }
+        });
+        Self::start_with(deps, out)
+    }
+
+    fn start_with(deps: Deps, out: Out) -> anyhow::Result<(Arc<Self>, Tap)> {
         let (tap, audio) = mpsc::channel();
         let direct = Arc::new(Self {
-            app: app.clone(),
+            out,
             state: Mutex::new(State {
                 running: true,
                 ..State::default()
@@ -208,15 +280,24 @@ impl Direct {
             stop: AtomicBool::new(false),
         });
         let worker = Arc::clone(&direct);
+        (deps.hold)(true);
+        let hold = Hold(deps.hold);
+        let (decode, detector, dictating) = (deps.decode, deps.detector, deps.dictating);
         thread::Builder::new()
             .name("meeting-direct".into())
-            .spawn(move || worker.run(audio))?;
+            .spawn(move || {
+                let _hold = hold;
+                worker.run(audio, &*decode, &*detector, &*dictating);
+            })?;
         direct.emit();
         Ok((direct, tap))
     }
 
-    /// Stops the worker: a stretch being decoded is dropped.
+    /// Stops the worker: a stretch being decoded is dropped. Nothing is sent
+    /// to the windows once this returns, so the empty transcript the meeting
+    /// sends next is the last word.
     pub fn stop(&self) {
+        let _state = self.lock();
         self.stop.store(true, Ordering::Release);
     }
 
@@ -232,13 +313,16 @@ impl Direct {
         self.stop.load(Ordering::Acquire)
     }
 
+    /// Sends what changed: the new lines only, and the rest of the state.
+    /// Under the state's lock, so that it never lands after `stop`.
     fn emit(&self) {
+        let mut state = self.lock();
         if self.stopped() {
             return;
         }
-        if let Err(e) = self.view().emit(&self.app) {
-            warn!("Failed to emit LiveTranscript: {e}");
-        }
+        let change = state.since(state.sent);
+        state.sent = state.lines.len();
+        (self.out)(&change);
     }
 
     fn fail(&self, why: &str) {
@@ -252,15 +336,18 @@ impl Direct {
         self.emit();
     }
 
-    fn run(self: Arc<Self>, audio: mpsc::Receiver<(&'static str, Vec<f32>)>) {
-        let Some(tm) = self.app.try_state::<Arc<TranscriptionManager>>() else {
-            self.fail("no transcription manager");
-            return;
-        };
-        let tm = Arc::clone(&tm);
-        let backend = get_settings(&self.app).vad_backend;
+    fn run(
+        &self,
+        audio: mpsc::Receiver<(&'static str, Vec<f32>)>,
+        decode: &Decode,
+        detector: &dyn Fn() -> anyhow::Result<Box<dyn SpeechScorer>>,
+        dictating: &(dyn Fn() -> bool + Send + Sync),
+    ) {
         let mut tracks: HashMap<&'static str, (Cutter, Box<dyn SpeechScorer>)> = HashMap::new();
-        let control = LiveControl { direct: &self };
+        let control = LiveControl {
+            direct: self,
+            dictating,
+        };
         let mut decoded = 0usize;
         while !self.stopped() {
             // Everything written since the last look.
@@ -270,9 +357,10 @@ impl Direct {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             };
             received.extend(audio.try_iter());
+            let now = Instant::now();
             for (label, samples) in received {
                 if !tracks.contains_key(label) {
-                    match create_detector(backend, &self.app) {
+                    match detector() {
                         Ok(scorer) => {
                             let frame = scorer.frame_samples();
                             tracks.insert(label, (Cutter::new(label, frame), scorer));
@@ -285,6 +373,7 @@ impl Direct {
                 }
                 if let Some((cutter, _)) = tracks.get_mut(label) {
                     cutter.push(&samples);
+                    cutter.heard = now;
                 }
             }
             let mut behind = false;
@@ -300,7 +389,7 @@ impl Direct {
                 .values()
                 .filter_map(|(cutter, _)| {
                     cutter
-                        .ready()
+                        .ready_now(now.duration_since(cutter.heard) >= SILENT)
                         .map(|span| (cutter.base + span.start, cutter.label, span))
                 })
                 .min_by_key(|(at, _, _)| *at);
@@ -312,7 +401,7 @@ impl Direct {
                 let piece = cutter.audio[span.clone()].to_vec();
                 let (start, end) = (cutter.base + span.start, cutter.base + span.end);
                 cutter.consume(span.end);
-                match tm.transcribe_span(&piece, &control) {
+                match decode(&piece, &control) {
                     Ok(Some(text)) if !text.is_empty() => {
                         decoded += 1;
                         let mut state = self.lock();
@@ -362,14 +451,24 @@ impl Direct {
     }
 }
 
+/// Lets go of the model when the worker ends, however it ends.
+struct Hold(Box<dyn Fn(bool) + Send>);
+
+impl Drop for Hold {
+    fn drop(&mut self) {
+        (self.0)(false);
+    }
+}
+
 /// Dictation goes first; the stop ends the stretch under way.
 struct LiveControl<'a> {
     direct: &'a Direct,
+    dictating: &'a (dyn Fn() -> bool + Send + Sync),
 }
 
 impl ChunkControl for LiveControl<'_> {
     fn proceed(&self) -> bool {
-        while !self.direct.stopped() && crate::tray::dictation_in_progress(&self.direct.app) {
+        while !self.direct.stopped() && (self.dictating)() {
             thread::sleep(DICTATION_POLL);
         }
         !self.direct.stopped()
@@ -446,6 +545,175 @@ mod tests {
             span, None,
             "the voice at 8 s is not followed by a pause yet"
         );
+    }
+
+    #[test]
+    fn a_silent_track_lets_its_last_words_through() {
+        // Speech from 1 s to 3 s, then nothing comes: a pause.
+        let mut cutter = Cutter::new("Moi", FRAME);
+        cutter.push(&vec![0.0; 3 * RATE]);
+        cutter.probs = probs(3.0, &[(1.0, 3.0)]);
+        assert_eq!(cutter.ready_now(false), None);
+        let span = cutter.ready_now(true).unwrap();
+        assert!(secs(span.start) < 1.0 && secs(span.end) > 2.9, "{span:?}");
+    }
+
+    /// Frames louder than this are speech, for the loop's tests.
+    struct LoudFrames;
+
+    impl crate::audio_toolkit::VoiceActivityDetector for LoudFrames {
+        fn push_frame<'a>(
+            &'a mut self,
+            frame: &'a [f32],
+        ) -> anyhow::Result<crate::audio_toolkit::vad::VadFrame<'a>> {
+            Ok(crate::audio_toolkit::vad::VadFrame::Speech(frame))
+        }
+
+        fn frame_samples(&self) -> usize {
+            FRAME
+        }
+    }
+
+    impl SpeechScorer for LoudFrames {
+        fn score(&mut self, frames: &[f32]) -> anyhow::Result<Vec<f32>> {
+            Ok(frames
+                .chunks(FRAME)
+                .map(|f| if f[0].abs() > 0.1 { 0.9 } else { 0.05 })
+                .collect())
+        }
+    }
+
+    /// The live transcript on a stand-in engine: each stretch decodes as
+    /// "phrase <n>", or fails when `fail` is set.
+    struct Bench {
+        direct: Arc<Direct>,
+        tap: Tap,
+        dictating: Arc<AtomicBool>,
+        decoded: Arc<std::sync::atomic::AtomicUsize>,
+        holds: Arc<std::sync::atomic::AtomicIsize>,
+        sent: Arc<Mutex<Vec<LiveTranscript>>>,
+    }
+
+    impl Bench {
+        fn new(fail: bool) -> Self {
+            use std::sync::atomic::{AtomicIsize, AtomicUsize};
+            let dictating = Arc::new(AtomicBool::new(false));
+            let decoded = Arc::new(AtomicUsize::new(0));
+            let holds = Arc::new(AtomicIsize::new(0));
+            let sent = Arc::new(Mutex::new(Vec::new()));
+            let (counter, flag, hold, log) = (
+                Arc::clone(&decoded),
+                Arc::clone(&dictating),
+                Arc::clone(&holds),
+                Arc::clone(&sent),
+            );
+            let deps = Deps {
+                decode: Box::new(move |_audio, control| {
+                    if !control.proceed() {
+                        return Ok(None);
+                    }
+                    if fail {
+                        anyhow::bail!("no transcription model is loaded");
+                    }
+                    let n = counter.fetch_add(1, Ordering::SeqCst) + 1;
+                    Ok(Some(format!("phrase {n}")))
+                }),
+                detector: Box::new(|| Ok(Box::new(LoudFrames) as Box<dyn SpeechScorer>)),
+                dictating: Box::new(move || flag.load(Ordering::SeqCst)),
+                hold: Box::new(move |held| {
+                    hold.fetch_add(if held { 1 } else { -1 }, Ordering::SeqCst);
+                }),
+            };
+            let out: Out = Box::new(move |t| log.lock().unwrap().push(t.clone()));
+            let (direct, tap) = Direct::start_with(deps, out).unwrap();
+            Self {
+                direct,
+                tap,
+                dictating,
+                decoded,
+                holds,
+                sent,
+            }
+        }
+
+        /// Two seconds of voice then a second and a half of quiet.
+        fn say(&self, track: &'static str) {
+            let mut audio = vec![0.3; 2 * RATE];
+            audio.extend(vec![0.0; 3 * RATE / 2]);
+            self.tap.send((track, audio)).unwrap();
+        }
+
+        fn until(&self, what: &str, done: impl Fn(&Self) -> bool) {
+            let started = std::time::Instant::now();
+            while !done(self) {
+                assert!(started.elapsed() < Duration::from_secs(10), "{what}");
+                thread::sleep(Duration::from_millis(20));
+            }
+        }
+    }
+
+    #[test]
+    fn a_stretch_followed_by_a_pause_shows_and_only_new_lines_are_sent() {
+        let bench = Bench::new(false);
+        assert_eq!(bench.holds.load(Ordering::SeqCst), 1, "the model is held");
+        bench.say("Moi");
+        bench.until("first line", |b| b.direct.view().lines.len() == 1);
+        bench.say("Autres");
+        bench.until("second line", |b| b.direct.view().lines.len() == 2);
+        let view = bench.direct.view();
+        assert_eq!(view.first, 0);
+        assert_eq!(view.lines[0].track, "Moi");
+        assert_eq!(view.lines[1].track, "Autres");
+        assert_eq!(view.lines[1].id, 1);
+        assert!(view.running && !view.failed);
+        // The events, put together, make the same lines; none is sent twice.
+        let sent = bench.sent.lock().unwrap().clone();
+        let mut lines = Vec::new();
+        for change in &sent {
+            assert_eq!(change.first as usize, lines.len());
+            lines.extend(change.lines.iter().cloned());
+        }
+        assert_eq!(lines, view.lines);
+    }
+
+    #[test]
+    fn dictation_goes_first() {
+        let bench = Bench::new(false);
+        bench.dictating.store(true, Ordering::SeqCst);
+        bench.say("Moi");
+        thread::sleep(Duration::from_millis(1_500));
+        assert_eq!(bench.decoded.load(Ordering::SeqCst), 0, "waits for it");
+        assert!(bench.direct.view().lines.is_empty());
+        bench.dictating.store(false, Ordering::SeqCst);
+        bench.until("the line after the dictation", |b| {
+            b.direct.view().lines.len() == 1
+        });
+    }
+
+    #[test]
+    fn a_stop_ends_it_and_nothing_is_sent_after() {
+        let bench = Bench::new(false);
+        bench.dictating.store(true, Ordering::SeqCst);
+        bench.say("Moi");
+        thread::sleep(Duration::from_millis(800));
+        bench.direct.stop();
+        let sent = bench.sent.lock().unwrap().len();
+        bench.until("the model let go", |b| b.holds.load(Ordering::SeqCst) == 0);
+        assert!(!bench.direct.view().running);
+        assert_eq!(bench.decoded.load(Ordering::SeqCst), 0);
+        assert_eq!(bench.sent.lock().unwrap().len(), sent);
+    }
+
+    #[test]
+    fn a_failure_stops_it_and_says_so() {
+        let bench = Bench::new(true);
+        bench.say("Autres");
+        bench.until("failed", |b| b.direct.view().failed);
+        let view = bench.direct.view();
+        assert!(!view.running && view.pending.is_empty());
+        let last = bench.sent.lock().unwrap().last().cloned().unwrap();
+        assert!(last.failed && !last.running);
+        bench.until("the model let go", |b| b.holds.load(Ordering::SeqCst) == 0);
     }
 
     #[test]

@@ -267,9 +267,12 @@ Events:
   marker, silent, starting, recording.
 - `NotebookChanged { lines: { id, position_ms, text | null }[] }`, null text is
   a marker.
-- `LiveTranscript { lines: { id, track, start_ms, end_ms, text }[], pending,
-behind, running, failed }`, on each change while a meeting records with
-  `meeting.live_transcript` on, and once empty at the stop. `track` is
+- `LiveTranscript { first, lines: { id, track, start_ms, end_ms, text }[],
+pending, behind, running, failed }`, on each change while a meeting records
+  with `meeting.live_transcript` on, and once empty at the stop. An event
+  carries only the lines added since the one before: `first` is the `id` of
+  its first line, the earlier ones are unchanged (0: start over, as at a new
+  recording); `get_meeting_transcript` answers them all (`first` 0). `track` is
   `Moi` or `Autres`; `pending` the tracks where a voice was heard that is not
   written yet; `behind`: the machine skipped audio to catch up. A preview:
   the meeting is transcribed again from its files after the stop, and none

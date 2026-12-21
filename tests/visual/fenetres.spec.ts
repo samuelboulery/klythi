@@ -578,11 +578,13 @@ test.describe("carnet", () => {
     ).toBeVisible();
     await capturer(page, "carnet-direct", true);
 
-    // A new sentence; nothing pending any more.
+    // A new sentence, sent alone after the four there; nothing pending
+    // any more.
     await emettre(page, "live-transcript", {
+      first: 4,
       lines: [
         {
-          id: 0,
+          id: 4,
           track: "Moi",
           start_ms: 700_000,
           end_ms: 703_000,
@@ -596,9 +598,11 @@ test.describe("carnet", () => {
     });
     await expect(page.getByText("On se revoit jeudi.")).toBeVisible();
     await expect(page.locator("[data-attente]")).toHaveCount(0);
+    await expect(fil).toHaveCount(8);
 
-    // A failure: said, the notes stay.
+    // A failure: said, the lines and the notes stay.
     await emettre(page, "live-transcript", {
+      first: 5,
       lines: [],
       pending: [],
       behind: false,
@@ -606,7 +610,7 @@ test.describe("carnet", () => {
       failed: true,
     });
     await expect(page.getByText("Le direct s’est arrêté.")).toBeVisible();
-    await expect(fil).toHaveCount(3);
+    await expect(fil).toHaveCount(8);
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 

@@ -3102,9 +3102,16 @@ favorites_only: boolean; sort: LibrarySort }
 export type LibrarySort = "modified" | "created" | "title"
 /**
  * The live transcript of the recording under way, a preview: the meeting
- * is transcribed again after the stop. Emitted on every change.
+ * is transcribed again after the stop. Emitted on every change, with only
+ * the new lines (`first`).
  */
 export type LiveTranscript = { 
+/**
+ * The `id` of the first of `lines`. The command answers every line (0);
+ * an event carries only the lines added since the one before it, the
+ * earlier ones unchanged (0 again: a new recording starts over).
+ */
+first: number; 
 /**
  * In the order they were heard.
  */
