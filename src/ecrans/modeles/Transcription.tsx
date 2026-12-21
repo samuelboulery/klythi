@@ -19,6 +19,7 @@ import {
   attente,
   erreurDans,
   motsSur,
+  parle,
   profils,
   secondes,
   SYSTEME,
@@ -301,7 +302,12 @@ export const Transcription = () => {
     // A download that stopped comes first, where its Try again is seen.
     if (echecs[m.id] !== undefined) return -1;
     const i = usages.findIndex((u) => u.info.id === m.id);
-    return i < 0 ? usages.length : i;
+    if (i >= 0) return i;
+    // One that doesn't understand the spoken language is never among the few
+    // offered first. An own model says no language: it may.
+    return m.supported_languages.length === 0 || parle(m, langue)
+      ? usages.length
+      : usages.length + 1;
   };
   const surDisque = models.filter((m) => m.is_downloaded || m.is_downloading);
   const autres = models

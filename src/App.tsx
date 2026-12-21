@@ -90,7 +90,9 @@ function App() {
   const fermerPriseEnMain = usePriseEnMain((s) => s.fermer);
 
   // A first launch has no news to show: what this build brings is marked read.
-  useNouveautesPremierLancement(ecran === "priseEnMain");
+  // Without a model yet, it is one too, even when the web storage of an
+  // earlier install says the getting-started was seen (audit T-12).
+  useNouveautesPremierLancement(ecran === "priseEnMain" || ecran === "modele");
 
   // Initialize Enigo, shortcuts, and refresh audio devices once the app opens
   useEffect(() => {

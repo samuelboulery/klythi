@@ -150,3 +150,6 @@ export const rangVoix = (voix: string[], nom: string): number => {
   const i = voix.indexOf(nom);
   return ((i < 0 ? 0 : i) % 6) + 1;
 };
+
+/** Before a meeting's id in the navigation: the editor of its transcript. */
+export const EDITER = "editer:";

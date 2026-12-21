@@ -24,6 +24,7 @@ import { notify } from "@/stores/noticeStore";
 import { useEphemere } from "@/hooks/useEphemere";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
+import { useMinute } from "@/hooks/useMinute";
 import { libelleRaccourci } from "@/lib/utils/keyboard";
 import { appeler, type Resultat } from "./appel";
 import { DetailDictee } from "./DetailDictee";
@@ -201,7 +202,7 @@ export const Dictees = () => {
     );
   };
 
-  const maintenant = new Date();
+  const maintenant = new Date(useMinute());
   const langue = i18n.language;
   const heure = (e: Dictation) =>
     new Intl.DateTimeFormat(langue, {
@@ -533,7 +534,7 @@ const DerniereDictee = ({
   surDetails: () => void;
 }) => {
   const { t } = useTranslation("dictees");
-  const { valeur, unite } = ilYa(Date.now() / 1000 - entree.timestamp);
+  const { valeur, unite } = ilYa(useMinute() / 1000 - entree.timestamp);
   return (
     <Carte>
       <div className="flex flex-col gap-moyen">

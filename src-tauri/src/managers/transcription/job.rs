@@ -13,7 +13,12 @@ use super::{
     TranscriptionManager,
 };
 use crate::audio_toolkit::chunking::{scoring_gain, speech_spans};
+use crate::audio_toolkit::lang_id::detect_output_language;
+use crate::language_detection::policy::detector_label;
+use crate::language_detection::{detector_labels, MIN_SPEECH_SAMPLES};
 use crate::managers::audio::create_detector;
+use crate::managers::model::canonical_language_code;
+use crate::settings::get_settings;
 
 /// Frames scored between two checks of [`ChunkControl::proceed`]: about a
 /// minute of audio.
@@ -45,7 +50,48 @@ pub trait ChunkControl {
     fn progress(&self, done: usize, total: usize);
 }
 
+/// A heard language is only said when the detector is this sure of it: a
+/// wrong one would send the user to transcribe a good file again.
+const SURELY_HEARD: f32 = 0.8;
+
 impl TranscriptionManager {
+    /// klythi: the language `audio` seems to be spoken in, when it is surely
+    /// not `language`, the one it was transcribed in as `text`: English told
+    /// to a model as French comes out garbled, with no other sign of it. The
+    /// voice says it when the detector is on disk, the text otherwise. Only a
+    /// language the loaded model knows, as its own code.
+    pub fn heard_language(&self, audio: &[f32], text: &str, language: &str) -> Option<String> {
+        if language.is_empty() || language == "auto" {
+            return None;
+        }
+        let languages = self.engine.loaded()?.capabilities.languages;
+        let settings = get_settings(&self.app_handle);
+        let heard = match self.model_manager.language_detector_path() {
+            Some(path) => {
+                let speech = self.detection_speech(&settings, audio);
+                if speech.len() < MIN_SPEECH_SAMPLES {
+                    return None;
+                }
+                let labels = detector_labels();
+                let allowed: Vec<String> = languages
+                    .iter()
+                    .filter_map(|code| detector_label(labels, code))
+                    .collect();
+                let found = self
+                    .language_detector
+                    .identify(&path, &speech, &allowed)
+                    .map_err(|e| warn!("Language check of a file failed: {e:#}"))
+                    .ok()?;
+                let (label, p) = found.candidates.into_iter().next()?;
+                (p >= SURELY_HEARD).then_some(label)?
+            }
+            // A translated text is in English whatever was spoken.
+            None if settings.translate_to_english => return None,
+            None => detect_output_language(text, &languages)?,
+        };
+        other_language(&heard, language, &languages)
+    }
+
     /// klythi: transcribe the speech of a recording that is mostly silence,
     /// such as one track of a meeting. The spans where a voice is heard are
     /// each decoded on their own, so silence is never decoded and every text
@@ -232,5 +278,49 @@ impl TranscriptionManager {
             spans: spoken,
             language,
         }))
+    }
+}
+
+/// `heard` as the model's code, unless it is `language` under another code.
+fn other_language(heard: &str, language: &str, languages: &[String]) -> Option<String> {
+    let same = |a: &str, b: &str| {
+        canonical_language_code(&a.to_ascii_lowercase())
+            == canonical_language_code(&b.to_ascii_lowercase())
+    };
+    if same(heard, language) {
+        return None;
+    }
+    languages.iter().find(|code| same(code, heard)).cloned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_another_language_of_the_model_is_heard() {
+        let languages: Vec<String> = ["fr", "en-US", "pt"].map(String::from).to_vec();
+        assert_eq!(
+            other_language("en", "fr", &languages).as_deref(),
+            Some("en-US")
+        );
+        assert_eq!(other_language("fr", "fr-FR", &languages), None);
+        assert_eq!(other_language("de", "fr", &languages), None);
+    }
+
+    /// What the speech recognition of macOS wrote of an English text, its
+    /// language set to French (audit T-03).
+    #[test]
+    fn english_garbled_by_a_french_model_reads_as_english() {
+        let languages: Vec<String> = ["en", "fr", "de", "es", "it", "pt"]
+            .map(String::from)
+            .to_vec();
+        let garbled = "Good morning everyone, today we will review the quly resul and plan de \
+                       product lunch. The team has to creare a fromge before Friday, and John \
+                       will s the final report to the customers next week.";
+        assert_eq!(
+            detect_output_language(garbled, &languages).as_deref(),
+            Some("en")
+        );
     }
 }

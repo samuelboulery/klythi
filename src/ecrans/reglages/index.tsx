@@ -81,9 +81,12 @@ export const EcranReglages = () => {
     setCourante(id as SectionReglages);
     defilement.current.scrollTo({
       top: ancre.offsetTop - defilement.current.offsetTop,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+      // A window in the background never plays the smooth scroll (WebKit).
+      behavior:
+        !document.hasFocus() ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
     });
     window.setTimeout(() => (pause.current = false), 600);
   };
@@ -99,7 +102,7 @@ export const EcranReglages = () => {
     let choisie: string = visibles[0];
     for (const id of sections) {
       const ancre = ancres.current.get(id);
-      if (ancre && ancre.offsetTop - zone.offsetTop <= zone.scrollTop + 48)
+      if (ancre && ancre.offsetTop - zone.offsetTop <= zone.scrollTop + 96)
         choisie = id;
     }
     if (zone.scrollTop + zone.clientHeight >= zone.scrollHeight - 2)

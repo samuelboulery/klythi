@@ -1754,13 +1754,14 @@ async cancelFileJob(id: string) : Promise<Result<null, ApiError>> {
 }
 },
 /**
- * Transcribes a failed or cancelled job again, with the same files.
- * `NotFound`; `InvalidInput` for a job already done;
+ * Transcribes a failed or cancelled job again, with the same files. With
+ * `language`, in that language, and a finished job too: it makes another
+ * project, the first one stays. `NotFound`; `InvalidInput` for a job already done;
  * `NoTranscriptionModel`. Emits `FileJobsChanged`.
  */
-async retryFileJob(id: string) : Promise<Result<null, ApiError>> {
+async retryFileJob(id: string, language: string | null) : Promise<Result<null, ApiError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("retry_file_job", { id }) };
+    return { status: "ok", data: await TAURI_INVOKE("retry_file_job", { id, language }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2918,8 +2919,10 @@ export type FileJobState =
 { state: "transcribing"; percent: number } | 
 /**
  * Saved to the library.
+ * `heard_language`: the language the file seems to be spoken in, when it
+ * is not the one it was transcribed in (audit T-03).
  */
-{ state: "done"; project_id: string } | { state: "cancelled" } | 
+{ state: "done"; project_id: string; heard_language: string | null } | { state: "cancelled" } | 
 /**
  * Unreadable, empty, or the model failed. The interface words it from
  * `reason`; `message` is English, a detail for a bug report.

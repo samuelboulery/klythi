@@ -409,6 +409,31 @@ private func joined(_ text: String, _ piece: String) -> String {
     return text + " " + piece
 }
 
+/// `buffer` cut into consecutive buffers of at most `frames` frames.
+private func pieces(of buffer: AVAudioPCMBuffer, frames: AVAudioFrameCount) throws -> [AVAudioPCMBuffer] {
+    let bytesPerFrame = Int(buffer.format.streamDescription.pointee.mBytesPerFrame)
+    var pieces: [AVAudioPCMBuffer] = []
+    var start: AVAudioFrameCount = 0
+    while start < buffer.frameLength {
+        let count = min(frames, buffer.frameLength - start)
+        guard let piece = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: count) else {
+            throw SpeechBridgeError(code: "Cannot convert the audio for the recognizer of macOS")
+        }
+        piece.frameLength = count
+        let source = UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList)
+        let target = UnsafeMutableAudioBufferListPointer(piece.mutableAudioBufferList)
+        for (from, to) in zip(source, target) {
+            guard let from = from.mData, let to = to.mData else {
+                throw SpeechBridgeError(code: "Cannot convert the audio for the recognizer of macOS")
+            }
+            memcpy(to, from + Int(start) * bytesPerFrame, Int(count) * bytesPerFrame)
+        }
+        pieces.append(piece)
+        start += count
+    }
+    return pieces
+}
+
 /// SpeechAnalyzer with SpeechTranscriber. `nil` when it has no model for
 /// `wanted` on this Mac, so the older recognizer gets its chance.
 @available(macOS 26.0, *)
@@ -433,7 +458,11 @@ private func transcribeWithAnalyzer(_ buffer: AVAudioPCMBuffer, _ wanted: Locale
         return text
     }
     let (inputs, feed) = AsyncStream.makeStream(of: AnalyzerInput.self)
-    feed.yield(AnalyzerInput(buffer: audio))
+    // Of a single buffer, SpeechAnalyzer keeps about the last 165 s and drops
+    // the start without an error (audit MAC-T-01): one second at a time.
+    for piece in try pieces(of: audio, frames: AVAudioFrameCount(format.sampleRate)) {
+        feed.yield(AnalyzerInput(buffer: piece))
+    }
     feed.finish()
     if let last = try await analyzer.analyzeSequence(inputs) {
         try await analyzer.finalizeAndFinish(through: last)

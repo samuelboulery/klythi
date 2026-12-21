@@ -35,6 +35,10 @@ export const ChampRecherche = ({
       />
       <input
         type="search"
+        // A search is no prose: macOS would lay its correction over the list.
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {

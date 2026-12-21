@@ -16,7 +16,7 @@ import { CompteRendu } from "./CompteRendu";
 import { DialogueRenommer, DialogueSupprimer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
 import { LecteurPiste } from "./LecteurPiste";
-import { segmentAu } from "./liste";
+import { EDITER, segmentAu } from "./liste";
 import { duree } from "@/lib/duree";
 import { QuestionReunion } from "./QuestionReunion";
 import { QuiParlait } from "./QuiParlait";
@@ -63,7 +63,7 @@ export const Fiche = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation("reunions");
   const { t: tc } = useTranslation("commun");
   const fermer = useNavigation((s) => s.fermer);
-  const aller = useNavigation((s) => s.aller);
+  const ouvrirElement = useNavigation((s) => s.ouvrir);
   const { etat } = useEtatReunions();
   const [projet, setProjet] = useState<ProjectDetail | null>(null);
   const [erreurLecture, setErreurLecture] = useState<string | null>(null);
@@ -291,7 +291,7 @@ export const Fiche = ({ id }: { id: string }) => {
       }
       actions={
         <>
-          <Bouton onClick={() => aller("transcriptions", id)}>
+          <Bouton onClick={() => ouvrirElement(EDITER + id)}>
             {t("fiche.modifierTranscription")}
           </Bouton>
           <Menu

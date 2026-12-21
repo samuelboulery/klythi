@@ -55,7 +55,14 @@ const FORMATS: ExportFormat[] = [
  * and time, text edited in place, player, search and replace, exports. The
  * project is Rust's (`open_project`, `edit_project`, `undo_project`).
  */
-export const Editeur = ({ id }: { id: string }) => {
+export const Editeur = ({
+  id,
+  surFiche,
+}: {
+  id: string;
+  /** Opened from a meeting's page, in Meetings: goes back to that page. */
+  surFiche?: () => void;
+}) => {
   const { t, i18n } = useTranslation("transcriptions");
   const { t: tc } = useTranslation("commun");
   const fermer = useNavigation((s) => s.fermer);
@@ -143,10 +150,16 @@ export const Editeur = ({ id }: { id: string }) => {
   if (!detail) {
     return (
       <Page
-        titre={tc("rubriques.transcriptions.titre")}
+        titre={tc(
+          `rubriques.${surFiche ? "reunions" : "transcriptions"}.titre`,
+        )}
         large
         fixe
-        retour={{ libelle: t("retour.transcriptions"), action: fermer }}
+        retour={
+          surFiche
+            ? { libelle: t("retour.fiche"), action: surFiche }
+            : { libelle: t("retour.transcriptions"), action: fermer }
+        }
       >
         {projet.erreurOuverture ? (
           <EtatVide
@@ -329,7 +342,13 @@ export const Editeur = ({ id }: { id: string }) => {
   ];
 
   const sousTitre = [
-    detail.source?.split(/[\\/]/).pop(),
+    // A meeting's file has a name of Klythi's own: its date says more.
+    reunion
+      ? new Intl.DateTimeFormat(i18n.language, {
+          dateStyle: "full",
+          timeStyle: "short",
+        }).format(new Date(detail.meeting?.started_at ?? detail.created_at))
+      : detail.source?.split(/[\\/]/).pop(),
     detail.duration_secs != null
       ? duree(detail.duration_secs, i18n.language)
       : null,
@@ -369,10 +388,16 @@ export const Editeur = ({ id }: { id: string }) => {
         fixe
         titre={titreProjet(detail.title)}
         sousTitre={sousTitre}
-        retour={{
-          libelle: reunion ? t("retour.reunions") : t("retour.transcriptions"),
-          action: reunion ? () => aller("reunions") : fermer,
-        }}
+        retour={
+          surFiche
+            ? { libelle: t("retour.fiche"), action: surFiche }
+            : {
+                libelle: reunion
+                  ? t("retour.reunions")
+                  : t("retour.transcriptions"),
+                action: reunion ? () => aller("reunions") : fermer,
+              }
+        }
         actions={
           <Menu
             titre={t("export.titre")}

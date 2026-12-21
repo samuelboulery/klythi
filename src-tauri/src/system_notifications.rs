@@ -160,7 +160,7 @@ fn meeting_note(s: &TrayStrings, outcome: &JobOutcome, language: &str) -> Note {
 fn file_note(s: &TrayStrings, names: &[String], state: &FileJobState) -> Option<Note> {
     let body = names.join(", ");
     match state {
-        FileJobState::Done { project_id } => Some(Note {
+        FileJobState::Done { project_id, .. } => Some(Note {
             title: s.notification_file_done.clone(),
             body,
             route: MainRoute {
@@ -536,6 +536,7 @@ mod tests {
             &names,
             &FileJobState::Done {
                 project_id: "p1".to_string(),
+                heard_language: None,
             },
         )
         .unwrap();

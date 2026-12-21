@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use klythi_core::Library;
 use serde_json::json;
 use tauri::{AppHandle, Manager};
@@ -78,6 +78,17 @@ fn track_file(dir: &Path, label: &str) -> Option<PathBuf> {
         .collect();
     files.sort();
     files.into_iter().next()
+}
+
+/// When a recording began: its file was written as it ended. Now, when the
+/// disk doesn't say. Two recordings processed in the same minute would
+/// otherwise share a date, so a name.
+fn recorded_at(file: Option<&Path>, audio_secs: f64) -> DateTime<Utc> {
+    file.and_then(|path| std::fs::metadata(path).ok()?.modified().ok())
+        .map_or_else(Utc::now, |ended| {
+            DateTime::<Utc>::from(ended)
+                - chrono::Duration::milliseconds((audio_secs * 1000.0) as i64)
+        })
 }
 
 struct Quiet;
@@ -176,7 +187,7 @@ pub fn process(app: &AppHandle, dir: &Path, model: Option<&str>) -> i32 {
     let mut project = pipeline::build_project(
         &MeetingFacts {
             title: "",
-            started: Utc::now(),
+            started: recorded_at(files.first().map(|(_, path)| path.as_path()), audio_secs),
             source: files.first().map(|(_, path)| path.as_path()),
             template: &settings.meeting_template,
             processing_secs,
