@@ -103,6 +103,7 @@ const projets: ProjectDetail[] = [
     },
     words_exportable: true,
     can_undo: false,
+    can_redo: false,
   },
   {
     id: "atelier",
@@ -145,6 +146,7 @@ const projets: ProjectDetail[] = [
     },
     words_exportable: false,
     can_undo: false,
+    can_redo: false,
   },
   {
     id: "revue",
@@ -170,6 +172,7 @@ const projets: ProjectDetail[] = [
     },
     words_exportable: false,
     can_undo: false,
+    can_redo: false,
   },
 ];
 

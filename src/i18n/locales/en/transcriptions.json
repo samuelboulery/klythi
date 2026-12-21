@@ -23,10 +23,10 @@
   "explorateur": "File Explorer",
   "finder": "the Finder",
   "fichiers": {
-    "choisir": "Transcribe a file",
-    "choisirAide": "An audio or video file to transcribe on this computer",
-    "pistes": "Transcribe several tracks…",
-    "pistesAide": "One file per person, transcribed then merged in time order, each line labeled",
+    "choisir": "Transcribe files…",
+    "choisirAide": "Audio or video files, transcribed on this computer, one transcript per file",
+    "pistes": "Meeting in several tracks…",
+    "pistesAide": "One file per person for the same meeting, merged into one transcript in time order",
     "filtre": "Audio and video"
   },
   "filtres": {
@@ -42,15 +42,19 @@
   },
   "tri": {
     "titre": "Sort by",
-    "modified": "Date modified",
-    "created": "Date created",
-    "title": "Title"
+    "modified": "By last edit",
+    "created": "By creation",
+    "title": "By title"
   },
   "decompte_one": "{{count}} transcript",
   "decompte_other": "{{count}} transcripts",
   "aucunResultat": {
     "titre": "No results",
-    "texte": "No transcript matches these filters."
+    "titreRecherche": "No results for “{{recherche}}”",
+    "texteFiltres": "No transcript matches these filters.",
+    "texteRecherche": "Check the spelling or try another word.",
+    "texteRechercheFiltres": "Check the spelling, try another word or clear the filters.",
+    "effacerFiltres": "Clear filters"
   },
   "vide": {
     "titre": "No transcripts",
@@ -156,7 +160,11 @@
     "nettoyerAide": "Removes annotations ([laughter], *music*), segments repeated in a row and words said three times in a row.",
     "decaler": "Shift everything by {{decalage}}",
     "annuler": "Undo the edit",
-    "annulerAide": "Undo the last edit ({{touches}})"
+    "annulerAide": "Undo the last edit ({{touches}})",
+    "retablir": "Redo the edit",
+    "retablirAide": "Redo the undone edit ({{touches}})",
+    "rienAFusionner": "Nothing to merge: each segment already ends a sentence",
+    "rienANettoyer": "Nothing to clean up in this transcript"
   },
   "segments": {
     "liste": "Transcript segments",
@@ -188,7 +196,6 @@
     "apercuAide": "Custom format set in Settings, Files.",
     "aCote": "Export as .txt next to the media",
     "aCoteAide": "In the custom format, in the media’s folder, without replacing any file.",
-    "mots": "Segments and timed words .json",
     "ecrit": "Written to {{chemin}}",
     "copie": "Transcript copied.",
     "copieEchec": "Cannot copy.",

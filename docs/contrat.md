@@ -417,6 +417,7 @@ grows `MeetingsState.revision`: lists read again when it changes.
 | `close_project(id)`                                  | drops the stack                                                                                                                            |                                            | Transcriptions, Meetings |
 | `edit_project(id, op: EditOp) -> ProjectDetail`      | applies, saves                                                                                                                             | `not_found`, `invalid_input`, `busy`, `io` | editor                   |
 | `undo_project(id) -> ProjectDetail`                  |                                                                                                                                            | `not_found`, `invalid_input`               | editor (Ctrl+Z)          |
+| `redo_project(id) -> ProjectDetail`                  | takes the last undo back, until the next edit                                                                                              | `not_found`, `invalid_input`               | editor (Ctrl+Y)          |
 | `set_project_tags(id, tags) -> string[]`             | trimmed, deduped, known spelling kept                                                                                                      | `not_found`                                | Transcriptions, Meetings |
 | `list_library_tags() -> string[]`                    |                                                                                                                                            |                                            | Transcriptions, Meetings |
 | `list_trashed_projects() -> TrashedItem[]`           | the `corbeille` folder; `TrashedItem { file, item: LibraryItem \| null }`, `null` for a damaged file, which can only be purged             | `io`                                       | Transcriptions, Meetings |
@@ -453,7 +454,9 @@ Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
 `transcribing { percent }`, `done { project_id }`, `cancelled`,
 `failed { message, reason }` (`reason`: `unreadable`, `empty`,
 `transcription`, `not_saved`, `other`, worded by the interface; `message`
-is English, a folded detail). Accepted: `FILE_EXTENSIONS`.
+is English, a folded detail). Accepted: `FILE_EXTENSIONS`. A failure while the
+main window is not in front also raises the notice `FileTranscriptionFailed`,
+cleared once the queue holds no failed job.
 
 ## Export (`export.rs`, L)
 
@@ -715,7 +718,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-212 commands, 205 called by the interface. Generated from
+213 commands, 206 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -757,6 +760,7 @@ open) or is to retire.
 | `api::library`         | `open_library_folder`                        | yes                     |
 | `api::library`         | `open_project`                               | yes                     |
 | `api::library`         | `purge_project`                              | yes                     |
+| `api::library`         | `redo_project`                               | yes                     |
 | `api::library`         | `restore_project`                            | yes                     |
 | `api::library`         | `reveal_project_source`                      | yes                     |
 | `api::library`         | `set_project_tags`                           | yes                     |

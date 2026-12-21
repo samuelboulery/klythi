@@ -96,6 +96,7 @@ interface Projet {
   item: LibraryItem;
   detail: ProjectDetail;
   pile: SegmentView[][];
+  annulees: SegmentView[][];
 }
 
 const mots = (s: SegmentView[]) =>
@@ -147,8 +148,9 @@ const projet = (
     meeting: null,
     words_exportable: true,
     can_undo: false,
+    can_redo: false,
   };
-  const p = { item, detail, pile: [] };
+  const p = { item, detail, pile: [], annulees: [] };
   recalculer(p);
   return p;
 };
@@ -161,6 +163,7 @@ const recalculer = (p: Projet) => {
     ),
   ];
   d.can_undo = p.pile.length > 0;
+  d.can_redo = p.annulees.length > 0;
   p.item.favorites = d.segments.filter((s) => s.favorite).length;
   p.item.word_count = mots(d.segments);
   p.item.tags = d.tags;
@@ -437,7 +440,11 @@ export const editProject = (id: string, op: EditOp) => {
     throw erreur("busy", "Le projet est en cours de transcription.");
   if (!ouverts.has(id)) throw erreur("not_found", "Projet non ouvert.");
   const apres = appliquer(p.detail.segments, op);
+  // As Rust: an edit that changes nothing adds no undo step.
+  if (JSON.stringify(apres) === JSON.stringify(p.detail.segments))
+    return copie(p.detail);
   p.pile.push(p.detail.segments);
+  p.annulees = [];
   p.detail.segments = apres;
   recalculer(p);
   return copie(p.detail);
@@ -447,7 +454,18 @@ export const undoProject = (id: string) => {
   const p = trouve(id);
   const avant = p.pile.pop();
   if (!avant) throw erreur("invalid_input", "Rien à annuler.");
+  p.annulees.push(p.detail.segments);
   p.detail.segments = avant;
+  recalculer(p);
+  return copie(p.detail);
+};
+
+export const redoProject = (id: string) => {
+  const p = trouve(id);
+  const suite = p.annulees.pop();
+  if (!suite) throw erreur("invalid_input", "Rien à rétablir.");
+  p.pile.push(p.detail.segments);
+  p.detail.segments = suite;
   recalculer(p);
   return copie(p.detail);
 };

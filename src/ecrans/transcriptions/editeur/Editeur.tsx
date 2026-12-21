@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { EditOp, ExportFormat } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
 import { libelleRaccourci } from "@/lib/utils/keyboard";
+import { notify } from "@/stores/noticeStore";
 import {
   Bandeau,
   Bouton,
@@ -23,7 +24,9 @@ import { useBibliothequeTags } from "./useTags";
 import { LigneSegment, type ActionsSegment } from "./LigneSegment";
 import {
   courant as segmentEntendu,
+  gesteHistorique,
   horodatage,
+  modificateur,
   motsDe,
   nomDecalage,
   nomVitesse,
@@ -53,7 +56,8 @@ const FORMATS: ExportFormat[] = [
 /**
  * Transcript editor (Mac: the editor of VueFichiers): segments with speaker
  * and time, text edited in place, player, search and replace, exports. The
- * project is Rust's (`open_project`, `edit_project`, `undo_project`).
+ * project is Rust's (`open_project`, `edit_project`, `undo_project`,
+ * `redo_project`).
  */
 export const Editeur = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation("transcriptions");
@@ -230,6 +234,22 @@ export const Editeur = ({ id }: { id: string }) => {
       setBilan(t("recherche.bilan", { count: n }));
   };
 
+  /** An operation on the whole text says so when it found nothing to do. */
+  const executerOuDire = async (op: EditOp, rien: string) => {
+    if ((await executer(op)) === "inchange")
+      notify({ title: rien, level: "info" });
+  };
+
+  /**
+   * The key is the field's own: search and dialogs, whose text is no part of
+   * the project, and a segment while what is typed in it was not sent yet.
+   */
+  const annulationDuChamp = (cible: EventTarget) =>
+    cible instanceof HTMLInputElement ||
+    (cible instanceof HTMLTextAreaElement &&
+      brouillon !== null &&
+      brouillon.texte !== segments[brouillon.index]?.text);
+
   const modifierProjet = async (suite: Promise<Reponse<unknown>>) => {
     const r = await suite;
     if (r.ok) await projet.relire();
@@ -277,14 +297,19 @@ export const Editeur = ({ id }: { id: string }) => {
     })),
     {
       libelle: t("edition.phrases"),
-      action: () => void executer({ op: "merge_into_sentences" }),
+      action: () =>
+        void executerOuDire(
+          { op: "merge_into_sentences" },
+          t("edition.rienAFusionner"),
+        ),
       desactive: lectureSeule,
       separe: detail.speakers.length === 0,
     },
     {
       libelle: t("edition.nettoyer"),
       aide: t("edition.nettoyerAide"),
-      action: () => void executer({ op: "clean" }),
+      action: () =>
+        void executerOuDire({ op: "clean" }, t("edition.rienANettoyer")),
       desactive: lectureSeule,
     },
     ...[-100, 100].map((ms) => ({
@@ -307,7 +332,7 @@ export const Editeur = ({ id }: { id: string }) => {
       desactive: !detail.source,
     },
     {
-      libelle: t("export.mots"),
+      libelle: tc("formats.jsonMots"),
       action: () => void exports.exporter("json", true),
       desactive: !detail.words_exportable,
     },
@@ -351,16 +376,14 @@ export const Editeur = ({ id }: { id: string }) => {
     <div
       className="h-full"
       onKeyDown={(e) => {
-        const mod = e.metaKey || e.ctrlKey;
-        if (mod && !e.shiftKey && e.key.toLowerCase() === "z") {
+        const geste = gesteHistorique(e, mac);
+        if (geste) {
+          if (annulationDuChamp(e.target)) return;
           e.preventDefault();
-          void projet.defaire();
-        } else if (mod && e.shiftKey && e.key.toLowerCase() === "f") {
+          void (geste === "annuler" ? projet.defaire() : projet.retablir());
+        } else if (modificateur(e, mac) && e.key.toLowerCase() === "f") {
           e.preventDefault();
-          setRechercheOuverte((v) => !v);
-        } else if (mod && e.key.toLowerCase() === "f") {
-          e.preventDefault();
-          setRechercheOuverte(true);
+          setRechercheOuverte((v) => (e.shiftKey ? !v : true));
         }
       }}
     >
@@ -434,6 +457,7 @@ export const Editeur = ({ id }: { id: string }) => {
             {lecteur.lecture ? t("lecture.pause") : t("lecture.lire")}
           </Bouton>
           <span
+            role="timer"
             aria-label={t("lecture.position")}
             className="min-w-12 text-corps text-encre-second tabular-nums"
           >
@@ -450,6 +474,7 @@ export const Editeur = ({ id }: { id: string }) => {
             }
           />
           <span
+            role="status"
             aria-label={t("lecture.vitesse", {
               v: nomVitesse(lecteur.vitesse, i18n.language),
             })}
@@ -484,6 +509,26 @@ export const Editeur = ({ id }: { id: string }) => {
             disabled={!detail.can_undo || lectureSeule}
             onClick={() => void projet.defaire()}
             icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
+          />
+          <Bouton
+            variante="icone"
+            aria-label={t("edition.retablir")}
+            title={t("edition.retablirAide", {
+              touches: libelleRaccourci(
+                mac ? "shift+command+z" : "ctrl+y",
+                mac,
+                i18n.language,
+              ),
+            })}
+            disabled={!detail.can_redo || lectureSeule}
+            onClick={() => void projet.retablir()}
+            icone={
+              <Icone
+                symbole="arrow.uturn.backward"
+                cote={14}
+                className="-scale-x-100"
+              />
+            }
           />
           <Bouton
             variante="icone"

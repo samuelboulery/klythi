@@ -208,3 +208,42 @@ export const decalageDe = (
   for (let k = 0; k < i; k++) cumul += hauteurs.get(k) ?? estimation;
   return cumul;
 };
+
+/** The same segments, field by field: an edit that changed nothing. */
+export const memesSegments = (a: SegmentView[], b: SegmentView[]): boolean =>
+  a.length === b.length &&
+  a.every((s, i) => {
+    const x = b[i];
+    return (
+      s.text === x.text &&
+      s.speaker === x.speaker &&
+      s.start_ms === x.start_ms &&
+      s.end_ms === x.end_ms &&
+      s.favorite === x.favorite
+    );
+  });
+
+export type GesteHistorique = "annuler" | "retablir";
+
+/**
+ * The undo and redo keys of the system: ⌘Z and ⇧⌘Z on a Mac, Ctrl+Z and
+ * Ctrl+Y (or Ctrl+Shift+Z) elsewhere. The other modifier is not theirs, nor
+ * is AltGr, which Windows reports as Ctrl+Alt (audit MW-20).
+ */
+export const gesteHistorique = (
+  e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
+  mac: boolean,
+): GesteHistorique | null => {
+  if (!modificateur(e, mac)) return null;
+  const touche = e.key.toLowerCase();
+  if (touche === "z") return e.shiftKey ? "retablir" : "annuler";
+  if (touche === "y" && !mac && !e.shiftKey) return "retablir";
+  return null;
+};
+
+/** ⌘ alone on a Mac, Ctrl alone elsewhere (Shift aside). */
+export const modificateur = (
+  e: Pick<KeyboardEvent, "metaKey" | "ctrlKey" | "altKey">,
+  mac: boolean,
+): boolean =>
+  !e.altKey && (mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey);

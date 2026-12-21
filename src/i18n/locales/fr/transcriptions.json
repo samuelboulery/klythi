@@ -23,10 +23,10 @@
   "explorateur": "l’Explorateur",
   "finder": "le Finder",
   "fichiers": {
-    "choisir": "Transcrire un fichier",
-    "choisirAide": "Un fichier audio ou vidéo à transcrire sur cet ordinateur",
-    "pistes": "Transcrire plusieurs pistes…",
-    "pistesAide": "Un fichier par personne, transcrits puis fusionnés dans l’ordre du temps, chaque ligne étiquetée",
+    "choisir": "Transcrire des fichiers…",
+    "choisirAide": "Des fichiers audio ou vidéo, transcrits sur cet ordinateur, une transcription par fichier",
+    "pistes": "Réunion en plusieurs pistes…",
+    "pistesAide": "Un fichier par personne pour une même réunion, fusionnés en une transcription dans l’ordre du temps",
     "filtre": "Audio et vidéo"
   },
   "filtres": {
@@ -42,15 +42,19 @@
   },
   "tri": {
     "titre": "Trier par",
-    "modified": "Modification",
-    "created": "Création",
-    "title": "Titre"
+    "modified": "Par modification",
+    "created": "Par création",
+    "title": "Par titre"
   },
   "decompte_one": "{{count}} transcription",
   "decompte_other": "{{count}} transcriptions",
   "aucunResultat": {
     "titre": "Aucun résultat",
-    "texte": "Aucune transcription ne correspond à ces filtres. Changez-les, ou effacez la recherche."
+    "titreRecherche": "Aucun résultat pour «\u00a0{{recherche}}\u00a0»",
+    "texteFiltres": "Aucune transcription ne correspond à ces filtres.",
+    "texteRecherche": "Vérifiez l’orthographe ou essayez un autre mot.",
+    "texteRechercheFiltres": "Vérifiez l’orthographe, essayez un autre mot ou effacez les filtres.",
+    "effacerFiltres": "Effacer les filtres"
   },
   "vide": {
     "titre": "Aucune transcription",
@@ -156,7 +160,11 @@
     "nettoyerAide": "Retire les annotations ([rires], *musique*), les segments répétés à la suite et les mots dits trois fois de suite.",
     "decaler": "Tout décaler de {{decalage}}",
     "annuler": "Annuler la modification",
-    "annulerAide": "Annuler la dernière modification ({{touches}})"
+    "annulerAide": "Annuler la dernière modification ({{touches}})",
+    "retablir": "Rétablir la modification",
+    "retablirAide": "Rétablir la modification annulée ({{touches}})",
+    "rienAFusionner": "Rien à fusionner\u00a0: chaque segment finit déjà une phrase",
+    "rienANettoyer": "Rien à nettoyer dans cette transcription"
   },
   "segments": {
     "liste": "Segments de la transcription",
@@ -188,7 +196,6 @@
     "apercuAide": "Format personnalisé réglé dans Réglages, Fichiers.",
     "aCote": "Exporter en .txt à côté du fichier",
     "aCoteAide": "Au format personnalisé, dans le dossier du fichier d’origine, sans rien remplacer.",
-    "mots": "Segments et mots horodatés .json",
     "ecrit": "Exporté dans {{chemin}}",
     "copie": "Transcription copiée.",
     "copieEchec": "Copie impossible.",

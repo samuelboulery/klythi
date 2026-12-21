@@ -1627,6 +1627,19 @@ async undoProject(id: string) : Promise<Result<ProjectDetail, ApiError>> {
 }
 },
 /**
+ * Does again the last edit undone, saves and returns the project. A new edit
+ * forgets what was undone. `NotFound` when the project is not open;
+ * `InvalidInput` when there is nothing to redo.
+ */
+async redoProject(id: string) : Promise<Result<ProjectDetail, ApiError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("redo_project", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Replaces the project's tags and returns them as kept: trimmed, without
  * duplicates up to case and accents, a tag already in use keeping its
  * spelling. `NotFound`.
@@ -3869,7 +3882,11 @@ words_exportable: boolean;
 /**
  * `undo_project` has something to undo.
  */
-can_undo: boolean }
+can_undo: boolean; 
+/**
+ * `redo_project` has something to do again.
+ */
+can_redo: boolean }
 export type ProjectKind = 
 /**
  * A transcribed file.
