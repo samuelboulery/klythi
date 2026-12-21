@@ -15,6 +15,10 @@
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "ms-windows-store://downloadsandupdates" }]
     },
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [{ "path": "$RESOURCE/licences/*" }]
+    },
     "dialog:default",
     "macos-permissions:default"
   ]

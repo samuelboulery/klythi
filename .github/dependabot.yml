@@ -40,3 +40,29 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
+
+  # Les crates Rust des trois Cargo.lock (audit LIV3) : une PR groupée par
+  # semaine pour les mineures et correctives, qui sort aussi des versions
+  # retirées de crates.io. Les crates tauri* suivent les paquets
+  # @tauri-apps/* (même mineure), elles montent donc ensemble, à la main ;
+  # transcribe-cpp suit @handy-computer/models. Les majeures, une à une, à la
+  # main : elles demandent souvent une migration.
+  - package-ecosystem: cargo
+    directories:
+      - /src-tauri
+      - /crates/klythi-core
+      - /crates/klythi-voix
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "tauri"
+      - dependency-name: "tauri-*"
+      - dependency-name: "transcribe-cpp"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      crates:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore"

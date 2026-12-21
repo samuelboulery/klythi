@@ -324,6 +324,10 @@
     "projet": "View the project",
     "licences": "License",
     "licencesAide": "Klythi is under the MIT license, as Handy is. Models keep their own license.",
+    "licencesTierces": "Third-party licenses",
+    "licencesTiercesAide": "The libraries Klythi includes, with their licenses.",
+    "licencesTiercesEchec": "Couldn't open the third-party licenses.",
+    "voirLicences": "View the licenses",
     "voir": "View the license",
     "lienEchec": "The link could not open: {{url}}",
     "maj": {
