@@ -74,6 +74,12 @@ impl VoiceActivityDetector for LevelledVad {
         }
         self.inner.reset();
     }
+
+    fn start_over(&mut self) {
+        self.heard = 0.0;
+        self.remembered = None;
+        self.inner.start_over();
+    }
 }
 
 #[cfg(test)]
@@ -132,6 +138,16 @@ mod tests {
             VadFrame::Noise => panic!("the soft frame is a voice once raised"),
         }
         assert_eq!(shown(&peaks), [0.05, 0.02, 0.2]);
+    }
+
+    #[test]
+    fn starting_over_forgets_the_level() {
+        let (mut vad, peaks) = levelled();
+        assert!(vad.is_voice(&[0.05; 4]).unwrap());
+        vad.reset();
+        vad.start_over();
+        assert!(!vad.is_voice(&[0.02; 4]).unwrap());
+        assert_eq!(shown(&peaks), [0.05, 0.02]);
     }
 
     #[test]
