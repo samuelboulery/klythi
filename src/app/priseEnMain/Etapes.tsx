@@ -33,7 +33,7 @@ export const EtapeBienvenue = () => {
         texte={t("bienvenue.texte")}
         droite={<ChoixLangue largeur={120} />}
       />
-      <Groupe titre={t("bienvenue.ecoute")}>
+      <Groupe liste titre={t("bienvenue.ecoute")}>
         <LigneInfo
           icone={<Icone symbole="mic" cote={16} />}
           titre={t("bienvenue.micro")}
@@ -45,7 +45,7 @@ export const EtapeBienvenue = () => {
           aide={t("bienvenue.sonAide")}
         />
       </Groupe>
-      <Groupe titre={t("bienvenue.garde")}>
+      <Groupe liste titre={t("bienvenue.garde")}>
         <LigneInfo
           icone={<Icone symbole="internaldrive" cote={16} epaisseur={1.5} />}
           titre={t("bienvenue.local")}
@@ -98,7 +98,7 @@ export const EtapeRaccourci = () => {
         titre={t("raccourci.titre")}
         texte={t("raccourci.texte")}
       />
-      <Groupe>
+      <Groupe liste>
         <Rangee libelle={t("raccourci.touche")}>
           <RaccourciDictee titre={t("raccourci.touche")} />
         </Rangee>
@@ -113,14 +113,14 @@ export const EtapeRaccourci = () => {
         <Choix
           aria-labelledby={nom}
           compacte
-          className="grid grid-cols-3 gap-petit"
+          className="grid gap-petit"
           valeur={activation}
           onChange={(g) => void updateSetting("shortcut_activation", g)}
           options={GESTES.map((g) => ({
             valeur: g,
             contenu: (
               <span className="flex flex-col gap-fin">
-                <span className="text-corps text-encre-titre">
+                <span className="text-corps font-semibold text-encre-titre">
                   {tc(`gestes.${g}`)}
                 </span>
                 <span className="text-corps text-encre-second">
@@ -156,20 +156,20 @@ const Illustration = () => {
           <Icone symbole="person.2" cote={30} />
         </span>
       </div>
-      <div className="absolute top-13 right-13 flex w-44 animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
+      <div className="absolute top-13 right-10 flex w-max max-w-[calc(100%-52px)] animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
         <span className="text-corps text-encre-titre">
           {t("reunions.detectee")}
         </span>
         <span className="flex gap-demi">
-          <span className="rounded-touche bg-accent-plein px-petit py-fin text-legende text-blanc">
+          <span className="rounded-touche bg-accent-plein px-petit py-fin text-corps text-encre-sur-plein">
             {t("reunions.enregistrer")}
           </span>
-          <span className="rounded-touche bg-surface-bouton px-petit py-fin text-legende text-encre-corps">
+          <span className="rounded-touche bg-surface-bouton px-petit py-fin text-corps text-encre-corps">
             {t("reunions.ignorer")}
           </span>
         </span>
       </div>
-      <div className="absolute top-16 right-0 grid h-18 w-[34px] place-items-center rounded-l-ligne border border-r-0 border-arete-survol bg-encoche">
+      <div className="absolute top-16 right-0 grid h-18 w-8 place-items-center rounded-l-ligne border border-r-0 border-arete-survol bg-surface-taillee">
         <span className="size-4 rounded-full border-2 border-accent-obsidienne" />
       </div>
     </div>
@@ -188,7 +188,7 @@ export const EtapeReunions = () => {
         texte={t("reunions.texte")}
       />
       <Illustration />
-      <Groupe>
+      <Groupe liste>
         <Rangee
           libelle={t("reunions.detecter")}
           aide={t("reunions.detecterAide")}
@@ -282,7 +282,7 @@ export const EtapePret = ({
               : t("pret.texteWindows")
         }
       />
-      <Groupe>
+      <Groupe liste>
         {lignes.map((l) => (
           <LigneInfo
             key={l.nom}

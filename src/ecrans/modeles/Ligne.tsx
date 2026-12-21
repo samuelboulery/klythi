@@ -26,11 +26,11 @@ export const Ligne = ({
   /** Full-width content under the row (progress). */
   bas?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-petit px-large py-moyen">
+  <div className="flex flex-col gap-petit px-large py-large">
     <div className="flex items-center justify-between gap-moyen">
       <span className="flex min-w-0 flex-col gap-fin">
         <span className="flex flex-wrap items-center gap-x-petit gap-y-fin">
-          <span className="text-nom text-encre-titre">{nom}</span>
+          <span className="text-nom font-medium text-encre-titre">{nom}</span>
           {etiquettes.map((e) => (
             <Etiquette key={e}>{e}</Etiquette>
           ))}

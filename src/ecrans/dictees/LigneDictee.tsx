@@ -1,19 +1,11 @@
 import { useTranslation } from "react-i18next";
 import type { Dictation } from "@/bindings";
-import { Bouton, LigneListe, cx } from "@/ui";
+import { Bouton, LigneListe } from "@/ui";
+import { nomMode } from "@/lib/nomsLivres";
 import { motsDe } from "./liste";
 import { Icone } from "@/ui/icones/Icone";
 
-/**
- * One dictation of the history (Mac: LigneHistorique in VueHistorique.swift):
- * time, text on one line, app, word count. A click opens the detail; copy and
- * delete show on hover and on keyboard focus, in place of the app and the
- * word count: no plate of their own, so the row's corners and its hover
- * background stay the only ones, and the text keeps its distance. The row
- * is named by what it shows, app and word count included (audit A11Y-04);
- * its buttons carry its time, or a list of buttons reads "Copy" eight times
- * (audit A11Y-13).
- */
+/** Reserve the two action targets so the excerpt does not move on hover. */
 export const LigneDictee = ({
   entree,
   heure,
@@ -31,10 +23,6 @@ export const LigneDictee = ({
   surSupprimer: () => void;
 }) => {
   const { t } = useTranslation("dictees");
-  const masque = cx(
-    "mouvement-doux transition-opacity group-focus-within:opacity-0 group-hover:opacity-0",
-    copiee && "opacity-0",
-  );
   return (
     <LigneListe
       uneLigne
@@ -51,9 +39,9 @@ export const LigneDictee = ({
             onClick={surCopier}
             icone={
               copiee ? (
-                <Icone symbole="checkmark" cote={14} />
+                <Icone symbole="checkmark" cote={18} />
               ) : (
-                <Icone symbole="doc.on.doc" cote={14} />
+                <Icone symbole="doc.on.doc" cote={18} />
               )
             }
           />
@@ -62,31 +50,28 @@ export const LigneDictee = ({
             aria-label={t("ligne.supprimer", { heure })}
             title={t("ligne.supprimerAide")}
             onClick={surSupprimer}
-            icone={<Icone symbole="trash" cote={14} />}
+            icone={<Icone symbole="trash" cote={18} />}
           />
         </>
       }
     >
-      <span className="text-corps text-encre-second tabular-nums">{heure}</span>
-      <span className="min-w-0 flex-1 truncate text-corps text-encre-corps">
-        {entree.text}
+      <span className="shrink-0 text-corps text-encre-second tabular-nums">
+        {heure}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-fin">
+        <span className="truncate text-nom font-medium text-encre-corps group-hover:text-accent">
+          {entree.text}
+        </span>
+        <span className="truncate text-meta text-encre-second">
+          {entree.app_name && <>{entree.app_name} · </>}
+          {entree.mode_name && <>{nomMode(entree.mode_name)} · </>}
+          {t("derniere.mots", { count: motsDe(entree.text) })}
+        </span>
       </span>
       <span
-        className={cx(
-          "w-17 shrink-0 truncate text-right text-corps text-encre-second",
-          masque,
-        )}
-      >
-        {entree.app_name ?? ""}
-      </span>
-      <span
-        className={cx(
-          "w-16 shrink-0 text-right text-corps text-encre-second tabular-nums",
-          masque,
-        )}
-      >
-        {t("derniere.mots", { count: motsDe(entree.text) })}
-      </span>
+        aria-hidden="true"
+        className="w-[calc(2*var(--spacing-controle)+var(--spacing-petit))] shrink-0"
+      />
     </LigneListe>
   );
 };

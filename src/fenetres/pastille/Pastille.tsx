@@ -27,6 +27,7 @@ import {
 } from "@/bindings";
 import { Icone, cx } from "@/ui";
 import { nomVoix, titreProjet } from "@/lib/nomsLivres";
+import { TrackLevel } from "../TrackLevel";
 import { BoutonPastille } from "../BoutonPastille";
 import {
   estMac,
@@ -164,7 +165,7 @@ const Pastille0 = ({
       ) : forme === "ready" ? (
         <Icone symbole="checkmark" cote={18} epaisseur={2.6} />
       ) : forme === "preparing" ? (
-        <span className="text-mention font-semibold tabular-nums">
+        <span className="font-mono text-second tabular-nums">
           {pourcent === null ? "…" : `${pourcent}`}
         </span>
       ) : (
@@ -182,19 +183,18 @@ const Pastille0 = ({
   );
 };
 
-/** A track's level as a ring and a dot, its name under it. */
+/** Pixel meters keep a visible label for each track. */
 const Piste = ({
   nom,
   valeur,
-  ton,
+  mic = false,
 }: {
   nom: string;
   valeur: number;
-  ton: "accent" | "voix";
+  mic?: boolean;
 }) => {
   const { t } = useTranslation("fenetres");
   const v = Math.min(Math.max(valeur, 0), 1);
-  const c = tour(13);
   return (
     <span
       role="meter"
@@ -205,48 +205,10 @@ const Piste = ({
       aria-valuetext={
         v > 0 ? `${Math.round(v * 100)} %` : t("pastille.aucunSon")
       }
-      className={cx(
-        "flex w-10 flex-col items-center gap-fin",
-        ton === "accent" ? "text-accent-obsidienne" : "text-voix-2",
-      )}
+      className="flex w-11 flex-col items-center gap-fin"
     >
-      <span className="relative flex size-[30px] items-center justify-center">
-        <svg
-          width="30"
-          height="30"
-          viewBox="0 0 30 30"
-          aria-hidden
-          className="absolute inset-0 -rotate-90"
-        >
-          <circle
-            cx="15"
-            cy="15"
-            r="13"
-            fill="none"
-            strokeWidth="2.5"
-            className="stroke-surface-selection"
-          />
-          <circle
-            cx="15"
-            cy="15"
-            r="13"
-            fill="none"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            stroke="currentColor"
-            strokeDasharray={`${c * v} ${c}`}
-            className="mouvement-jauge transition-[stroke-dasharray]"
-          />
-        </svg>
-        <span
-          aria-hidden
-          className={cx(
-            "mouvement-doux size-2 rounded-full bg-current transition-[opacity]",
-            v === 0 && "opacity-attente",
-          )}
-        />
-      </span>
-      <span className="text-mention text-encre-second">{nom}</span>
+      <TrackLevel mic={mic} value={v} />
+      <span className="text-second text-encre-second">{nom}</span>
     </span>
   );
 };
@@ -434,7 +396,7 @@ export const Pastille = () => {
       role="timer"
       aria-label={t("pastille.duree")}
       className={cx(
-        "min-w-10 text-center text-mention font-semibold tabular-nums",
+        "min-w-10 text-center text-second font-mono tracking-tight tabular-nums",
         enPause ? "text-encre-second" : "text-ambre-repli",
       )}
     >
@@ -450,9 +412,9 @@ export const Pastille = () => {
       )}
     >
       {etat.mic_level !== null && (
-        <Piste nom={nomVoix(MOI)} valeur={etat.mic_level} ton="accent" />
+        <Piste nom={nomVoix(MOI)} valeur={etat.mic_level} mic />
       )}
-      <Piste nom={nomVoix(AUTRES)} valeur={etat.others_level} ton="voix" />
+      <Piste nom={nomVoix(AUTRES)} valeur={etat.others_level} />
       <Filet haut={haut} />
       <BoutonPastille
         symbole="flag"
@@ -591,7 +553,7 @@ export const Pastille = () => {
           <Carte libelle={t("pastille.nom")}>
             <span className="text-encre-titre">
               {t("pastille.aLacheLeMicro", { nom: forme.app_name })}{" "}
-              <span className="tabular-nums text-ambre-repli">
+              <span className="font-mono tabular-nums text-ambre-repli">
                 {t("pastille.arretDans", { secondes: forme.seconds_left })}
               </span>
             </span>
@@ -795,6 +757,14 @@ export const Pastille = () => {
     <div
       data-tauri-drag-region="deep"
       data-rail
+      // The physical notch remains black, including with a light theme.
+      data-theme={
+        encoche
+          ? klythi?.theme.startsWith("contraste-")
+            ? "contraste-sombre"
+            : "obsidienne"
+          : undefined
+      }
       onMouseDown={appui}
       onMouseEnter={entrer}
       onMouseLeave={sortir}

@@ -112,8 +112,8 @@ export const EtapeDictee = ({
         titre={t("dictee.titre")}
         texte={t(`dictee.consigne.${activation}`, { touche: libelle })}
       />
-      <section className="surface-taillee flex flex-col gap-petit rounded-carte p-large">
-        <p className="text-legende uppercase text-encre-second">
+      <section className="flex flex-col gap-petit rounded-controle bg-fond p-5">
+        <p className="font-mono text-legende uppercase text-encre-second">
           {t("dictee.exemple")}
         </p>
         <p className="text-titre-section font-normal text-encre-corps">
@@ -121,7 +121,7 @@ export const EtapeDictee = ({
         </p>
       </section>
       <label className="flex flex-col gap-petit">
-        <span className="text-legende uppercase text-encre-second">
+        <span className="font-mono text-legende uppercase text-encre-second">
           {t("dictee.champ")}
         </span>
         <textarea
@@ -135,7 +135,7 @@ export const EtapeDictee = ({
             setTexte(e.target.value);
             surTexte(e.target.value);
           }}
-          className="focus-contour w-full resize-none select-text rounded-ligne border border-arete-bandeau bg-surface-effleuree px-moyen py-petit text-titre-section font-normal text-encre-titre placeholder:text-encre-eteinte focus-visible:border-surface-contour"
+          className="focus-contour w-full resize-none select-text rounded-controle border border-arete-champ bg-surface-taillee px-large py-moyen text-titre-section font-normal text-encre-titre placeholder:text-encre-second focus-visible:border-accent"
         />
       </label>
       <div className="flex min-h-controle items-center gap-moyen">

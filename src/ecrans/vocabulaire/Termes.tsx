@@ -146,7 +146,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
 
   return (
     <div className="flex flex-wrap items-start gap-page">
-      <div className="flex min-w-90 flex-[1_1_420px] flex-col gap-moyen">
+      <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-moyen">
         {ajout && (
           <Carte>
             <FicheTerme
@@ -157,13 +157,12 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
             />
           </Carte>
         )}
-        <div className="flex flex-wrap items-center gap-petit">
+        <div className="flex items-center gap-petit max-ample:flex-wrap">
           <ChampRecherche
             valeur={recherche}
             onChange={setRecherche}
             invite={t("termes.chercher")}
           />
-          <span className="flex-1" />
           <Bouton
             icone={<Icone symbole="square.and.arrow.down" cote={14} />}
             onClick={() => fichier.current?.click()}
@@ -225,7 +224,7 @@ export const Termes = ({ termes, enregistrer, ajout, setAjout }: Props) => {
                     {/* Named by what it shows: type and pronunciations
                         too (audit A11Y-04). */}
                     <span className="sr-only">{t("termes.prefixe")} </span>
-                    <span className="w-35 shrink-0 truncate text-nom text-encre-titre">
+                    <span className="w-35 max-w-[40%] shrink-0 truncate text-nom text-encre-titre">
                       {terme.form}
                     </span>
                     {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}

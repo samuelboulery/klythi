@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useTitreFenetre } from "@/lib/titreFenetre";
+import { EnteteEtape } from "./priseEnMain/Cadre";
 import { useModelStore } from "@/stores/modelStore";
 import { Bouton } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
@@ -30,7 +30,6 @@ export const useModeleEnRoute = () => {
  */
 export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
   const { t } = useTranslation("accueil");
-  useTitreFenetre(t("relanceModele.titre"));
   const aller = useNavigation((s) => s.aller);
   const enRoute = useModeleEnRoute();
   const choix = useChoixModele();
@@ -40,26 +39,18 @@ export const PremierModele = ({ onTerminer }: { onTerminer: () => void }) => {
       <Fond />
       <BarreTitre />
       <main className="relative flex min-w-0 flex-1 overflow-y-auto pt-titre">
-        <div className="m-auto flex w-full max-w-140 flex-col gap-page px-page py-bloc animate-ecran">
-          <header className="flex flex-col gap-serre">
-            <div className="flex items-center justify-between gap-moyen">
-              <p className="text-legende uppercase text-encre-second">
-                {t("relanceModele.legende")}
-              </p>
-              <ChoixLangue largeur={120} />
-            </div>
-            <h1 className="text-titre-page text-encre-titre">
-              {t("relanceModele.titre")}
-            </h1>
-            <p className="text-chapeau text-encre-second">
-              {t("relanceModele.texte")}
-            </p>
-          </header>
+        <div className="m-auto flex w-full max-w-165 flex-col gap-bloc px-page py-bloc animate-ecran">
+          <EnteteEtape
+            legende={t("relanceModele.legende")}
+            titre={t("relanceModele.titre")}
+            texte={t("relanceModele.texte")}
+            droite={<ChoixLangue largeur={120} />}
+          />
           <ChoixModele choisi={choix.id} onChoisir={choix.setSelection} />
           <p className="text-corps text-encre-second">
             {t("relanceModele.note")}
           </p>
-          <div className="flex items-center justify-between gap-moyen">
+          <div className="flex flex-wrap items-center justify-between gap-moyen">
             <Bouton
               variante="fantome"
               onClick={() => {

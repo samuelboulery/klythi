@@ -133,6 +133,7 @@ export const ListeTranscriptions = () => {
           </Bouton>
           <Bouton
             variante="plein"
+            icone={<Icone symbole="doc.badge.plus" cote={18} />}
             title={t("fichiers.choisirAide")}
             onClick={() => void lancer(true, false)}
           >
@@ -158,6 +159,9 @@ export const ListeTranscriptions = () => {
         />
       )}
 
+      <div className="grain-trame carte-trame rounded-ligne border border-dashed px-page py-large text-corps font-medium text-encre-titre">
+        {t("fichiers.depot")}
+      </div>
       <FileEnCours
         jobs={files.jobs}
         surAnnuler={(id) => void files.annuler(id)}
@@ -174,7 +178,6 @@ export const ListeTranscriptions = () => {
           valeur={saisie}
           onChange={setSaisie}
           invite={t("rechercheInvite")}
-          largeur={200}
         />
         <Onglets
           filtre
@@ -265,6 +268,7 @@ export const ListeTranscriptions = () => {
         )
       ) : (
         <Groupe
+          liste
           titre={
             t("decompte", { count: liste.length }) +
             (total >= 60 ? `, ${duree(total, i18n.language)}` : "")

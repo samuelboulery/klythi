@@ -8,20 +8,23 @@ export interface BoutonPastilleProps {
   /** Tooltip; the title by default. */
   aide?: string;
   principal?: boolean;
+  /** Notebook header and note entry sit outside the narrow rail. */
+  large?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }
 
 /**
- * Button of the pastille and the carnet: 28 by 26 for a glyph, the title
- * otherwise; the filled blue one is the proposal's (Pastille.swift, BoutonPastille).
+ * Button of the pastille and the carnet: the glyph, or its title alone.
+ * The proposal uses the filled primary action.
  */
 export const BoutonPastille = ({
   symbole,
   titre,
   aide,
   principal = false,
+  large = false,
   disabled = false,
   onClick,
 }: BoutonPastilleProps) => (
@@ -31,15 +34,21 @@ export const BoutonPastille = ({
     title={aide ?? titre}
     disabled={disabled}
     onClick={onClick}
+    data-stop={symbole === "stop" || undefined}
     data-principal={principal || undefined}
     className={cx(
-      "focus-contour mouvement-doux flex h-[26px] shrink-0 cursor-pointer items-center justify-center rounded-controle transition-[filter,scale] hover:brightness-125 active:scale-97 disabled:cursor-default disabled:text-encre-eteinte disabled:hover:brightness-100",
-      symbole ? "w-controle" : "px-petit text-second font-medium",
+      "focus-contour mouvement-vif flex shrink-0 cursor-pointer items-center justify-center rounded-controle transition-[background-color,color,scale] active:scale-97 disabled:cursor-default disabled:opacity-desactive",
+      large ? (symbole === "xmark" ? "size-9" : "size-controle") : "h-controle",
+      symbole ? !large && "w-controle" : "px-petit text-second font-medium",
       principal
-        ? "bg-accent-plein text-blanc"
-        : "bg-surface-repos text-encre-corps",
+        ? "bg-accent-plein text-encre-sur-plein hover:bg-accent-plein-survol"
+        : cx(
+            "enabled:hover:bg-surface-survol enabled:hover:text-accent",
+            symbole !== "xmark" && "bg-surface-repos",
+            symbole === "stop" ? "text-erreur" : "text-encre-corps",
+          ),
     )}
   >
-    {symbole ? <Icone symbole={symbole} cote={14} /> : titre}
+    {symbole ? <Icone symbole={symbole} cote={large ? 16 : 14} /> : titre}
   </button>
 );

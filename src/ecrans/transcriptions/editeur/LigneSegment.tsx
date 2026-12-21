@@ -116,7 +116,7 @@ export const LigneSegment = ({
     <div
       data-rang={rang}
       className={cx(
-        "group relative flex items-start gap-moyen px-large py-petit",
+        "group relative flex items-start gap-petit px-moyen py-petit [--spacing-controle:28px]",
         ton === "vise" && "bg-accent-obsidienne/45",
         ton === "entendu" && "bg-accent-obsidienne/20",
         ton === "trouve" && "bg-accent-obsidienne/10",
@@ -130,7 +130,7 @@ export const LigneSegment = ({
       >
         {heure}
       </button>
-      <span className="flex h-5 w-26 shrink-0 items-center gap-demi">
+      <span className="flex h-5 w-22 shrink-0 items-center gap-demi">
         {segment.speaker && (
           <>
             <span
@@ -191,7 +191,7 @@ export const LigneSegment = ({
           <Icone symbole="star" cote={14} plein={segment.favorite} />
         </button>
         {!lectureSeule && (
-          <div className="flex shrink-0 items-center gap-serre opacity-0 mouvement-doux transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+          <div className="actions-ligne flex shrink-0 items-center gap-serre mouvement-doux transition-opacity">
             <Menu
               titre={t("segment.locuteur")}
               icone={<Icone symbole="person.2" cote={14} />}

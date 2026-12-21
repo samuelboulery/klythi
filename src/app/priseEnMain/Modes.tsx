@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconeMode } from "@/ecrans/modes/IconeMode";
 import { Bandeau, Bouton, Choix } from "@/ui";
 import { EnteteEtape } from "./Cadre";
 import { useModeleTexte } from "./ModeleEtape";
 
-/** The six shipped modes, in the app's order, with their icon and tint. */
+/** The six shipped modes in app order. */
 const MODES = [
-  { cle: "brut", icone: "mic", teinte: "gray" },
-  { cle: "nettoyage", icone: "wand", teinte: "teal" },
-  { cle: "message", icone: "message", teinte: "blue" },
-  { cle: "courriel", icone: "mail", teinte: "indigo" },
-  { cle: "note", icone: "note", teinte: "orange" },
-  { cle: "consigne", icone: "append", teinte: "purple" },
+  "brut",
+  "nettoyage",
+  "message",
+  "courriel",
+  "note",
+  "consigne",
 ] as const;
 
 /**
@@ -30,8 +29,8 @@ export const EtapeModes = ({
   const [choisi, setChoisi] = useState(1);
   const { pret } = useModeleTexte();
   const mode = MODES[choisi];
-  const ex = `modes.exemples.${mode.cle}`;
-  const consigne = mode.cle === "consigne";
+  const ex = `modes.exemples.${mode}`;
+  const consigne = mode === "consigne";
 
   return (
     <>
@@ -40,28 +39,20 @@ export const EtapeModes = ({
         titre={t("modes.titre")}
         texte={t("modes.texte")}
       />
-      <div className="grid grid-cols-[200px_minmax(0,1fr)] gap-large">
+      <div className="flex min-w-0 flex-col gap-large">
         <Choix
           aria-label={t("modes.liste")}
           forme="ligne"
-          className="surface-taillee flex flex-col gap-fin rounded-carte p-demi"
-          valeur={mode.cle}
-          onChange={(cle) => setChoisi(MODES.findIndex((m) => m.cle === cle))}
+          className="flex flex-wrap gap-demi [&_[role=radio][aria-checked=false]]:border-arete-controle"
+          valeur={mode}
+          onChange={(cle) => setChoisi(MODES.indexOf(cle))}
           options={MODES.map((m) => ({
-            valeur: m.cle,
-            contenu: (
-              <>
-                <IconeMode icone={m.icone} teinte={m.teinte} cote={22} />
-                {t(`modes.exemples.${m.cle}.nom`)}
-              </>
-            ),
+            valeur: m,
+            contenu: t(`modes.exemples.${m}.nom`),
           }))}
         />
-        <section
-          aria-live="polite"
-          className="surface-taillee flex flex-col gap-moyen rounded-carte p-large"
-        >
-          <p className="text-legende uppercase text-encre-second">
+        <section aria-live="polite" className="flex flex-col gap-moyen">
+          <p className="font-mono text-legende uppercase text-encre-second">
             {consigne ? t("modes.ditConsigne") : t("modes.dit")}
           </p>
           <p className="text-corps text-encre-second">
@@ -70,12 +61,12 @@ export const EtapeModes = ({
               : t("modes.citation", { phrase: t("modes.phrase") })}
           </p>
           <div className="h-px bg-arete-filet" />
-          <p className="text-legende uppercase text-encre-second">
+          <p className="font-mono text-legende uppercase text-encre-second">
             {t("modes.ecrit")}
           </p>
           <p
-            key={mode.cle}
-            className="min-h-18 animate-ecran whitespace-pre-line text-corps text-encre-titre"
+            key={mode}
+            className="min-h-18 animate-ecran rounded-controle bg-fond p-large text-titre-section font-normal whitespace-pre-line text-encre-titre"
           >
             {t(`${ex}.apres`)}
           </p>
@@ -83,7 +74,7 @@ export const EtapeModes = ({
           <p className="text-corps text-encre-second">{t(`${ex}.quand`)}</p>
         </section>
       </div>
-      {mode.cle !== "brut" && !pret && (
+      {mode !== "brut" && !pret && (
         <Bandeau
           message={t("modes.sansTexte")}
           actions={

@@ -69,7 +69,7 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
     <span className="flex min-w-0 flex-col gap-moyen">
       <span className="flex flex-col gap-fin">
         <span className="flex flex-wrap items-baseline gap-x-petit">
-          <span className="text-nom text-encre-titre">
+          <span className="text-nom font-semibold text-encre-titre">
             {t(`modele.profils.${profil}.nom`)}
           </span>
           {profil === "precis" && (
@@ -87,7 +87,7 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
           })}
         </span>
       </span>
-      <span className="grid grid-cols-3 gap-moyen">
+      <span className="grid grid-cols-3 gap-moyen max-ample:grid-cols-1">
         <Fait
           valeur={
             erreur === null
@@ -168,7 +168,7 @@ const CommentChoisir = ({
         aria-expanded={ouvert}
         aria-controls={id}
         onClick={() => setOuvert(!ouvert)}
-        className="focus-contour flex cursor-pointer items-center gap-demi self-start rounded-controle text-corps text-accent-obsidienne"
+        className="focus-contour flex min-h-8 cursor-pointer items-center gap-demi self-start rounded-controle text-corps text-accent-obsidienne"
       >
         <span
           className={cx(
@@ -284,6 +284,7 @@ export const ChoixModele = ({
       {erreur && <Bandeau message={erreur} />}
       <div className="flex flex-col gap-moyen">
         <Choix
+          compacte
           aria-label={t("modele.legende")}
           className="flex flex-col gap-moyen"
           valeur={choisi}

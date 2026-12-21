@@ -148,14 +148,14 @@ export const EcranReglages = () => {
       <div className="flex min-h-0 flex-1 gap-page @max-[640px]:flex-col @max-[640px]:gap-moyen">
         <nav
           aria-label={t("sommaire.nom")}
-          className="flex min-h-0 w-53 shrink-0 flex-col gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"
+          className="flex min-h-0 w-55 shrink-0 flex-col gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"
         >
           <div className="pb-petit @max-[640px]:pb-0">
             <ChampRecherche
               valeur={cherche}
               onChange={surRecherche}
               invite={t("sommaire.chercher")}
-              largeur={212}
+              largeur={220}
             />
           </div>
           {trouvees.length > 0 && (

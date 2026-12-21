@@ -124,6 +124,7 @@
     "carnet": "Notebook",
     "carnetAide": "Open the meeting’s notebook",
     "modeActif": "Active mode: {{nom}}",
+    "vide": "Your three most recent dictations will appear here.",
     "dernieres": "Recent dictations",
     "toutVoir": "See all",
     "plus": "More",

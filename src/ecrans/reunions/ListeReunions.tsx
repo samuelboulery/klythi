@@ -14,6 +14,7 @@ import {
 import {
   Bandeau,
   Bouton,
+  Stamp,
   ChampRecherche,
   EtatVide,
   Groupe,
@@ -160,7 +161,11 @@ export const ListeReunions = () => {
       sousTitre={tc("rubriques.reunions.sousTitre")}
       actions={
         enregistrement ? undefined : (
-          <Bouton variante="plein" onClick={() => setEnregistrer(true)}>
+          <Bouton
+            variante="plein"
+            icone={<Icone symbole="record.circle" cote={18} />}
+            onClick={() => setEnregistrer(true)}
+          >
             {t("enregistrer")}
           </Bouton>
         )
@@ -199,7 +204,7 @@ export const ListeReunions = () => {
           </div>
           {/* Its own group, a page's gap under the search that filters
               the list (UI audit HV-06). */}
-          <div className="pt-petit">
+          <div className="grain-trame carte-trame rounded-carte border p-large">
             <QuestionATous surOuvrir={ouvrir} />
           </div>
         </>
@@ -259,6 +264,7 @@ export const ListeReunions = () => {
       ) : (
         groupes.map((groupe) => (
           <Groupe
+            liste
             key={groupe.cle}
             titre={titreJour(groupe.jour, maintenant, langue, {
               aujourdhui: t("jours.aujourdhui"),
@@ -291,14 +297,14 @@ export const ListeReunions = () => {
                   />
                 }
               >
-                <span className="min-w-10 shrink-0 text-corps whitespace-nowrap tabular-nums text-encre-second">
-                  {heure(r.started_at)}
-                </span>
+                <Stamp id={r.id} />
+                <span className="sr-only">{heure(r.started_at)}</span>
                 <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                  <span className="truncate text-nom text-encre-titre">
+                  <span className="truncate text-nom font-medium text-encre-titre">
                     {(r.title && titreProjet(r.title)) || t("sansTitre")}
                   </span>
-                  <span className="truncate text-corps text-encre-second">
+                  <span className="truncate text-meta text-encre-second">
+                    <span aria-hidden="true">{heure(r.started_at)} · </span>
                     {sousTitre(r)}
                   </span>
                 </span>

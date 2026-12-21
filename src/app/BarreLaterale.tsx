@@ -9,82 +9,78 @@ import { decouperTouches } from "@/ui/Touche";
 import { useNoticeStore } from "@/stores/noticeStore";
 import { useMiseAJour } from "./useMiseAJour";
 import { commands, type UpdateState } from "@/bindings";
-import { BarreDouce, Bouton, cx, Icone, Touche } from "@/ui";
-import {
-  RUBRIQUES,
-  SYMBOLES_RUBRIQUES,
-  useNavigation,
-  type Rubrique,
-} from "./navigation";
+import { BarreDouce, Bouton, cx, Icone, Marque, Touche } from "@/ui";
+import { RUBRIQUES, SYMBOLES_RUBRIQUES, useNavigation } from "./navigation";
 
-/**
- * Sidebar: the seven sections, drawn by hand. The active one is lighter, in
- * medium weight, its icon in the accent, with an accent stroke that slides
- * from row to row.
- */
+/** Trame rail. Labels collapse to named icons at high zoom. */
 export const BarreLaterale = () => {
   const { t } = useTranslation("commun");
   const rubrique = useNavigation((s) => s.rubrique);
   const aller = useNavigation((s) => s.aller);
-  // The comet plays on a section the user just picked, not on first paint.
-  const [choisie, setChoisie] = useState<Rubrique | null>(null);
-  const index = RUBRIQUES.indexOf(rubrique);
   const idEnregistrement = useId();
 
   return (
     <nav
       aria-label={t("rubriques.nom")}
       data-coquille="barre-laterale"
-      className="flex w-barre shrink-0 flex-col overflow-y-auto border-r border-arete-filet pt-titre max-ample:w-auto"
+      className="flex w-barre shrink-0 flex-col overflow-y-auto pt-titre max-ample:w-16"
     >
-      <ul className="relative flex flex-1 flex-col gap-fin px-petit pt-moyen">
-        <li
-          aria-hidden="true"
-          style={{
-            translate: `0 calc(${index} * (var(--spacing-rangee-rubrique) + var(--spacing-fin)))`,
-          }}
-          className="mouvement-doux pointer-events-none absolute top-[calc(var(--spacing-moyen)+(var(--spacing-rangee-rubrique)-16px)/2)] left-petit h-4 w-fil rounded-full bg-accent-obsidienne transition-[translate]"
-        />
+      <div className="mx-page flex min-h-11 items-center max-ample:mx-auto">
+        <Marque className="text-marque max-ample:hidden" />
+        <span className="hidden max-ample:flex">
+          <Marque symboleSeul className="text-marque" />
+        </span>
+      </div>
+      <ul className="flex flex-1 flex-col gap-fin px-moyen pt-moyen max-ample:px-petit">
         {RUBRIQUES.map((r) => {
           const actif = r === rubrique;
           return (
-            <li key={r} className="relative">
-              <button
-                type="button"
-                title={t(`rubriques.${r}.titre`)}
-                aria-current={actif ? "page" : undefined}
-                aria-describedby={
-                  r === "reunions" ? idEnregistrement : undefined
-                }
-                onClick={() => {
-                  setChoisie(r);
-                  aller(r);
-                }}
-                className={cx(
-                  "focus-contour mouvement-doux group flex h-rangee-rubrique w-full cursor-pointer items-center gap-petit rounded-controle px-petit text-corps transition-colors",
-                  actif
-                    ? "bg-surface-choisie font-medium text-encre-titre"
-                    : "text-encre-corps hover:bg-surface-effleuree",
-                )}
-              >
-                <Icone
-                  symbole={SYMBOLES_RUBRIQUES[r]}
-                  comete={actif && choisie === r}
-                  className={cx(
-                    "mouvement-doux transition-colors",
-                    actif
-                      ? "text-accent-obsidienne"
-                      : "text-encre-second group-hover:text-encre-corps",
+            <li key={r}>
+              {(r === "dictees" || r === "vocabulaire") && (
+                <p className="px-moyen pt-large pb-petit text-legende uppercase text-encre-second max-ample:hidden">
+                  {t(
+                    r === "dictees"
+                      ? "rubriques.bibliotheque"
+                      : "rubriques.configuration",
                   )}
-                />
-                {/* Compact window: the icon alone, the name still read. */}
-                <span className="max-ample:sr-only">
-                  {t(`rubriques.${r}.titre`)}
-                </span>
-              </button>
-              {r === "reunions" && (
-                <EnregistrementEnCours id={idEnregistrement} />
+                </p>
               )}
+              <div className="relative">
+                <button
+                  type="button"
+                  title={t(`rubriques.${r}.titre`)}
+                  aria-current={actif ? "page" : undefined}
+                  aria-describedby={
+                    r === "reunions" ? idEnregistrement : undefined
+                  }
+                  onClick={() => aller(r)}
+                  className={cx(
+                    "focus-contour mouvement-doux group flex h-rangee-rubrique w-full cursor-pointer items-center gap-moyen rounded-controle px-moyen text-corps font-medium max-ample:justify-center transition-colors",
+                    actif
+                      ? "bg-nav-active font-semibold text-accent"
+                      : "text-encre-corps hover:bg-surface-effleuree",
+                  )}
+                >
+                  <Icone
+                    symbole={SYMBOLES_RUBRIQUES[r]}
+                    cote={19}
+                    epaisseur={1.55}
+                    className={cx(
+                      "mouvement-doux transition-colors",
+                      actif
+                        ? "text-accent-obsidienne"
+                        : "text-encre-second group-hover:text-encre-corps",
+                    )}
+                  />
+                  {/* Compact window: the icon alone, the name still read. */}
+                  <span className="max-ample:sr-only">
+                    {t(`rubriques.${r}.titre`)}
+                  </span>
+                </button>
+                {r === "reunions" && (
+                  <EnregistrementEnCours id={idEnregistrement} />
+                )}
+              </div>
             </li>
           );
         })}
@@ -119,7 +115,7 @@ const EnregistrementEnCours = ({ id }: { id: string }) => {
       />
       <span
         aria-hidden="true"
-        className="text-corps text-encre-second tabular-nums max-ample:hidden"
+        className="text-legende text-encre-second tabular-nums max-ample:hidden"
       >
         {horloge(enregistrement.elapsed_secs)}
       </span>

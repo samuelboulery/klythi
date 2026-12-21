@@ -1,3 +1,4 @@
+import { rougesHorsContexte } from "./outils";
 import { expect, test, type Page } from "@playwright/test";
 import { allerA, commandesSansFixture, figerHorloge } from "./outils";
 
@@ -19,19 +20,9 @@ const reglesDA = async (page: Page) => {
     await page.locator('[data-entete-page] [data-variante="plein"]').count(),
     "au plus un bouton plein dans l'en-tête",
   ).toBeLessThanOrEqual(1);
-  const rouges = await page.evaluate(() => {
-    const trouves: string[] = [];
-    for (const el of Array.from(document.querySelectorAll("main *"))) {
-      const s = getComputedStyle(el);
-      for (const p of ["color", "background-color", "border-top-color"]) {
-        const m = s.getPropertyValue(p).match(/rgba?\((\d+), (\d+), (\d+)/);
-        if (m && +m[1] > 150 && +m[1] - Math.max(+m[2], +m[3]) > 80)
-          trouves.push(`${el.tagName} ${p}`);
-      }
-    }
-    return trouves;
-  });
-  expect(rouges, "aucun rouge").toEqual([]);
+  expect(await rougesHorsContexte(page, "main"), "rouge hors contexte").toEqual(
+    [],
+  );
   const petites = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -136,7 +127,11 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille.png` });
   await reglesDA(page);
 
-  await page.getByRole("button", { name: "Restaurer" }).first().click();
+  const restaurer = page.getByRole("button", { name: "Restaurer" }).first();
+  await expect(restaurer).toHaveCSS("opacity", "0");
+  await restaurer.focus();
+  await expect(restaurer).toHaveCSS("opacity", "1");
+  await restaurer.press("Enter");
   await page.getByRole("button", { name: "Plus d’actions" }).click();
   await page.getByRole("menuitem", { name: "Vider la corbeille…" }).click();
   await expect(

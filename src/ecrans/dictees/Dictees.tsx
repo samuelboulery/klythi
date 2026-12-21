@@ -1,3 +1,4 @@
+import { nomMode } from "@/lib/nomsLivres";
 import { phraseLocale } from "@/lib/erreurs";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -355,7 +356,7 @@ export const Dictees = () => {
         ) : rechercheVide ? (
           <AucunResultat recherche={recherche} />
         ) : (
-          <Groupe titre={t("corbeille.groupe")}>
+          <Groupe liste titre={t("corbeille.groupe")}>
             {liste.entries.map((e) => {
               const jours = joursRestants(
                 e.deleted_at,
@@ -365,7 +366,7 @@ export const Dictees = () => {
               return (
                 <div
                   key={e.id}
-                  className="flex items-start gap-moyen px-large py-moyen"
+                  className="group flex items-start gap-moyen px-petit py-moyen"
                 >
                   <div className="flex min-w-0 flex-1 flex-col gap-serre">
                     <p className="line-clamp-3 text-corps text-encre-corps">
@@ -376,6 +377,7 @@ export const Dictees = () => {
                     </p>
                   </div>
                   <Bouton
+                    className="actions-ligne"
                     variante="icone"
                     aria-label={t("corbeille.restaurer")}
                     title={t("corbeille.restaurerAide")}
@@ -383,6 +385,7 @@ export const Dictees = () => {
                     icone={<Icone symbole="arrow.counterclockwise" cote={14} />}
                   />
                   <Bouton
+                    className="actions-ligne"
                     variante="icone"
                     aria-label={t("corbeille.supprimerDefinitivement")}
                     title={t("corbeille.supprimerDefinitivement")}
@@ -413,6 +416,7 @@ export const Dictees = () => {
       ) : (
         groupes.map((groupe) => (
           <Groupe
+            liste
             key={groupe.cle}
             titre={titreJour(groupe.jour, maintenant, langue, {
               aujourdhui: t("jours.aujourdhui"),
@@ -536,44 +540,40 @@ const DerniereDictee = ({
   const { t } = useTranslation("dictees");
   const { valeur, unite } = ilYa(useMinute() / 1000 - entree.timestamp);
   return (
-    <Carte>
-      <div className="flex flex-col gap-moyen">
-        <div className="flex items-center gap-petit">
-          <div className="shrink-0 whitespace-nowrap">
-            <Legende>{t("derniere.legende")}</Legende>
-          </div>
-          {entree.app_name && (
-            <>
-              <span aria-hidden="true" className="text-encre-second">
-                ·
-              </span>
-              <span className="min-w-0 truncate text-corps text-encre-second">
-                {entree.app_name}
-              </span>
-            </>
+    <Carte
+      marge={false}
+      className="grain-trame carte-trame p-page max-ample:p-moyen"
+    >
+      <div className="flex flex-wrap items-baseline gap-x-moyen gap-y-serre [&>h2]:text-accent">
+        <Legende>{t("derniere.legende")}</Legende>
+        <span className="font-mono text-legende text-encre-second">
+          {new Intl.RelativeTimeFormat(langue, { numeric: "always" }).format(
+            valeur,
+            unite,
           )}
-          <span className="flex-1" />
-          <span className="shrink-0 whitespace-nowrap text-corps text-encre-second">
-            {new Intl.RelativeTimeFormat(langue, { numeric: "always" }).format(
-              valeur,
-              unite,
-            )}
-          </span>
-          <span className="shrink-0 whitespace-nowrap text-corps text-encre-second tabular-nums">
-            {t("derniere.mots", { count: motsDe(entree.text) })}
-          </span>
-        </div>
-        {/* Four lines at most: a long dictation would push the history
-            under the fold; the detail shows it whole (audit UX-ET15). */}
-        <p className="line-clamp-4 select-text whitespace-pre-wrap text-lecture text-encre-titre">
-          {entree.text}
-        </p>
-        <div className="flex gap-moyen">
-          <Bouton onClick={surCopier}>
-            {copiee ? t("derniere.copie") : t("derniere.copier")}
-          </Bouton>
-          <Bouton onClick={surDetails}>{t("derniere.details")}</Bouton>
-        </div>
+        </span>
+      </div>
+      <p className="my-large line-clamp-4 max-w-[64ch] select-text whitespace-pre-wrap wrap-anywhere text-extrait font-[465] text-encre-titre">
+        {entree.text}
+      </p>
+      <div className="flex flex-wrap items-center gap-petit">
+        <span className="mr-auto min-w-0 truncate text-corps text-encre-second">
+          {entree.app_name && <>{entree.app_name} · </>}
+          {entree.mode_name && <>{nomMode(entree.mode_name)} · </>}
+          {t("derniere.mots", { count: motsDe(entree.text) })}
+        </span>
+        <Bouton variante="fantome" onClick={surDetails}>
+          {t("derniere.details")}
+        </Bouton>
+        <Bouton
+          onClick={surCopier}
+          className="text-accent"
+          icone={
+            <Icone symbole={copiee ? "checkmark" : "doc.on.doc"} cote={18} />
+          }
+        >
+          {copiee ? t("derniere.copie") : t("derniere.copier")}
+        </Bouton>
       </div>
     </Carte>
   );

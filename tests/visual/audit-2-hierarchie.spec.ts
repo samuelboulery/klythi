@@ -164,7 +164,10 @@ test("HV-09 et HV-15 : un terme a le rôle d'un nom, une seule étiquette", asyn
   const reference = await dessin(etiquetteModele);
 
   await allerA(page, "Vocabulaire");
-  const terme = page.getByText("Klythi", { exact: true }).first();
+  const terme = page
+    .locator("main")
+    .getByText("Klythi", { exact: true })
+    .first();
   expect(await style(terme, "font-size")).toBe(tailleNom);
   expect(await style(terme, "font-weight")).toBe("400");
   expect(await dessin(page.getByText("Nom propre").first())).toEqual(reference);

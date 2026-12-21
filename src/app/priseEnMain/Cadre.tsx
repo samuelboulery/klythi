@@ -1,5 +1,8 @@
-import { useId, type ReactNode } from "react";
+import { createContext, useContext, useId, type ReactNode } from "react";
 import { useTitreFenetre } from "@/lib/titreFenetre";
+
+/** The same header is also used alone on relaunch. */
+export const StepCounter = createContext<string | null>(null);
 
 /**
  * A step's header: caption, title, one paragraph, and what sits on the
@@ -17,15 +20,27 @@ export const EnteteEtape = ({
   droite?: ReactNode;
 }) => {
   useTitreFenetre(titre);
+  const step = useContext(StepCounter);
   return (
-    <header className="flex flex-col gap-serre">
-      <div className="flex min-h-controle items-center justify-between gap-moyen">
-        <p className="text-legende uppercase text-encre-second">{legende}</p>
+    <header className="flex flex-col gap-moyen">
+      <div className="flex min-h-controle flex-wrap items-center gap-moyen">
+        <p className="mr-auto flex items-center gap-moyen font-mono text-legende uppercase text-accent">
+          <span
+            aria-hidden
+            className="size-3.5 shrink-0 bg-[repeating-conic-gradient(currentColor_0_25%,transparent_0_50%)] bg-size-[7px_7px]"
+          />
+          {legende}
+        </p>
         {droite}
+        {step && (
+          <span className="font-mono text-legende text-encre-second">
+            {step}
+          </span>
+        )}
       </div>
       <h1
         tabIndex={-1}
-        className="text-titre-page text-encre-titre outline-none"
+        className="font-display text-titre-accueil text-balance text-encre-titre outline-none"
       >
         {titre}
       </h1>
@@ -53,18 +68,21 @@ export const LigneInfo = ({
       role="group"
       aria-labelledby={`${id}-titre`}
       aria-describedby={aide ? `${id}-aide` : undefined}
-      className="flex items-center gap-moyen px-large py-moyen"
+      className="flex flex-wrap items-center gap-moyen px-large py-moyen"
     >
       {icone && (
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-icone bg-surface-repos text-encre-second"
+          className="grid size-8 shrink-0 place-items-center rounded-controle bg-accent/7 text-accent"
         >
           {icone}
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-fin">
-        <span id={`${id}-titre`} className="text-corps text-encre-titre">
+      <span className="flex min-w-0 flex-1 basis-32 flex-col gap-fin">
+        <span
+          id={`${id}-titre`}
+          className="text-corps font-semibold text-encre-titre"
+        >
           {titre}
         </span>
         {aide && (

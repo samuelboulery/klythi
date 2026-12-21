@@ -1,3 +1,4 @@
+import { Stamp } from "@/ui/Stamp";
 import { platform } from "@tauri-apps/plugin-os";
 import { useTranslation } from "react-i18next";
 import { attributLigne } from "@/app/navigation";
@@ -94,6 +95,7 @@ export const LigneProjet = ({
         />
       }
     >
+      <Stamp id={projet.id} />
       {/* A favorite reads by its shape, not by its color alone (COU-03). */}
       {projet.favorites > 0 ? (
         <>
@@ -105,18 +107,12 @@ export const LigneProjet = ({
           />
           <span className="sr-only">{t("filtres.favoris")}</span>
         </>
-      ) : (
-        <Icone
-          symbole="doc.text"
-          cote={14}
-          className="shrink-0 translate-y-fin text-encre-second"
-        />
-      )}
+      ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-fin">
-        <span className="truncate text-nom text-encre-titre">
+        <span className="truncate text-nom font-medium text-encre-titre">
           {titreProjet(projet.title)}
         </span>
-        <span className="truncate text-corps text-encre-second">
+        <span className="truncate text-meta text-encre-second">
           {sousTitre(projet, i18n.language)}
         </span>
       </span>
