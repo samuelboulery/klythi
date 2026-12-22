@@ -236,15 +236,6 @@ export const Dictees = () => {
 
   const total = liste?.total ?? 0;
   const elements: ElementMenu[] = [
-    // The trash is a view of its own, left by its back button (audit U19).
-    ...(corbeilleOuverte
-      ? []
-      : [
-          {
-            libelle: t("voirCorbeille", { count: nbCorbeille }),
-            action: () => setCorbeilleOuverte(true),
-          },
-        ]),
     ...(corbeilleOuverte
       ? [
           {
@@ -303,6 +294,25 @@ export const Dictees = () => {
           ? t("corbeille.sousTitre", { count: joursCorbeille })
           : sousTitre
       }
+      actions={
+        <>
+          <Menu
+            titre={t("actions")}
+            icone={<Icone symbole="ellipsis" cote={20} />}
+            elements={elements}
+            alignement="droite"
+          />
+          {!corbeilleOuverte && (
+            <Bouton
+              aria-label={t("voirCorbeille", { count: nbCorbeille })}
+              icone={<Icone symbole="trash" cote={18} />}
+              onClick={() => setCorbeilleOuverte(true)}
+            >
+              {t("corbeille.groupe")} · {nbCorbeille}
+            </Bouton>
+          )}
+        </>
+      }
       retour={
         corbeilleOuverte
           ? {
@@ -315,6 +325,14 @@ export const Dictees = () => {
       <p role="status" className="sr-only">
         {copiee !== null ? t("annonceCopie") : ""}
       </p>
+      <ChampRecherche
+        invite={t("search")}
+        valeur={saisie}
+        onChange={setSaisie}
+        loadedSearch={loadedSearch}
+        suggestions={liste?.entries.map((e) => e.app_name ?? "") ?? []}
+      />
+
       {derniere && !corbeilleOuverte && (
         <DerniereDictee
           entree={derniere}
@@ -324,16 +342,6 @@ export const Dictees = () => {
           surDetails={() => setDetail(derniere)}
         />
       )}
-
-      <div className="flex items-center justify-between gap-petit">
-        <ChampRecherche
-          valeur={saisie}
-          onChange={setSaisie}
-          loadedSearch={loadedSearch}
-          suggestions={liste?.entries.map((e) => e.app_name ?? "") ?? []}
-        />
-        <Menu titre={t("actions")} elements={elements} alignement="droite" />
-      </div>
 
       {alerteMoteur && !corbeilleOuverte && (
         <Bandeau
@@ -569,7 +577,8 @@ const DerniereDictee = ({
       marge={false}
       className="grain-trame carte-trame p-page max-ample:p-moyen"
     >
-      <div className="flex flex-wrap items-baseline gap-x-moyen gap-y-serre [&>h2]:text-accent">
+      <div className="flex flex-wrap items-center gap-x-petit gap-y-serre [&>h2]:text-accent">
+        <Icone symbole="waveform" className="text-accent" cote={19} />
         <Legende>{t("derniere.legende")}</Legende>
         <span className="font-mono text-legende text-encre-second">
           {new Intl.RelativeTimeFormat(langue, { numeric: "always" }).format(
@@ -592,7 +601,7 @@ const DerniereDictee = ({
         </Bouton>
         <Bouton
           onClick={surCopier}
-          className="text-accent"
+          className="text-accent!"
           icone={
             <Icone symbole={copiee ? "checkmark" : "doc.on.doc"} cote={18} />
           }

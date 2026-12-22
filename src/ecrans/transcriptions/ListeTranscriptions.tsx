@@ -127,7 +127,6 @@ export const ListeTranscriptions = () => {
 
   return (
     <Page
-      large
       titre={tc("rubriques.transcriptions.titre")}
       sousTitre={tc("rubriques.transcriptions.sousTitre")}
       actions={
@@ -167,8 +166,11 @@ export const ListeTranscriptions = () => {
         />
       )}
 
-      <div className="grain-trame carte-trame rounded-ligne border border-dashed px-page py-large text-corps font-medium text-encre-titre">
+      <div className="grain-trame flex flex-col gap-demi rounded-carte border border-dashed border-arete-controle bg-fond px-page py-5 text-corps font-medium text-encre-titre">
         {t("fichiers.depot")}
+        <span className="text-meta font-normal text-encre-second">
+          {t("fichiers.local")}
+        </span>
       </div>
       <FileEnCours
         jobs={files.jobs}
@@ -198,7 +200,7 @@ export const ListeTranscriptions = () => {
           onChange={(v) => setFavoris(v === "favoris")}
           options={[
             { valeur: "tout", libelle: t("filtres.tout") },
-            { valeur: "favoris", libelle: t("filtres.favoris") },
+            { valeur: "favoris", icon: "star", libelle: t("filtres.favoris") },
           ]}
         />
         <Selecteur<Type>
@@ -224,9 +226,13 @@ export const ListeTranscriptions = () => {
             ]}
           />
         )}
-        {/* At the end of the one toolbar, level with the list's edge (UI
-            audit HV-12). Each option says it is an order: no label. */}
-        <span className="ml-auto flex">
+        <span className="ml-auto flex items-center gap-petit">
+          <span
+            aria-hidden="true"
+            className="text-corps text-encre-second @max-[720px]:hidden"
+          >
+            {t("tri.titre")}
+          </span>
           <Selecteur<Tri>
             aria-label={t("tri.titre")}
             largeur={130}

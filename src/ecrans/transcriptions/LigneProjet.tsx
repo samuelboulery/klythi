@@ -87,28 +87,17 @@ export const LigneProjet = ({
       data-search-result
       onClick={surOuvrir}
       {...attributLigne(projet.id)}
+      actionsVisibles
       actions={
         <Menu
           titre={t("menu.actions", { titre: titreProjet(projet.title) })}
-          icone={<Icone symbole="ellipsis.circle" cote={14} />}
+          icone={<Icone symbole="ellipsis" cote={19} />}
           elements={elements}
           alignement="droite"
         />
       }
     >
       <Stamp id={projet.id} />
-      {/* A favorite reads by its shape, not by its color alone (COU-03). */}
-      {projet.favorites > 0 ? (
-        <>
-          <Icone
-            symbole="star"
-            plein
-            cote={14}
-            className="shrink-0 translate-y-fin text-accent-obsidienne"
-          />
-          <span className="sr-only">{t("filtres.favoris")}</span>
-        </>
-      ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-fin">
         <span className="truncate text-nom font-medium text-encre-titre">
           {titreProjet(projet.title)}
@@ -117,13 +106,28 @@ export const LigneProjet = ({
           {sousTitre(projet, i18n.language)}
         </span>
       </span>
-      <span className="flex gap-serre">
+      <span className="flex min-w-0 gap-demi max-ample:sr-only">
         {autreLangue && <Etiquette>{nomLangue}</Etiquette>}
         {pastilles(projet.tags).map((tag) => (
           <Etiquette key={tag} className="max-w-30 truncate">
             {tag}
           </Etiquette>
         ))}
+      </span>
+      <span className="flex w-7 shrink-0 justify-center">
+        {" "}
+        {/* A favorite reads by its shape, not by its color alone (COU-03). */}
+        {projet.favorites > 0 ? (
+          <>
+            <Icone
+              symbole="star"
+              plein
+              cote={17}
+              className="shrink-0 text-accent"
+            />
+            <span className="sr-only">{t("filtres.favoris")}</span>
+          </>
+        ) : null}
       </span>
       <span className="w-controle shrink-0" aria-hidden="true" />
     </LigneListe>

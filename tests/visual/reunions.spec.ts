@@ -61,7 +61,13 @@ test("liste groupée par jour", async ({ page }) => {
     page.getByRole("heading", { name: "Aujourd’hui" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hier" })).toBeVisible();
-  await expect(page.getByText(/31 min · 1 action/)).toBeVisible();
+  const weekly = page.getByRole("button", {
+    name: /Point hebdomadaire.*31 min.*1 action/,
+  });
+  await expect(weekly.getByText("1 action", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Revue de projet.*Terminé/ }),
+  ).toBeVisible();
   await expect(page.getByText("sans compte rendu")).toBeVisible();
   await expect(
     page

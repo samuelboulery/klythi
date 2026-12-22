@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { Dictation } from "@/bindings";
 import { Bouton, LigneListe } from "@/ui";
 import { nomMode } from "@/lib/nomsLivres";
+import { duree } from "@/lib/duree";
 import { motsDe } from "./liste";
 import { Icone } from "@/ui/icones/Icone";
 
@@ -22,7 +23,7 @@ export const LigneDictee = ({
   surCopier: () => void;
   surSupprimer: () => void;
 }) => {
-  const { t } = useTranslation("dictees");
+  const { t, i18n } = useTranslation("dictees");
   return (
     <LigneListe
       data-search-result
@@ -66,6 +67,9 @@ export const LigneDictee = ({
         <span className="truncate text-meta text-encre-second">
           {entree.app_name && <>{entree.app_name} · </>}
           {entree.mode_name && <>{nomMode(entree.mode_name)} · </>}
+          {entree.audio_ms !== null && entree.audio_ms >= 1000 && (
+            <>{duree(Math.round(entree.audio_ms / 1000), i18n.language)} · </>
+          )}
           {t("derniere.mots", { count: motsDe(entree.text) })}
         </span>
       </span>

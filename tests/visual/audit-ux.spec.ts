@@ -152,8 +152,7 @@ test("dictées : Copier dit qu’il a copié", async ({ page }) => {
 test("dictées : la corbeille est une vue avec retour", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Dictées");
-  await page.getByRole("button", { name: "Plus d’actions" }).click();
-  await page.getByRole("menuitem", { name: /^Voir la corbeille/ }).click();
+  await page.getByRole("button", { name: /^Voir la corbeille/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Corbeille" }),
   ).toBeVisible();

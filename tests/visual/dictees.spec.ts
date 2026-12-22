@@ -121,8 +121,7 @@ test("corbeille : supprimer, restaurer, vider", async ({ page }) => {
     .click();
   await expect(page.getByText("Réserver la salle")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Plus d’actions" }).click();
-  await page.getByRole("menuitem", { name: "Voir la corbeille (3)" }).click();
+  await page.getByRole("button", { name: "Voir la corbeille (3)" }).click();
   await expect(page.getByText("Supprimée dans 27 jours")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/dictees-corbeille.png` });
   await reglesDA(page);

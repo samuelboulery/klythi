@@ -24,6 +24,7 @@
   "explorateur": "l’Explorateur",
   "finder": "le Finder",
   "fichiers": {
+    "local": "Transcription sur cet ordinateur.",
     "depot": "Déposez un fichier audio ou vidéo",
     "choisir": "Transcrire des fichiers…",
     "choisirAide": "Des fichiers audio ou vidéo, transcrits sur cet ordinateur, une transcription par fichier",

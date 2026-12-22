@@ -34,6 +34,7 @@
     "actions": "Actions pour {{titre}}"
   },
   "sous": {
+    "done": "Terminé",
     "actions_one": "{{count}} action",
     "actions_other": "{{count}} actions",
     "sansCompteRendu": "sans compte rendu"

@@ -172,7 +172,6 @@ export const ListeReunions = ({
   const sousTitre = (r: MeetingListItem) =>
     [
       r.duration_secs !== null ? duree(r.duration_secs, langue) : null,
-      r.actions_left > 0 ? t("sous.actions", { count: r.actions_left }) : null,
       r.has_summary ? null : t("sous.sansCompteRendu"),
     ]
       .filter(Boolean)
@@ -231,6 +230,7 @@ export const ListeReunions = ({
           {!asking && (
             <Onglets
               filtre
+              underline
               aria-label={t("filtre")}
               valeur={pendingOnly ? "pending" : "all"}
               onChange={(v) => setPendingOnly(v === "pending")}
@@ -325,13 +325,14 @@ export const ListeReunions = ({
                 key={r.id}
                 onClick={() => ouvrir(r.id)}
                 {...attributLigne(r.id)}
+                actionsVisibles
                 actions={
                   <Menu
                     titre={t("ligne.actions", {
                       titre:
                         (r.title && titreProjet(r.title)) || t("sansTitre"),
                     })}
-                    icone={<Icone symbole="ellipsis.circle" cote={14} />}
+                    icone={<Icone symbole="ellipsis" cote={19} />}
                     alignement="droite"
                     elements={[
                       {
@@ -365,6 +366,15 @@ export const ListeReunions = ({
                     {sousTitre(r)}
                   </span>
                 </span>
+                {r.actions_left > 0 ? (
+                  <span className="shrink-0 rounded-touche bg-nav-active px-petit py-demi text-meta font-medium text-accent">
+                    {t("sous.actions", { count: r.actions_left })}
+                  </span>
+                ) : r.has_summary ? (
+                  <span className="shrink-0 text-meta font-medium text-succes">
+                    {t("sous.done")}
+                  </span>
+                ) : null}
                 <span className="w-controle shrink-0" aria-hidden="true" />
               </LigneListe>
             ))}
