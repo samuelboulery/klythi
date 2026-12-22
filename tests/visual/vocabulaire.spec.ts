@@ -1,9 +1,37 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { verifierDA, DOSSIER } from "./da-f4";
 import { allerA, commandesSansFixture, ouvrirCoquille } from "./outils";
 
 // Vocabulary screen: terms, trial, replacements. Fixtures in
 // src/dev/fixtures/vocabulaire.ts (`?vocabulaire=vide|whisper|hors-ligne`).
+
+const termPositions = (page: Page) =>
+  page.locator("main [data-word]").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+
+test("vocabulaire : la grille suit la largeur et l’ordre du clavier", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Vocabulaire");
+  const rows = page.locator("main [data-word]");
+  await rows.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(rows.nth(1)).toBeFocused();
+  await page.setViewportSize({ width: 820, height: 700 });
+  const [first, second] = await termPositions(page);
+  expect(second.x).toBe(first.x);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("textbox", { name: "Orthographe exacte" }),
+  ).toHaveValue("RGAA");
+});
 
 test("vocabulaire : liste, moteur et essai", async ({ page }) => {
   const erreurs: string[] = [];
@@ -18,11 +46,13 @@ test("vocabulaire : liste, moteur et essai", async ({ page }) => {
   ).toBeVisible();
   const rows = page.locator("main [data-search-result]");
   await expect(rows).toHaveCount(6);
-  await expect(rows.first()).toHaveCSS("height", "83px");
-  await expect(rows.first().locator("span[aria-hidden]")).toHaveCSS(
-    "width",
-    "42px",
-  );
+  await expect(rows.locator("svg")).toHaveCount(0);
+  await expect(rows.first()).toHaveCSS("height", "60px");
+  const [first, second, third] = await termPositions(page);
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  expect(third.x).toBe(first.x);
+  expect(third.y).toBeGreaterThanOrEqual(first.y + first.height);
   await page.screenshot({ path: `${DOSSIER}/vocabulaire.png` });
   await verifierDA(page, "main");
   const trial = page.getByRole("button", { name: /Essayer une phrase/ });

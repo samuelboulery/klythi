@@ -310,7 +310,7 @@ export const Remplacements = ({
             <WordRow
               key={r.id}
               rowKey={r.id}
-              index={index}
+              tileIndex={index}
               title={r.from}
               draft={drafts.has(r.id)}
               detail={t("remplacements.resultat", { texte: avecSauts(r.to) })}

@@ -9,6 +9,14 @@ test("modèles : état initial et règles de la DA", async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  for (const name of ["Canary 1B v2", "Parakeet Ultra"]) {
+    const title = page.getByText(name, { exact: true });
+    const tile = title
+      .locator("../../..")
+      .locator(':scope > [aria-hidden="true"]');
+    await expect(tile).toBeVisible();
+    expect((await tile.boundingBox())?.y).toBe((await title.boundingBox())?.y);
+  }
   await page.screenshot({ path: `${DOSSIER}/modeles.png` });
   await page.screenshot({
     path: `${DOSSIER}/modeles-entier.png`,

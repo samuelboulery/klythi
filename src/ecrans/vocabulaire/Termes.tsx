@@ -195,7 +195,7 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
     );
 
   return (
-    <div className="flex flex-col gap-moyen">
+    <div className="@container flex flex-col gap-moyen">
       <div className="flex flex-wrap items-center gap-demi [&>button]:px-petit">
         <Bouton
           variante="fantome"
@@ -241,13 +241,12 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
           {t("termes.aucunResultat", { q: recherche })}
         </p>
       ) : (
-        <ul className="mb-petit">
-          {visibles.map((term, index) => {
+        <ul className="mb-petit grid grid-cols-1 gap-x-bloc @[672px]:grid-cols-2 @[672px]:[&>li:nth-child(2)]:border-t-0">
+          {visibles.map((term) => {
             const alias = term.aliases?.join(", ");
             return (
               <WordRow
                 key={term.form}
-                index={index}
                 title={term.form}
                 draft={drafts.has(term.form)}
                 detail={

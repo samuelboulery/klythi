@@ -1,18 +1,17 @@
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bouton, Feuille, Icone } from "@/ui";
-
+import { Bouton, cx, Feuille, Icone } from "@/ui";
 import { PixelTile } from "@/ui/PixelTile";
 
 export function WordRow({
-  index,
+  tileIndex,
   title,
   rowKey = title,
   detail,
   draft,
   onClick,
 }: {
-  index: number;
+  tileIndex?: number;
   title: string;
   rowKey?: string;
   detail: ReactNode;
@@ -20,18 +19,35 @@ export function WordRow({
   onClick: () => void;
 }) {
   const { t } = useTranslation("vocabulaire");
+  const compact = tileIndex === undefined;
   return (
-    <li className="relative hover:before:opacity-0 hover:[&+li]:before:opacity-0 not-first:before:absolute not-first:before:inset-x-petit not-first:before:top-0 not-first:before:h-px not-first:before:bg-arete-filet">
+    <li
+      className={
+        compact
+          ? "min-w-0 border-arete-filet not-first:border-t only:col-span-full"
+          : "relative hover:before:opacity-0 hover:[&+li]:before:opacity-0 not-first:before:absolute not-first:before:inset-x-petit not-first:before:top-0 not-first:before:h-px not-first:before:bg-arete-filet"
+      }
+    >
       <button
         type="button"
-        className="focus-contour mouvement-doux flex min-h-[83px] w-full cursor-pointer items-center gap-large rounded-ligne px-moyen py-large text-left transition-colors hover:bg-nav-active hover:[&>span[aria-hidden]]:bg-transparent [&_svg]:mouvement-doux [&_svg]:transition-transform motion-safe:hover:[&_svg]:-translate-y-fin max-ample:min-h-[69px] max-ample:gap-moyen max-ample:px-0 max-ample:py-moyen"
+        className={cx(
+          "focus-contour mouvement-doux flex w-full cursor-pointer rounded-ligne px-moyen text-left transition-colors hover:bg-nav-active",
+          compact
+            ? "h-full items-start gap-petit py-petit"
+            : "min-h-[83px] items-center gap-large py-large hover:[&>span[aria-hidden]]:bg-transparent [&_svg]:mouvement-doux [&_svg]:transition-transform motion-safe:hover:[&_svg]:-translate-y-fin max-ample:min-h-[69px] max-ample:gap-moyen max-ample:px-0 max-ample:py-moyen",
+        )}
         data-search-result
         data-word={rowKey}
         onClick={onClick}
       >
         <span className="sr-only">{t("termes.prefixe")} </span>
-        <PixelTile seed={index} />
-        <span className="flex min-w-0 flex-1 flex-col gap-serre">
+        {!compact && <PixelTile seed={tileIndex} />}
+        <span
+          className={cx(
+            "flex min-w-0 flex-1 flex-col",
+            compact ? "gap-fin" : "gap-serre",
+          )}
+        >
           <span className="text-nom font-[550] wrap-anywhere text-encre-titre">
             {title}
           </span>
