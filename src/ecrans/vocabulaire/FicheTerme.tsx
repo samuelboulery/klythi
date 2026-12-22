@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { VocabularyTerm } from "@/bindings";
-import { Bouton, ChampTexte, Selecteur } from "@/ui";
+import { Bouton, ChampTexte, Selecteur, cx } from "@/ui";
 import { termFields, type TermFields } from "./termDrafts";
 import { TYPES, aliasDepuis } from "./logique";
 
@@ -19,6 +19,7 @@ interface Props {
   onRetirer?: () => void;
   /** A prefilled term that is not in the list yet. */
   nouveau?: boolean;
+  detail?: boolean;
   /** Shown above the buttons (an option of the caller). */
   enPlus?: ReactNode;
 }
@@ -34,6 +35,7 @@ export const FicheTerme = ({
   onAnnuler,
   onRetirer,
   nouveau = !terme,
+  detail = false,
   enPlus,
 }: Props) => {
   const { t } = useTranslation("vocabulaire");
@@ -42,24 +44,32 @@ export const FicheTerme = ({
   const change = (patch: Partial<TermFields>) =>
     (onChange ?? setLocal)({ ...fields, ...patch });
   const { form: forme, aliases: alias, kind: type } = fields;
+  const label = detail
+    ? "flex flex-col gap-petit text-corps font-medium text-encre-titre"
+    : "flex flex-col gap-serre text-corps text-encre-second";
   const valider = () => {
     if (conflict || !forme.trim()) return;
     onValider({ form: forme.trim(), aliases: aliasDepuis(alias), kind: type });
   };
   return (
     <form
-      className="flex flex-col gap-moyen"
+      className={cx("flex flex-col", detail ? "gap-5" : "gap-moyen")}
       onSubmit={(e) => {
         e.preventDefault();
         valider();
       }}
       onKeyDown={(e) => e.key === "Escape" && onAnnuler()}
     >
-      <div className="flex flex-wrap gap-petit">
-        <label className="flex min-w-40 flex-1 flex-col gap-serre text-corps text-encre-second">
-          {t("fiche.forme")}
+      <div
+        className={detail ? "flex flex-col gap-5" : "flex flex-wrap gap-petit"}
+      >
+        <label className={cx(label, !detail && "min-w-40 flex-1")}>
+          {t(detail ? "fiche.orthographe" : "fiche.forme")}
           <ChampTexte
             autoFocus
+            className={
+              detail ? "bg-surface-taillee! px-moyen font-normal" : undefined
+            }
             readOnly={conflict}
             value={forme}
             placeholder={t("fiche.formeExemple")}
@@ -67,9 +77,12 @@ export const FicheTerme = ({
             onChange={(e) => change({ form: e.target.value })}
           />
         </label>
-        <label className="flex min-w-50 flex-[2] flex-col gap-serre text-corps text-encre-second">
-          {t("fiche.alias")}
+        <label className={cx(label, !detail && "min-w-50 flex-[2]")}>
+          {t(detail ? "fiche.prononciation" : "fiche.alias")}
           <ChampTexte
+            className={
+              detail ? "bg-surface-taillee! px-moyen font-normal" : undefined
+            }
             readOnly={conflict}
             value={alias}
             placeholder={t("fiche.aliasExemple")}
@@ -78,15 +91,27 @@ export const FicheTerme = ({
           />
         </label>
       </div>
-      <p className="text-corps text-encre-second">{t("fiche.aliasAide")}</p>
+      <p className="text-meta text-encre-second">{t("fiche.aliasAide")}</p>
       {enPlus}
       {erreur && (
         <p role="alert" className="text-corps text-encre-corps">
           {erreur}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-petit">
-        <label className="flex items-center gap-petit text-corps text-encre-second">
+      <div
+        className={
+          detail
+            ? "flex flex-col gap-5"
+            : "flex flex-wrap items-center gap-petit"
+        }
+      >
+        <label
+          className={
+            detail
+              ? "flex flex-col gap-petit text-corps font-medium text-encre-titre [&>span]:min-w-full [&>span]:max-w-full [&_select]:bg-surface-taillee"
+              : "flex items-center gap-petit text-corps text-encre-second"
+          }
+        >
           {t("fiche.type")}
           <Selecteur
             disabled={conflict}
@@ -99,18 +124,37 @@ export const FicheTerme = ({
             }))}
           />
         </label>
-        <span className="flex-1" />
-        {onRetirer && !conflict && (
-          <Bouton variante="fantome" onClick={onRetirer}>
-            {t("fiche.retirer")}
+        <div
+          className={cx(
+            "flex flex-wrap items-center gap-petit",
+            !detail && "ml-auto flex-row-reverse",
+          )}
+        >
+          <Bouton
+            variante={detail ? "plein" : "doux"}
+            type="submit"
+            disabled={conflict || !forme.trim()}
+          >
+            {detail
+              ? t("fiche.valider")
+              : nouveau
+                ? t("fiche.ajouter")
+                : t("fiche.enregistrer")}
           </Bouton>
-        )}
-        <Bouton variante="fantome" onClick={onAnnuler}>
-          {t("fiche.annuler")}
-        </Bouton>
-        <Bouton type="submit" disabled={conflict || !forme.trim()}>
-          {nouveau ? t("fiche.ajouter") : t("fiche.enregistrer")}
-        </Bouton>
+          <Bouton variante={detail ? "doux" : "fantome"} onClick={onAnnuler}>
+            {t("fiche.annuler")}
+          </Bouton>
+          {onRetirer && !conflict && (
+            <Bouton
+              variante="fantome"
+              className="text-erreur!"
+              data-destructive
+              onClick={onRetirer}
+            >
+              {t("fiche.retirer")}
+            </Bouton>
+          )}
+        </div>
       </div>
     </form>
   );

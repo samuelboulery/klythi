@@ -12,18 +12,21 @@
     "macos": "macOS speech recognition",
     "pendant": {
       "titre": "{{modele}} hears your terms while it listens",
-      "detail": "The start of the list is given to it, in order. Klythi fixes what it still gets wrong right after the dictation."
+      "detail": "The start of the list is given to it, in order. Klythi fixes what it still gets wrong right after the dictation.",
+      "etat": "During and after dictation"
     },
     "apres": {
       "titre": "{{modele}}: corrected right after the dictation",
-      "detail": "This model never gets the list. Klythi matches its text to your terms by sound, in French, and by the pronunciations you give."
+      "detail": "This model never gets the list. Klythi matches its text to your terms by sound, in French, and by the pronunciations you give.",
+      "etat": "Corrected right after dictation"
     },
     "aucun": {
       "titre": "No transcription model chosen",
-      "detail": "The vocabulary applies as soon as a model is chosen in Models."
+      "detail": "The vocabulary applies as soon as a model is chosen in Models.",
+      "etat": "Select a model"
     },
-    "compte_one": "{{count}} term of {{max}}",
-    "compte_other": "{{count}} terms of {{max}}"
+    "compte_one": "{{count}} / {{max}} terms",
+    "compte_other": "{{count}} / {{max}} terms"
   },
   "types": {
     "other": "Other",
@@ -33,11 +36,11 @@
     "jargon": "Jargon"
   },
   "termes": {
-    "chercher": "Search terms",
-    "importer": "Import a list…",
+    "chercher": "Search terms…",
+    "importer": "Import CSV",
     "importerAide": "Import a list: one term per line, as .txt or .csv. The terms are added to yours, without duplicates.",
     "prefixe": "Edit",
-    "seDit": "heard as {{alias}}",
+    "seDit": " · Also heard as “{{alias}}”",
     "vide": {
       "titre": "No terms",
       "texte": "Add the names, acronyms and industry terms the transcription model gets wrong. Klythi fixes them after every dictation."
@@ -49,7 +52,9 @@
     "retire": "{{forme}} removed from the vocabulary, with its pronunciations.",
     "aucunTerme": "No terms in {{nom}}.",
     "illisible": "Unreadable file ({{nom}}).",
-    "echec": "Could not save: {{detail}}"
+    "echec": "Could not save: {{detail}}",
+    "exporter": "Export",
+    "exporterAide": "Export creates a .klythipack file with your terms, types and pronunciations."
   },
   "fiche": {
     "brouillon": "Draft",
@@ -59,19 +64,23 @@
     "formeExemple": "Villeurbanne",
     "alias": "Also heard as (optional)",
     "aliasExemple": "ville urbaine, ville hurbane",
-    "aliasAide": "What the transcription model writes instead, separated by commas. Fixed as is. French examples: sound matching works in French.",
+    "aliasAide": "Separate up to eight pronunciations with commas. Klythi corrects these expressions exactly as written.",
     "type": "Kind",
     "annuler": "Cancel",
     "ajouter": "Add",
     "enregistrer": "Save",
     "retirer": "Remove",
-    "doublon": "{{forme}} is already in the list."
+    "doublon": "{{forme}} is already in the list.",
+    "valider": "Save",
+    "modifier": "Edit term",
+    "orthographe": "Exact spelling",
+    "prononciation": "Pronunciation (optional)"
   },
   "essai": {
     "titre": "Try a sentence",
-    "entendu": "As the transcription model heard it",
+    "entendu": "Text as heard",
     "exemple": "j’ai fait l’audit R G A A de clitie avec madame lefebvre",
-    "ecrit": "What Klythi writes",
+    "ecrit": "After correction",
     "aucun": "No term found.",
     "corriges_one": "{{count}} term fixed: {{termes}}.",
     "corriges_other": "{{count}} terms fixed: {{termes}}.",
@@ -80,17 +89,17 @@
   "remplacements": {
     "nomFichier": "klythi-replacements",
     "aucun": "No replacement.",
-    "dicte": "Dictated word",
+    "dicte": "Spoken expression",
     "remplace": "Replaced by",
     "dicteRegle": "Dictated word, rule {{n}}",
     "remplaceRegle": "Replaced by, rule {{n}}",
     "supprimer": "Delete rule {{n}}",
-    "ajouter": "Add",
+    "ajouter": "Add replacement",
     "fichiersAide": "Import adds the rules of a .json or .csv file to the list; Export writes it as .json.",
     "ponctuation": "Dictated punctuation",
     "ponctuationAide": "Adds “virgule”, “à la ligne”, “point d’interrogation”… in French",
-    "importer": "Import…",
-    "exporter": "Export…",
+    "importer": "Import JSON / CSV",
+    "exporter": "Export",
     "note": "A whole word or phrase, ignoring case and accents. The first matching rule wins. {{max}} rules at most. The ↵ sign is a line break.",
     "trop": "{{n}} rules after adding, {{max}} at most: nothing is added.",
     "ajoutees_one": "{{count}} rule added; {{ecartees}} already in the list, skipped.",
@@ -105,7 +114,12 @@
     "export": {
       "echec": "Export failed: {{detail}}"
     },
-    "intro": "A spoken phrase becomes other text: abbreviations, signatures, dictated punctuation. Applied after the vocabulary."
+    "intro": "A spoken phrase becomes other text: abbreviations, signatures, dictated punctuation. Applied after the vocabulary.",
+    "modifier": "Edit replacement",
+    "chercher": "Search replacements…",
+    "texte": "Text to insert",
+    "resultat": "Replaced with {{texte}}",
+    "conflit": "This rule has changed or was removed. Copy your draft, then cancel to see the updated list."
   },
   "capture": {
     "selection": "Selected: “{{entendu}}”",
@@ -116,12 +130,12 @@
     "corrigerMot": "Fix a word"
   },
   "packs": {
-    "onglet_one": "Packs · {{count}} active",
-    "onglet_other": "Packs · {{count}} active",
+    "onglet_one": "Packs · {{count}}",
+    "onglet_other": "Packs · {{count}}",
     "intro": "A pack adds an industry’s vocabulary. Its terms are fixed as spelled, never matched by sound; your own terms always come first.",
     "fichiersAide": "Import a pack adds and activates a .klythipack file you received. Share writes your terms to a .klythipack, for someone else.",
-    "importer": "Import a pack…",
-    "partager": "Share my terms…",
+    "importer": "Import a pack",
+    "partager": "Share my terms",
     "nomPartage": "My terms",
     "inclus_one": "Included · {{count}} term",
     "inclus_other": "Included · {{count}} terms",
@@ -158,14 +172,17 @@
     "misAJour_other": "{{nom}} is now version {{version}}: {{count}} terms.",
     "telechargementEchec": "{{nom}} could not be downloaded. Try again later.",
     "ongletSeul": "Packs",
-    "installes": "Installed"
+    "installes": "Installed",
+    "priorite": "Your personal terms take priority.",
+    "version": "{{source}} · v{{version}}",
+    "chercher": "Search packs…"
   },
   "fichier": {
     "menu": "Export or import the vocabulary",
-    "exporter": "Export the whole vocabulary…",
+    "exporter": "Export vocabulary",
     "exporterAide": "Terms, replacements and packs in a .klythivocab file, for another computer",
     "importerAide": "A .klythivocab file: adds what is missing, keeps your terms and rules",
-    "importer": "Import a vocabulary…",
+    "importer": "Import",
     "nom": "Klythi vocabulary",
     "termes_one": "{{count}} term",
     "termes_other": "{{count}} terms",
@@ -179,12 +196,17 @@
     "ignores_one": "{{count}} item already here or older is left out.",
     "ignores_other": "{{count}} items already here or older are left out.",
     "exportEchec": "Export failed: {{detail}}",
-    "importEchec": "Import failed: {{detail}}"
+    "importEchec": "Import failed: {{detail}}",
+    "action": "Transfer",
+    "titre": "Transfer vocabulary",
+    "detail": "The .klythivocab file contains your terms, replacements and packs. It contains no dictations. Import adds missing items and keeps your existing terms and rules."
   },
   "erreurs": {
     "invalid_input": "Term refused: it is empty or longer than 80 characters, it has more than 8 pronunciations, or the list has more than 200 terms.",
     "fichier": {
       "invalid_input": "This file isn’t a valid Klythi vocabulary or pack."
     }
-  }
+  },
+  "fermer": "Close",
+  "aucunResultat": "No results for “{{q}}”."
 }

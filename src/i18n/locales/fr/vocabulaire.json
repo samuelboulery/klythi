@@ -12,18 +12,21 @@
     "macos": "La reconnaissance de macOS",
     "pendant": {
       "titre": "{{modele}} entend vos termes pendant l’écoute",
-      "detail": "Le début de la liste lui est donné, dans l’ordre. Klythi corrige ce qu’il écrit encore mal juste après la dictée."
+      "detail": "Le début de la liste lui est donné, dans l’ordre. Klythi corrige ce qu’il écrit encore mal juste après la dictée.",
+      "etat": "Pendant et après l’écoute"
     },
     "apres": {
       "titre": "{{modele}}\u00a0: correction juste après la dictée",
-      "detail": "Ce modèle ne reçoit pas la liste. Klythi rapproche son texte de vos termes par le son, en français, et par les prononciations que vous indiquez."
+      "detail": "Ce modèle ne reçoit pas la liste. Klythi rapproche son texte de vos termes par le son, en français, et par les prononciations que vous indiquez.",
+      "etat": "Correction juste après la dictée"
     },
     "aucun": {
       "titre": "Aucun modèle de transcription choisi",
-      "detail": "Le vocabulaire servira dès qu’un modèle sera choisi dans la rubrique Modèles."
+      "detail": "Le vocabulaire servira dès qu’un modèle sera choisi dans la rubrique Modèles.",
+      "etat": "Sélectionnez un modèle"
     },
-    "compte_one": "{{count}} terme sur {{max}}",
-    "compte_other": "{{count}} termes sur {{max}}"
+    "compte_one": "{{count}} / {{max}} termes",
+    "compte_other": "{{count}} / {{max}} termes"
   },
   "types": {
     "other": "Autre",
@@ -33,11 +36,11 @@
     "jargon": "Jargon"
   },
   "termes": {
-    "chercher": "Rechercher un terme",
-    "importer": "Importer une liste…",
+    "chercher": "Rechercher un terme…",
+    "importer": "Importer CSV",
     "importerAide": "Importer une liste\u00a0: un terme par ligne, en .txt ou .csv. Les termes sont ajoutés aux vôtres, sans doublon.",
     "prefixe": "Modifier",
-    "seDit": "se dit {{alias}}",
+    "seDit": " · Se dit aussi «\u00a0{{alias}}\u00a0»",
     "vide": {
       "titre": "Aucun terme",
       "texte": "Ajoutez les noms, sigles et mots de métier que le modèle de transcription écrit mal. Klythi les corrigera après chaque dictée."
@@ -49,7 +52,9 @@
     "retire": "{{forme}} retiré du vocabulaire, avec ses prononciations.",
     "aucunTerme": "Aucun terme dans {{nom}}.",
     "illisible": "Fichier illisible ({{nom}}).",
-    "echec": "Sauvegarde impossible. {{detail}}"
+    "echec": "Sauvegarde impossible. {{detail}}",
+    "exporter": "Exporter",
+    "exporterAide": "Exporter crée un fichier .klythipack avec vos termes, types et prononciations."
   },
   "fiche": {
     "brouillon": "Brouillon",
@@ -59,19 +64,23 @@
     "formeExemple": "Villeurbanne",
     "alias": "Se dit aussi (facultatif)",
     "aliasExemple": "ville urbaine, ville hurbane",
-    "aliasAide": "Ce que le modèle de transcription écrit à la place, séparé par des virgules. Corrigé tel quel.",
+    "aliasAide": "Séparez les prononciations par une virgule. Huit maximum. Klythi corrige ces expressions telles qu’elles sont écrites.",
     "type": "Type",
     "annuler": "Annuler",
     "ajouter": "Ajouter",
     "enregistrer": "Valider",
     "retirer": "Retirer",
-    "doublon": "{{forme}} est déjà dans la liste."
+    "doublon": "{{forme}} est déjà dans la liste.",
+    "valider": "Enregistrer",
+    "modifier": "Modifier un terme",
+    "orthographe": "Orthographe exacte",
+    "prononciation": "Prononciation (facultative)"
   },
   "essai": {
     "titre": "Essayer une phrase",
-    "entendu": "Telle que le modèle de transcription l’a entendue",
+    "entendu": "Texte entendu",
     "exemple": "j’ai fait l’audit R G A A de clitie avec madame lefebvre",
-    "ecrit": "Ce que Klythi écrit",
+    "ecrit": "Après correction",
     "aucun": "Aucun terme reconnu.",
     "corriges_one": "{{count}} terme corrigé\u00a0: {{termes}}.",
     "corriges_other": "{{count}} termes corrigés\u00a0: {{termes}}.",
@@ -80,19 +89,19 @@
   "remplacements": {
     "nomFichier": "klythi-remplacements",
     "aucun": "Aucun remplacement.",
-    "dicte": "Mot dicté",
+    "dicte": "Expression dictée",
     "remplace": "Remplacé par",
     "dicteRegle": "Mot dicté, règle {{n}}",
     "remplaceRegle": "Remplacé par, règle {{n}}",
     "supprimer": "Supprimer la règle {{n}}",
-    "ajouter": "Ajouter",
+    "ajouter": "Ajouter un remplacement",
     "fichiersAide": "Importer ajoute les règles d’un fichier .json ou .csv à la liste\u00a0; Exporter l’écrit en .json.",
     "ponctuation": "Ponctuation dictée",
-    "ponctuationAide": "Ajoute « virgule », « à la ligne », « point d’interrogation »… en français",
-    "importer": "Importer…",
-    "exporter": "Exporter…",
+    "ponctuationAide": "Ajoute «\u00a0virgule\u00a0», «\u00a0à la ligne\u00a0», «\u00a0point d’interrogation\u00a0»… en français",
+    "importer": "Importer JSON / CSV",
+    "exporter": "Exporter",
     "note": "Mot ou expression entière, sans tenir compte de la casse ni des accents. La première règle qui correspond gagne. {{max}} règles au plus. Le signe ↵ est un saut de ligne.",
-    "trop": "{{n}} règles après ajout, {{max}} au plus : rien n’est ajouté.",
+    "trop": "{{n}} règles après ajout, {{max}} au plus\u00a0: rien n’est ajouté.",
     "ajoutees_one": "{{count}} règle ajoutée. Déjà présentes, écartées\u00a0: {{ecartees}}.",
     "ajoutees_other": "{{count}} règles ajoutées. Déjà présentes, écartées\u00a0: {{ecartees}}.",
     "importees_one": "{{count}} règle ajoutée. Ignorées\u00a0: {{ignorees}}.",
@@ -105,7 +114,12 @@
     "export": {
       "echec": "Export impossible. {{detail}}"
     },
-    "intro": "Une expression dite devient un autre texte\u00a0: abréviations, signatures, ponctuation dictée. Appliqué après le vocabulaire."
+    "intro": "Une expression dite devient un autre texte\u00a0: abréviations, signatures, ponctuation dictée. Appliqué après le vocabulaire.",
+    "modifier": "Modifier un remplacement",
+    "chercher": "Rechercher un remplacement…",
+    "texte": "Texte à insérer",
+    "resultat": "Remplacé par {{texte}}",
+    "conflit": "Cette règle a changé ou a été retirée. Copiez votre saisie, puis annulez pour retrouver la liste à jour."
   },
   "capture": {
     "selection": "Sélection\u00a0: «\u00a0{{entendu}}\u00a0»",
@@ -116,12 +130,12 @@
     "corrigerMot": "Corriger un mot"
   },
   "packs": {
-    "onglet_one": "Packs · {{count}} actif",
-    "onglet_other": "Packs · {{count}} actifs",
+    "onglet_one": "Packs · {{count}}",
+    "onglet_other": "Packs · {{count}}",
     "intro": "Un pack ajoute le vocabulaire d’un métier. Ses termes sont corrigés tels qu’écrits, sans rapprochement par le son\u00a0; vos propres termes passent toujours devant.",
     "fichiersAide": "Importer un pack ajoute et active un fichier .klythipack reçu. Partager écrit vos termes dans un .klythipack, pour une autre personne.",
-    "importer": "Importer un pack…",
-    "partager": "Partager mes termes…",
+    "importer": "Importer un pack",
+    "partager": "Partager mes termes",
     "nomPartage": "Mes termes",
     "inclus_one": "Inclus · {{count}} terme",
     "inclus_other": "Inclus · {{count}} termes",
@@ -158,14 +172,17 @@
     "misAJour_other": "{{nom}} passe en version {{version}}\u00a0: {{count}} termes.",
     "telechargementEchec": "{{nom}} n’a pas pu être téléchargé. Réessayez plus tard.",
     "ongletSeul": "Packs",
-    "installes": "Installés"
+    "installes": "Installés",
+    "priorite": "Vos termes personnels sont prioritaires.",
+    "version": "{{source}} · v{{version}}",
+    "chercher": "Rechercher un pack…"
   },
   "fichier": {
     "menu": "Exporter ou importer le vocabulaire",
-    "exporter": "Exporter tout le vocabulaire…",
+    "exporter": "Exporter le vocabulaire",
     "exporterAide": "Termes, remplacements et packs dans un fichier .klythivocab, pour un autre ordinateur",
     "importerAide": "Un fichier .klythivocab\u00a0: ajoute ce qui manque, vos termes et règles restent",
-    "importer": "Importer un vocabulaire…",
+    "importer": "Importer",
     "nom": "Vocabulaire Klythi",
     "termes_one": "{{count}} terme",
     "termes_other": "{{count}} termes",
@@ -179,12 +196,17 @@
     "ignores_one": "{{count}} élément déjà là ou plus ancien est laissé de côté.",
     "ignores_other": "{{count}} éléments déjà là ou plus anciens sont laissés de côté.",
     "exportEchec": "Export impossible. {{detail}}",
-    "importEchec": "Import impossible. {{detail}}"
+    "importEchec": "Import impossible. {{detail}}",
+    "action": "Transférer",
+    "titre": "Transférer le vocabulaire",
+    "detail": "Le fichier .klythivocab comprend vos termes, vos remplacements et vos packs. Il ne contient aucune dictée. L’import ajoute ce qui manque et conserve vos termes et règles."
   },
   "erreurs": {
     "invalid_input": "Terme refusé\u00a0: il est vide ou dépasse 80 caractères, il a plus de 8 prononciations, ou la liste dépasse 200 termes.",
     "fichier": {
       "invalid_input": "Ce fichier n’est pas un vocabulaire ou un pack Klythi valide."
     }
-  }
+  },
+  "fermer": "Fermer",
+  "aucunResultat": "Aucun résultat pour «\u00a0{{q}}\u00a0»."
 }

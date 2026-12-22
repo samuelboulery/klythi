@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { PixelTile } from "@/ui/PixelTile";
+import { ExportTerms } from "./PackFiles";
+import { plier } from "./logique";
 import { useTranslation } from "react-i18next";
 import { commands, type CataloguePack, type PackInfo } from "@/bindings";
 import { appeler } from "@/ecrans/vocabulaire/appel";
-import { Bouton, Interrupteur, Legende } from "@/ui";
+import { Bouton, ChampRecherche, Interrupteur, Legende } from "@/ui";
 import { Resultat, type Bilan } from "./Resultat";
-
-/** Two or three capitals standing for the pack. */
-const sigle = (nom: string) =>
-  nom
-    .split(/[\s-]+/)
-    .filter((m) => m.length > 2 || /^[A-Z]{2,}$/.test(m))
-    .map((m) => m[0])
-    .join("")
-    .slice(0, 3)
-    .toUpperCase();
 
 const SOURCE = {
   included: "packs.inclus",
@@ -35,7 +27,11 @@ type EnLigne =
  */
 export const Packs = ({
   surChange,
+  query,
+  onQuery,
 }: {
+  query: string;
+  onQuery: (value: string) => void;
   /** The list changed: how many are on. */
   surChange: (actifs: number) => void;
 }) => {
@@ -115,116 +111,89 @@ export const Packs = ({
     else setBilan({ message: r.message, erreur: true });
   };
 
-  const importer = async () => {
-    try {
-      const choisi = await open({
-        multiple: false,
-        directory: false,
-        filters: [{ name: "Klythi", extensions: ["klythipack", "json"] }],
-      });
-      if (typeof choisi !== "string") return;
-      const r = await appeler(commands.importPack(choisi), { fichier: true });
-      if (!r.ok) {
-        setBilan({
-          message: t("packs.importEchec", { detail: r.message }),
-          erreur: true,
-        });
-        return;
-      }
-      const nom = anglais ? r.data.name.en : r.data.name.fr;
-      setBilan({
-        message: t("packs.importe", { nom, count: r.data.term_count }),
-        erreur: false,
-      });
-      const liste = await appeler(commands.listPacks());
-      if (liste.ok) recevoir(liste.data);
-    } catch (e) {
-      console.error("pack import failed:", e);
-      setBilan({
-        message: t("packs.importEchec", { detail: String(e) }),
-        erreur: true,
-      });
-    }
-  };
-
-  const partager = async () => {
-    try {
-      const chemin = await save({
-        defaultPath: `${t("packs.nomPartage")}.klythipack`,
-        filters: [{ name: "Klythi", extensions: ["klythipack"] }],
-      });
-      if (!chemin) return;
-      const r = await appeler(
-        commands.exportVocabularyPack(chemin, t("packs.nomPartage")),
-      );
-      setBilan(
-        r.ok
-          ? { message: t("packs.partage", { count: r.data }), erreur: false }
-          : {
-              message: t("packs.partageEchec", { detail: r.message }),
-              erreur: true,
-            },
-      );
-    } catch (e) {
-      console.error("pack export failed:", e);
-      setBilan({
-        message: t("packs.partageEchec", { detail: String(e) }),
-        erreur: true,
-      });
-    }
-  };
+  const q = plier(query);
+  const title = (p: PackInfo | CataloguePack) =>
+    anglais ? p.name.en : p.name.fr;
+  const source = (p: PackInfo) => t(SOURCE[p.source], { count: p.term_count });
+  const description = (p: CataloguePack) =>
+    anglais ? p.description.en : p.description.fr;
+  const online =
+    enLigne.etat === "pret"
+      ? enLigne.offres.filter((p) => p.state !== "installed")
+      : [];
+  const installed = (packs ?? []).filter((p) =>
+    plier([title(p), source(p), p.version, ...p.sample].join(" ")).includes(q),
+  );
+  const offered = online.filter((p) =>
+    plier([title(p), description(p), p.version].join(" ")).includes(q),
+  );
 
   return (
-    <div className="flex flex-col gap-moyen">
-      <div className="flex flex-wrap items-center gap-petit">
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-fin text-corps text-encre-second">
-          <p>{t("packs.intro")}</p>
-          <p>{t("packs.fichiersAide")}</p>
-        </div>
-        <Bouton onClick={() => void importer()}>{t("packs.importer")}</Bouton>
-        <Bouton onClick={() => void partager()}>{t("packs.partager")}</Bouton>
+    <div className="flex flex-col gap-large pt-demi">
+      <div className="flex flex-wrap items-center justify-between gap-moyen">
+        <p className="text-corps font-medium text-encre-titre">
+          {t("packs.priorite")}
+        </p>
+        <ExportTerms report={setBilan} />
       </div>
       <Resultat bilan={bilan} />
-      <section
-        aria-labelledby="packs-installes"
-        className="flex flex-col gap-petit"
-      >
+      <ChampRecherche
+        valeur={query}
+        onChange={onQuery}
+        invite={t("packs.chercher")}
+        suggestions={[...(packs ?? []), ...online].map(title)}
+      />
+      {q &&
+        !installed.length &&
+        !offered.length &&
+        enLigne.etat !== "attente" && (
+          <p className="text-corps text-encre-second">
+            {t("aucunResultat", { q: query })}
+          </p>
+        )}
+      <section aria-labelledby="packs-installes">
         <Legende id="packs-installes">{t("packs.installes")}</Legende>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-moyen">
-          {(packs ?? []).map((pack) => {
-            const nom = anglais ? pack.name.en : pack.name.fr;
+        <ul className="divide-y divide-arete-filet border-b border-arete-filet">
+          {installed.map((pack, index) => {
+            const nom = title(pack);
             return (
               <li
                 key={pack.id}
-                className="surface-taillee flex items-center gap-moyen rounded-carte px-large py-moyen"
+                className="flex min-h-[106px] flex-wrap items-center gap-large py-large pr-serre max-ample:gap-petit"
               >
-                <span
-                  aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
-                >
-                  {sigle(nom)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-fin">
-                  <span className="truncate text-corps text-encre-titre">
+                <PixelTile seed={index} />
+                <span className="flex min-w-0 flex-[1_1_170px] flex-col gap-serre wrap-anywhere">
+                  <span className="text-nom font-medium text-encre-titre">
                     {nom}
                   </span>
-                  <span className="truncate text-corps text-encre-second">
-                    {pack.sample.join(", ")}
-                  </span>
                   <span className="text-corps text-encre-second">
-                    {t(SOURCE[pack.source], { count: pack.term_count })}
+                    {t("packs.version", {
+                      source: source(pack),
+                      version: pack.version,
+                    })}
                   </span>
+                  {pack.sample.length > 0 && (
+                    <span className="text-corps text-encre-second">
+                      {pack.sample.join(", ")}
+                    </span>
+                  )}
                 </span>
-                {pack.source !== "included" && (
-                  <Bouton variante="fantome" onClick={() => void retirer(pack)}>
-                    {t("packs.retirer")}
-                  </Bouton>
-                )}
-                <Interrupteur
-                  actif={pack.active}
-                  aria-label={t("packs.activer", { nom })}
-                  onChange={() => void basculer(pack)}
-                />
+                <div className="ml-auto flex items-center gap-moyen">
+                  {pack.source !== "included" && (
+                    <Bouton
+                      variante="fantome"
+                      onClick={() => void retirer(pack)}
+                    >
+                      {t("packs.retirer")}
+                    </Bouton>
+                  )}
+                  <Interrupteur
+                    data-search-result
+                    actif={pack.active}
+                    aria-label={t("packs.activer", { nom })}
+                    onChange={() => void basculer(pack)}
+                  />
+                </div>
               </li>
             );
           })}
@@ -232,7 +201,7 @@ export const Packs = ({
       </section>
       <section
         aria-labelledby="packs-en-ligne"
-        className="flex flex-col gap-petit pt-petit"
+        className="flex flex-col gap-petit"
       >
         <Legende id="packs-en-ligne">{t("packs.enLigne")}</Legende>
         {enLigne.etat === "attente" && (
@@ -248,75 +217,64 @@ export const Packs = ({
             </Bouton>
           </div>
         )}
-        {enLigne.etat === "pret" &&
-          (() => {
-            const offres = enLigne.offres.filter(
-              (o) => o.state !== "installed",
-            );
-            if (offres.length === 0) {
-              return (
-                <p className="text-corps text-encre-second">
-                  {t("packs.toutEstLa")}
-                </p>
-              );
-            }
+        {enLigne.etat === "pret" && !online.length && (
+          <p className="text-corps text-encre-second">{t("packs.toutEstLa")}</p>
+        )}
+        <ul className="divide-y divide-arete-filet border-b border-arete-filet">
+          {offered.map((offre, index) => {
+            const nom = title(offre);
+            const maj = offre.state === "update";
             return (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-moyen">
-                {offres.map((offre) => {
-                  const nom = anglais ? offre.name.en : offre.name.fr;
-                  const description = anglais
-                    ? offre.description.en
-                    : offre.description.fr;
-                  const maj = offre.state === "update";
-                  return (
-                    <li
-                      key={offre.id}
-                      className="surface-taillee flex flex-wrap items-center gap-moyen rounded-carte px-large py-moyen"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="grid size-9 shrink-0 place-items-center rounded-controle bg-surface-repos text-corps font-semibold text-encre-corps"
-                      >
-                        {sigle(nom)}
-                      </span>
-                      <span className="flex min-w-0 flex-[1_1_190px] flex-col gap-fin">
-                        <span className="wrap-anywhere text-corps text-encre-titre">
-                          {nom}
-                        </span>
-                        {description && (
-                          <span className="wrap-anywhere text-meta text-encre-second">
-                            {description}
-                          </span>
-                        )}
-                        <span className="text-corps text-encre-second">
-                          {t(maj ? "packs.versionNeuve" : "packs.offre", {
-                            count: offre.term_count,
-                            version: offre.version,
-                            ko: Math.max(1, Math.round(offre.size / 1024)),
-                          })}
-                        </span>
-                      </span>
-                      <Bouton
-                        className="ml-auto"
-                        disabled={enCours !== null}
-                        aria-label={t(
-                          maj ? "packs.mettreAJourNom" : "packs.telechargerNom",
-                          { nom },
-                        )}
-                        onClick={() => void telecharger(offre)}
-                      >
-                        {enCours === offre.id
-                          ? t("packs.telechargement")
-                          : t(maj ? "packs.mettreAJour" : "packs.telecharger")}
-                      </Bouton>
-                    </li>
-                  );
-                })}
-              </ul>
+              <li
+                key={offre.id}
+                className="flex min-h-[106px] flex-wrap items-center gap-large py-large max-ample:gap-petit"
+              >
+                <PixelTile seed={installed.length + index} />
+                <span className="flex min-w-0 flex-[1_1_185px] flex-col gap-serre wrap-anywhere">
+                  <span className="text-nom font-medium text-encre-titre">
+                    {nom}
+                  </span>
+                  <span className="text-corps text-encre-second">
+                    {t(maj ? "packs.versionNeuve" : "packs.offre", {
+                      count: offre.term_count,
+                      version: offre.version,
+                      ko: Math.max(1, Math.round(offre.size / 1024)),
+                    })}
+                  </span>
+                  {description(offre) && (
+                    <span className="text-corps text-encre-second">
+                      {description(offre)}
+                    </span>
+                  )}
+                </span>
+                <Bouton
+                  data-search-result
+                  className="ml-auto"
+                  disabled={enCours !== null}
+                  aria-label={t(
+                    maj ? "packs.mettreAJourNom" : "packs.telechargerNom",
+                    { nom },
+                  )}
+                  onClick={() => void telecharger(offre)}
+                >
+                  {t(
+                    enCours === offre.id
+                      ? "packs.telechargement"
+                      : maj
+                        ? "packs.mettreAJour"
+                        : "packs.telecharger",
+                  )}
+                </Bouton>
+              </li>
             );
-          })()}
+          })}
+        </ul>
       </section>
-      <p className="text-corps text-encre-second">{t("packs.note")}</p>
+      <div className="flex flex-col gap-petit text-meta text-encre-second">
+        <p>{t("packs.intro")}</p>
+        <p>{t("packs.fichiersAide")}</p>
+        <p>{t("packs.note")}</p>
+      </div>
     </div>
   );
 };

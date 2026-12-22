@@ -135,7 +135,7 @@ test("HV-06 : la recherche et la question partagent un champ, avec une commande 
   await expect(recherche).toBeFocused();
 });
 
-test("HV-07 : Modèles, « Utilisé » en étiquette, les faits plus lisibles que l'aperçu", async ({
+test("HV-07 : Modèles, « Utilisé » coché, les faits plus lisibles que l'aperçu", async ({
   page,
 }) => {
   await ouvrirCoquille(page);
@@ -155,7 +155,7 @@ test("HV-07 : Modèles, « Utilisé » en étiquette, les faits plus lisibles qu
   expect(detail).not.toBe(apercu);
 });
 
-test("HV-09 et HV-15 : un terme a le rôle d'un nom, une seule étiquette", async ({
+test("HV-09 et HV-15 : noms, états et étiquettes ont des rôles distincts", async ({
   page,
 }) => {
   await ouvrirCoquille(page);
@@ -171,7 +171,14 @@ test("HV-09 et HV-15 : un terme a le rôle d'un nom, une seule étiquette", asyn
       const s = getComputedStyle(e);
       return [s.borderRadius, s.backgroundColor, s.borderTopWidth, s.color];
     });
-  const reference = await dessin(etiquetteModele);
+  await expect(
+    etiquetteModele.locator('[data-icone="checkmark"]'),
+  ).toBeVisible();
+  const status = await dessin(etiquetteModele);
+  expect(status[1]).toBe("rgba(0, 0, 0, 0)");
+  expect(status[3]).not.toBe(
+    await style(nomModele.locator(":scope > span").first(), "color"),
+  );
 
   await allerA(page, "Vocabulaire");
   const terme = page
@@ -179,15 +186,27 @@ test("HV-09 et HV-15 : un terme a le rôle d'un nom, une seule étiquette", asyn
     .getByText("Klythi", { exact: true })
     .first();
   expect(await style(terme, "font-size")).toBe(tailleNom);
-  expect(await style(terme, "font-weight")).toBe("400");
-  expect(await dessin(page.getByText("Nom propre").first())).toEqual(reference);
+  expect(await style(terme, "font-weight")).toBe("550");
+  // The type appears on a separate line of plain secondary text in Trame.
+  const type = page.getByText(/^Nom propre/).first();
+  const [radius, background, border, color] = await dessin(type);
+  expect([radius, background, border]).toEqual([
+    "0px",
+    "rgba(0, 0, 0, 0)",
+    "0px",
+  ]);
+  expect(color).not.toBe(await style(terme, "color"));
+  expect(parseFloat(await style(type, "font-size"))).toBeLessThan(
+    parseFloat(tailleNom),
+  );
+  expect((await boite(type)).y).toBeGreaterThan((await boite(terme)).y);
 
   await allerA(page, "Transcriptions");
-  expect(
-    await dessin(
-      page
-        .getByRole("button", { name: /Entretien de saison/ })
-        .getByText("saison", { exact: true }),
-    ),
-  ).toEqual(reference);
+  const row = page.getByRole("button", { name: /Entretien de saison/ });
+  const tag = await dessin(row.getByText("saison", { exact: true }));
+  expect(tag[1]).not.toBe(status[1]);
+  expect(parseFloat(tag[0])).toBeGreaterThan(0);
+  expect(await dessin(row.getByText("interview", { exact: true }))).toEqual(
+    tag,
+  );
 });

@@ -6,19 +6,13 @@ import {
   MAX_VOCABULAIRE,
   termesVocabulaire,
 } from "@/ecrans/reglages/dictionnaire";
-import {
-  Bouton,
-  Carte,
-  ChampRecherche,
-  EtatVide,
-  Etiquette,
-  Icone,
-  cx,
-} from "@/ui";
+import { Bouton, ChampRecherche, EtatVide, Icone } from "@/ui";
 import { notify } from "@/stores/noticeStore";
 import { appeler } from "./appel";
 import { sameTerm, useTermDrafts } from "./termDrafts";
-import { Essai } from "./Essai";
+import { ExportTerms } from "./PackFiles";
+import { WordRow } from "./Trame";
+import { Moteur } from "./Moteur";
 import { FicheTerme } from "./FicheTerme";
 import { avec, dejaLa, filtrer } from "./logique";
 import { Resultat, type Bilan } from "./Resultat";
@@ -29,7 +23,7 @@ interface Props {
   relire: () => void;
 }
 
-/** The terms, searchable, each one opening its form; the trial on the side. */
+/** The terms, searchable, each one opening its form. The trial follows the list. */
 export const Termes = ({ termes, enregistrer, relire }: Props) => {
   const { t } = useTranslation("vocabulaire");
   const [recherche, setRecherche] = useListSearch("vocabulaire");
@@ -42,7 +36,8 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
   const [erreur, setErreur] = useState<string | null>(null);
   const [bilan, setBilan] = useState<Bilan | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
-  const visibles = filtrer(termes, recherche);
+  const kindName = (term: VocabularyTerm) => t(`types.${term.kind ?? "other"}`);
+  const visibles = filtrer(termes, recherche, kindName);
   // A term removed while a draft was open no longer has a row to reopen it.
   const missing = [...drafts.keys()].filter(
     (key): key is string =>
@@ -181,133 +176,96 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
     }
   };
 
-  const form = (
-    <FicheTerme
-      terme={original}
-      draft={draft?.fields}
-      conflict={conflict}
-      onChange={(fields) => {
-        setErreur(null);
-        change(original, fields);
-      }}
-      erreur={conflict ? t("fiche.conflit") : erreur}
-      onValider={(term) => void valider(term)}
-      onAnnuler={fermer}
-      onRetirer={original ? () => void retirer() : undefined}
-    />
-  );
+  if (ajout || original)
+    return (
+      <FicheTerme
+        detail
+        terme={original}
+        draft={draft?.fields}
+        conflict={conflict}
+        onChange={(fields) => {
+          setErreur(null);
+          change(original, fields);
+        }}
+        erreur={conflict ? t("fiche.conflit") : erreur}
+        onValider={(term) => void valider(term)}
+        onAnnuler={fermer}
+        onRetirer={original ? () => void retirer() : undefined}
+      />
+    );
 
   return (
-    <div className="flex flex-wrap items-start gap-page">
-      <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-moyen">
-        {missing.map((key) => (
-          <Bouton key={key} onClick={() => select(key)}>
-            <span className="truncate">
-              {t("fiche.reprendre", { forme: key })}
-            </span>
-          </Bouton>
-        ))}
-        {(ajout || (conflict && !actuel)) && <Carte>{form}</Carte>}
-        <div className="flex items-center gap-petit max-ample:flex-wrap">
-          <ChampRecherche
-            valeur={recherche}
-            onChange={setRecherche}
-            suggestions={termes.slice(0, 3).map((term) => term.form)}
-            invite={t("termes.chercher")}
-          />
-          <Bouton
-            icone={<Icone symbole="square.and.arrow.down" cote={14} />}
-            onClick={() => fichier.current?.click()}
-          >
-            {t("termes.importer")}
-          </Bouton>
-          <input
-            ref={fichier}
-            type="file"
-            accept=".csv,.txt,text/csv,text/plain"
-            hidden
-            aria-hidden="true"
-            tabIndex={-1}
-            onChange={(e) => void importer(e)}
-          />
-        </div>
-        <p className="text-corps text-encre-second">
-          {t("termes.importerAide")}
-        </p>
-        <Resultat bilan={bilan} />
-        {termes.length === 0 && !ajout ? (
-          <Carte>
-            <EtatVide
-              titre={t("termes.vide.titre")}
-              texte={t("termes.vide.texte")}
-              icone={<Icone symbole="character.book.closed" cote={28} />}
-            />
-          </Carte>
-        ) : visibles.length === 0 && recherche ? (
-          <p className="text-corps text-encre-second">
-            {t("termes.aucunResultat", { q: recherche })}
-          </p>
-        ) : (
-          <ul className="surface-taillee overflow-hidden rounded-carte">
-            {visibles.map((terme) => {
-              const estOuvert = selected === terme.form;
-              const alias = (terme.aliases ?? [])
-                .map((a) => `« ${a} »`)
-                .join(", ");
-              return (
-                <li
-                  key={terme.form}
-                  className={cx(
-                    "border-t border-arete-filet first:border-t-0",
-                    estOuvert && "bg-surface-repos",
-                  )}
-                >
-                  <button
-                    type="button"
-                    data-search-result
-                    aria-expanded={estOuvert}
-                    onClick={() => {
-                      setErreur(null);
-                      select(estOuvert ? undefined : terme.form);
-                    }}
-                    className="focus-contour mouvement-doux flex w-full cursor-pointer items-center gap-moyen px-large py-moyen text-left transition-colors hover:bg-surface-survol"
-                  >
-                    {/* Named by what it shows: type and pronunciations
-                        too (audit A11Y-04). */}
-                    <span className="sr-only">{t("termes.prefixe")} </span>
-                    <span className="w-35 max-w-[40%] shrink-0 truncate text-nom text-encre-titre">
-                      {terme.form}
-                    </span>
-                    {/* A fixed column, so "se dit…" starts at one place (UI audit RA9). */}
-                    <span className="w-24 shrink-0">
-                      <Etiquette>
-                        {t(`types.${terme.kind ?? "other"}`)}
-                      </Etiquette>
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-corps text-encre-second">
-                      {alias && t("termes.seDit", { alias })}
-                    </span>
-                    {!estOuvert && drafts.has(terme.form) && (
-                      <span className="shrink-0 text-meta text-encre-second">
-                        {t("fiche.brouillon")}
-                      </span>
-                    )}
-                    <Icone
-                      symbole={estOuvert ? "chevron.down" : "chevron.right"}
-                      cote={13}
-                      className="shrink-0 text-encre-second"
-                    />
-                  </button>
-                  {estOuvert && <div className="px-large pb-moyen">{form}</div>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+    <div className="flex flex-col gap-moyen">
+      <div className="flex flex-wrap items-center gap-demi [&>button]:px-petit">
+        <Bouton
+          variante="fantome"
+          title={t("termes.importerAide")}
+          icone={<Icone symbole="doc.text" cote={18} />}
+          onClick={() => fichier.current?.click()}
+        >
+          {t("termes.importer")}
+        </Bouton>
+        <input
+          ref={fichier}
+          type="file"
+          accept=".csv,.txt,text/csv,text/plain"
+          hidden
+          aria-hidden
+          tabIndex={-1}
+          onChange={(e) => void importer(e)}
+        />
+        <ExportTerms toolbar report={setBilan} />
       </div>
-      <aside className="flex w-70 shrink-0 flex-col gap-moyen">
-        <Essai termes={termes} />
-      </aside>
+      <Resultat bilan={bilan} />
+      {missing.map((key) => (
+        <Bouton key={key} onClick={() => select(key)}>
+          <span className="truncate">
+            {t("fiche.reprendre", { forme: key })}
+          </span>
+        </Bouton>
+      ))}
+      <ChampRecherche
+        valeur={recherche}
+        onChange={setRecherche}
+        suggestions={termes.map(kindName)}
+        invite={t("termes.chercher")}
+      />
+      {!termes.length ? (
+        <EtatVide
+          titre={t("termes.vide.titre")}
+          texte={t("termes.vide.texte")}
+          icone={<Icone symbole="character.book.closed" cote={28} />}
+        />
+      ) : !visibles.length ? (
+        <p role="status" className="text-corps text-encre-second">
+          {t("termes.aucunResultat", { q: recherche })}
+        </p>
+      ) : (
+        <ul className="mb-petit">
+          {visibles.map((term, index) => {
+            const alias = term.aliases?.join(", ");
+            return (
+              <WordRow
+                key={term.form}
+                index={index}
+                title={term.form}
+                draft={drafts.has(term.form)}
+                detail={
+                  <>
+                    <span>{kindName(term)}</span>
+                    {alias && <span>{t("termes.seDit", { alias })}</span>}
+                  </>
+                }
+                onClick={() => select(term.form)}
+              />
+            );
+          })}
+        </ul>
+      )}
+      <Moteur nombre={termes.length} />
+      <p className="text-meta text-encre-second">
+        {t("termes.importerAide")} {t("termes.exporterAide")}
+      </p>
     </div>
   );
 };

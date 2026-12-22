@@ -147,7 +147,7 @@ test("UX-PE07 : un ajout groupé et un retrait se rattrapent", async ({
   ).toBeVisible();
 
   await page.getByRole("tab", { name: /^Remplacements/ }).click();
-  const regles = page.getByRole("textbox", { name: /^Mot dicté, règle/ });
+  const regles = page.locator("main [data-search-result]");
   const nombre = await regles.count();
   await page.getByRole("button", { name: "Ponctuation dictée" }).click();
   await expect(toast.getByText(/règles ajoutées/)).toBeVisible();
@@ -162,19 +162,19 @@ test("UX-PE13 : chaque import et export dit ce qu'il fait", async ({
   await ouvrirCoquille(page);
   await allerA(page, "Vocabulaire");
   await expect(page.getByText(/un terme par ligne/)).toBeVisible();
-  await page
-    .getByRole("button", { name: "Exporter ou importer le vocabulaire" })
-    .click();
+  await page.getByRole("button", { name: "Transférer" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Transférer le vocabulaire",
+  });
   await expect(
-    page.getByRole("menuitem", {
-      name: /Exporter tout le vocabulaire.*\.klythivocab/,
-    }),
+    dialog.getByText(/\.klythivocab.*ajoute ce qui manque/),
   ).toBeVisible();
   await expect(
-    page.getByRole("menuitem", {
-      name: /Importer un vocabulaire.*ajoute ce qui manque/,
-    }),
-  ).toBeVisible();
+    dialog.getByRole("button", { name: "Exporter le vocabulaire" }),
+  ).toHaveAttribute("title", /\.klythivocab/);
+  await expect(
+    dialog.getByRole("button", { name: "Importer", exact: true }),
+  ).toHaveAttribute("title", /ajoute ce qui manque/);
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: /^Packs/ }).click();
   await expect(page.getByText(/Partager écrit vos termes/)).toBeVisible();

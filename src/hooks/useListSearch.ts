@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { Rubrique } from "@/app/navigation";
 
-// Kept in this window only. No document text in preferences, URLs or logs.
-const queries = new Map<Rubrique, string>();
+type SearchKey = Rubrique | "vocabulaire-packs" | "vocabulaire-remplacements";
 
-export function useListSearch(section: Rubrique) {
+// Kept in this window only. No document text in preferences, URLs or logs.
+const queries = new Map<SearchKey, string>();
+
+export function useListSearch(section: SearchKey) {
   const [query, setQuery] = useState(() => queries.get(section) ?? "");
   return [
     query,

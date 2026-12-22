@@ -2,13 +2,15 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { commands, type VocabularyFileReport } from "@/bindings";
 import { appeler } from "@/ecrans/vocabulaire/appel";
-import { Icone, Menu } from "@/ui";
+import { useState } from "react";
+import { Bouton } from "@/ui";
+import { VocabularySheet } from "./Trame";
 import type { Bilan } from "./Resultat";
 
 const EXTENSION = "klythivocab";
 
 /**
- * The page's "more" menu: the whole vocabulary (terms, replacements, the
+ * The transfer sheet: the whole vocabulary (terms, replacements, the
  * packs added and which are on) to one `.klythivocab` file, and back, to
  * keep it when changing computer. The page shows the outcome.
  */
@@ -21,6 +23,8 @@ export const Fichier = ({
   surBilan: (bilan: Bilan) => void;
 }) => {
   const { t, i18n } = useTranslation("vocabulaire");
+
+  const [visible, setVisible] = useState(false);
 
   /** "12 terms, 3 replacements and 1 pack", leaving out what is zero. */
   const detail = (r: VocabularyFileReport) => {
@@ -89,22 +93,43 @@ export const Fichier = ({
   };
 
   return (
-    <Menu
-      titre={t("fichier.menu")}
-      icone={<Icone symbole="ellipsis.circle" cote={14} />}
-      alignement="droite"
-      elements={[
-        {
-          libelle: t("fichier.exporter"),
-          aide: t("fichier.exporterAide"),
-          action: () => void exporter(),
-        },
-        {
-          libelle: t("fichier.importer"),
-          aide: t("fichier.importerAide"),
-          action: () => void importer(),
-        },
-      ]}
-    />
+    <>
+      <Bouton
+        aria-haspopup="dialog"
+        title={t("fichier.menu")}
+        onClick={() => setVisible(true)}
+      >
+        {t("fichier.action")}
+      </Bouton>
+      {visible && (
+        <VocabularySheet
+          title={t("fichier.titre")}
+          onClose={() => setVisible(false)}
+        >
+          <p className="text-corps text-encre-second">{t("fichier.detail")}</p>
+          <div className="flex flex-wrap gap-petit pt-petit">
+            <Bouton
+              variante="plein"
+              title={t("fichier.exporterAide")}
+              onClick={() => {
+                setVisible(false);
+                void exporter();
+              }}
+            >
+              {t("fichier.exporter")}
+            </Bouton>
+            <Bouton
+              title={t("fichier.importerAide")}
+              onClick={() => {
+                setVisible(false);
+                void importer();
+              }}
+            >
+              {t("fichier.importer")}
+            </Bouton>
+          </div>
+        </VocabularySheet>
+      )}
+    </>
   );
 };
