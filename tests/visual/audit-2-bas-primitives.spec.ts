@@ -32,7 +32,11 @@ test("titres : les groupes des réglages sont sous leur section", async ({
     page.getByRole("heading", { level: 2, name: "Dictée", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 3, name: "Micro", exact: true }),
+    page.getByRole("heading", {
+      level: 3,
+      name: "Voix et langue",
+      exact: true,
+    }),
   ).toBeVisible();
   const liste = await niveaux(page);
   expect(liste).toContain(3);

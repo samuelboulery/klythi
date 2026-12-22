@@ -36,6 +36,7 @@
       "detailWindows": "Réunions, fichiers"
     },
     "apparence": {
+      "short": "Apparence",
       "nom": "Langue et apparence",
       "detail": "Langue de l’interface, thème"
     },
@@ -67,7 +68,7 @@
   },
   "dictee": {
     "langue": {
-      "titre": "Langue parlée",
+      "titre": "Voix et langue",
       "langue": "Langue",
       "auto": "Détection automatique"
     },
@@ -128,7 +129,7 @@
     },
     "permissions": {
       "titre": "Autorisations",
-      "micro": "Micro",
+      "micro": "Autorisation du micro",
       "microAide": "Windows doit laisser Klythi écouter le micro.",
       "verifier": "Vérifier les autorisations…",
       "accordee": "Le micro est autorisé.",

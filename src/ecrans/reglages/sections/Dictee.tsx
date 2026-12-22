@@ -115,6 +115,7 @@ export const Dictee = () => {
       <Groupe titre={t("dictee.langue.titre")}>
         <Rangee libelle={t("dictee.langue.langue")}>
           <Selecteur
+            largeur={242}
             valeur={settings.selected_language ?? "fr"}
             onChange={(v) => void updateSetting("selected_language", v)}
             options={langues.map((l) => ({
@@ -123,8 +124,55 @@ export const Dictee = () => {
             }))}
           />
         </Rangee>
+        <Rangee
+          libelle={t("dictee.micro.micro")}
+          aide={
+            micro === PAR_DEFAUT || micro === "Default"
+              ? t("dictee.micro.aideParDefaut")
+              : t("dictee.micro.aideChoisi")
+          }
+        >
+          <Selecteur
+            largeur={242}
+            valeur={micro === "Default" ? PAR_DEFAUT : micro}
+            onChange={(v) => void updateSetting("selected_microphone", v)}
+            options={peripheriques(audioDevices, micro)}
+          />
+        </Rangee>
+        <Rangee
+          libelle={t("dictee.micro.sortie")}
+          aide={t("dictee.micro.sortieAide")}
+        >
+          <Selecteur
+            largeur={242}
+            valeur={sortie === "Default" ? PAR_DEFAUT : sortie}
+            onChange={(v) => void updateSetting("selected_output_device", v)}
+            options={peripheriques(outputDevices, sortie, true)}
+          />
+        </Rangee>
+        {os !== "macos" && (
+          <>
+            {" "}
+            <Rangee
+              libelle={t("dictee.permissions.micro")}
+              aide={t("dictee.permissions.microAide")}
+            >
+              <Bouton onClick={() => void verifierPermissions()}>
+                {t("dictee.permissions.verifier")}
+              </Bouton>
+            </Rangee>
+            {permission && <Bandeau message={permission} />}
+          </>
+        )}
       </Groupe>
-
+      {os === "macos" && (
+        <section
+          aria-label={t("dictee.permissions.titre")}
+          className="flex flex-col gap-large"
+        >
+          <AutorisationsMac />
+        </section>
+      )}
       <Groupe titre={t("dictee.pendant.titre")}>
         <Rangee
           libelle={t("dictee.pendant.hesitations")}
@@ -150,35 +198,6 @@ export const Dictee = () => {
           <Interrupteur
             actif={settings.mute_while_recording ?? false}
             onChange={(v) => void updateSetting("mute_while_recording", v)}
-          />
-        </Rangee>
-      </Groupe>
-
-      <Groupe titre={t("dictee.micro.titre")}>
-        <Rangee
-          libelle={t("dictee.micro.micro")}
-          aide={
-            micro === PAR_DEFAUT || micro === "Default"
-              ? t("dictee.micro.aideParDefaut")
-              : t("dictee.micro.aideChoisi")
-          }
-        >
-          <Selecteur
-            largeur={260}
-            valeur={micro === "Default" ? PAR_DEFAUT : micro}
-            onChange={(v) => void updateSetting("selected_microphone", v)}
-            options={peripheriques(audioDevices, micro)}
-          />
-        </Rangee>
-        <Rangee
-          libelle={t("dictee.micro.sortie")}
-          aide={t("dictee.micro.sortieAide")}
-        >
-          <Selecteur
-            largeur={260}
-            valeur={sortie === "Default" ? PAR_DEFAUT : sortie}
-            onChange={(v) => void updateSetting("selected_output_device", v)}
-            options={peripheriques(outputDevices, sortie, true)}
           />
         </Rangee>
       </Groupe>
@@ -270,32 +289,6 @@ export const Dictee = () => {
           />
         </Rangee>
       </Groupe>
-
-      {os === "macos" ? (
-        <section
-          aria-label={t("dictee.permissions.titre")}
-          className="flex flex-col gap-large"
-        >
-          <AutorisationsMac />
-        </section>
-      ) : (
-        <Groupe titre={t("dictee.permissions.titre")}>
-          <Rangee
-            libelle={t("dictee.permissions.micro")}
-            aide={t("dictee.permissions.microAide")}
-            libre
-          >
-            <div className="flex flex-col gap-petit">
-              <div>
-                <Bouton onClick={() => void verifierPermissions()}>
-                  {t("dictee.permissions.verifier")}
-                </Bouton>
-              </div>
-              {permission && <Bandeau message={permission} />}
-            </div>
-          </Rangee>
-        </Groupe>
-      )}
     </>
   );
 };

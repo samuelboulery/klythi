@@ -1,3 +1,4 @@
+import { usePreferenceList } from "./preferences";
 import {
   cloneElement,
   Fragment,
@@ -59,6 +60,8 @@ export const Rangee = ({
   libre = false,
 }: RangeeProps) => {
   const id = useId();
+  const preference = usePreferenceList();
+  const padding = preference ? "py-large" : "px-large py-moyen";
   const idAide = useId();
   const idControle = useId();
   const texte = (
@@ -70,7 +73,14 @@ export const Rangee = ({
         desactive && "opacity-desactive",
       )}
     >
-      <span id={id} className="text-corps text-encre-corps">
+      <span
+        id={id}
+        className={
+          preference
+            ? "text-nom font-medium text-encre-titre"
+            : "text-corps text-encre-corps"
+        }
+      >
         {libelle}
       </span>
       {aide && (
@@ -82,14 +92,15 @@ export const Rangee = ({
   );
   if (libre) {
     return (
-      <div className="flex flex-col gap-petit px-large py-moyen">
+      <div className={cx("flex flex-col gap-petit", padding)}>
         {texte}
         {children}
       </div>
     );
   }
   const classes =
-    "flex flex-wrap items-center justify-between gap-x-moyen gap-y-petit px-large py-moyen";
+    "flex flex-wrap items-center justify-between gap-x-moyen gap-y-petit " +
+    padding;
   // The label alone names the control, the help describes it: read once,
   // after the name (audit A11Y-12).
   const description = aide ? idAide : undefined;
@@ -100,7 +111,7 @@ export const Rangee = ({
     return (
       <label className={classes}>
         {texte}
-        <span className="ml-auto flex shrink-0 items-center gap-petit">
+        <span className="ml-auto flex max-w-full shrink-0 items-center gap-petit">
           {cloneElement(saisie, {
             ...(!nomme(saisie.props) && { "aria-labelledby": id }),
             "aria-describedby":
@@ -127,7 +138,7 @@ export const Rangee = ({
         })
       : null;
   const controle = children && (
-    <span className="ml-auto flex shrink-0 items-center gap-petit">
+    <span className="ml-auto flex max-w-full shrink-0 items-center gap-petit">
       {seul ?? children}
     </span>
   );

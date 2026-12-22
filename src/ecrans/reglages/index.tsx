@@ -12,7 +12,8 @@ import { useTranslation } from "react-i18next";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigation } from "@/app/navigation";
-import { ChampRecherche, cx, NiveauTitres, Page, Selecteur } from "@/ui";
+import { PreferenceList } from "@/ui/preferences";
+import { Icone, ChampRecherche, cx, NiveauTitres, Page, Selecteur } from "@/ui";
 import {
   SECTIONS,
   libellesDe,
@@ -32,6 +33,19 @@ import { Reunions } from "./sections/Reunions";
 import { Texte } from "./sections/Texte";
 import { Debogage } from "./sections/Debogage";
 
+const sectionIcons = {
+  dictee: "mic",
+  raccourcis: "keyboard",
+  texte: "type",
+  fichiers: "folder",
+  reunions: "person.2",
+  historique: "history",
+  avance: "sliders",
+  notifications: "bell",
+  apparence: "appearance",
+  apropos: "info",
+} as const;
+
 const CORPS: Record<SectionReglages, () => ReactNode> = {
   dictee: () => <Dictee />,
   raccourcis: () => <Raccourcis />,
@@ -49,7 +63,7 @@ const estSection = (v: string | null): v is SectionReglages =>
   SECTIONS.some((s) => s === v);
 
 /**
- * The Mac's Settings page: a fixed contents on the left with its search, the
+ * The Mac's Settings page: a full-width search above the contents, the
  * sections one after the other on the right. Everything saves as it is
  * changed. Debug tools, when debug mode is on, close the page.
  */
@@ -143,27 +157,24 @@ export const EcranReglages = () => {
     <Page
       titre={tc("rubriques.reglages.titre")}
       sousTitre={tc("rubriques.reglages.sousTitre")}
-      large
       fixe
     >
+      <ChampRecherche
+        valeur={cherche}
+        onChange={setCherche}
+        invite={t("sommaire.chercher")}
+        suggestions={visibles
+          .slice(0, 3)
+          .map((s) => t("sections." + s + ".nom"))}
+      />
+
       {/* Narrow (large text on Windows, a small window): the contents
           becomes a picker above the sections (audit A11Y-01). */}
-      <div className="flex min-h-0 flex-1 gap-page @max-[640px]:flex-col @max-[640px]:gap-moyen">
+      <div className="mt-petit [@media(max-height:500px)]:mt-0 flex min-h-0 flex-1 gap-page @[820px]:gap-12 @max-[640px]:flex-col @max-[640px]:gap-moyen">
         <nav
           aria-label={t("sommaire.nom")}
-          className="flex min-h-0 w-55 shrink-0 flex-col gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"
+          className="flex min-h-0 w-45 shrink-0 flex-col gap-demi [@media(max-height:754px)]:gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"
         >
-          <div className="pb-petit @max-[640px]:pb-0">
-            <ChampRecherche
-              valeur={cherche}
-              onChange={setCherche}
-              invite={t("sommaire.chercher")}
-              suggestions={visibles
-                .slice(0, 3)
-                .map((s) => t("sections." + s + ".nom"))}
-              largeur={220}
-            />
-          </div>
           {trouvees.length > 0 && (
             <span className="hidden @max-[640px]:contents">
               <Selecteur
@@ -194,30 +205,29 @@ export const EcranReglages = () => {
                 aria-current={active ? "true" : undefined}
                 onClick={() => aller(id)}
                 className={cx(
-                  "focus-contour mouvement-doux flex w-full cursor-pointer flex-col items-start rounded-controle px-petit py-demi text-start @max-[640px]:hidden",
-                  active ? "bg-surface-choisie" : "hover:bg-surface-effleuree",
+                  "focus-contour mouvement-doux flex min-h-controle w-full shrink-0 cursor-pointer flex-col items-start justify-center rounded-controle px-moyen py-demi text-start text-corps [@media(max-height:754px)]:min-h-9 @max-[640px]:hidden",
+                  active
+                    ? "bg-nav-active font-semibold text-accent"
+                    : "font-medium text-encre-second hover:bg-surface-effleuree hover:text-encre-titre",
                 )}
               >
-                <span
-                  className={cx(
-                    "text-corps",
-                    active
-                      ? "font-medium text-encre-titre"
-                      : "text-encre-corps",
+                <span className="flex items-center gap-petit">
+                  <Icone symbole={sectionIcons[id]} cote={18} />
+                  {id === "apparence" ? (
+                    <>
+                      <span aria-hidden="true">
+                        {t("sections.apparence.short")}
+                      </span>
+                      <span className="sr-only">
+                        {t("sections.apparence.nom")}
+                      </span>
+                    </>
+                  ) : (
+                    t(`sections.${id}.nom`)
                   )}
-                >
-                  {t(`sections.${id}.nom`)}
                 </span>
                 {reglages.length === 0 ? (
-                  <span
-                    className={cx(
-                      "max-w-full truncate text-corps text-encre-second",
-                      // Windows' larger text and its one section more need
-                      // 806 px of window for two lines each: below, the
-                      // names alone, the rest still read (UX-MW-16).
-                      os !== "macos" && "[@media(max-height:805px)]:sr-only",
-                    )}
-                  >
+                  <span className="sr-only">
                     {/* Windows has no "Version" row under Notifications. */}
                     {os === "macos"
                       ? t(`sections.${id}.detail`)
@@ -242,9 +252,9 @@ export const EcranReglages = () => {
         <div
           ref={defilement}
           onScroll={surDefilement}
-          className="min-h-0 flex-1 overflow-y-auto"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto px-demi -mx-demi"
         >
-          <div className="flex max-w-160 flex-col gap-chapitre pr-page pb-[40vh]">
+          <div className="flex flex-col gap-chapitre pb-[40vh]">
             {sections.map((id) => (
               <section
                 key={id}
@@ -253,18 +263,24 @@ export const EcranReglages = () => {
                   if (el) ancres.current.set(id, el);
                   else ancres.current.delete(id);
                 }}
-                className="flex flex-col gap-bloc"
+                className="relative flex flex-col gap-moyen"
               >
                 <h2
                   id={`reglages-${id}`}
-                  className="text-titre-section text-encre-titre"
+                  className={
+                    id === "apparence" || id === "notifications"
+                      ? "text-titre-section text-encre-titre"
+                      : "sr-only"
+                  }
                 >
                   {t(`sections.${id}.nom`)}
                 </h2>
-                <div className="flex flex-col gap-large">
-                  <NiveauTitres value={3}>
-                    {id === "debug" ? <Debogage /> : CORPS[id]()}
-                  </NiveauTitres>
+                <div className="flex flex-col gap-bloc">
+                  <PreferenceList value>
+                    <NiveauTitres value={3}>
+                      {id === "debug" ? <Debogage /> : CORPS[id]()}
+                    </NiveauTitres>
+                  </PreferenceList>
                 </div>
               </section>
             ))}
