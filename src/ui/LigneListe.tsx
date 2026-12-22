@@ -46,7 +46,7 @@ export const LigneListe = ({
           ? "items-baseline py-petit"
           : uneLigne
             ? "min-h-10 items-center py-moyen"
-            : "min-h-16 items-center py-moyen",
+            : "min-h-20 items-center py-large",
       )}
     >
       {children}

@@ -78,13 +78,13 @@ export const Selecteur = <T extends string>({
   return (
     <span
       style={{ width: largeurUtile }}
-      className="relative inline-flex shrink-0"
+      className="relative inline-flex max-w-full shrink-0"
     >
       <select
         ref={ref}
         value={valeur}
         onChange={(e) => onChange(e.target.value as T)}
-        className="focus-contour mouvement-doux h-controle w-full cursor-pointer appearance-none truncate rounded-controle border border-arete-champ bg-surface-repos pr-7 pl-petit text-corps text-encre-corps transition-colors hover:border-encre-second hover:bg-surface-survol disabled:pointer-events-none disabled:opacity-desactive"
+        className="focus-contour mouvement-doux h-controle w-full cursor-pointer appearance-none truncate rounded-controle border border-arete-champ bg-surface-taillee pr-7 pl-petit text-corps font-medium text-encre-titre transition-colors hover:border-encre-second hover:bg-surface-survol disabled:pointer-events-none disabled:opacity-desactive"
         {...rest}
       >
         {options.map((option) => (

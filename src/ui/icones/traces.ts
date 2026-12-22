@@ -17,6 +17,29 @@ export interface Trace {
 }
 
 export const TRACES = {
+  keyboard: {
+    traits: [
+      "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+    ],
+  },
+  type: { traits: ["M4 8V5h16v3M12 5v14m-4 0h8"] },
+  history: { traits: ["M3 4v5h5M3.55 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"] },
+  sliders: { traits: ["M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z"] },
+  bell: {
+    traits: [
+      "M6 10a6 6 0 0 1 12 0c0 3 .55 4.65 2.2 6.3a.7.7 0 0 1-.5 1.2H4.3a.7.7 0 0 1-.5-1.2C5.45 14.65 6 13 6 10ZM12 2v2M10 20.25a2.3 2.3 0 0 0 4 0",
+    ],
+  },
+  appearance: {
+    traits: [
+      "M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 1 1 0-18.5ZM12 3v18M15 6v12M18 8v8",
+    ],
+  },
+  info: {
+    traits: [
+      "M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 1 1 0-18.5ZM12 7.5v.25M10.5 11H12v5.5m-1.5 0h3",
+    ],
+  },
   folder: {
     traits: [
       "M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18",
@@ -119,6 +142,10 @@ export const TRACES = {
     traits: [
       "M3 20v-2a5 5 0 0 1 10 0v2M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2",
     ],
+  },
+  ellipsis: {
+    traits: [],
+    pleins: [point(5, 12, 1.3), point(12, 12, 1.3), point(19, 12, 1.3)],
   },
   "ellipsis.circle": {
     traits: ["M12 3.6A8.4 8.4 0 1 1 12 20.4A8.4 8.4 0 1 1 12 3.6Z"],

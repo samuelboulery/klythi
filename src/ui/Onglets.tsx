@@ -1,9 +1,12 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { Icone } from "./icones/Icone";
+import type { Symbole } from "./icones/traces";
 import { cx } from "./cx";
 
 export interface OptionOnglet<T extends string> {
   valeur: T;
   libelle: string;
+  icon?: Symbole;
 }
 
 interface Commun<T extends string> {
@@ -12,6 +15,8 @@ interface Commun<T extends string> {
   onChange: (valeur: T) => void;
   /** Compact segmented tabs for the notebook. */
   segmente?: boolean;
+  /** Full row with the active choice underlined, even for filters. */
+  underline?: boolean;
   /** Accessible name of the set. */
   "aria-label": string;
 }
@@ -36,6 +41,7 @@ export const Onglets = <T extends string>({
   id,
   filtre = false,
   segmente = false,
+  underline = false,
   ...rest
 }: OngletsProps<T>) => {
   const liste = useRef<HTMLDivElement>(null);
@@ -63,9 +69,11 @@ export const Onglets = <T extends string>({
         "max-w-full shrink-0",
         segmente
           ? "grid w-full grid-cols-[2fr_3fr] rounded-ligne bg-surface-repos p-serre"
-          : "flex w-fit",
+          : underline
+            ? "flex w-full"
+            : "flex w-fit",
         !segmente &&
-          (filtre
+          (filtre && !underline
             ? "h-controle items-stretch rounded-ligne border border-arete-champ bg-surface-repos p-serre"
             : "flex-wrap gap-x-large border-b border-arete-filet"),
       )}
@@ -91,20 +99,22 @@ export const Onglets = <T extends string>({
             onClick={() => onChange(option.valeur)}
             className={cx(
               "focus-contour mouvement-vif cursor-pointer whitespace-nowrap text-corps font-medium transition-colors hover:text-accent",
+              option.icon && "inline-flex items-center gap-petit",
               segmente
                 ? "h-8 rounded-controle"
-                : filtre
+                : filtre && !underline
                   ? "rounded-icone px-moyen"
                   : "h-controle border-b-2",
               actif
                 ? segmente
                   ? "bg-surface-taillee font-semibold text-encre-titre"
-                  : filtre
+                  : filtre && !underline
                     ? "bg-surface-taillee text-accent"
                     : "border-accent text-accent"
                 : "border-transparent text-encre-second",
             )}
           >
+            {option.icon && <Icone symbole={option.icon} cote={18} />}
             {option.libelle}
           </button>
         );

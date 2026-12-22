@@ -276,6 +276,9 @@
   --text-lecture--line-height: 23px;
   --spacing-controle: 44px;
   --spacing-gouttiere: clamp(22px, 4vw, 82px);
+  @supports (width: round(4vw, 1px)) {
+    --spacing-gouttiere: clamp(22px, round(4vw, 1px), 82px);
+  }
 }
 :root[data-platform="windows"] {
   /* Windows 11 draws its caption buttons 32 high (audit MW-10). */
@@ -341,15 +344,31 @@
     width: min(56%, 320px);
     height: min(40%, 160px);
     border-start-end-radius: inherit;
-    background: var(--grain) right top / 640px 512px;
+    /* The raster supplies density only. The ink belongs to the active theme. */
+    background-color: var(--color-accent-obsidienne);
     image-rendering: pixelated;
-    mask-image: radial-gradient(
-      ellipse 100% 100% at right top,
-      #000a,
-      #0004 46%,
-      transparent 98%
-    );
+    mask-image:
+      radial-gradient(
+        ellipse 100% 100% at right top,
+        #000e,
+        #0006 46%,
+        transparent 98%
+      ),
+      var(--grain);
+    mask-mode: alpha, luminance;
+    mask-size:
+      100% 100%,
+      640px 512px;
+    mask-position: right top;
+    mask-composite: intersect;
   }
+}
+@utility storage-trame {
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 9px,
+    transparent 9px 11px
+  );
 }
 @utility carte-trame {
   background-image: linear-gradient(
@@ -747,7 +766,6 @@
   --color-nav-active: #0049ed12;
   --color-succes: #00695d;
   --color-erreur: #b41d36;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #f3f6fb;
   --color-surface-taillee: #ffffff;
   --color-halo-voile: rgb(91 140 255 / 0.12);
@@ -778,7 +796,7 @@
   --color-arete-controle: #cbd6e7;
   --color-arete-bandeau: #cbd6e7;
   --color-arete-survol: #0049ed;
-  --color-arete-champ: rgb(14 20 32 / 0.5);
+  --color-arete-champ: #7c89a6;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -792,7 +810,6 @@
   --color-nav-active: #0066451c;
   --color-succes: #00695d;
   --color-erreur: #b41d36;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #eff7f3;
   --color-surface-taillee: #fbfffd;
   --color-halo-voile: rgb(90 170 125 / 0.16);
@@ -837,7 +854,6 @@
   --color-nav-active: #6235bc1c;
   --color-succes: #00695d;
   --color-erreur: #b41d36;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #f5f2fc;
   --color-surface-taillee: #fffeff;
   --color-halo-voile: rgb(140 105 235 / 0.14);
@@ -882,7 +898,6 @@
   --color-nav-active: #8450191c;
   --color-succes: #00695d;
   --color-erreur: #b41d36;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #fbf5eb;
   --color-surface-taillee: #fffdf9;
   --color-halo-voile: rgb(255 255 255 / 0);
@@ -927,7 +942,6 @@
   --color-nav-active: #005e921c;
   --color-succes: #00695d;
   --color-erreur: #b41d36;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #ecf5fb;
   --color-surface-taillee: #f9fdff;
   --color-halo-voile: rgb(91 140 255 / 0.18);
@@ -1021,7 +1035,6 @@
   --color-nav-active: #0038990d;
   --color-succes: #004f44;
   --color-erreur: #8f132b;
-  --grain: url("./art/grain-light.png");
   --color-fond-obsidienne: #f7fbff;
   --color-surface-taillee: #ffffff;
   --color-halo-voile: rgb(255 255 255 / 0);

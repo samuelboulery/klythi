@@ -153,3 +153,61 @@ test("Trame conserve les douze identifiants, les trois polices et un seul signe 
   await page.setViewportSize({ width: 520, height: 350 });
   await expect(mark).toHaveCount(1);
 });
+
+test("le grain de la dernière dictée reprend l’encre des douze thèmes", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  const corner = page.locator(".grain-trame").first();
+  await expect(corner).toBeVisible();
+  const colors = await corner.evaluate(async (el) => {
+    const html = document.documentElement;
+    const themes = [
+      "porcelaine",
+      "sauge",
+      "glycine",
+      "lin",
+      "brume",
+      "obsidienne",
+      "nuit",
+      "ardoise",
+      "aubergine",
+      "lagune",
+      "contraste-sombre",
+      "contraste-clair",
+    ];
+    const original = html.dataset.theme;
+    const values = [];
+    for (const theme of themes) {
+      html.dataset.theme = theme;
+      // Flush the style change, then wait for the theme transition on the pseudo-element.
+      void el.offsetWidth;
+      await Promise.all(
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished),
+      );
+      const ink = getComputedStyle(el, "::before");
+      const ref = document.createElement("span");
+      ref.style.color = "var(--color-accent-obsidienne)";
+      el.append(ref);
+      const value = {
+        color: ink.backgroundColor,
+        accent: getComputedStyle(ref).color,
+        mask: ink.maskMode,
+        image: ink.backgroundImage,
+      };
+      ref.remove();
+      values.push(value);
+    }
+    if (original) html.dataset.theme = original;
+    return values;
+  });
+  for (const value of colors) {
+    expect(value.color).toEqual(value.accent);
+    expect(value.image).toBe("none");
+    expect(value.mask).toContain("luminance");
+  }
+  expect(new Set(colors.map((v) => v.color)).size).toBe(12);
+});
