@@ -11,7 +11,7 @@ import { notify } from "@/stores/noticeStore";
 import { appeler } from "./appel";
 import { sameTerm, useTermDrafts } from "./termDrafts";
 import { ExportTerms } from "./PackFiles";
-import { WordRow } from "./Trame";
+import { WordGrid, WordRow } from "./Trame";
 import { Moteur } from "./Moteur";
 import { FicheTerme } from "./FicheTerme";
 import { avec, dejaLa, filtrer } from "./logique";
@@ -195,7 +195,7 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
     );
 
   return (
-    <div className="@container flex flex-col gap-moyen">
+    <div className="flex flex-col gap-moyen">
       <div className="flex flex-wrap items-center gap-demi [&>button]:px-petit">
         <Bouton
           variante="fantome"
@@ -241,7 +241,7 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
           {t("termes.aucunResultat", { q: recherche })}
         </p>
       ) : (
-        <ul className="mb-petit grid grid-cols-1 gap-x-bloc @[672px]:grid-cols-2 @[672px]:[&>li:nth-child(2)]:border-t-0">
+        <WordGrid>
           {visibles.map((term) => {
             const alias = term.aliases?.join(", ");
             return (
@@ -259,7 +259,7 @@ export const Termes = ({ termes, enregistrer, relire }: Props) => {
               />
             );
           })}
-        </ul>
+        </WordGrid>
       )}
       <Moteur nombre={termes.length} />
       <p className="text-meta text-encre-second">

@@ -8,6 +8,29 @@ import { appeler } from "@/ecrans/vocabulaire/appel";
 import { Bouton, ChampRecherche, Interrupteur, Legende } from "@/ui";
 import { Resultat, type Bilan } from "./Resultat";
 
+function PackDetails({
+  seed,
+  name,
+  version,
+  description,
+}: {
+  seed: number;
+  name: string;
+  version: string;
+  description: string;
+}) {
+  return (
+    <div className="flex min-w-0 flex-[1_1_240px] items-start gap-large max-ample:gap-petit">
+      <PixelTile seed={seed} />
+      <div className="flex min-w-0 flex-1 flex-col gap-serre wrap-anywhere text-corps text-encre-second">
+        <span className="text-nom font-medium text-encre-titre">{name}</span>
+        <span>{version}</span>
+        {description && <span>{description}</span>}
+      </div>
+    </div>
+  );
+}
+
 const SOURCE = {
   included: "packs.inclus",
   imported: "packs.importeSource",
@@ -161,23 +184,15 @@ export const Packs = ({
                 key={pack.id}
                 className="flex min-h-[106px] flex-wrap items-center gap-large py-large pr-serre max-ample:gap-petit"
               >
-                <PixelTile seed={index} />
-                <span className="flex min-w-0 flex-[1_1_170px] flex-col gap-serre wrap-anywhere">
-                  <span className="text-nom font-medium text-encre-titre">
-                    {nom}
-                  </span>
-                  <span className="text-corps text-encre-second">
-                    {t("packs.version", {
-                      source: source(pack),
-                      version: pack.version,
-                    })}
-                  </span>
-                  {pack.sample.length > 0 && (
-                    <span className="text-corps text-encre-second">
-                      {pack.sample.join(", ")}
-                    </span>
-                  )}
-                </span>
+                <PackDetails
+                  seed={index}
+                  name={nom}
+                  version={t("packs.version", {
+                    source: source(pack),
+                    version: pack.version,
+                  })}
+                  description={pack.sample.join(", ")}
+                />
                 <div className="ml-auto flex items-center gap-moyen">
                   {pack.source !== "included" && (
                     <Bouton
@@ -229,24 +244,16 @@ export const Packs = ({
                 key={offre.id}
                 className="flex min-h-[106px] flex-wrap items-center gap-large py-large max-ample:gap-petit"
               >
-                <PixelTile seed={installed.length + index} />
-                <span className="flex min-w-0 flex-[1_1_185px] flex-col gap-serre wrap-anywhere">
-                  <span className="text-nom font-medium text-encre-titre">
-                    {nom}
-                  </span>
-                  <span className="text-corps text-encre-second">
-                    {t(maj ? "packs.versionNeuve" : "packs.offre", {
-                      count: offre.term_count,
-                      version: offre.version,
-                      ko: Math.max(1, Math.round(offre.size / 1024)),
-                    })}
-                  </span>
-                  {description(offre) && (
-                    <span className="text-corps text-encre-second">
-                      {description(offre)}
-                    </span>
-                  )}
-                </span>
+                <PackDetails
+                  seed={installed.length + index}
+                  name={nom}
+                  version={t(maj ? "packs.versionNeuve" : "packs.offre", {
+                    count: offre.term_count,
+                    version: offre.version,
+                    ko: Math.max(1, Math.round(offre.size / 1024)),
+                  })}
+                  description={description(offre)}
+                />
                 <Bouton
                   data-search-result
                   className="ml-auto"

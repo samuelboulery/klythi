@@ -12,7 +12,7 @@ import {
   type Remplacement,
 } from "@/ecrans/reglages/dictionnaire";
 import { notify } from "@/stores/noticeStore";
-import { WordRow } from "./Trame";
+import { WordGrid, WordRow } from "./Trame";
 import { identifyRules, useRuleDrafts } from "./termDrafts";
 import { avecSauts, sansSauts, plier } from "./logique";
 import { Resultat, type Bilan } from "./Resultat";
@@ -305,19 +305,18 @@ export const Remplacements = ({
         onChange={onQuery}
       />
       {visible.length ? (
-        <ul className="mb-petit">
-          {visible.map((r, index) => (
+        <WordGrid>
+          {visible.map((r) => (
             <WordRow
               key={r.id}
               rowKey={r.id}
-              tileIndex={index}
               title={r.from}
               draft={drafts.has(r.id)}
               detail={t("remplacements.resultat", { texte: avecSauts(r.to) })}
               onClick={() => select(r.id)}
             />
           ))}
-        </ul>
+        </WordGrid>
       ) : (
         <p role="status" className="py-page text-corps text-encre-second">
           {query ? t("aucunResultat", { q: query }) : t("remplacements.aucun")}

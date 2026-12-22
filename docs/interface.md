@@ -233,10 +233,11 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
   `storage-trame` bar estimates local sizes using complete downloads only.
   `PixelTile` aligns with the top of the model name. The selected model has
   a check mark, category tags keep the `Etiquette` background.
-- Terms are text-only, 60px for two lines and taller if they wrap. At 672px
-  of available width, show two 320px or wider columns in keyboard order.
-  A single search result spans both columns. Replacements and packs keep
-  their motifs and full-width rows.
+- Terms and replacements share the text-only `WordGrid`. Rows are 60px for
+  two lines and taller if they wrap. At 672px of available width, show two
+  320px or wider columns in keyboard order. A single result spans both columns.
+  Installed and available packs keep full-width rows. As with models, align
+  the motif with the top of the name and center the actions vertically.
   Vocabulary uses the 510px `trame` variant of `Feuille` for tests and transfers.
 - `AudioCapsule` and `PixelTrack` share the HUD inks, play button and 5px grid
   for the transcript, meeting tracks, voice samples and sound previews.

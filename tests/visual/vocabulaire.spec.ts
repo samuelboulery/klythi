@@ -5,13 +5,24 @@ import { allerA, commandesSansFixture, ouvrirCoquille } from "./outils";
 // Vocabulary screen: terms, trial, replacements. Fixtures in
 // src/dev/fixtures/vocabulaire.ts (`?vocabulaire=vide|whisper|hors-ligne`).
 
-const termPositions = (page: Page) =>
+const wordPositions = (page: Page) =>
   page.locator("main [data-word]").evaluateAll((buttons) =>
     buttons.map((button) => {
       const { x, y, width, height } = button.getBoundingClientRect();
       return { x, y, width, height };
     }),
   );
+
+const expectCompactGrid = async (page: Page) => {
+  const rows = page.locator("main [data-word]");
+  await expect(rows.locator("svg")).toHaveCount(0);
+  await expect(rows.first()).toHaveCSS("height", "60px");
+  const [first, second, third] = await wordPositions(page);
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  expect(third.x).toBe(first.x);
+  expect(third.y).toBeGreaterThanOrEqual(first.y + first.height);
+};
 
 test("vocabulaire : la grille suit la largeur et l’ordre du clavier", async ({
   page,
@@ -23,7 +34,7 @@ test("vocabulaire : la grille suit la largeur et l’ordre du clavier", async ({
   await page.keyboard.press("Tab");
   await expect(rows.nth(1)).toBeFocused();
   await page.setViewportSize({ width: 820, height: 700 });
-  const [first, second] = await termPositions(page);
+  const [first, second] = await wordPositions(page);
   expect(second.x).toBe(first.x);
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
   await expect(rows.nth(1)).toBeFocused();
@@ -46,13 +57,7 @@ test("vocabulaire : liste, moteur et essai", async ({ page }) => {
   ).toBeVisible();
   const rows = page.locator("main [data-search-result]");
   await expect(rows).toHaveCount(6);
-  await expect(rows.locator("svg")).toHaveCount(0);
-  await expect(rows.first()).toHaveCSS("height", "60px");
-  const [first, second, third] = await termPositions(page);
-  expect(second.y).toBe(first.y);
-  expect(second.x).toBeGreaterThan(first.x + first.width);
-  expect(third.x).toBe(first.x);
-  expect(third.y).toBeGreaterThanOrEqual(first.y + first.height);
+  await expectCompactGrid(page);
   await page.screenshot({ path: `${DOSSIER}/vocabulaire.png` });
   await verifierDA(page, "main");
   const trial = page.getByRole("button", { name: /Essayer une phrase/ });
@@ -134,6 +139,7 @@ test("vocabulaire : remplacements, ponctuation, import et export", async ({
   ).toBeVisible();
   const rules = page.locator("main [data-search-result]");
   await expect(rules).toHaveCount(16);
+  await expectCompactGrid(page);
   await expect(rules.nth(15)).toHaveAccessibleName(/fermez la parenthèse/);
   await page.screenshot({ path: `${DOSSIER}/vocabulaire-remplacements.png` });
   await page.getByRole("button", { name: "Importer JSON / CSV" }).click();
@@ -145,6 +151,46 @@ test("vocabulaire : remplacements, ponctuation, import et export", async ({
   await page.getByRole("button", { name: "Exporter" }).click();
   await expect(page.getByText(/règles exportées\./)).toBeVisible();
   expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("vocabulaire : les longues règles restent lisibles sur une ou deux colonnes", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Vocabulaire");
+  await page.getByRole("tab", { name: /^Remplacements/ }).click();
+  await page.getByRole("button", { name: "Ponctuation dictée" }).click();
+  const rules = page.locator("main [data-word]");
+  await expect(rules).toHaveCount(16);
+  await rules.first().click();
+  const replacement = "expression".repeat(12);
+  await page
+    .getByRole("textbox", { name: "Texte à insérer" })
+    .fill(replacement);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  const first = rules.first();
+  await expect(first).toContainText(replacement);
+  for (const width of [1079, 820]) {
+    await page.setViewportSize({ width, height: 700 });
+    const [a, b] = await wordPositions(page);
+    expect(a.height).toBeGreaterThan(60);
+    expect(await first.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    if (width === 1079) expect(b.y).toBe(a.y);
+    else {
+      expect(b.x).toBe(a.x);
+      expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+    }
+  }
+  await page.getByRole("searchbox").fill("nouveau paragraphe");
+  await expect(rules).toHaveCount(1);
+  await page.setViewportSize({ width: 1079, height: 854 });
+  expect(
+    await first.evaluate(
+      (el) => el.clientWidth === el.closest("ul")?.clientWidth,
+    ),
+  ).toBe(true);
 });
 
 test("vocabulaire : packs, activer, importer, retirer, partager", async ({
@@ -187,6 +233,15 @@ test("vocabulaire : packs de klythi.app, télécharger et mettre à jour", async
     name: "Télécharger le pack Immobilier",
   });
   await expect(immo).toBeVisible();
+  const packs = page.locator("main [role=tabpanel] li");
+  await expect(packs).toHaveCount(4);
+  for (const pack of await packs.all()) {
+    const tile = pack.locator('span[aria-hidden="true"]').first();
+    const title = pack.locator(".text-nom");
+    await expect(tile).toBeVisible();
+    await expect(title).toBeVisible();
+    expect((await tile.boundingBox())?.y).toBe((await title.boundingBox())?.y);
+  }
   await expect(
     page.getByRole("button", { name: /Télécharger le pack Design/ }),
   ).toHaveCount(0);
