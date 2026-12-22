@@ -18,7 +18,8 @@
   },
   "retour": {
     "transcriptions": "Transcriptions",
-    "reunions": "Meetings"
+    "reunions": "Meetings",
+    "fiche": "Meeting page"
   },
   "explorateur": "File Explorer",
   "finder": "the Finder",
@@ -69,6 +70,8 @@
     "attente": "Waiting",
     "fini": "Transcription finished",
     "annulee": "Transcription canceled",
+    "autreLangue": "This file seems to be in another language: {{langue}}.",
+    "retranscrire": "Transcribe again ({{langue}})",
     "echec": {
       "unreadable": "Unreadable file: its format may not be supported, or it’s damaged.",
       "empty": "This file has no sound.",

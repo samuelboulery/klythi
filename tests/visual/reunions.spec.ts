@@ -460,12 +460,20 @@ test("renommer, supprimer depuis la fiche, modifier la transcription", async ({
   await page.getByText("Point du lundi").first().click();
 
   await page.getByRole("button", { name: "Modifier la transcription" }).click();
-  // The editor of the Transcriptions section opens on this meeting.
+  // The editor opens on this meeting, still in Meetings (MAC-B-01).
+  await expect(
+    page.getByRole("button", { name: "Réunions", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("list", { name: "Segments de la transcription" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Annuler la modification" }),
+  ).toBeVisible();
+  // And goes back to the meeting's page, not to the list.
+  await page.getByRole("button", { name: "Fiche de la réunion" }).click();
+  await expect(
+    page.getByRole("button", { name: "Modifier la transcription" }),
   ).toBeVisible();
 });
 

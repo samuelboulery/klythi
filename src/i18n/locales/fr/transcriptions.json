@@ -18,7 +18,8 @@
   },
   "retour": {
     "transcriptions": "Transcriptions",
-    "reunions": "Réunions"
+    "reunions": "Réunions",
+    "fiche": "Fiche de la réunion"
   },
   "explorateur": "l’Explorateur",
   "finder": "le Finder",
@@ -69,6 +70,8 @@
     "attente": "En attente",
     "fini": "Transcription terminée",
     "annulee": "Transcription annulée",
+    "autreLangue": "Ce fichier semble être dans une autre langue\u00a0: {{langue}}.",
+    "retranscrire": "Retranscrire ({{langue}})",
     "echec": {
       "unreadable": "Fichier illisible\u00a0: son format n’est peut-être pas pris en charge, ou il est abîmé.",
       "empty": "Ce fichier ne contient aucun son.",

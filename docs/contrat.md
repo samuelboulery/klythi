@@ -442,16 +442,18 @@ and `rename_meeting_speaker`, which answer a `MeetingDetail`. Seam for P:
 
 ## Files (`files.rs`, L)
 
-| Command                                      | Does                                     | Errors                                                 | Emits             | Called from                            |
-| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ | ----------------- | -------------------------------------- |
-| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job | `invalid_input`, `no_transcription_model`              | `FileJobsChanged` | Transcriptions (button, drag and drop) |
-| `list_file_jobs() -> FileJob[]`              |                                          |                                                        |                   | Transcriptions                         |
-| `cancel_file_job(id)`                        | waiting or running                       | `not_found`                                            | `FileJobsChanged` | Transcriptions                         |
-| `dismiss_file_job(id)`                       | finished ones                            | `not_found`, `busy`                                    | `FileJobsChanged` | Transcriptions                         |
-| `retry_file_job(id)`                         | failed or cancelled ones, same files     | `not_found`, `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions                         |
+| Command                                      | Does                                                                                        | Errors                                                 | Emits             | Called from                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------- | -------------------------------------- |
+| `queue_files(paths, as_tracks) -> FileJob[]` | one job per file, or one multi-track job                                                    | `invalid_input`, `no_transcription_model`              | `FileJobsChanged` | Transcriptions (button, drag and drop) |
+| `list_file_jobs() -> FileJob[]`              |                                                                                             |                                                        |                   | Transcriptions                         |
+| `cancel_file_job(id)`                        | waiting or running                                                                          | `not_found`                                            | `FileJobsChanged` | Transcriptions                         |
+| `dismiss_file_job(id)`                       | finished ones                                                                               | `not_found`, `busy`                                    | `FileJobsChanged` | Transcriptions                         |
+| `retry_file_job(id, language?)`              | failed or cancelled ones, same files; with a language, a finished one too (another project) | `not_found`, `invalid_input`, `no_transcription_model` | `FileJobsChanged` | Transcriptions                         |
 
 Event `FileJobsChanged { jobs: { id, names, state }[] }`, `state`: `waiting`,
-`transcribing { percent }`, `done { project_id }`, `cancelled`,
+`transcribing { percent }`, `done { project_id, heard_language }`
+(`heard_language`: the language the file seems to be spoken in, only when it
+is surely not the one it was transcribed in), `cancelled`,
 `failed { message, reason }` (`reason`: `unreadable`, `empty`,
 `transcription`, `not_saved`, `other`, worded by the interface; `message`
 is English, a folded detail). Accepted: `FILE_EXTENSIONS`. A failure while the

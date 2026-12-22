@@ -568,7 +568,11 @@ let jobs: FileJob[] =
         {
           id: "j3",
           names: ["entretien.wav"],
-          state: { state: "done", project_id: "entretien" },
+          state: {
+            state: "done",
+            project_id: "entretien",
+            heard_language: "en",
+          },
         },
         {
           id: "j4",
