@@ -1,23 +1,22 @@
 import type { ReactNode } from "react";
-import { Etiquette } from "@/ui";
+import { Icone } from "@/ui";
+import { PixelTile } from "@/ui/PixelTile";
 
 /**
  * A row of a model list: name and facts on the left, actions on the right.
- * Not a `Rangee` (a label): it holds several buttons. What decides (in use,
- * recommended) is a label next to the name; the facts read in body ink, the
- * preview in faint ink (UI audit HV-07).
+ * A check on the name line marks the current model. The recommendation
+ * and facts read in body ink, the benchmark in secondary ink (HV-07).
  */
 export const Ligne = ({
   nom,
-  etiquettes = [],
+  activeLabel,
   detail,
   apercu,
   children,
   bas,
 }: {
   nom: string;
-  /** The words that decide: "In use", "Recommended". */
-  etiquettes?: string[];
+  activeLabel?: string;
   detail?: string;
   /** What helps to choose, or why an action is missing: one more line. */
   apercu?: string;
@@ -26,24 +25,32 @@ export const Ligne = ({
   /** Full-width content under the row (progress). */
   bas?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-petit px-large py-large">
-    <div className="flex items-center justify-between gap-moyen">
-      <span className="flex min-w-0 flex-col gap-fin">
-        <span className="flex flex-wrap items-center gap-x-petit gap-y-fin">
-          <span className="text-nom font-medium text-encre-titre">{nom}</span>
-          {etiquettes.map((e) => (
-            <Etiquette key={e}>{e}</Etiquette>
-          ))}
+  <div className="flex flex-col gap-petit py-large">
+    <div className="flex flex-wrap items-center justify-between gap-large">
+      <span className="flex flex-1 basis-libelle min-w-0 items-center gap-large">
+        <PixelTile seed={nom} />
+        <span className="flex min-w-0 flex-1 flex-col gap-demi [overflow-wrap:anywhere]">
+          <span className="flex flex-wrap items-center gap-x-petit gap-y-fin">
+            <span className="text-nom font-medium text-encre-titre">{nom}</span>
+            {activeLabel && (
+              <span className="ml-auto inline-flex items-center gap-fin text-corps font-medium text-succes">
+                <Icone symbole="checkmark" cote={15} />
+                {activeLabel}
+              </span>
+            )}
+          </span>
+          {detail && (
+            <span className="text-corps text-encre-corps">{detail}</span>
+          )}
+          {apercu && (
+            <span className="text-corps text-encre-second">{apercu}</span>
+          )}
         </span>
-        {detail && (
-          <span className="text-corps text-encre-corps">{detail}</span>
-        )}
-        {apercu && (
-          <span className="text-corps text-encre-second">{apercu}</span>
-        )}
       </span>
       {children && (
-        <span className="flex shrink-0 items-center gap-petit">{children}</span>
+        <span className="ml-auto flex flex-wrap items-center gap-petit [&>button:first-of-type]:text-accent">
+          {children}
+        </span>
       )}
     </div>
     {bas}

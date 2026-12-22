@@ -54,7 +54,7 @@ export const QuestionReunion = ({ id }: { id: string }) => {
           message={erreur.texte}
           actions={
             erreur.sansModele ? (
-              <Bouton onClick={() => aller("modeles")}>
+              <Bouton onClick={() => aller("modeles", "texte")}>
                 {t("fiche.ouvrirModeles")}
               </Bouton>
             ) : undefined

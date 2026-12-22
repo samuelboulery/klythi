@@ -69,6 +69,9 @@ test("HV-16, PE22 : la feuille d'une dictée, sans trou ni impasse", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Modèles" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Texte et IA", selected: true }),
+  ).toBeVisible();
 });
 
 test("HV-12 : le tri finit la barre de filtres, au bord de la liste", async ({

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
-import { formatOctets } from "@/ecrans/modeles/format";
+import { formatOctets, speechBytes } from "@/ecrans/modeles/format";
 import {
   attente,
   attenteCarte,
@@ -104,7 +104,7 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
                 ? t("modele.faits.deja")
                 : t("modele.faits.taille", {
                     taille: formatOctets(
-                      info.size_mb * 1_000_000,
+                      speechBytes(info.size_mb),
                       i18n.language,
                     ),
                   })

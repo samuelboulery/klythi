@@ -225,7 +225,7 @@ export const CompteRendu = ({
         <Bandeau
           message={t("fiche.sansModele")}
           actions={
-            <Bouton onClick={() => aller("modeles")}>
+            <Bouton onClick={() => aller("modeles", "texte")}>
               {t("fiche.ouvrirModeles")}
             </Bouton>
           }

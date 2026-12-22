@@ -212,7 +212,7 @@ export const DetailDictee = ({
             </p>
           )}
           {sansModele && (
-            <Bouton onClick={() => aller("modeles")}>
+            <Bouton onClick={() => aller("modeles", "texte")}>
               {t("detail.ouvrirModeles")}
             </Bouton>
           )}

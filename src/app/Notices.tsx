@@ -233,8 +233,14 @@ export const NoticePanel: React.FC = () => {
     ...notices
       .filter((notice) => isShown(notice.source))
       .map((notice) => {
-        const { title, explanation, rubrique, commande, detailLisible } =
-          noticeDisplay(notice.code);
+        const {
+          title,
+          explanation,
+          rubrique,
+          element,
+          commande,
+          detailLisible,
+        } = noticeDisplay(notice.code);
         return {
           id: notice.source,
           level: notice.level,
@@ -256,7 +262,7 @@ export const NoticePanel: React.FC = () => {
                   rubrique: t(`rubriques.${rubrique}.titre`, { ns: "commun" }),
                 }),
                 onClick: () => {
-                  useNavigation.getState().aller(rubrique);
+                  useNavigation.getState().aller(rubrique, element);
                   hide();
                 },
               },

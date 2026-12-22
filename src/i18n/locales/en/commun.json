@@ -39,7 +39,7 @@
     },
     "modeles": {
       "titre": "Models",
-      "sousTitre": "Three kinds of models: transcription listens, text writes, voices tell who’s speaking. All run on this computer."
+      "sousTitre": "Manage transcription, text and voice models on this computer."
     },
     "enregistrement": "Recording",
     "enregistrementPause": "Recording paused"

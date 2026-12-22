@@ -420,6 +420,9 @@ test("sans modèle de texte : le lien vers Modèles", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Modèles" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Texte et IA", selected: true }),
+  ).toBeVisible();
 });
 
 test("export : nom proposé, boîte d'enregistrement, confirmation", async ({

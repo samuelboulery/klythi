@@ -9,6 +9,7 @@ interface NoticeDisplay {
   explanation?: (t: TFunction) => string;
   /** The section where the user can fix it: the notice links to it. */
   rubrique?: Rubrique;
+  element?: string;
   /**
    * A command that settles it, when it isn't a section (audit ET7): the
    * system's privacy settings, the library's folder.
@@ -80,11 +81,13 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   PostProcessFailed: {
     title: "errors.postProcessFailedTitle",
     explanation: (t) => t("errors.postProcessFailed"),
+    element: "texte",
     rubrique: "modeles",
   },
   InstructionNotApplied: {
     title: "errors.instructionNotAppliedTitle",
     explanation: (t) => t("errors.instructionNotApplied"),
+    element: "texte",
     rubrique: "modeles",
   },
   SelectionTooLong: {

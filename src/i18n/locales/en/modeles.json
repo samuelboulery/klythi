@@ -1,4 +1,12 @@
 {
+  "storage": {
+    "label": "Estimated storage for installed models",
+    "families": "Model families",
+    "transcription": "Transcription",
+    "texte": "Text and AI",
+    "voix": "Voices",
+    "unknown": "—"
+  },
   "erreurs": {
     "missing_model": "A model is missing. Download it here.",
     "missing_tool": "The bundled text engine is missing from the installation.",

@@ -222,7 +222,7 @@ export const QuiParlait = ({
             }
           >
             {statut.tool_found && statut.enabled && !statut.models_ready && (
-              <Bouton onClick={() => aller("modeles")}>
+              <Bouton onClick={() => aller("modeles", "voix")}>
                 {t("voix.ouvrirModeles")}
               </Bouton>
             )}

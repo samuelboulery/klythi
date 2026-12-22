@@ -29,12 +29,13 @@ test("modèles : un modèle anglais seul n'est pas recommandé quand la langue e
   await expect(anglais.locator("../..")).not.toContainText("Conseillé");
   // The French one is, alone, with its use, and says its measurements in
   // French.
-  // "Recommended" is a label next to the name, its use in the facts under it
-  // (UI audit HV-07).
+  // The recommendation and the usage stay together on the facts line.
   const ultra = page
     .getByText("Parakeet Ultra", { exact: true })
     .locator("../..");
-  await expect(ultra.getByText("Conseillé", { exact: true })).toBeVisible();
+  await expect(
+    ultra.getByText(/^Conseillé · Précis et rapide ·/),
+  ).toBeVisible();
   await expect(ultra).toContainText("Précis et rapide");
   await expect(page.getByText(/^Conseillé/)).toHaveCount(1);
   await expect(ultra).toContainText("1 mot sur 21 à reprendre");
@@ -98,6 +99,7 @@ test("modèles : téléchargement d'un modèle de transcription, de la progressi
 test("modèles : modèle de texte, progression et serveur", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page
     .getByRole("button", { name: "Télécharger Qwen3 1,7B" })
     .first()
@@ -144,6 +146,7 @@ test("modèles : modèle de texte, progression et serveur", async ({ page }) => 
 test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page
     .getByRole("combobox", { name: "Modèle de texte" })
     .selectOption("ollama");
@@ -164,6 +167,7 @@ test("modèles : Ollama, adresse distante signalée", async ({ page }) => {
 test("modèles : voix des réunions, téléchargement", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Voix" }).click();
   await page
     .getByRole("button", { name: "Télécharger les modèles de voix" })
     .click();
@@ -204,6 +208,7 @@ test("modèles : une lecture qui échoue est dite, pas avalée", async ({
 }) => {
   await page.goto("/?echec=modeles");
   await page.getByRole("button", { name: "Modèles", exact: true }).click();
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await expect(
     page
       .getByRole("alert")
@@ -234,6 +239,7 @@ test("modèles : sur le Mac, les modèles de macOS sont proposés", async ({
     0,
   );
 
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page
     .getByRole("combobox", { name: "Modèle de texte" })
     .selectOption("apple");
@@ -253,9 +259,42 @@ test("modèles : sous Windows, rien de macOS", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
   await expect(page.getByText("Reconnaissance vocale de macOS")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await expect(
     page
       .getByRole("combobox", { name: "Modèle de texte" })
       .locator("option[value=apple]"),
   ).toHaveCount(0);
+});
+
+test("modèles : le stockage totalise les téléchargements terminés et les onglets gardent leur sélection", async ({
+  page,
+}) => {
+  await ouvrirCoquille(page);
+  await allerA(page, "Modèles");
+  const storage = page.getByRole("region", {
+    name: "Espace estimé des modèles installés",
+  });
+  await expect(storage).toContainText("4,2 Go");
+  await expect(storage.getByRole("listitem")).toHaveText([
+    "Transcription · 1,1 Go",
+    "Texte et IA · 3,1 Go",
+    "Voix · 0 o",
+  ]);
+  const selected = page.getByRole("tab", { selected: true });
+  const panel = page.getByRole("tabpanel");
+  await selected.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(panel).toHaveAccessibleName("Texte et IA");
+  const source = page.getByRole("combobox", { name: "Modèle de texte" });
+  await source.selectOption("ollama");
+  await selected.focus();
+  await page.keyboard.press("End");
+  await expect(panel).toHaveAccessibleName("Voix");
+  await expect(source).toBeHidden();
+  await page.keyboard.press("ArrowLeft");
+  await expect(source).toHaveValue("ollama");
+  await expect(selected).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(panel).toHaveAccessibleName("Transcription");
 });

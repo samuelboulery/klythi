@@ -347,6 +347,7 @@ test("A11Y-13 : dans Modèles, chaque « Supprimer » dit ce qu'il supprime", as
 }) => {
   await page.goto("/");
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   const boutons = page.getByRole("button", { name: /^Supprimer / });
   await expect(boutons.first()).toBeVisible();
   const noms = await boutons.evaluateAll((liste) =>

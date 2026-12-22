@@ -131,6 +131,7 @@ test.describe("dialogues (MW-07)", () => {
   ) => {
     await ouvrirCoquille(page, plateforme);
     await allerA(page, "Modèles");
+    await page.getByRole("tab", { name: "Texte et IA" }).click();
     await page.locator('button:enabled:text-is("Supprimer")').first().click();
     const dialogue = page.getByRole("dialog");
     await expect(dialogue).toBeVisible();

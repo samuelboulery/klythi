@@ -1,4 +1,12 @@
 {
+  "storage": {
+    "label": "Espace estimé des modèles installés",
+    "families": "Familles de modèles",
+    "transcription": "Transcription",
+    "texte": "Texte et IA",
+    "voix": "Voix",
+    "unknown": "—"
+  },
   "erreurs": {
     "missing_model": "Un modèle manque. Téléchargez-le ici.",
     "missing_tool": "Le moteur du modèle embarqué manque à l’installation\u00a0: réinstallez Klythi.",

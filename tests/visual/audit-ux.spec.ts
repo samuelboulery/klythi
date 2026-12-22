@@ -50,6 +50,7 @@ test("modes : une touche seule est refusée, un clic ailleurs arrête l'écoute"
 test("modèles : supprimer un modèle demande confirmation", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page.locator('button:enabled:text-is("Supprimer")').first().click();
   const dialogue = page.getByRole("dialog");
   await expect(dialogue).toBeVisible();
@@ -63,6 +64,7 @@ test("une notice s'affiche dans le dialogue ouvert, et s'y ferme", async ({
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page.locator('button:enabled:text-is("Supprimer")').first().click();
   const dialogue = page.getByRole("dialog");
   await expect(dialogue).toBeVisible();
