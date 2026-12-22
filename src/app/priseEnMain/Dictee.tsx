@@ -108,7 +108,6 @@ export const EtapeDictee = ({
   return (
     <>
       <EnteteEtape
-        legende={t("dictee.legende")}
         titre={t("dictee.titre")}
         texte={t(`dictee.consigne.${activation}`, { touche: libelle })}
       />

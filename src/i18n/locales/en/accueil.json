@@ -28,8 +28,7 @@
     "telechargerContinuer": "Download and continue"
   },
   "bienvenue": {
-    "legende": "Welcome",
-    "titre": "Klythi writes what you say",
+    "titre": "Klythi writes\nwhat you say",
     "texte": "Press a shortcut, speak, and the text appears in the app you’re using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
     "ecoute": "What Klythi listens to",
     "micro": "Your microphone",
@@ -41,7 +40,6 @@
     "localAide": "Transcription, modes and meeting summaries run here. Nothing you say is sent."
   },
   "autorisations": {
-    "legende": "macOS permissions",
     "titre": "Two permissions, once",
     "texte": "macOS asks for them one after the other. You can remove them in System Settings."
   },
@@ -137,14 +135,12 @@
     "tous": "See all models"
   },
   "raccourci": {
-    "legende": "Your shortcut",
     "titre": "One key to speak, anywhere",
     "texte": "It works in every app, even when Klythi is hidden. You’ll try it in the next step.",
     "touche": "Dictation shortcut",
     "comment": "How you’d rather speak"
   },
   "dictee": {
-    "legende": "First dictation",
     "titre": "Say something",
     "consigne": {
       "push_to_talk": "Hold {{touche}}, read the sentence, then let go.",
@@ -163,7 +159,6 @@
     "reessayer": "Try again"
   },
   "modes": {
-    "legende": "Modes",
     "titre": "One sentence, six ways to write it",
     "texte": "A mode rewrites your dictation before pasting it. Pick one to see what it does with your sentence.",
     "liste": "Modes",
@@ -209,19 +204,14 @@
     "citation": "“{{phrase}}”"
   },
   "reunions": {
-    "legende": "Meetings",
     "titre": "Your video calls, as notes",
     "texte": "When a video call takes the microphone, the meeting pill offers to record from the edge of the screen. Afterwards, you get the transcript by speaker and the summary.",
-    "detectee": "Meeting detected",
-    "enregistrer": "Record",
-    "ignorer": "Ignore",
     "detecter": "Offer to record when a meeting starts",
     "detecterAide": "Nothing is recorded until you click. The meeting pill moves to any edge.",
     "notes": "Markers and notes during the call",
     "notesAide": "Open the meeting pill to mark a moment or jot an idea without leaving the call."
   },
   "pret": {
-    "legende": "All set",
     "titre": "Klythi is ready",
     "texte": "Close the window whenever you like: Klythi stays in the menu bar and the shortcut works everywhere.",
     "texteWindows": "Close the window whenever you like: Klythi stays in the notification area and the shortcut works everywhere.",

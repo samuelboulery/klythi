@@ -8,7 +8,7 @@ import { useModeleEnRoute } from "../PremierModele";
 import { Fond } from "../Shell";
 import { useNavigation } from "../navigation";
 import { necessaires, useAutorisationsMac } from "../useAutorisationsMac";
-import { StepCounter } from "./Cadre";
+import { ChoixLangue } from "../ChoixLangue";
 import { useChoixModele } from "./ChoixModele";
 import { EtapeDictee } from "./Dictee";
 import {
@@ -167,8 +167,11 @@ export const PriseEnMain = ({
           aria-label={t("rail.nom")}
           className="flex w-barre shrink-0 flex-col gap-page overflow-y-auto border-r border-arete-filet bg-fond px-large pt-titre pb-large max-ample:w-full max-ample:gap-petit max-ample:border-r-0 max-ample:border-b max-ample:pb-petit"
         >
-          <div className="flex min-h-11 items-center px-moyen max-ample:hidden">
+          <div className="flex min-h-11 items-center justify-between gap-petit px-moyen max-ample:hidden">
             <Marque className="text-marque" />
+            <span className="text-meta tabular-nums text-encre-second">
+              {i + 1} / {cles.length}
+            </span>
           </div>
           <ol className="flex flex-col gap-serre max-ample:flex-row max-ample:overflow-x-auto max-ample:py-serre">
             {cles.map((c, n) => {
@@ -254,41 +257,37 @@ export const PriseEnMain = ({
           )}
         </nav>
         <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface-taillee px-page pt-titre pb-bloc max-ample:px-large max-ample:pt-0 max-ample:pb-moyen">
-          <div className="flex min-h-0 flex-1 overflow-y-auto">
+          <div key={cle} className="flex min-h-0 flex-1 overflow-y-auto">
             <div
-              key={cle}
               ref={contenu}
               // Pinned to the top: the title stays put from step to step,
               // only the bottom moves (HV-08).
-              className="mx-auto mb-auto flex w-full min-w-0 max-w-150 animate-ecran flex-col gap-page px-serre pt-bloc pb-large max-ample:gap-large max-ample:pt-petit"
+              className="mx-auto mb-auto flex w-full min-w-0 max-w-165 animate-ecran flex-col gap-page px-serre pt-bloc pb-large max-ample:gap-large max-ample:pt-petit"
             >
-              <StepCounter value={`${i + 1} / ${cles.length}`}>
-                {cle === "bienvenue" && <EtapeBienvenue />}
-                {cle === "autorisations" && (
-                  <EtapeAutorisations autorisations={autorisations} />
-                )}
-                {cle === "modele" && <EtapeModele choix={choix} />}
-                {cle === "raccourci" && <EtapeRaccourci />}
-                {cle === "dictee" && (
-                  <EtapeDictee
-                    reussie={dicteeReussie}
-                    onReussie={() => setDicteeReussie(true)}
-                  />
-                )}
-                {cle === "modes" && <EtapeModes onModeleTexte={versModele} />}
-                {cle === "reunions" && <EtapeReunions />}
-                {cle === "pret" && (
-                  <EtapePret
-                    dicteeReussie={dicteeReussie}
-                    onChoisirModele={versModele}
-                  />
-                )}
-              </StepCounter>
+              {cle === "bienvenue" && <EtapeBienvenue />}
+              {cle === "autorisations" && (
+                <EtapeAutorisations autorisations={autorisations} />
+              )}
+              {cle === "modele" && <EtapeModele choix={choix} />}
+              {cle === "raccourci" && <EtapeRaccourci />}
+              {cle === "dictee" && (
+                <EtapeDictee
+                  reussie={dicteeReussie}
+                  onReussie={() => setDicteeReussie(true)}
+                />
+              )}
+              {cle === "modes" && <EtapeModes onModeleTexte={versModele} />}
+              {cle === "reunions" && <EtapeReunions />}
+              {cle === "pret" && (
+                <EtapePret
+                  dicteeReussie={dicteeReussie}
+                  onChoisirModele={versModele}
+                />
+              )}
             </div>
           </div>
-          {/* A hairline parts the scrolling step from its buttons: a card cut
-              by the footer no longer reads as stuck to it (ESP-06). */}
-          <footer className="mx-auto flex w-full max-w-150 flex-wrap items-center gap-moyen border-t border-arete-filet px-serre pt-moyen max-ample:gap-serre">
+          <footer className="mx-auto flex w-full max-w-165 flex-wrap items-center gap-moyen px-serre pt-large max-ample:gap-serre">
+            {cle === "bienvenue" && <ChoixLangue largeur={128} />}
             {i > 0 && cle !== "pret" && (
               <Bouton variante="fantome" onClick={() => revenir(i - 1)}>
                 {t("pied.retour")}
@@ -302,6 +301,12 @@ export const PriseEnMain = ({
             )}
             <Bouton
               variante="plein"
+              icone={
+                cle === "bienvenue" ? (
+                  <Icone symbole="arrow.right" cote={18} />
+                ) : undefined
+              }
+              className={cle === "bienvenue" ? "flex-row-reverse" : undefined}
               autoFocus={cle === "bienvenue"}
               disabled={bloque}
               onClick={suivant}

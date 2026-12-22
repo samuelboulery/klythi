@@ -34,11 +34,7 @@ export const EtapeModes = ({
 
   return (
     <>
-      <EnteteEtape
-        legende={t("modes.legende")}
-        titre={t("modes.titre")}
-        texte={t("modes.texte")}
-      />
+      <EnteteEtape titre={t("modes.titre")} texte={t("modes.texte")} />
       <div className="flex min-w-0 flex-col gap-large">
         <Choix
           aria-label={t("modes.liste")}
@@ -60,7 +56,6 @@ export const EtapeModes = ({
               ? t(`${ex}.avant`)
               : t("modes.citation", { phrase: t("modes.phrase") })}
           </p>
-          <div className="h-px bg-arete-filet" />
           <p className="font-mono text-legende uppercase text-encre-second">
             {t("modes.ecrit")}
           </p>
@@ -70,7 +65,6 @@ export const EtapeModes = ({
           >
             {t(`${ex}.apres`)}
           </p>
-          <div className="h-px bg-arete-filet" />
           <p className="text-corps text-encre-second">{t(`${ex}.quand`)}</p>
         </section>
       </div>

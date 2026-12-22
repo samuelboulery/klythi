@@ -10,7 +10,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -39,149 +38,18 @@ import {
 import { libelleRaccourci, pourcentPreparation, replieApres } from "../regles";
 import { horloge } from "@/lib/duree";
 import { phraseErreur } from "@/lib/erreurs";
+import {
+  Carte,
+  ENREGISTREMENT,
+  Ligne,
+  MicrophoneButton,
+  PillFrame,
+  ProposalCard,
+} from "./PillFrame";
 
-/** The rounded join between the rail and the screen's edge, in px. */
-const JOINT = 18;
-/** Width of a rail on a side, height of the head on the top edge. */
-const RAIL = 56;
-/** Space between the rail and a card. */
-const ECART = 8;
 /** Tracks of a meeting, as Rust labels them (VueEnregistrement.swift). */
 const MOI = "Moi";
 const AUTRES = "Autres";
-const ENREGISTREMENT = ["recording", "starting", "paused", "marker", "silent"];
-
-/** Circumference of a circle of radius `r`. */
-const tour = (r: number) => 2 * Math.PI * r;
-
-/**
- * One of the two joins: a square whose corner toward the rail is filled,
- * cut by a quarter circle, so the rail flows into the edge of the screen.
- */
-const Joint = ({
-  coin,
-  style,
-  encoche,
-}: {
-  coin: "0 0" | "100% 0" | "0 100%" | "100% 100%";
-  style: CSSProperties;
-  encoche: boolean;
-}) => (
-  <span
-    aria-hidden
-    data-joint
-    className="pointer-events-none absolute"
-    style={{
-      width: JOINT,
-      height: JOINT,
-      background: `radial-gradient(circle at ${coin}, transparent ${JOINT - 0.5}px, var(${
-        encoche ? "--color-encoche" : "--color-surface-taillee"
-      }) ${JOINT}px)`,
-      ...style,
-    }}
-  />
-);
-
-/** The round button that is the pastille at rest: the microphone in a ring. */
-const Pastille0 = ({
-  forme,
-  niveau,
-  pourcent,
-  titre,
-  aide,
-  ouvert,
-  onClick,
-}: {
-  forme: string;
-  niveau: number;
-  pourcent: number | null;
-  titre: string;
-  aide?: string;
-  ouvert: boolean | undefined;
-  onClick: () => void;
-}) => {
-  const c = tour(19.5);
-  const enPause = forme === "paused";
-  const bleu = ["proposed", "preparing", "ready", "to_transcribe"].includes(
-    forme,
-  );
-  const arc =
-    forme === "preparing" && pourcent !== null
-      ? `${(c * pourcent) / 100} ${c}`
-      : forme === "proposed"
-        ? "4 6"
-        : `${c} ${c}`;
-  const allume = ENREGISTREMENT.includes(forme) && !enPause;
-  return (
-    <button
-      type="button"
-      data-puce
-      aria-label={titre}
-      title={aide ?? titre}
-      aria-expanded={ouvert}
-      onClick={onClick}
-      className={cx(
-        "focus-contour relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-repos",
-        bleu ? "text-accent-obsidienne" : "text-encre-titre",
-        enPause && "text-encre-second",
-      )}
-    >
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 44 44"
-        aria-hidden
-        className="absolute inset-0 -rotate-90"
-      >
-        <circle
-          cx="22"
-          cy="22"
-          r="19.5"
-          fill="none"
-          strokeWidth="2"
-          className="stroke-surface-survol"
-        />
-        <circle
-          cx="22"
-          cy="22"
-          r="19.5"
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray={arc}
-          className={cx(
-            "mouvement-jauge transition-[opacity,stroke-dasharray]",
-            bleu
-              ? "stroke-accent-obsidienne"
-              : enPause
-                ? "stroke-encre-second"
-                : "stroke-ambre-repli",
-          )}
-          style={{ opacity: allume ? 0.35 + 0.65 * niveau : 1 }}
-        />
-      </svg>
-      {forme === "paused" ? (
-        <Icone symbole="pause" cote={16} />
-      ) : forme === "ready" ? (
-        <Icone symbole="checkmark" cote={18} epaisseur={2.6} />
-      ) : forme === "preparing" ? (
-        <span className="font-mono text-second tabular-nums">
-          {pourcent === null ? "…" : `${pourcent}`}
-        </span>
-      ) : (
-        <Icone symbole="mic" cote={18} />
-      )}
-      {forme === "silent" && (
-        <span
-          aria-hidden
-          className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-ambre-repli text-mention font-bold text-fond-obsidienne"
-        >
-          !
-        </span>
-      )}
-    </button>
-  );
-};
 
 /** Pixel meters keep a visible label for each track. */
 const Piste = ({
@@ -219,28 +87,6 @@ const Filet = ({ haut }: { haut: boolean }) => (
     aria-hidden
     className={cx("shrink-0 bg-arete-controle", haut ? "h-6 w-px" : "h-px w-6")}
   />
-);
-
-/** A card beside the rail: what needs an answer, or a passing word. */
-const Carte = ({
-  children,
-  libelle,
-}: {
-  children: ReactNode;
-  libelle: string;
-}) => (
-  <div
-    role="group"
-    aria-label={libelle}
-    data-carte
-    className="surface-taillee flex w-max max-w-75 flex-col gap-petit rounded-carte p-moyen text-second text-encre-corps shadow-flottant"
-  >
-    {children}
-  </div>
-);
-
-const Ligne = ({ children }: { children: ReactNode }) => (
-  <div className="flex flex-wrap items-center gap-serre">{children}</div>
 );
 
 export const Pastille = () => {
@@ -469,53 +315,15 @@ export const Pastille = () => {
     switch (forme.shape) {
       case "proposed":
         return (
-          <Carte libelle={t("pastille.nom")}>
-            <span className="font-semibold text-encre-titre">
-              {t("pastille.utiliseLeMicro", { nom: forme.app.name })}
-            </span>
-            <Ligne>
-              <BoutonPastille
-                titre={t("pastille.enregistrer")}
-                principal
-                onClick={() =>
-                  faire(
-                    "answer_meeting_proposal",
-                    commands.answerMeetingProposal("record"),
-                  )
-                }
-              />
-              <BoutonPastille
-                titre={t("pastille.toujours")}
-                aide={t("pastille.toujoursAide")}
-                onClick={() =>
-                  faire(
-                    "answer_meeting_proposal",
-                    commands.answerMeetingProposal("always_for_app"),
-                  )
-                }
-              />
-              <BoutonPastille
-                titre={t("pastille.jamais")}
-                aide={t("pastille.jamaisAide")}
-                onClick={() =>
-                  faire(
-                    "answer_meeting_proposal",
-                    commands.answerMeetingProposal("never_for_app"),
-                  )
-                }
-              />
-              <BoutonPastille
-                symbole="xmark"
-                titre={t("pastille.ignorer")}
-                onClick={() =>
-                  faire(
-                    "answer_meeting_proposal",
-                    commands.answerMeetingProposal("ignore"),
-                  )
-                }
-              />
-            </Ligne>
-          </Carte>
+          <ProposalCard
+            name={forme.app.name}
+            onAnswer={(answer) =>
+              faire(
+                "answer_meeting_proposal",
+                commands.answerMeetingProposal(answer),
+              )
+            }
+          />
         );
       case "starting":
         return (
@@ -730,126 +538,42 @@ export const Pastille = () => {
     setTimeout(sansDeplacement, 1500);
   };
 
-  const fond = encoche ? "bg-encoche" : "bg-surface-taillee";
-  const joints: {
-    coin: Parameters<typeof Joint>[0]["coin"];
-    style: CSSProperties;
-  }[] = glisse
-    ? []
-    : haut
-      ? [
-          { coin: "0 100%", style: { top: 0, left: -JOINT } },
-          { coin: "100% 100%", style: { top: 0, right: -JOINT } },
-        ]
-      : cote === "right"
-        ? [
-            { coin: "0 0", style: { top: -JOINT, right: 0 } },
-            { coin: "0 100%", style: { bottom: -JOINT, right: 0 } },
-          ]
-        : [
-            { coin: "100% 0", style: { top: -JOINT, left: 0 } },
-            { coin: "100% 100%", style: { bottom: -JOINT, left: 0 } },
-          ];
-
-  // "deep": the whole rail moves the window, the clock and the level
-  // meters too; only its buttons keep the click.
-  const rail = (
-    <div
-      data-tauri-drag-region="deep"
-      data-rail
-      // The physical notch remains black, including with a light theme.
-      data-theme={
-        encoche
-          ? klythi?.theme.startsWith("contraste-")
-            ? "contraste-sombre"
-            : "obsidienne"
-          : undefined
-      }
-      onMouseDown={appui}
-      onMouseEnter={entrer}
-      onMouseLeave={sortir}
-      onFocus={entrer}
-      onBlur={sortir}
-      className={cx(
-        "relative flex shrink-0 cursor-grab select-none flex-col items-center gap-demi border-arete-controle",
-        fond,
-        glisse
-          ? "rounded-[28px] border"
-          : haut
-            ? cx(
-                "rounded-b-[22px] px-petit pb-petit pt-demi",
-                !encoche && "border-x border-b",
-              )
-            : cote === "right"
-              ? "rounded-l-[20px] border-y border-l"
-              : "rounded-r-[20px] border-y border-r",
-        !haut && "w-14 pb-petit pt-demi",
-      )}
-      style={{ minWidth: haut ? undefined : RAIL }}
-    >
-      {joints.map((j) => (
-        <Joint key={j.coin} coin={j.coin} style={j.style} encoche={encoche} />
-      ))}
-      <div
-        className={cx(
-          "flex items-center gap-demi",
-          haut ? "flex-row" : "flex-col",
-        )}
-      >
-        <Pastille0
-          forme={forme.shape}
-          niveau={niveau}
-          pourcent={pourcent}
-          titre={libellePuce}
-          aide={
-            enregistrement
-              ? t(
-                  etat.notebook_open
-                    ? "pastille.fermerCarnetAide"
-                    : "pastille.ouvrirCarnetAide",
-                  { raccourci: carnet },
-                )
-              : undefined
-          }
-          ouvert={enregistrement ? etat.notebook_open : undefined}
-          onClick={() =>
-            enregistrement ? basculerCarnet() : setSurvol((s) => !s)
-          }
-        />
-        {largeurEncoche !== null && (
-          <span aria-hidden style={{ width: largeurEncoche }} />
-        )}
-        {horlogeVue}
-      </div>
-      {commandesVue}
-    </div>
-  );
-
-  const carteVue = carte();
-
   return (
-    <div
+    <PillFrame
       ref={racine}
-      data-fenetre="pastille"
-      data-forme={forme.shape}
-      data-cote={cote}
-      aria-label={t("pastille.nom")}
-      role="group"
-      className={cx(
-        "inline-flex items-start text-second text-encre-corps",
-        haut
-          ? "flex-col items-center"
-          : cote === "right"
-            ? "flex-row-reverse"
-            : "flex-row",
-      )}
-      style={{
-        gap: ECART,
-        padding: haut ? `0 ${JOINT}px ${ECART}px` : `${JOINT}px 0`,
-      }}
+      edge={cote}
+      shape={forme.shape}
+      interactions={{ onMouseDown: appui, onEnter: entrer, onLeave: sortir }}
+      dragging={glisse}
+      encoche={encoche}
+      highContrast={klythi?.theme.startsWith("contraste-")}
+      card={carte()}
+      controls={commandesVue}
     >
-      {rail}
-      {carteVue}
-    </div>
+      <MicrophoneButton
+        forme={forme.shape}
+        niveau={niveau}
+        pourcent={pourcent}
+        titre={libellePuce}
+        aide={
+          enregistrement
+            ? t(
+                etat.notebook_open
+                  ? "pastille.fermerCarnetAide"
+                  : "pastille.ouvrirCarnetAide",
+                { raccourci: carnet },
+              )
+            : undefined
+        }
+        ouvert={enregistrement ? etat.notebook_open : undefined}
+        onClick={() =>
+          enregistrement ? basculerCarnet() : setSurvol((s) => !s)
+        }
+      />
+      {largeurEncoche !== null && (
+        <span aria-hidden style={{ width: largeurEncoche }} />
+      )}
+      {horlogeVue}
+    </PillFrame>
   );
 };
