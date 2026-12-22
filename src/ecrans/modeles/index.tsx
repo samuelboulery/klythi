@@ -31,10 +31,10 @@ const Storage = ({ sizes }: { sizes: Record<Family, number | null> }) => {
   return (
     <section
       aria-label={t("storage.label")}
-      className="flex flex-col gap-moyen rounded-carte bg-fond p-5 text-corps"
+      className="flex flex-col gap-petit rounded-carte bg-fond px-5 py-large text-corps"
     >
       <div className="flex flex-wrap justify-between gap-petit text-encre-titre">
-        <span>{t("storage.label")}</span>
+        <span className="font-medium">{t("storage.label")}</span>
         <strong className="tabular-nums">
           {format(complete ? total : null)}
         </strong>
@@ -51,7 +51,7 @@ const Storage = ({ sizes }: { sizes: Record<Family, number | null> }) => {
             ) : null;
           })}
       </div>
-      <ul className="flex flex-wrap gap-x-5 gap-y-demi text-encre-second">
+      <ul className="flex flex-wrap gap-x-5 gap-y-demi text-meta text-encre-second">
         {families.map((f) => (
           <li key={f.valeur} className="flex items-center gap-petit">
             <span className={"size-2 " + f.color} aria-hidden="true" />

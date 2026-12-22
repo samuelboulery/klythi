@@ -24,7 +24,7 @@ function PackDetails({
       <PixelTile seed={seed} />
       <div className="flex min-w-0 flex-1 flex-col gap-serre wrap-anywhere text-corps text-encre-second">
         <span className="text-nom font-medium text-encre-titre">{name}</span>
-        <span>{version}</span>
+        <span className="text-meta">{version}</span>
         {description && <span>{description}</span>}
       </div>
     </div>
@@ -152,7 +152,7 @@ export const Packs = ({
   );
 
   return (
-    <div className="flex flex-col gap-large pt-demi">
+    <div className="flex flex-col gap-large pt-serre">
       <div className="flex flex-wrap items-center justify-between gap-moyen">
         <p className="text-corps font-medium text-encre-titre">
           {t("packs.priorite")}

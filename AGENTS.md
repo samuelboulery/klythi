@@ -120,7 +120,8 @@ cd src-tauri && cargo clippy --locked --all-targets -- -D warnings && cargo fmt 
   strings in JSX (ESLint enforces it), path alias `@/` for `./src/`. Trame uses
   Geist, Schibsted Grotesk and IBM Plex Mono locally. Reserve red for errors
   and destructive actions, use named color and motion tokens
-  (`pnpm check:da`).
+  (`pnpm check:da`). Keep the setup step title aligned, preserve the focus
+  gutter at scroll boundaries and check compact layouts per `docs/interface.md`.
 - **Helper binaries** are staged, not committed: `llama-server` under
   `src-tauri/resources/llama/<target>/` by `node scripts/fetch-sidecars.mjs
 --target <target>` (pinned in `scripts/sidecars.lock.json`), `klythi-voix`

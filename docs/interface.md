@@ -140,7 +140,7 @@ seven stops of `--hud-signal`. Its status is also conveyed in text.
 - Steps: `fin` 2, `serre` 4, `demi` 6, `petit` 8, `moyen` 12, `large` 16,
   `page` 24, `bloc` 32, `chapitre` 48. Numeric utilities walk the same 4px
   grid (`p-2` = 8px).
-- Named sizes: `controle` 44 (28 in small native windows), `recherche` 46, `gouttiere` 22–82 in the main window;
+- Named sizes: `controle` 44 (`controle-fenetre` 28 in small windows and their previews), `recherche` 46, `gouttiere` 22–82 in the main window;
   `fil` 2, an accent stroke (the active row, the waiting arc); `barre` 222–265,
   the sidebar's width; `titre` 28, the title strip; `rangee-rubrique` 44, a
   sidebar row; `colonne` 1070, a page's reading width; `libelle` 160, the
@@ -213,6 +213,15 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
 
 ## Art direction rules
 
+- Page titles and actions share a 44px row. Below 680px of usable header
+  width, actions move below the title and description. Keep the primary
+  action aligned with the right edge on wider screens.
+- In the setup flow, the navigation names the current step. Begin the
+  content with its heading and keep the heading at the same top position
+  on every step. Only separate consecutive rows, with no trailing rule.
+  Model cards reserve 16px on each side including the progress indicator.
+  The meeting illustration shares the actual pill layout and stays inert.
+
 - Use `Stamp` for the six stable library textures and `Marque` for the signature, `symboleSeul` for its decorative mark.
 - Distinguish the primary action by its accent and `shadow-action`.
   Use error ink only for alerts, invalid fields or destructive actions, always with a label or glyph. The search occupies its own row above transcript filters.
@@ -225,6 +234,12 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
 - Use `grain-trame` for the pixel corner and `carte-trame` for the tinted
   background of featured cards. The corner uses the luminance of `--grain`
   as a mask for the active accent ink, including after a theme change.
+  Only the fade scales. Each square stays 3px wide on a 4px grid.
+- Search, picker and filter controls share the soft button edge and 8px
+  radius. The magnifier, chevron and filter labels identify these controls.
+  Use a 4px inner radius for the inset segment. Keep the 3:1 themed
+  edge on plain fields and radio indicators, and allow 4px inside scroll
+  views for the full focus outline.
 - `PreferenceList` gives `Groupe` and `Rangee` a flat layout in Settings and
   Models. Group titles use `text-titre-section`. The settings rail keeps
   its accessible section names alongside the matching glyphs.

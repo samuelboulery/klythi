@@ -183,7 +183,7 @@ export const ListeTranscriptions = () => {
         }}
       />
 
-      <div className="flex flex-wrap items-center gap-petit">
+      <div className="flex flex-wrap items-center gap-x-petit gap-y-moyen">
         <ChampRecherche
           valeur={saisie}
           onChange={setSaisie}

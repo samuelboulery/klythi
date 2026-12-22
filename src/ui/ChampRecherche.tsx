@@ -33,8 +33,8 @@ export interface ChampRechercheProps {
 
 /**
  * Search field of a screen. It sits in the page, never in the title bar.
- * Its edge is a field's (3:1), and the typing field draws the focus ring of
- * every control around the whole box.
+ * The magnifier identifies it even when filled. The input draws the focus
+ * ring around the whole box.
  */
 export const ChampRecherche = ({
   valeur,
@@ -135,7 +135,7 @@ export const ChampRecherche = ({
       style={{ width: largeur ?? "100%" }}
       className="@container relative min-w-30 max-w-full shrink"
     >
-      <div className="mouvement-doux flex h-recherche items-center gap-petit rounded-controle border border-arete-champ bg-fond pl-moyen transition-colors has-[input:focus]:bg-surface-survol has-[input:focus]:outline-2 has-[input:focus]:outline-offset-1 has-[input:focus]:outline-accent has-[input:focus]:outline-solid">
+      <div className="mouvement-doux flex h-recherche items-center gap-petit rounded-controle border border-arete-controle bg-fond pl-moyen transition-colors hover:border-arete-survol has-[input:focus]:bg-surface-survol has-[input:focus]:outline-2 has-[input:focus]:outline-offset-1 has-[input:focus]:outline-accent has-[input:focus]:outline-solid">
         <Icone
           symbole="magnifyingglass"
           cote={18}

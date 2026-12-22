@@ -170,7 +170,7 @@ export const EcranReglages = () => {
 
       {/* Narrow (large text on Windows, a small window): the contents
           becomes a picker above the sections (audit A11Y-01). */}
-      <div className="mt-petit [@media(max-height:500px)]:mt-0 flex min-h-0 flex-1 gap-page @[820px]:gap-12 @max-[640px]:flex-col @max-[640px]:gap-moyen">
+      <div className="flex min-h-0 flex-1 gap-page @[820px]:gap-12 @max-[640px]:flex-col @max-[640px]:gap-moyen">
         <nav
           aria-label={t("sommaire.nom")}
           className="flex min-h-0 w-45 shrink-0 flex-col gap-demi [@media(max-height:754px)]:gap-fin overflow-y-auto @max-[640px]:w-auto @max-[640px]:flex-row @max-[640px]:flex-wrap @max-[640px]:items-center @max-[640px]:gap-petit @max-[640px]:overflow-visible"

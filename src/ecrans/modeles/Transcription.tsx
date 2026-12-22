@@ -263,16 +263,12 @@ export const Modele = ({
         apercu={
           systeme ? undefined : apercuModele(info, i18n.language, parlee, t)
         }
-        bas={
-          bas ??
-          // Why there is no Delete, on its own line: not mixed with the
-          // model's facts (U18, FON-21).
-          (!systeme && courant && etat.state === "ready" && (
-            <p className="text-corps text-encre-second">
-              {t("transcription.supprimerUtilise")}
-            </p>
-          ))
+        conseil={
+          !systeme && courant && etat.state === "ready"
+            ? t("transcription.supprimerUtilise")
+            : undefined
         }
+        bas={bas}
       >
         {actions}
       </Ligne>

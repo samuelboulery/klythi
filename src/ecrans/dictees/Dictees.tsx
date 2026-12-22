@@ -587,11 +587,11 @@ const DerniereDictee = ({
           )}
         </span>
       </div>
-      <p className="my-large line-clamp-4 max-w-[64ch] select-text whitespace-pre-wrap wrap-anywhere text-extrait font-[465] text-encre-titre">
+      <p className="my-5 line-clamp-4 max-w-[min(80%,64ch)] max-ample:max-w-full select-text whitespace-pre-wrap wrap-anywhere text-extrait font-[465] text-encre-titre">
         {entree.text}
       </p>
       <div className="flex flex-wrap items-center gap-petit">
-        <span className="mr-auto min-w-0 truncate text-corps text-encre-second">
+        <span className="mr-auto min-w-0 truncate text-meta text-encre-second">
           {entree.app_name && <>{entree.app_name} · </>}
           {entree.mode_name && <>{nomMode(entree.mode_name)} · </>}
           {t("derniere.mots", { count: motsDe(entree.text) })}

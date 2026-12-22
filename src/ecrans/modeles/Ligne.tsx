@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Icone } from "@/ui";
+import { usePreferenceList } from "@/ui/preferences";
+import { Icone, cx } from "@/ui";
 import { PixelTile } from "@/ui/PixelTile";
 
 /**
@@ -12,6 +13,7 @@ export const Ligne = ({
   activeLabel,
   detail,
   apercu,
+  conseil,
   children,
   bas,
 }: {
@@ -20,39 +22,60 @@ export const Ligne = ({
   detail?: string;
   /** What helps to choose, or why an action is missing: one more line. */
   apercu?: string;
+  conseil?: string;
   /** The actions. */
   children?: ReactNode;
   /** Full-width content under the row (progress). */
   bas?: ReactNode;
-}) => (
-  <div className="flex flex-col gap-petit py-large">
-    <div className="flex flex-wrap items-center justify-between gap-large">
-      <span className="flex flex-1 basis-libelle min-w-0 items-start gap-large">
-        <PixelTile seed={nom} />
-        <span className="flex min-w-0 flex-1 flex-col gap-demi [overflow-wrap:anywhere]">
-          <span className="flex flex-wrap items-center gap-x-petit gap-y-fin">
-            <span className="text-nom font-medium text-encre-titre">{nom}</span>
-            {activeLabel && (
-              <span className="ml-auto inline-flex items-center gap-fin text-corps font-medium text-succes">
-                <Icone symbole="checkmark" cote={15} />
-                {activeLabel}
+}) => {
+  const flat = usePreferenceList();
+  return (
+    <div
+      className={cx(
+        "flex min-w-0 flex-col gap-moyen py-large",
+        !flat && "px-large",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-large">
+        <span className="flex flex-1 basis-libelle min-w-0 items-start gap-large">
+          <PixelTile seed={nom} />
+          <span className="flex min-w-0 flex-1 flex-col gap-serre [overflow-wrap:anywhere]">
+            <span className="flex flex-wrap items-center gap-x-petit gap-y-fin">
+              <span className="text-nom font-medium text-encre-titre">
+                {nom}
+              </span>
+              {activeLabel && (
+                <span className="ml-auto inline-flex items-center gap-fin text-corps font-medium text-succes">
+                  <Icone symbole="checkmark" cote={15} />
+                  {activeLabel}
+                </span>
+              )}
+            </span>
+            {detail && (
+              <span className="text-corps text-encre-corps">{detail}</span>
+            )}
+            {apercu && (
+              <span className="text-meta text-encre-second">{apercu}</span>
+            )}
+            {conseil && (
+              <span className="mt-serre flex items-start gap-demi text-meta text-encre-second">
+                <Icone
+                  symbole="info"
+                  cote={16}
+                  className="mt-fin shrink-0 text-accent"
+                />
+                {conseil}
               </span>
             )}
           </span>
-          {detail && (
-            <span className="text-corps text-encre-corps">{detail}</span>
-          )}
-          {apercu && (
-            <span className="text-corps text-encre-second">{apercu}</span>
-          )}
         </span>
-      </span>
-      {children && (
-        <span className="ml-auto flex flex-wrap items-center gap-petit [&>button:first-of-type]:text-accent">
-          {children}
-        </span>
-      )}
+        {children && (
+          <span className="ml-auto flex flex-wrap items-center gap-petit empty:hidden [&>button:first-of-type]:text-accent">
+            {children}
+          </span>
+        )}
+      </div>
+      {bas}
     </div>
-    {bas}
-  </div>
-);
+  );
+};

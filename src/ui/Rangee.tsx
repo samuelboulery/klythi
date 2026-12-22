@@ -78,7 +78,7 @@ export const Rangee = ({
         className={
           preference
             ? "text-nom font-medium text-encre-titre"
-            : "text-corps text-encre-corps"
+            : "text-corps font-medium text-encre-titre"
         }
       >
         {libelle}

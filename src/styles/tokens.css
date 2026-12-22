@@ -73,7 +73,7 @@
   --color-arete-survol: #77b7ff;
   /* The edge of what is typed in or ticked: 3:1 on the ground and on a
      card (WCAG 1.4.11), where the other hairlines only decorate. */
-  --color-arete-champ: rgb(255 255 255 / 0.38);
+  --color-arete-champ: #476891;
 
   /* Themes.voix: speaker dots, away from amber and from the accent. */
   --color-voix-1: #d98fb0;
@@ -106,7 +106,8 @@
   --spacing-bloc: 32px;
   --spacing-chapitre: 48px;
   --spacing-fil: 2px; /* accent stroke: active row, waiting arc */
-  --spacing-controle: 28px; /* small native windows */
+  --spacing-controle-fenetre: 28px; /* small native windows and their previews */
+  --spacing-controle: var(--spacing-controle-fenetre);
   --spacing-recherche: 46px;
   --spacing-barre: clamp(222px, 17vw, 265px); /* sidebar width */
   --spacing-titre: 28px; /* title bar strip, where the traffic lights live */
@@ -286,7 +287,7 @@
 }
 
 :root {
-  --grain: url("./art/grain-dark.png");
+  --grain: url("./art/grain.svg");
   /* Fixed navy dictation bubble, independent of the window behind it. */
   --hud-fond: #07142b;
   --hud-encre: #edf5ff;
@@ -341,24 +342,24 @@
     inset: 0 0 auto auto;
     z-index: -1;
     pointer-events: none;
-    width: min(56%, 320px);
-    height: min(40%, 160px);
+    width: min(48%, 288px);
+    height: min(100%, 112px);
     border-start-end-radius: inherit;
-    /* The raster supplies density only. The ink belongs to the active theme. */
+    /* Fixed-size square cells. Only the fade follows the available area. */
     background-color: var(--color-accent-obsidienne);
-    image-rendering: pixelated;
     mask-image:
       radial-gradient(
         ellipse 100% 100% at right top,
-        #000e,
-        #0006 46%,
+        #000b,
+        #0004 48%,
         transparent 98%
       ),
       var(--grain);
     mask-mode: alpha, luminance;
     mask-size:
       100% 100%,
-      640px 512px;
+      96px 96px;
+    mask-repeat: no-repeat, repeat;
     mask-position: right top;
     mask-composite: intersect;
   }
@@ -576,7 +577,7 @@
   --color-arete-controle: #2c3b53;
   --color-arete-bandeau: #2c3b53;
   --color-arete-survol: #77b7ff;
-  --color-arete-champ: rgb(255 255 255 / 0.38);
+  --color-arete-champ: #476891;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -626,7 +627,7 @@
   --color-arete-controle: #343f67;
   --color-arete-bandeau: #343f67;
   --color-arete-survol: #b1afff;
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-champ: #5d6499;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -668,7 +669,7 @@
   --color-arete-controle: #30494e;
   --color-arete-bandeau: #30494e;
   --color-arete-survol: #72ddba;
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-champ: #43746d;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #a3b8e8;
@@ -710,7 +711,7 @@
   --color-arete-controle: #50365f;
   --color-arete-bandeau: #50365f;
   --color-arete-survol: #d9a6ff;
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-champ: #7f5c95;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -752,7 +753,7 @@
   --color-arete-controle: #214958;
   --color-arete-bandeau: #214958;
   --color-arete-survol: #4fdef4;
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-champ: #2f7687;
   --color-voix-1: #d98fb0;
   --color-voix-2: #a3b8e8;
   --color-voix-3: #8fbf9f;
@@ -796,7 +797,7 @@
   --color-arete-controle: #cbd6e7;
   --color-arete-bandeau: #cbd6e7;
   --color-arete-survol: #0049ed;
-  --color-arete-champ: #7c89a6;
+  --color-arete-champ: #5d8aea;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -840,7 +841,7 @@
   --color-arete-controle: #c5dcd2;
   --color-arete-bandeau: #c5dcd2;
   --color-arete-survol: #006645;
-  --color-arete-champ: rgb(18 30 24 / 0.5);
+  --color-arete-champ: #539880;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #4a5fb0;
@@ -884,7 +885,7 @@
   --color-arete-controle: #d7cfe9;
   --color-arete-bandeau: #d7cfe9;
   --color-arete-survol: #6235bc;
-  --color-arete-champ: rgb(26 20 40 / 0.5);
+  --color-arete-champ: #987cd1;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -928,7 +929,7 @@
   --color-arete-controle: #e4d5c1;
   --color-arete-bandeau: #e4d5c1;
   --color-arete-survol: #845019;
-  --color-arete-champ: rgb(30 27 22 / 0.5);
+  --color-arete-champ: #aa855c;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -972,7 +973,7 @@
   --color-arete-controle: #c3d8e6;
   --color-arete-bandeau: #c3d8e6;
   --color-arete-survol: #005e92;
-  --color-arete-champ: rgb(16 24 40 / 0.52);
+  --color-arete-champ: #5492b6;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;

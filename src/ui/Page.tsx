@@ -32,13 +32,14 @@ export const Page = ({
     <div
       className={cx(
         "min-h-0 flex-1",
-        fixe ? "flex flex-col" : "overflow-y-auto",
+        fixe ? "flex flex-col" : "-mt-serre scroll-pt-serre overflow-y-auto",
       )}
     >
       <div
         className={cx(
           "flex flex-col gap-large px-gouttiere pb-page mx-auto w-full",
-          fixe && "min-h-0 flex-1",
+          // Leave the first focus ring inside the scrolling viewport.
+          fixe ? "min-h-0 flex-1" : "pt-serre",
           !large &&
             "max-w-[calc(var(--spacing-colonne)+2*var(--spacing-gouttiere))]",
         )}

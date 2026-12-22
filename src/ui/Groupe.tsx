@@ -62,7 +62,7 @@ export const Groupe = ({
           preference
             ? "flex min-w-0 flex-col divide-y divide-arete-filet border-y border-arete-filet"
             : liste
-              ? "flex flex-col divide-y divide-arete-filet border-b border-arete-filet"
+              ? "flex min-w-0 flex-col divide-y divide-arete-filet"
               : "surface-taillee flex flex-col rounded-carte [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:top-0 [&>*+*]:before:right-0 [&>*+*]:before:left-large [&>*+*]:before:h-px [&>*+*]:before:bg-arete-filet"
         }
       >

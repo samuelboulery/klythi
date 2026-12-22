@@ -154,7 +154,7 @@ export const Vocabulaire = () => {
     >
       {erreur && <Bandeau message={erreur} />}
       <Resultat bilan={bilan} />
-      <div className="flex flex-col gap-moyen [&_[role=tablist]]:w-full [&_[role=tablist]]:gap-x-[22px] [&_[role=tab]]:text-corps [&_[role=tab]]:font-[520] max-ample:[&_[role=tablist]]:gap-x-moyen max-ample:[&_[role=tab]]:text-meta">
+      <div className="flex flex-col gap-moyen [&_[role=tablist]]:w-full [&_[role=tablist]]:gap-x-page [&_[role=tab]]:text-corps [&_[role=tab]]:font-[520] max-ample:[&_[role=tablist]]:gap-x-moyen max-ample:[&_[role=tab]]:text-meta">
         <Onglets
           id={idOnglets}
           aria-label={t("onglets.nom")}

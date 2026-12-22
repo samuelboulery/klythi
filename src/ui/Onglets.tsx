@@ -74,7 +74,7 @@ export const Onglets = <T extends string>({
             : "flex w-fit",
         !segmente &&
           (filtre && !underline
-            ? "h-controle items-stretch rounded-ligne border border-arete-champ bg-surface-repos p-serre"
+            ? "h-controle items-stretch rounded-controle border border-arete-controle bg-surface-repos p-serre"
             : "flex-wrap gap-x-large border-b border-arete-filet"),
       )}
       {...rest}
@@ -103,7 +103,7 @@ export const Onglets = <T extends string>({
               segmente
                 ? "h-8 rounded-controle"
                 : filtre && !underline
-                  ? "rounded-icone px-moyen"
+                  ? "rounded-[calc(var(--radius-controle)-var(--spacing-serre))] px-moyen"
                   : "h-controle border-b-2",
               actif
                 ? segmente

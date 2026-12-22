@@ -45,7 +45,11 @@ export function ImportPack({
     }
   };
   return (
-    <Bouton variante="plein" onClick={() => void importer()}>
+    <Bouton
+      variante="plein"
+      icone={<Icone symbole="square.and.arrow.up" cote={18} />}
+      onClick={() => void importer()}
+    >
       {t("packs.importer")}
     </Bouton>
   );

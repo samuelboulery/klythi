@@ -468,7 +468,16 @@ export const ModeleTexte = ({
       {erreur && <Bandeau message={erreur} />}
       {erreurReglages && <Bandeau message={libelleErreur(t, erreurReglages)} />}
       <Groupe titre={t("texte.titre")} intro={t("texte.note")}>
-        <Rangee libelle={t("texte.source")}>
+        <Rangee
+          libelle={t("texte.source")}
+          aide={
+            tm.source === "local"
+              ? t("texte.local.aide")
+              : tm.source === "ollama"
+                ? t("texte.ollama.aide")
+                : undefined
+          }
+        >
           <Selecteur
             largeur={280}
             valeur={tm.source}
