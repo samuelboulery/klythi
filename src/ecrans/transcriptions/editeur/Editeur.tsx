@@ -35,7 +35,7 @@ import {
   remplacerPlage,
 } from "../logique";
 import { duree } from "@/lib/duree";
-import { PixelTrack } from "@/ui/PixelTrack";
+import { AudioCapsule } from "@/ui/AudioCapsule";
 import { useExports } from "./useExports";
 import { useFenetre } from "./useFenetre";
 import { useLecteur } from "./useLecteur";
@@ -74,7 +74,7 @@ export const Editeur = ({
   const aller = useNavigation((s) => s.aller);
   const projet = useProjet(id);
   const { detail, brouillon, executer } = projet;
-  const lecteur = useLecteur(detail?.tracks ?? []);
+  const lecteur = useLecteur(detail?.tracks ?? [], detail?.duration_secs);
   const tags = useBibliothequeTags();
 
   const [millisecondes, setMillisecondes] = useState(false);
@@ -186,7 +186,6 @@ export const Editeur = ({
     );
   }
 
-  const duration = lecteur.dureeSecs ?? detail.duration_secs;
   const reunion = detail.kind === "meeting";
   const mac = platform() === "macos";
   const gestionnaire = mac ? t("finder") : t("explorateur");
@@ -424,11 +423,19 @@ export const Editeur = ({
               }
         }
         actions={
-          <Menu
-            titre={t("export.titre")}
-            elements={menuExport}
-            alignement="droite"
-          />
+          <>
+            <Bouton
+              icone={<Icone symbole="doc.text" cote={14} />}
+              onClick={() => void exports.copier()}
+            >
+              {reunion ? t("export.copierReunion") : t("export.copier")}
+            </Bouton>
+            <Menu
+              titre={t("export.titre")}
+              elements={menuExport}
+              alignement="droite"
+            />
+          </>
         }
       >
         {projet.occupe && (
@@ -469,39 +476,25 @@ export const Editeur = ({
           </p>
         )}
 
-        <div className="surface-taillee flex flex-wrap items-center gap-petit rounded-carte p-petit">
-          <div className="flex min-w-0 flex-[4_1_380px] items-center gap-petit">
-            <Bouton
-              variante="plein"
-              className="w-24"
-              icone={
-                lecteur.lecture ? (
-                  <Icone symbole="pause" cote={12} />
-                ) : (
-                  <Icone symbole="play" cote={12} />
-                )
-              }
+        <div className="flex flex-col gap-petit">
+          <div className="flex min-w-0 items-center gap-petit rounded-carte bg-fond p-petit">
+            <AudioCapsule
+              label={t(lecteur.lecture ? "lecture.pause" : "lecture.lire")}
+              playing={lecteur.lecture}
+              toggle={lecteur.basculer}
               disabled={!lecteur.possible}
-              onClick={lecteur.basculer}
-            >
-              {lecteur.lecture ? t("lecture.pause") : t("lecture.lire")}
-            </Bouton>
-            <span className="shrink-0 font-mono text-corps text-encre-second tabular-nums">
-              <span role="timer" aria-label={t("lecture.position")}>
-                {horodatage(lecteur.tempsMs, millisecondes)}
-              </span>
-              {duration != null && ` / ${horodatage(duration * 1000, false)}`}
-            </span>
-            <PixelTrack
-              label={t("lecture.deplacer")}
-              duration={duration}
-              position={lecteur.tempsMs / 1000}
-              segments={segments}
-              disabled={!lecteur.possible}
-              seek={lecteur.seek}
+              timerLabel={t("lecture.position")}
+              elapsed={horodatage(lecteur.tempsMs, millisecondes)}
+              track={{
+                label: t("lecture.deplacer"),
+                duration: lecteur.duration,
+                position: lecteur.tempsMs / 1000,
+                segments,
+                seek: lecteur.seek,
+              }}
             />
           </div>
-          <div className="flex flex-[1_1_460px] flex-wrap items-center gap-petit">
+          <div className="flex flex-wrap items-center gap-petit">
             <div className="flex items-center">
               <Bouton
                 variante="icone"
@@ -656,7 +649,7 @@ export const Editeur = ({
           onScroll={surDefilement}
           role="list"
           aria-label={t("segments.liste")}
-          className="surface-taillee relative min-h-28 flex-1 select-text overflow-y-auto rounded-carte"
+          className="relative min-h-28 flex-1 select-text overflow-y-auto border-y border-arete-filet"
         >
           {visibles.length === 0 ? (
             <EtatVide
@@ -729,13 +722,6 @@ export const Editeur = ({
             }
           >
             {t("menu.reveler", { gestionnaire })}
-          </Bouton>
-          <span className="flex-1" />
-          <Bouton
-            icone={<Icone symbole="doc.text" cote={14} />}
-            onClick={() => void exports.copier()}
-          >
-            {reunion ? t("export.copierReunion") : t("export.copier")}
           </Bouton>
         </div>
       </Page>

@@ -145,6 +145,8 @@
     "aide": "Give a voice a name: it applies everywhere, in the transcript, the summary and the action items.",
     "parole": "{{duree}} of speech",
     "ecouter": "Listen to {{voix}}",
+    "pauseExtrait": "Pause the sample of {{voix}}",
+    "positionExtrait": "Position in the sample of {{voix}}",
     "ecouterCourt": "Listen",
     "nommer": "Name of {{voix}}",
     "nom": "Name",

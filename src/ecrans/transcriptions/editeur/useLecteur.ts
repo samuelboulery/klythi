@@ -9,8 +9,12 @@ import { vitesseSuivante } from "../logique";
  * file has one). The first track keeps the time. Mac: the player of
  * VueFichiers, `lire(depuis:)`.
  */
-export const useLecteur = (tracks: MeetingTrackFile[]) => {
+export const useLecteur = (
+  tracks: MeetingTrackFile[],
+  projectDuration?: number | null,
+) => {
   const sons = useRef<HTMLAudioElement[]>([]);
+  const request = useRef(0);
   const [lecture, setLecture] = useState(false);
   const [tempsMs, setTempsMs] = useState(0);
   const [dureeSecs, setDureeSecs] = useState<number | null>(null);
@@ -20,17 +24,26 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
   vitesseRef.current = vitesse;
   const cle = tracks.map((t) => t.path).join("\n");
 
+  // Invalidate pending play() promises before stopping the media. A pause,
+  // navigation or error must not be undone by a late resolution.
+  const pause = useCallback(() => {
+    request.current++;
+    for (const s of sons.current) s.pause();
+    setLecture(false);
+  }, []);
+
   const arreter = useCallback(() => {
-    for (const s of sons.current) {
-      s.pause();
+    pause();
+    const previous = sons.current;
+    sons.current = [];
+    for (const s of previous) {
       s.removeAttribute("src");
       s.load();
     }
-    sons.current = [];
-    setLecture(false);
     setTempsMs(0);
     setDureeSecs(null);
-  }, []);
+    setErreur(null);
+  }, [pause]);
 
   useEffect(() => arreter, [cle, arreter]);
 
@@ -41,8 +54,9 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
         a.preload = "auto";
         a.defaultPlaybackRate = vitesseRef.current;
         a.addEventListener("error", () => {
+          if (!sons.current.includes(a)) return;
+          pause();
           setErreur(t.path);
-          setLecture(false);
         });
         return a;
       });
@@ -53,12 +67,12 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
       });
       clock.addEventListener("ended", () => {
         if (clock !== sons.current[0]) return;
+        pause();
         setTempsMs(Math.round(clock.currentTime * 1000));
-        setLecture(false);
       });
     }
     return sons.current;
-  }, [tracks]);
+  }, [tracks, pause]);
 
   // Position, 10 times a second while playing.
   useEffect(() => {
@@ -73,37 +87,38 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
 
   // Moving the playhead before the first play only stores the requested
   // position. Once loaded, seeking moves every track without changing pause.
-  const seek = useCallback((seconds: number) => {
-    for (const track of sons.current) track.currentTime = seconds;
-    setTempsMs(Math.round(seconds * 1000));
-  }, []);
+  const seek = useCallback(
+    (seconds: number) => {
+      for (const track of sons.current) track.currentTime = seconds;
+      setTempsMs(Math.round(seconds * 1000));
+      if (dureeSecs !== null && seconds >= dureeSecs) pause();
+    },
+    [dureeSecs, pause],
+  );
 
   const jouer = useCallback(
     async (depuisMs?: number) => {
       const liste = preparer();
       if (liste.length === 0) return;
+      const id = ++request.current;
       setErreur(null);
-      for (const s of liste) {
-        if (depuisMs !== undefined) s.currentTime = depuisMs / 1000;
-        s.playbackRate = vitesseRef.current;
-      }
-      if (depuisMs !== undefined) setTempsMs(depuisMs);
+      setLecture(true);
       try {
+        for (const s of liste) {
+          if (s.error) s.load();
+          if (depuisMs !== undefined) s.currentTime = depuisMs / 1000;
+          s.playbackRate = vitesseRef.current;
+        }
+        if (depuisMs !== undefined) setTempsMs(depuisMs);
         await Promise.all(liste.map((s) => s.play()));
-        setLecture(true);
-      } catch (e) {
-        console.error("playback failed:", e);
+      } catch {
+        if (id !== request.current) return;
+        pause();
         setErreur(phraseLocale("lecture"));
-        setLecture(false);
       }
     },
-    [preparer],
+    [preparer, pause],
   );
-
-  const pause = useCallback(() => {
-    for (const s of sons.current) s.pause();
-    setLecture(false);
-  }, []);
 
   const changerVitesse = (plus: boolean) => {
     const v = vitesseSuivante(vitesse, plus);
@@ -114,16 +129,21 @@ export const useLecteur = (tracks: MeetingTrackFile[]) => {
     }
   };
 
+  const duration = dureeSecs ?? projectDuration ?? null;
   return {
     possible: tracks.length > 0,
     lecture,
     tempsMs,
-    dureeSecs,
+    duration,
     seek,
     vitesse,
     erreur,
     basculer: () => {
-      if (lecture) pause();
+      if (lecture) return pause();
+      const ended =
+        sons.current[0]?.ended ||
+        (duration != null && tempsMs >= Math.round(duration * 1000));
+      if (ended) void jouer(0);
       else
         void jouer(!sons.current.length && tempsMs > 0 ? tempsMs : undefined);
     },

@@ -145,6 +145,8 @@
     "aide": "Donnez un nom à une voix\u00a0: il vaut partout, dans la transcription, le compte rendu et les actions.",
     "parole": "{{duree}} de parole",
     "ecouter": "Écouter {{voix}}",
+    "pauseExtrait": "Mettre en pause l’extrait de {{voix}}",
+    "positionExtrait": "Position dans l’extrait de {{voix}}",
     "ecouterCourt": "Écouter",
     "nommer": "Nom de {{voix}}",
     "nom": "Nommer",

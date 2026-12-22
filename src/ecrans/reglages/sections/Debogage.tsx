@@ -9,7 +9,8 @@ import {
 import { useOsType } from "@/hooks/useOsType";
 import { useSettings } from "@/hooks/useSettings";
 import { useSettingsStore } from "@/stores/settingsStore";
-import { Bouton, Groupe, Icone, Interrupteur, Rangee, Selecteur } from "@/ui";
+import { Bouton, Groupe, Interrupteur, Rangee, Selecteur } from "@/ui";
+import { AudioCapsule } from "@/ui/AudioCapsule";
 import { ChampNombre } from "../controles";
 import { useKlythi } from "../useKlythi";
 
@@ -132,9 +133,25 @@ const ThemeSonore = () => {
   const jouer = useSettingsStore((s) => s.playTestSound);
   const perso = useSettingsStore((s) => s.customSounds);
   const verifier = useSettingsStore((s) => s.checkCustomSounds);
+  const [playing, setPlaying] = useState(false);
+  const preview = useRef(0);
   useEffect(() => {
     void verifier();
+    return () => {
+      preview.current = 0;
+    };
   }, [verifier]);
+
+  const playPreview = async () => {
+    const id = ++preview.current;
+    setPlaying(true);
+    try {
+      await jouer("start");
+      if (id === preview.current) await jouer("stop");
+    } finally {
+      if (id === preview.current) setPlaying(false);
+    }
+  };
 
   type Theme = "marimba" | "pop" | "custom";
   const options: { valeur: Theme; libelle: string }[] = [
@@ -160,12 +177,10 @@ const ThemeSonore = () => {
         onChange={(v) => void updateSetting("sound_theme", v)}
         options={options}
       />
-      <Bouton
-        variante="icone"
-        aria-label={t("settings.debug.soundTheme.ecouter")}
-        title={t("settings.debug.soundTheme.ecouter")}
-        onClick={() => void jouer("start").then(() => jouer("stop"))}
-        icone={<Icone symbole="play" cote={14} />}
+      <AudioCapsule
+        label={t("settings.debug.soundTheme.ecouter")}
+        playing={playing}
+        toggle={() => void playPreview()}
       />
     </Rangee>
   );

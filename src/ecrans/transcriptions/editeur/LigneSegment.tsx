@@ -116,8 +116,8 @@ export const LigneSegment = ({
     <div
       data-rang={rang}
       className={cx(
-        "group relative flex items-start gap-petit px-moyen py-petit [--spacing-controle:28px]",
-        ton === "vise" && "bg-accent-obsidienne/45",
+        "group relative flex items-start gap-petit px-moyen py-petit before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-arete-filet [--spacing-controle:28px]",
+        ton === "vise" && "bg-nav-active inset-ring-2 inset-ring-accent",
         ton === "entendu" && "bg-accent-obsidienne/20",
         ton === "trouve" && "bg-accent-obsidienne/10",
       )}
@@ -170,7 +170,7 @@ export const LigneSegment = ({
             ),
           );
         }}
-        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-lecture text-encre-corps"
+        className="min-h-5 min-w-0 flex-1 resize-none select-text overflow-hidden focus-contour rounded-controle bg-transparent text-lecture text-encre-corps focus:bg-surface-taillee"
       />
       {/* The controls stand on the text's first line, the buttons overflow
           it into the row's padding, so a one-line segment is one line and
