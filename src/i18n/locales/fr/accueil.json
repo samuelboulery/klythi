@@ -70,15 +70,15 @@
   "modele": {
     "legende": "Modèle de transcription",
     "titre": "Choisissez qui vous écoute",
-    "texte": "Le modèle transforme votre voix en texte, ici, même hors ligne. Les modèles diffèrent par la place qu’ils prennent, leur vitesse et leurs erreurs. Celui du haut fait le meilleur compromis pour votre langue.",
+    "texte": "Ce modèle transcrit votre voix sur cet ordinateur, même hors ligne.",
     "texteTitre": "Pour les modes, facultatif",
     "texteNom": "Modèle de texte",
-    "texteAide": "Réécrit vos dictées selon le mode\u00a0: «\u00a0euh oui jeudi ça me va on se cale à 10\u00a0h\u00a0» devient «\u00a0Jeudi me convient, retrouvons-nous à 10\u00a0h.\u00a0» La Voix brute marche sans.",
-    "textePret": "Prêt\u00a0: {{nom}}",
-    "texteTelecharger": "Télécharger {{taille}}",
+    "texteAide": "Reformule vos dictées. La Voix brute fonctionne sans ce modèle.",
+    "textePret": "Prêt",
+    "texteTelecharger": "Télécharger {{nom}} ({{taille}})",
     "texteTelechargement": "Téléchargement de {{nom}}",
     "texteApple": "Apple Intelligence",
-    "texteAppleAide": "Déjà sur votre Mac, rien à télécharger.",
+    "texteAppleAide": "Sans téléchargement sur les Mac compatibles.",
     "texteChoisir": "Utiliser",
     "conseille": "Conseillé",
     "actuel": "Vous utilisez déjà {{nom}}. Le garder ne demande rien.",
@@ -87,26 +87,26 @@
     "profils": {
       "precis": {
         "nom": "Précis et rapide",
-        "pour": "La plupart des ordinateurs : le moins d’erreurs en {{langue}} parmi les modèles rapides."
+        "pour": "Le moins d’erreurs en {{langue}} parmi les modèles rapides."
       },
       "leger": {
         "nom": "Léger",
-        "pour": "Ordinateur ancien, peu de place ou connexion lente."
+        "pour": "Pour les ordinateurs anciens ou avec peu d’espace libre."
       },
       "langues": {
         "nom": "Toutes les langues",
         "pour_one": "Pour dicter dans une langue que les autres ne connaissent pas.",
-        "pour_other": "Pour dicter dans une langue que les autres ne connaissent pas : {{count}} langues."
+        "pour_other": "Pour dicter dans l’une des {{count}} langues disponibles."
       },
       "systeme": {
         "nom": "Intégré à macOS",
-        "pour": "Rien à télécharger, pour dicter tout de suite. Vous pourrez passer à un autre ensuite."
+        "pour": "Dictez tout de suite avec la reconnaissance vocale de votre Mac."
       }
     },
     "faits": {
       "motsSur": "1 mot sur {{n}} à reprendre",
-      "pret": "30\u00a0s de dictée transcrites en {{duree}}",
-      "pretCarte": "30\u00a0s de dictée transcrites en {{duree}}, {{carte}} avec carte graphique",
+      "pret": "30\u00a0s de voix en {{duree}}",
+      "pretCarte": "Avec une carte graphique, {{nom}} transcrit 30\u00a0s de dictée en {{carte}} au lieu de {{duree}}.",
       "taille": "{{taille}} à télécharger",
       "rien": "Rien à télécharger",
       "deja": "Déjà téléchargé",
@@ -125,7 +125,9 @@
       "changerTitre": "Rien n’est définitif.",
       "changer": "Vous changez de modèle dans Modèles, à tout moment. Vos dictées et transcriptions passées restent telles quelles.",
       "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un portable de 2020 sans carte graphique. Plus rapide sur un ordinateur récent."
-    }
+    },
+    "texteAcces": "Modèle de texte facultatif",
+    "texteAppleIndisponible": "Apple Intelligence nécessite macOS 26 ou plus récent et une version compatible de Klythi. Choisissez un modèle à télécharger."
   },
   "relanceModele": {
     "legende": "Avant de commencer",

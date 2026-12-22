@@ -268,7 +268,12 @@ export const PriseEnMain = ({
               {cle === "autorisations" && (
                 <EtapeAutorisations autorisations={autorisations} />
               )}
-              {cle === "modele" && <EtapeModele choix={choix} />}
+              {cle === "modele" && (
+                <EtapeModele
+                  choix={choix}
+                  focusTextModel={retour !== null && cles[retour] === "modes"}
+                />
+              )}
               {cle === "raccourci" && <EtapeRaccourci />}
               {cle === "dictee" && (
                 <EtapeDictee
