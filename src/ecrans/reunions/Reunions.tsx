@@ -1,3 +1,4 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import { useState } from "react";
 import type { SourceContext } from "./QuestionATous";
 import { useNavigation } from "@/app/navigation";
@@ -12,6 +13,7 @@ import { ListeReunions } from "./ListeReunions";
  * Mac: VueReunions in Reunions.swift, the page of VueFichiers.
  */
 export const Reunions = () => {
+  const [query, setQuery] = useListSearch("reunions");
   const [source, setSource] = useState<SourceContext | null>(null);
   const element = useNavigation((s) => s.element);
   const ouvrir = useNavigation((s) => s.ouvrir);
@@ -20,8 +22,22 @@ export const Reunions = () => {
     return <Editeur key={element} id={id} surFiche={() => ouvrir(id)} />;
   }
   return element ? (
-    <Fiche key={element} id={element} />
+    <Fiche
+      key={element}
+      id={element}
+      onDeleted={() => {
+        if (source) {
+          setSource(null);
+          setQuery("");
+        }
+      }}
+    />
   ) : (
-    <ListeReunions source={source} onSource={setSource} />
+    <ListeReunions
+      saisie={query}
+      setSaisie={setQuery}
+      source={source}
+      onSource={setSource}
+    />
   );
 };

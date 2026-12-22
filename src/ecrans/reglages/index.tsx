@@ -2,6 +2,7 @@ import { useListSearch } from "@/hooks/useListSearch";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -92,11 +93,6 @@ export const EcranReglages = () => {
     window.setTimeout(() => (pause.current = false), 600);
   };
 
-  // A link from elsewhere (`aller("reglages", "raccourcis")`).
-  useEffect(() => {
-    if (estSection(element)) aller(element);
-  }, [element]);
-
   const surDefilement = () => {
     const zone = defilement.current;
     if (!zone || pause.current) return;
@@ -127,18 +123,21 @@ export const EcranReglages = () => {
     });
   }, [cherche, t, texte, visibles, os]);
 
-  const surRecherche = (valeur: string) => {
-    setCherche(valeur);
-    const c = plier(valeur);
-    if (!c) return;
-    const premiere = visibles.find((s) =>
-      libellesDe(s, os === "macos").some((cle) => repond(cle, c, texte)),
-    );
-    const section =
-      premiere ??
-      visibles.find((id) => plier(t("sections." + id + ".nom")).includes(c));
-    if (section) aller(section);
-  };
+  // Explicit links take priority. Restore the first search match when
+  // coming back to the settings page, including its compact selector.
+  const restore = useEffectEvent(() => {
+    if (estSection(element)) {
+      if (!trouvees.some(({ id }) => id === element)) setCherche("");
+      aller(element);
+    }
+  });
+  const first = trouvees[0]?.id;
+  useEffect(() => {
+    if (plier(cherche) && first) aller(first);
+  }, [cherche, first]);
+  useEffect(() => {
+    restore();
+  }, [element]);
 
   return (
     <Page
@@ -157,7 +156,7 @@ export const EcranReglages = () => {
           <div className="pb-petit @max-[640px]:pb-0">
             <ChampRecherche
               valeur={cherche}
-              onChange={surRecherche}
+              onChange={setCherche}
               invite={t("sommaire.chercher")}
               suggestions={visibles
                 .slice(0, 3)
@@ -168,6 +167,7 @@ export const EcranReglages = () => {
           {trouvees.length > 0 && (
             <span className="hidden @max-[640px]:contents">
               <Selecteur
+                data-search-result
                 aria-label={t("sommaire.section")}
                 valeur={courante}
                 onChange={(v) => aller(v)}

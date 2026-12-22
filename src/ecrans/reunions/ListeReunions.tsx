@@ -1,4 +1,3 @@
-import { useListSearch } from "@/hooks/useListSearch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -52,7 +51,11 @@ const ATTENTE_RECHERCHE_MS = 250;
 export const ListeReunions = ({
   source,
   onSource,
+  saisie,
+  setSaisie,
 }: {
+  saisie: string;
+  setSaisie: (value: string) => void;
   source: SourceContext | null;
   onSource: (source: SourceContext | null) => void;
 }) => {
@@ -60,7 +63,6 @@ export const ListeReunions = ({
   const { t: tc } = useTranslation("commun");
   const ouvrir = useNavigation((s) => s.ouvrir);
   const { etat, erreur: erreurEtat } = useEtatReunions();
-  const [saisie, setSaisie] = useListSearch("reunions");
   const [recherche, setRecherche] = useState(saisie.trim());
   const [pendingOnly, setPendingOnly] = useState(false);
   const [asking, setAsking] = useState(source !== null);

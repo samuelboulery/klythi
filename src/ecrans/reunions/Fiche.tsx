@@ -60,7 +60,13 @@ const OPTIONS: ExportOptions = {
  * line of VueReunions): report, actions, voices, notes, audio, transcript,
  * exports. Fine editing of the transcript is the Transcriptions screen's.
  */
-export const Fiche = ({ id }: { id: string }) => {
+export const Fiche = ({
+  id,
+  onDeleted,
+}: {
+  id: string;
+  onDeleted: () => void;
+}) => {
   const { t, i18n } = useTranslation("reunions");
   const { t: tc } = useTranslation("commun");
   const fermer = useNavigation((s) => s.fermer);
@@ -205,6 +211,7 @@ export const Fiche = ({ id }: { id: string }) => {
   const supprimerReunion = async () => {
     const r = await appeler(commands.deleteMeeting(id));
     if (r.ok) {
+      onDeleted();
       fermer();
       direMisEnCorbeille(id, "meeting", () => undefined);
     } else dire(libelleErreur(t, r));
