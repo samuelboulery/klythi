@@ -55,9 +55,6 @@ test("choix : l'icône d'un mode et le même état choisi partout", async ({
   await suivante.click();
   await expect(suivante).toHaveAttribute("aria-checked", "true");
   // The chosen look is the accent edge, in every shape.
-  const bord = await suivante.evaluate(
-    (el) => getComputedStyle(el).borderTopColor,
-  );
   const accent = await page.evaluate(() => {
     const s = document.createElement("span");
     s.className = "border border-accent-obsidienne";
@@ -66,7 +63,10 @@ test("choix : l'icône d'un mode et le même état choisi partout", async ({
     s.remove();
     return c;
   });
-  expect(bord).toBe(accent);
+  // Even reduced motion keeps a 1 ms transition for transitionend.
+  // Check its final color after the browser has painted the new state.
+  await expect(suivante).toHaveCSS("border-top-color", accent);
+  await expect(suivante).toHaveAttribute("aria-checked", "true");
 });
 
 test("réglages : la recherche connaît les mots courants", async ({ page }) => {
