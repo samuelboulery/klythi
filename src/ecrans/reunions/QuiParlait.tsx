@@ -35,10 +35,12 @@ const POINTS = [
  */
 export const QuiParlait = ({
   projet,
+  visible,
   surChange,
   surErreur,
 }: {
   projet: ProjectDetail;
+  visible: boolean;
   /** A voice was named: the project is read again. */
   surChange: () => void;
   surErreur: (message: string) => void;
@@ -54,6 +56,14 @@ export const QuiParlait = ({
   const [sepEnCours, setSepEnCours] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
 
+  // Keep the draft names when leaving People, but stop its audio.
+  useEffect(() => {
+    if (visible) return;
+    const sample = audio.current;
+    // A pending play() may reject when pause() is called.
+    audio.current = null;
+    sample?.pause();
+  }, [visible]);
   const id = projet.id;
   const lire = useCallback(async () => {
     const [s, v, k] = await Promise.all([

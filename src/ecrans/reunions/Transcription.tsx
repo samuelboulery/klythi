@@ -33,7 +33,8 @@ export const NotesEtReperes = ({
 }) => {
   const { t } = useTranslation("reunions");
   const lignes = filNotesReperes(notes, segments, (i) => segments[i].favorite);
-  if (lignes.length === 0) return null;
+  if (lignes.length === 0)
+    return <p className="text-corps text-encre-second">{t("notes.empty")}</p>;
   const ligne = (
     cle: string,
     temps: string | null,
@@ -70,7 +71,7 @@ export const NotesEtReperes = ({
           `${i}`,
           l.ms === null ? null : horloge(l.ms / 1000),
           l.repere === null ? l.texte : `${t("notes.repere")} : ${l.texte}`,
-          l.repere === null && l.ms === null
+          segments.length === 0 || (l.repere === null && l.ms === null)
             ? null
             : () => surAller(l.repere, l.ms),
         ),
@@ -109,15 +110,16 @@ export const Transcription = memo(function Transcription({
           <div className="flex px-large py-moyen">
             <Bouton onClick={surCopier}>{t("transcription.copier")}</Bouton>
           </div>
-          <ol className="select-text">
+          <ol className="divide-y divide-arete-filet select-text">
             {segments.map((s, i) => (
               <li
                 key={`${s.start_ms}-${i}`}
                 id={idSegment(i)}
+                tabIndex={-1}
                 className={
                   i === actif
-                    ? "flex gap-moyen bg-surface-selection px-large py-demi"
-                    : "flex gap-moyen px-large py-demi"
+                    ? "focus-contour flex gap-moyen bg-nav-active px-petit py-moyen"
+                    : "flex gap-moyen px-petit py-moyen"
                 }
               >
                 <span className="w-14 shrink-0 pt-fin text-corps tabular-nums text-encre-second">
@@ -136,12 +138,17 @@ export const Transcription = memo(function Transcription({
                   )}
                   {s.text}
                   {s.favorite && (
-                    <Icone
-                      symbole="flag"
-                      cote={11}
-                      aria-label={t("transcription.favori")}
-                      className="ml-petit inline text-encre-second"
-                    />
+                    <>
+                      <Icone
+                        symbole="flag"
+                        cote={14}
+                        className="ml-petit inline text-accent"
+                      />
+                      <span className="sr-only">
+                        {" "}
+                        {t("transcription.favori")}
+                      </span>
+                    </>
                   )}
                 </p>
               </li>

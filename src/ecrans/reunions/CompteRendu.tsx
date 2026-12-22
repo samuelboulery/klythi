@@ -37,7 +37,10 @@ const Texte = ({ texte }: { texte: string }) => (
           {texteTitre(ligne)}
         </h3>
       ) : (
-        <p key={i} className="whitespace-pre-wrap text-corps text-encre-corps">
+        <p
+          key={i}
+          className="whitespace-pre-wrap text-lecture text-encre-corps"
+        >
           {ligne}
         </p>
       ),
@@ -119,7 +122,7 @@ export const CompteRendu = ({
           <h3 className="pt-petit text-corps font-medium text-encre-titre">
             {t("fiche.titreActions")}
           </h3>
-          <ul>
+          <ul className="divide-y divide-arete-filet">
             {actions.map((a, i) => (
               <li key={`${i}-${a.text}`}>
                 <button
@@ -127,14 +130,14 @@ export const CompteRendu = ({
                   role="checkbox"
                   aria-checked={a.done}
                   onClick={() => surCoche(i, !a.done)}
-                  className="focus-contour mouvement-doux flex min-h-7 w-full cursor-pointer items-start gap-moyen rounded-controle py-fin text-left"
+                  className="focus-contour mouvement-doux flex min-h-controle w-full cursor-pointer items-start gap-moyen rounded-controle py-moyen text-left"
                 >
                   <span
                     aria-hidden="true"
                     className={
                       a.done
-                        ? "mt-fin grid size-4 shrink-0 place-items-center rounded-icone bg-accent-plein text-encre-sur-plein"
-                        : "mt-fin grid size-4 shrink-0 place-items-center rounded-icone border border-arete-champ"
+                        ? "mt-fin grid size-4 shrink-0 place-items-center rounded-touche bg-accent-plein text-encre-sur-plein"
+                        : "mt-fin grid size-4 shrink-0 place-items-center rounded-touche border border-arete-champ"
                     }
                   >
                     {a.done && <Icone symbole="checkmark" cote={11} />}
@@ -161,36 +164,9 @@ export const CompteRendu = ({
     <div className="flex flex-col gap-petit">
       <Groupe
         titre={t("fiche.compteRendu")}
-        note={
-          resume && gabarit
-            ? t("fiche.gabarit", { nom: nomGabarit(gabarit) })
-            : undefined
-        }
-      >
-        <div className="flex flex-col gap-moyen px-large py-moyen">
-          {resume ? (
-            <>
-              {avant && <Texte texte={avant} />}
-              {lignes}
-              {apres && <Texte texte={apres} />}
-            </>
-          ) : enCours && tache ? (
-            <BarreDouce
-              libelle={etapeDe(tache, t).libelle}
-              valeur={etapeDe(tache, t).valeur}
-            />
-          ) : (
-            <p className="text-corps text-encre-second">
-              {t("fiche.sansCompteRendu")}
-            </p>
-          )}
-          {resume && enCours && tache && (
-            <BarreDouce
-              libelle={etapeDe(tache, t).libelle}
-              valeur={etapeDe(tache, t).valeur}
-            />
-          )}
-          <div className="flex items-center gap-petit">
+        actions={
+          <>
+            {" "}
             <Menu
               titre={resume ? t("fiche.refaire") : t("fiche.faire")}
               elements={modeles.map((m) => ({
@@ -217,7 +193,37 @@ export const CompteRendu = ({
                 {t("fiche.copier")}
               </Bouton>
             )}
-          </div>
+          </>
+        }
+        note={
+          resume && gabarit
+            ? t("fiche.gabarit", { nom: nomGabarit(gabarit) })
+            : undefined
+        }
+      >
+        <div className="flex flex-col gap-large py-moyen">
+          {resume ? (
+            <>
+              {avant && <Texte texte={avant} />}
+              {lignes}
+              {apres && <Texte texte={apres} />}
+            </>
+          ) : enCours && tache ? (
+            <BarreDouce
+              libelle={etapeDe(tache, t).libelle}
+              valeur={etapeDe(tache, t).valeur}
+            />
+          ) : (
+            <p className="text-corps text-encre-second">
+              {t("fiche.sansCompteRendu")}
+            </p>
+          )}
+          {resume && enCours && tache && (
+            <BarreDouce
+              libelle={etapeDe(tache, t).libelle}
+              valeur={etapeDe(tache, t).valeur}
+            />
+          )}
         </div>
       </Groupe>
       {dialogue}

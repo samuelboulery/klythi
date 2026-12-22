@@ -122,6 +122,7 @@ test("PE01 : renommer une personne dit qui, et prévient d'une fusion", async ({
   page,
 }) => {
   await ouvrirFiche(page, "Point hebdomadaire");
+  await page.getByRole("tab", { name: "Personnes", exact: true }).click();
   await page.getByRole("button", { name: "Renommer Camille" }).click();
   const dialogue = page.getByRole("dialog", { name: "Renommer Camille" });
   await expect(dialogue).toBeVisible();

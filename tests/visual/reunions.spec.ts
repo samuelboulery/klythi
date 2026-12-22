@@ -350,9 +350,25 @@ test("fiche avec compte rendu : actions, notes, transcription", async ({
   await action.click();
   await expect(action).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Demander à ce moment" }).count();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   // A note leads to its segment without playing anything.
   await page.getByRole("button", { name: /Demander le budget/ }).click();
+  await expect(
+    page.getByRole("tab", { name: "Transcription", selected: true }),
+  ).toBeVisible();
+  // 0:47 is before the second segment starts (0:48).
+  await expect(page.locator("#segment-0")).toBeFocused();
   await expect(page.locator("#segment-1")).toBeVisible();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Vérifier la date de l.atelier/ })
+    .click();
+  await expect(page.locator("#segment-3")).toBeFocused();
+  expect(
+    await page
+      .locator("audio")
+      .evaluateAll((els) => els.every((el) => (el as HTMLAudioElement).paused)),
+  ).toBe(true);
   await page.screenshot({ path: `${DOSSIER}/reunions-fiche-notes.png` });
   await reglesDA(page);
   expect(await commandesSansFixture(page)).toEqual([]);
@@ -364,6 +380,7 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Faire le compte rendu" }),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "Personnes", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Qui parlait ?" }),
   ).toBeVisible();
@@ -391,6 +408,8 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
   ).toHaveCount(0);
   await expect(page.getByText("Alex").first()).toBeVisible();
   // Write the report.
+  await page.getByRole("tab", { name: "Compte rendu", exact: true }).click();
+
   await page.getByRole("button", { name: "Faire le compte rendu" }).click();
   await page.getByRole("menuitem", { name: "Résumé court" }).click();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
@@ -540,6 +559,7 @@ test("en anglais : les voix numérotées et les pistes suivent l'interface", asy
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   const contenu = page.locator("main");
+  await page.getByRole("tab", { name: "People", exact: true }).click();
   await expect(contenu.getByText("Speaker 1").first()).toBeVisible();
   await expect(contenu.getByText(/Intervenant \d/)).toHaveCount(0);
   await expect(contenu.getByText(/\bAutres\b/)).toHaveCount(0);

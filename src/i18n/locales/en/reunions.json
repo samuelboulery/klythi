@@ -104,6 +104,7 @@
     "confirmer": "Rename"
   },
   "fiche": {
+    "tabs": "Meeting content",
     "retour": "Meetings",
     "chargement": "Meeting",
     "modifierTranscription": "Edit the transcript",
@@ -169,6 +170,8 @@
     "ouvrirModeles": "Open Models"
   },
   "notes": {
+    "tab": "Notes",
+    "empty": "No notes or markers in this meeting.",
     "titre": "Notes and markers",
     "aller": "Go to this moment",
     "repere": "Marker"

@@ -104,6 +104,7 @@
     "confirmer": "Renommer"
   },
   "fiche": {
+    "tabs": "Contenu de la réunion",
     "retour": "Réunions",
     "chargement": "Réunion",
     "modifierTranscription": "Modifier la transcription",
@@ -169,6 +170,8 @@
     "ouvrirModeles": "Ouvrir Modèles"
   },
   "notes": {
+    "tab": "Notes",
+    "empty": "Aucune note ni aucun repère dans cette réunion.",
     "titre": "Notes et repères",
     "aller": "Aller à ce moment",
     "repere": "Repère"

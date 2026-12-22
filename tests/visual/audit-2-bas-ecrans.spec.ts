@@ -297,6 +297,7 @@ test("PE25 : notes et repères se suivent dans le temps", async ({ page }) => {
     .getByRole("button", { name: /Point hebdomadaire/ })
     .first()
     .click();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   const lignes = page.getByTitle("Aller à ce moment");
   await expect(lignes.first()).toBeVisible();
   const temps = (await lignes.allTextContents()).map((l) => {
