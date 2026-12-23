@@ -160,7 +160,9 @@ In its data folder, on your computer:
 - the dictation history, with the name of the app the text was typed into;
 - the **voiceprints** of the people you name in a meeting, to recognize them
   in the next one. This is biometric data: it never leaves your computer, and
-  "Delete", in the Models section, erases it;
+  "Delete", in the Models section, erases it.
+  Those of voices left unnamed go with their meeting, when it is deleted from
+  the trash;
 - your settings and a technical log, which holds no dictated text and no
   meeting title.
 
