@@ -140,6 +140,17 @@ seulement avec le certificat Apple : le run s'arrête sinon, avant de
 construire. Les actions des deux workflows sont épinglées par SHA de commit ;
 Dependabot (`.github/dependabot.yml`) propose leurs mises à jour.
 
+### macOS dans la CI
+
+`app (macos)` ne tourne pas sur une PR en brouillon : les machines macOS de
+GitHub se font parfois attendre plus de 15 minutes, et GitHub annule alors le
+job. Le bouton « Ready for review » relance `verifier.yml` en entier, macOS
+compris, et chaque envoi suivant aussi. Tant que le check `app (macos)` manque
+sur le dernier commit, `main` refuse la fusion. Pendant le brouillon, les
+vérifications macOS se lancent sur un Mac avec les commandes « App »
+d'`AGENTS.md`. Après la fusion, le run de `main` vérifie toujours les deux
+systèmes.
+
 ### Avis de sécurité
 
 `verifier.yml` lance `pnpm audit --prod` (bloquant : paquets livrés dans

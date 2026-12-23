@@ -3,7 +3,10 @@ name: verifier
 on:
   push:
     branches: [main]
+  # ready_for_review : une PR qui sort de brouillon relance tout, avec macOS
+  # cette fois (voir la sortie « systemes » du job changements).
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -28,6 +31,7 @@ jobs:
     outputs:
       code: ${{ steps.tri.outputs.code }}
       notes: ${{ steps.tri.outputs.notes }}
+      systemes: ${{ steps.systemes.outputs.systemes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,6 +61,24 @@ jobs:
           fi
           printf '%s\n' "$fichiers"
           printf '%s\n' "$fichiers" | scripts/ci/tri-changements.sh | tee -a "$GITHUB_OUTPUT"
+      # Les machines macOS de GitHub se font attendre : une PR en brouillon
+      # ne lance pas app (macos). Son entrée est absente de la matrice, et
+      # surtout pas sautée : GitHub compte un job sauté comme réussi, alors
+      # qu'un check requis absent bloque la fusion. Dès que la PR est prête,
+      # chaque commit doit donc avoir son propre run macOS.
+      - id: systemes
+        env:
+          BROUILLON: ${{ github.event.pull_request.draft == true }}
+        run: |
+          windows='{"os":"windows","runner":"windows-2025"}'
+          macos='{"os":"macos","runner":"macos-26"}'
+          if [ "$BROUILLON" = true ]; then
+            systemes="[$windows]"
+            echo "::notice::PR en brouillon : app (macos) ne tourne pas. Elle tournera quand la PR sera prête (« Ready for review »)."
+          else
+            systemes="[$windows,$macos]"
+          fi
+          echo "systemes=$systemes" | tee -a "$GITHUB_OUTPUT"
 
   noyau:
     needs: changements
@@ -211,7 +233,8 @@ jobs:
           retention-days: 7
 
   # L'app elle-même, sur les deux systèmes livrés : une régression propre à
-  # Windows ou à macOS (code sous cfg) n'est vue que là.
+  # Windows ou à macOS (code sous cfg) n'est vue que là. Une PR en brouillon
+  # n'a que Windows (job changements, sortie « systemes »).
   app:
     name: app (${{ matrix.os }})
     needs: changements
@@ -220,11 +243,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows
-            runner: windows-2025
-          - os: macos
-            runner: macos-26
+        include: ${{ fromJSON(needs.changements.outputs.systemes) }}
     env:
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
@@ -350,10 +369,10 @@ jobs:
   # Témoin d'un run complet : tout a tourné (pas seulement les contrôles du
   # site et des notes) et tout est vert. La barrière de publication de
   # construire.yml cherche ce check sur main pour savoir jusqu'où le code
-  # a été vérifié.
+  # a été vérifié. Jamais sur un brouillon : macOS n'y a pas tourné.
   complet:
     needs: [changements, noyau, voix, interface, app]
-    if: needs.changements.outputs.code == 'true'
+    if: needs.changements.outputs.code == 'true' && github.event.pull_request.draft != true
     runs-on: ubuntu-26.04
     steps:
       - run: echo "noyau, voix, interface et app vérifiés en entier."
