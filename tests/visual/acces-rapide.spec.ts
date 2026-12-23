@@ -217,3 +217,30 @@ test("Ctrl K laisse la priorité aux menus et à la saisie des raccourcis", asyn
   await expect(touche).toHaveAccessibleName(/Ctrl\+K/i);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+// The narrowest sidebar: "Ctrl+K" is wider than "⌘K" and used to run over
+// the button's edge.
+for (const langue of ["fr", "en"]) {
+  for (const largeur of [900, 1040]) {
+    test(`les touches Ctrl K tiennent dans le bouton (${langue}, ${largeur} px)`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: largeur, height: 700 });
+      await page.goto(`/?langue=${langue}`);
+      const bouton = page.getByRole("button", {
+        name: langue === "fr" ? "Accès rapide" : "Quick access",
+      });
+      await expect(bouton).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const marge = await bouton.evaluate((el) => {
+        const touche = [...el.querySelectorAll("kbd")].at(-1);
+        if (!touche) return Number.NEGATIVE_INFINITY;
+        return (
+          el.getBoundingClientRect().right -
+          touche.getBoundingClientRect().right
+        );
+      });
+      expect(marge).toBeGreaterThanOrEqual(8);
+    });
+  }
+}

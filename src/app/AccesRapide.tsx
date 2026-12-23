@@ -77,11 +77,14 @@ export const AccesRapide = () => {
         aria-label={t("titre")}
         title={t("titre")}
         icone={<Icone symbole="magnifyingglass" cote={18} />}
-        className="mx-moyen mt-moyen justify-start! px-petit! text-encre-second! max-ample:mx-auto max-ample:size-11 max-ample:justify-center!"
+        className="mx-moyen mt-moyen justify-start! gap-demi! px-petit! text-encre-second! max-ample:mx-auto max-ample:size-11 max-ample:justify-center!"
         onClick={() => ouvrir(true)}
       >
         <span className="text-corps max-ample:sr-only">{t("titre")}</span>
-        <span className="ml-auto max-ample:hidden" aria-hidden="true">
+        <span
+          className="ml-auto max-ample:hidden [&_kbd]:px-serre"
+          aria-hidden="true"
+        >
           <Touches compacte libelle={mac ? "⌘K" : "Ctrl+K"} />
         </span>
       </Bouton>
