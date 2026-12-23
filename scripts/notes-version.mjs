@@ -229,7 +229,7 @@ const PAGE = {
     description:
       "Ce qui change dans Klythi, l’app de dictée et de comptes rendus de réunion qui tourne sur votre Mac ou votre PC : chaque version, en images.",
     chapeau:
-      "Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
+      "Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows de ce site fonctionne comme sur Mac. Depuis la bêta 20 ou une version plus ancienne, installez une fois la nouvelle version à la main.",
     accueilLien: "/",
     telecharger: "Télécharger la dernière version",
     telechargerLien: "/#telecharger",
@@ -266,7 +266,7 @@ const PAGE = {
     description:
       "What changes in Klythi, the dictation and meeting notes app that runs on your Mac or PC: every release, with screenshots.",
     chapeau:
-      "On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
+      "On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer from this site works as on a Mac. From beta 20 or earlier, install the new version by hand once.",
     accueilLien: "/en/",
     telecharger: "Download the latest release",
     telechargerLien: "/en/#telecharger",
