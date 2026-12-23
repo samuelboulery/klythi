@@ -46,7 +46,7 @@ let modes: Mode[] = [
     processing: "email",
     apps: ["outlook.exe"],
     context: true,
-    shortcut: "ctrl+alt+m",
+    shortcut: "ctrl+alt+c",
   }),
   mode(4, { name: "Note", icon: "note", tint: "orange", processing: "note" }),
   mode(6, {

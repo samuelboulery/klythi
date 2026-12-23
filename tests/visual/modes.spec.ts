@@ -123,7 +123,7 @@ test("enregistrer, et le refus de Rust dit en français", async ({ page }) => {
   await page
     .getByRole("button", { name: "Raccourci : Définir le raccourci" })
     .click();
-  await page.keyboard.press("Control+Alt+M");
+  await page.keyboard.press("Control+Alt+C");
   await enregistrer.click();
   await expect(
     page.getByRole("alert").filter({

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
+import { raccourcisReunion } from "@/lib/utils/keyboard";
 import { Groupe, Rangee, Selecteur } from "@/ui";
 import { RaccourciDictee, RaccourciKlythi } from "../controles";
 import { useKlythi } from "../useKlythi";
@@ -59,7 +60,7 @@ export const Raccourcis = () => {
           <RaccourciKlythi
             titre={t("raccourcis.repere")}
             valeur={reglages.meeting.marker_shortcut}
-            defaut={mac ? "option+m" : "alt+m"}
+            defaut={raccourcisReunion(mac).repere}
             onChange={(v) =>
               void modifier((s) => {
                 s.meeting.marker_shortcut = v;
@@ -74,7 +75,7 @@ export const Raccourcis = () => {
           <RaccourciKlythi
             titre={t("raccourcis.carnet")}
             valeur={reglages.meeting.notebook_shortcut}
-            defaut={mac ? "option+n" : "alt+n"}
+            defaut={raccourcisReunion(mac).carnet}
             onChange={(v) =>
               void modifier((s) => {
                 s.meeting.notebook_shortcut = v;

@@ -35,7 +35,12 @@ import {
   useEvenement,
   type Resultat,
 } from "../commun";
-import { libelleRaccourci, pourcentPreparation, replieApres } from "../regles";
+import {
+  libelleRaccourci,
+  pourcentPreparation,
+  raccourcisReunion,
+  replieApres,
+} from "../regles";
 import { horloge } from "@/lib/duree";
 import { phraseErreur } from "@/lib/erreurs";
 
@@ -400,10 +405,10 @@ export const Pastille = () => {
   const niveau = Math.max(etat.mic_level ?? 0, etat.others_level);
   const repere =
     libelleRaccourci(klythi?.meeting.marker_shortcut, mac, i18n.language) ??
-    (mac ? "⌥M" : "Alt+M");
+    libelleRaccourci(raccourcisReunion(mac).repere, mac, i18n.language);
   const carnet =
     libelleRaccourci(klythi?.meeting.notebook_shortcut, mac, i18n.language) ??
-    (mac ? "⌥N" : "Alt+N");
+    libelleRaccourci(raccourcisReunion(mac).carnet, mac, i18n.language);
 
   const faire = (nom: string, appel: Promise<Resultat<unknown>>) => {
     setEchec(null);

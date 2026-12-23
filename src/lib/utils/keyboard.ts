@@ -381,6 +381,12 @@ export const libelleRaccourci = (
   return [...new Set(mods)].join("") + touches.join("");
 };
 
+/** Defaults of the meeting shortcuts (`MeetingSettings::default` in Rust). */
+export const raccourcisReunion = (macos: boolean) => {
+  const alt = macos ? "option" : "alt";
+  return { repere: `ctrl+${alt}+m`, carnet: `ctrl+${alt}+n` };
+};
+
 /**
  * The modifiers a shortcut can take, as this system writes them: "⌃, ⌥, ⇧,
  * ⌘" on macOS, "Ctrl, Alt, Maj, Win" elsewhere, in the interface's language.

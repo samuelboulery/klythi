@@ -3401,8 +3401,9 @@ never_record_apps: string[];
  */
 app_names: Partial<{ [key in string]: string }>; 
 /**
- * Shortcuts active while recording only. The Mac's defaults: Option+M
- * and Option+N (Alt on Windows).
+ * Shortcuts active while recording only: Ctrl+Alt+M and Ctrl+Alt+N
+ * (Control+Option on macOS). Not Alt alone: Alt+N opens Word's Insert
+ * tab, Option+N types the tilde on a French Mac keyboard.
  */
 marker_shortcut: string | null; notebook_shortcut: string | null }
 /**
