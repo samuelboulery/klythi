@@ -28,16 +28,28 @@
     "telechargerContinuer": "Télécharger et continuer"
   },
   "bienvenue": {
-    "titre": "Klythi écrit\nce que vous dites",
-    "texte": "Appuyez sur un raccourci et parlez. Le texte apparaît dans l’app ouverte. Klythi prend aussi vos réunions en notes. En deux minutes, vous aurez fait votre première dictée.",
+    "titre": "Vous parlez. Klythi écrit.",
+    "texte": "Un raccourci suffit pour dicter dans vos apps.",
     "ecoute": "Ce que Klythi écoute",
     "micro": "Votre micro",
     "microAide": "Seulement pendant une dictée ou une réunion, jamais en continu.",
     "son": "Le son de l’ordinateur",
     "sonAide": "Pendant une réunion enregistrée, pour entendre les autres personnes.",
-    "garde": "Ce qu’il garde",
-    "local": "Tout reste sur cet ordinateur",
-    "localAide": "Klythi transcrit, reformule et résume sur place. Rien de ce que vous dites n’est envoyé."
+    "garde": "Par défaut, tout reste sur cet ordinateur",
+    "local": "Votre voix reste sur cet ordinateur",
+    "localAide": "Par défaut, Klythi transcrit, reformule et résume sur cet ordinateur. Si vous choisissez un serveur Ollama distant, il recevra le texte à reformuler ou à résumer.",
+    "reunions": "Klythi prend aussi vos réunions en notes.",
+    "exemple": "Voir un exemple",
+    "animer": "Lancer la dictée simulée",
+    "masquer": "Masquer la dictée simulée",
+    "rejouer": "Rejouer la dictée simulée",
+    "fermer": "Fermer l’exemple",
+    "phrase": "On déjeune ensemble jeudi ?",
+    "insertion": "La phrase s’insère à l’endroit du curseur, dans l’app ouverte.",
+    "simulation": "Dictée simulée · Micro désactivé",
+    "duree": "Configuration en 2\u00a0min",
+    "gardeMac": "Par défaut, tout reste sur ce Mac",
+    "localMac": "Votre voix reste sur ce Mac"
   },
   "autorisations": {
     "titre": "Les autorisations, une fois pour toutes",

@@ -24,20 +24,23 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   page,
 }) => {
   await page.goto("/?priseenmain&premiermodele");
-  await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
+  await expect(titre(page, "Vous parlez. Klythi écrit.")).toBeVisible();
+  await expect(page).toHaveTitle("Bienvenue, Klythi");
   await expect(
-    page.getByText("Rien de ce que vous dites n’est envoyé."),
+    page.getByRole("button", {
+      name: "Par défaut, tout reste sur cet ordinateur",
+    }),
   ).toBeVisible();
-  // Windows asks for no permission: no such step.
-  await expect(page.getByRole("button", { name: /Autorisations/ })).toHaveCount(
-    0,
-  );
   await capturer(page, "1-bienvenue");
   const commencer = page.getByRole("button", { name: "Commencer" });
   await expect(commencer).toBeFocused();
   await page.keyboard.press("Enter");
 
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
+  // Windows asks for no permission: no such step.
+  await expect(page.getByRole("button", { name: /Autorisations/ })).toHaveCount(
+    0,
+  );
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await expect(page.getByText("Terminer plus tard")).toHaveCount(0);
@@ -166,11 +169,73 @@ test("premier lancement : une étape finie se revoit depuis le rail", async ({
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
   await page.getByRole("button", { name: "Bienvenue, faite" }).click();
-  await expect(titre(page, "Klythi écrit ce que vous dites")).toBeVisible();
+  await expect(titre(page, "Vous parlez. Klythi écrit.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Commencer" })).toBeFocused();
+  await page.keyboard.press("Enter");
   // A step not reached yet cannot be jumped to.
   await expect(page.getByRole("button", { name: /Modes/ })).toBeDisabled();
 });
 
+test("bienvenue, la dictée simulée partage la barre, sans demander d’autorisation", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?plateforme=macos&priseenmain&premiermodele&autorisations=manquantes",
+  );
+  const demo = page.getByRole("button", { name: "Voir un exemple" });
+  const start = page.getByRole("button", { name: "Commencer" });
+  await expect(demo).toBeVisible();
+  expect((await demo.boundingBox())!.x).toBeLessThan(
+    (await start.boundingBox())!.x,
+  );
+  await demo.click();
+  await expect(
+    page.getByText("Dictée simulée · Micro désactivé"),
+  ).toBeVisible();
+  await expect(page.locator('[role="timer"]')).toHaveText("0:03");
+  await expect(page.locator('[role="meter"] canvas')).toBeVisible();
+  await expect(titre(page, "On déjeune ensemble jeudi ?")).toBeVisible();
+  const privacy = page.getByRole("button", {
+    name: "Par défaut, tout reste sur ce Mac",
+  });
+  await privacy.click();
+  await expect(page.getByRole("dialog")).toContainText("Ollama");
+  await page.keyboard.press("Escape");
+  await expect(privacy).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Fermer l’exemple" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(demo).toBeVisible();
+  await expect(page.locator('[role="timer"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Lancer la dictée simulée" }).click();
+  await start.click();
+  await expect(
+    titre(page, "Les autorisations, une fois pour toutes"),
+  ).toBeFocused();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("la démo ne déplace pas les actions pendant la frappe et peut être rejouée", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?priseenmain&premiermodele");
+  const demo = page.getByRole("button", { name: "Voir un exemple" });
+  await demo.click();
+  const start = page.getByRole("button", { name: "Commencer" });
+  const before = await start.boundingBox();
+  const timer = page.locator('[role="timer"]');
+  await expect(timer).toHaveText("0:03", { timeout: 8000 });
+  await expect(
+    page.getByRole("heading", { level: 1 }).locator('[aria-hidden="true"]'),
+  ).toHaveText("On déjeune ensemble jeudi ?");
+  expect(await start.boundingBox()).toEqual(before);
+  await page.getByRole("button", { name: "Rejouer la dictée simulée" }).click();
+  await expect(timer).toHaveText("0:00");
+  await page.getByRole("button", { name: "Fermer l’exemple" }).click();
+  await expect(demo).toBeVisible();
+});
 test("premier lancement : la langue se choisit avant de commencer", async ({
   page,
 }) => {
@@ -178,7 +243,8 @@ test("premier lancement : la langue se choisit avant de commencer", async ({
   await page
     .getByRole("combobox", { name: "Langue de l’interface" })
     .selectOption("en");
-  await expect(titre(page, "Klythi writes what you say")).toBeVisible();
+  await expect(titre(page, "You speak. Klythi writes.")).toBeVisible();
+  await expect(page).toHaveTitle("Welcome, Klythi");
   await expect(
     page.getByRole("combobox", { name: "Interface language" }),
   ).toHaveValue("en");
@@ -286,7 +352,7 @@ test("premier lancement : sans modèle, la fin le dit et le rail montre les éta
   ).toBeVisible();
 });
 
-test("premier lancement : le titre ne bouge pas d’une étape à l’autre", async ({
+test("après l’accueil, le titre reste aligné d’une étape à l’autre", async ({
   page,
 }) => {
   await page.goto("/?priseenmain&premiermodele");
@@ -297,7 +363,6 @@ test("premier lancement : le titre ne bouge pas d’une étape à l’autre", as
     const boite = await h1.boundingBox();
     hauts.push(Math.round(boite?.y ?? -1));
   };
-  await noter();
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(titre(page, "Choisissez qui vous écoute")).toBeVisible();
   await noter();

@@ -28,16 +28,28 @@
     "telechargerContinuer": "Download and continue"
   },
   "bienvenue": {
-    "titre": "Klythi writes\nwhat you say",
-    "texte": "Press a shortcut, speak, and the text appears in the app you’re using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
+    "titre": "You speak. Klythi writes.",
+    "texte": "Use a shortcut to dictate in any app.",
     "ecoute": "What Klythi listens to",
     "micro": "Your microphone",
     "microAide": "Only during a dictation or a meeting, never all the time.",
     "son": "The computer’s sound",
     "sonAide": "During a recorded meeting, to hear the other participants.",
-    "garde": "What it keeps",
-    "local": "Everything stays on this computer",
-    "localAide": "Transcription, modes and meeting summaries run here. Nothing you say is sent."
+    "garde": "By default, everything stays on this computer",
+    "local": "Your voice stays on this computer",
+    "localAide": "By default, Klythi transcribes, rewrites and summarizes on this computer. If you choose a remote Ollama server, it will receive the text to rewrite or summarize.",
+    "reunions": "Klythi can also take notes during meetings.",
+    "exemple": "See an example",
+    "animer": "Play the sample dictation",
+    "masquer": "Hide the sample dictation",
+    "rejouer": "Replay the sample dictation",
+    "fermer": "Close example",
+    "phrase": "How about lunch on Thursday?",
+    "insertion": "Your words appear at the cursor in the active app.",
+    "simulation": "Sample dictation · Microphone off",
+    "duree": "2-minute setup",
+    "gardeMac": "By default, everything stays on this Mac",
+    "localMac": "Your voice stays on this Mac"
   },
   "autorisations": {
     "titre": "Two permissions, once",

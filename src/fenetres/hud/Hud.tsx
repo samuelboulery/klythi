@@ -12,7 +12,7 @@ import {
   type KlythiSettings,
 } from "@/bindings";
 import { Icone, Legende, Roue, Touche, cx } from "@/ui";
-import { PixelMeter } from "./PixelMeter";
+import { HudFrame, ListeningBar } from "./ListeningBar";
 import {
   estMac,
   executer,
@@ -26,9 +26,6 @@ import { horloge } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
 import { noticeDisplay } from "@/lib/notices";
 
-/** Width of the bubble (Fenetre.swift, ApparenceFenetre.largeurClassique, largeurMini). */
-const LARGEUR_CLASSIQUE = 392;
-const LARGEUR_MINI = 180;
 /** How long the mode list stays after the last "next mode" (Fenetre.swift, Fenetre.dureeChoix). */
 export const DUREE_CHOIX_MS = 2000;
 
@@ -139,7 +136,6 @@ export const Hud = () => {
   const ecoute = phase?.state === "listening";
   const maintenant = useMaintenant(ecoute && hud?.listening_since_ms != null);
   const mini = reglages?.overlay_style === "minimal";
-  const largeur = mini ? LARGEUR_MINI : LARGEUR_CLASSIQUE;
   const enHaut = reglages?.overlay_position === "top";
 
   // Nothing to draw: the window is hidden by Rust, keep the page empty.
@@ -242,28 +238,17 @@ export const Hud = () => {
       );
     }
     return (
-      <div className="flex h-11 items-center gap-moyen bg-(--hud-fond) pr-large text-(--hud-encre)">
-        <PixelMeter
-          samples={onde}
-          level={niveau}
-          still={fixe}
-          label={t("hud.niveauMicro")}
-        />
-        {!mini && hud?.mode_name && (
-          <span className="flex h-8 min-w-20 max-w-40 items-center justify-center rounded-controle bg-(--hud-mode) px-moyen text-second font-semibold">
-            <span className="truncate">{nomMode(hud.mode_name)}</span>
-          </span>
-        )}
-        {hud?.listening_since_ms != null && (
-          <span
-            role="timer"
-            className="shrink-0 font-mono tabular-nums"
-            aria-label={t("hud.duree")}
-          >
-            {horloge((maintenant - hud.listening_since_ms) / 1000)}
-          </span>
-        )}
-      </div>
+      <ListeningBar
+        samples={onde}
+        level={niveau}
+        still={fixe}
+        modeName={!mini && hud?.mode_name ? nomMode(hud.mode_name) : null}
+        seconds={
+          hud?.listening_since_ms != null
+            ? (maintenant - hud.listening_since_ms) / 1000
+            : null
+        }
+      />
     );
   })();
 
@@ -385,12 +370,7 @@ export const Hud = () => {
         enHaut ? "items-start" : "items-end",
       )}
     >
-      <div
-        data-fenetre="hud"
-        data-phase={echec ? "echec" : phase?.state}
-        className="surface-taillee mouvement-doux flex max-h-full flex-col overflow-hidden rounded-carte text-corps text-encre-corps shadow-flottant transition-[opacity,scale] starting:scale-96 starting:opacity-0"
-        style={{ width: largeur }}
-      >
+      <HudFrame mini={mini} phase={echec ? "echec" : phase?.state}>
         <p role="status" aria-atomic="true" className="sr-only">
           {annonce}
         </p>
@@ -402,7 +382,7 @@ export const Hud = () => {
             {pied}
           </div>
         )}
-      </div>
+      </HudFrame>
     </div>
   );
 };

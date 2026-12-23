@@ -133,6 +133,16 @@
   --font-sans: Geist, system-ui, sans-serif;
   --font-display: "Schibsted Grotesk", var(--font-sans);
   --font-mono: "IBM Plex Mono", monospace;
+  --text-welcome-title: clamp(42px, min(6.26vw, 8svh), 84px);
+  --text-welcome-title--line-height: 1.07;
+  --text-welcome-title--font-weight: 530;
+  --text-welcome-title--letter-spacing: -0.05em;
+  --text-welcome-example: clamp(34px, min(5.36vw, 7.3svh), 76px);
+  --text-welcome-example--line-height: 1.07;
+  --text-welcome-example--font-weight: 530;
+  --text-welcome-example--letter-spacing: -0.05em;
+  --text-welcome-copy: clamp(16px, min(1.82vw, 2.34svh), 21px);
+  --text-welcome-copy--line-height: 1.5;
   --text-titre-accueil: clamp(34px, 3.55vw, 52px);
   --text-titre-accueil--line-height: 1.04;
   --text-titre-accueil--font-weight: 495;
@@ -1080,4 +1090,98 @@
   --color-teinte-green: #316243;
   --color-teinte-purple: #703cb2;
   --color-teinte-teal: #276065;
+}
+
+/* The first screen has no rail. Leave the native traffic lights and the
+   Windows caption controls a full title strip above the language picker. */
+.welcome {
+  --edge: clamp(64px, 10svh, 104px);
+  --inset: clamp(22px, 3.8vw, 60px);
+}
+.welcome > header,
+.welcome > footer {
+  min-height: var(--edge);
+  padding-inline: var(--inset);
+}
+.welcome > footer {
+  padding-block: var(--spacing-petit);
+}
+.welcome-stage {
+  height: clamp(205px, 40.5svh, 466px);
+  margin-bottom: clamp(20px, 3.8svh, 48px);
+}
+.welcome-playing {
+  transform: translateY(-9%) scale(0.79);
+}
+.welcome .text-welcome-example {
+  display: grid;
+  align-items: center;
+  min-height: clamp(45px, min(6.7vw, 8.56svh), 90px);
+}
+.welcome-actions {
+  margin-top: clamp(22px, 3.8svh, 32px);
+  gap: 14px;
+}
+.welcome-actions button {
+  min-height: 52px;
+  padding-inline: 23px;
+  font-size: var(--text-nom);
+}
+.welcome-actions button:first-child {
+  min-width: 212px;
+}
+@media (width <= 670px) {
+  .welcome-stage {
+    height: clamp(185px, 35svh, 344px);
+  }
+  .welcome .text-welcome-title {
+    font-size: clamp(36px, 9vw, 54px);
+    max-width: 11em;
+    margin-inline: auto;
+  }
+  .welcome .text-welcome-example {
+    font-size: clamp(30px, 7vw, 42px);
+    min-height: 2.14em;
+  }
+  .welcome-actions {
+    gap: var(--spacing-petit);
+  }
+  .welcome-actions button {
+    min-height: 48px;
+    padding-inline: var(--spacing-moyen);
+    font-size: var(--text-corps);
+  }
+  .welcome-actions button:first-child {
+    min-width: 0;
+  }
+  .welcome > footer {
+    justify-content: center;
+    padding-bottom: var(--spacing-large);
+  }
+}
+@media (height <= 630px) {
+  .welcome {
+    --edge: 56px;
+  }
+  .welcome-stage {
+    height: 180px;
+  }
+  .welcome-playing {
+    transform: translateY(-16%) scale(0.69);
+  }
+  .welcome-actions {
+    margin-top: 20px;
+  }
+  .welcome-actions button {
+    min-height: 46px;
+  }
+}
+:root:not([data-theme]),
+[data-theme="obsidienne"] {
+  --sign-inks:
+    #050a14, #0c2051, #093aa7, #0c58f1, #238aff, #60bdff, #a5dcff, #eefaff;
+}
+[data-theme="porcelaine"] {
+  --sign-inks:
+    #f4f7fc, #c9dcff, #84b3ff, #4b8aff, #185cf5, #0041d6, #042994, #031e6c;
 }

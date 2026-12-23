@@ -83,6 +83,7 @@ test("la prise en main ne répète pas le nom de l’étape ni le dernier sépar
     "border-top-width",
     "0px",
   );
+  await page.getByRole("button", { name: /Par défaut, tout reste/ }).click();
   const audio = page.getByRole("group", { name: "Le son de l’ordinateur" });
   await expect(audio.locator("..")).toHaveCSS("border-bottom-width", "0px");
   await expect(page.locator("main select")).toHaveCSS("padding-left", "12px");

@@ -180,6 +180,12 @@ Never a bare size, never a line height of its own (`leading-[...]`,
 Nothing useful under 12px; `pnpm check:da` refuses `text-second` and
 `text-mention` outside `src/fenetres`.
 
+The full-window welcome uses `text-welcome-title` for the promise,
+`text-welcome-example` for the simulated dictation and `text-welcome-copy`
+for both supporting lines. The five strokes of the Klythi sign use
+`--sign-inks` on Obsidienne and Porcelaine and the active theme elsewhere.
+The sample shares the listening HUD and never opens an audio device.
+
 `text-marque` is the 23px signature, `text-meta` is 13/18 Geist for row metadata, `text-titre-accueil` the 34–52px
 welcome heading, `text-extrait` the 17–21px latest dictation.
 

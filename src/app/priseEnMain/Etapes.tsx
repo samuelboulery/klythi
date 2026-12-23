@@ -19,45 +19,8 @@ import { ListeAutorisations } from "../Autorisations";
 import type { AutorisationsMac } from "../useAutorisationsMac";
 import { EnteteEtape, LigneInfo } from "./Cadre";
 import { useRaccourci } from "./Dictee";
-import { WelcomeWave } from "./WelcomeWave";
 import { Illustration } from "./Illustration";
 import { useModeleTexte } from "./ModeleEtape";
-
-/** What Klythi listens to and keeps, before anything is recorded. */
-export const EtapeBienvenue = () => {
-  const { t } = useTranslation("accueil");
-  return (
-    <>
-      <EnteteEtape
-        titre={t("bienvenue.titre")}
-        texte={t("bienvenue.texte")}
-        illustration={<WelcomeWave />}
-      />
-      <Groupe liste titre={t("bienvenue.ecoute")}>
-        <LigneInfo
-          icone={<Icone symbole="mic" cote={20} />}
-          titre={t("bienvenue.micro")}
-          aide={t("bienvenue.microAide")}
-        />
-        <LigneInfo
-          icone={<Icone symbole="waveform" cote={20} epaisseur={1.5} />}
-          titre={t("bienvenue.son")}
-          aide={t("bienvenue.sonAide")}
-        />
-      </Groupe>
-      <section
-        aria-label={t("bienvenue.garde")}
-        className="carte-trame grain-trame rounded-carte py-serre before:w-1/4 before:h-10"
-      >
-        <LigneInfo
-          icone={<Icone symbole="internaldrive" cote={20} epaisseur={1.5} />}
-          titre={t("bienvenue.local")}
-          aide={t("bienvenue.localAide")}
-        />
-      </section>
-    </>
-  );
-};
 
 /** macOS: the microphone and Accessibility, asked in order. */
 export const EtapeAutorisations = ({

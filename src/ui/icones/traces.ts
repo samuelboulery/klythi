@@ -71,6 +71,12 @@ export const TRACES = {
       "M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
     ],
   },
+  clock: { traits: [point(12, 12, 9.5), "M12 6.5V12l3.5 2"] },
+  lock: {
+    traits: [
+      "M7.5 10V7a4.5 4.5 0 0 1 9 0v3M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14.5v2",
+    ],
+  },
   globe: {
     traits: [
       "M12 3.6A8.4 8.4 0 1 1 12 20.4A8.4 8.4 0 1 1 12 3.6Z",

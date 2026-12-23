@@ -8,12 +8,11 @@ import { useModeleEnRoute } from "../PremierModele";
 import { Fond } from "../Shell";
 import { useNavigation } from "../navigation";
 import { necessaires, useAutorisationsMac } from "../useAutorisationsMac";
-import { ChoixLangue } from "../ChoixLangue";
+import { Welcome } from "./Welcome";
 import { useChoixModele } from "./ChoixModele";
 import { EtapeDictee } from "./Dictee";
 import {
   EtapeAutorisations,
-  EtapeBienvenue,
   EtapePret,
   EtapeRaccourci,
   EtapeReunions,
@@ -158,6 +157,16 @@ export const PriseEnMain = ({
   const plusTard = i > iModele && cle !== "pret";
   const restantes = cles.length - 1 - i;
 
+  if (cle === "bienvenue") {
+    return (
+      <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
+        <Fond />
+        <BarreTitre />
+        <Welcome onStart={suivant} />
+      </div>
+    );
+  }
+
   return (
     <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
       <Fond />
@@ -264,7 +273,6 @@ export const PriseEnMain = ({
               // only the bottom moves (HV-08).
               className="mx-auto mb-auto flex w-full min-w-0 max-w-165 animate-ecran flex-col gap-page px-serre pt-bloc pb-large max-ample:gap-large max-ample:pt-petit"
             >
-              {cle === "bienvenue" && <EtapeBienvenue />}
               {cle === "autorisations" && (
                 <EtapeAutorisations autorisations={autorisations} />
               )}
@@ -292,7 +300,6 @@ export const PriseEnMain = ({
             </div>
           </div>
           <footer className="mx-auto flex w-full max-w-165 flex-wrap items-center gap-moyen px-serre pt-large max-ample:gap-serre">
-            {cle === "bienvenue" && <ChoixLangue largeur={128} />}
             {i > 0 && cle !== "pret" && (
               <Bouton variante="fantome" onClick={() => revenir(i - 1)}>
                 {t("pied.retour")}
@@ -304,25 +311,12 @@ export const PriseEnMain = ({
                 {t("pied.passer")}
               </Bouton>
             )}
-            <Bouton
-              variante="plein"
-              icone={
-                cle === "bienvenue" ? (
-                  <Icone symbole="arrow.right" cote={18} />
-                ) : undefined
-              }
-              className={cle === "bienvenue" ? "flex-row-reverse" : undefined}
-              autoFocus={cle === "bienvenue"}
-              disabled={bloque}
-              onClick={suivant}
-            >
-              {cle === "bienvenue"
-                ? t("pied.commencer")
-                : cle === "pret"
-                  ? t("pied.ouvrir")
-                  : cle === "modele" && choix.aTelecharger
-                    ? t("pied.telechargerContinuer")
-                    : t("pied.continuer")}
+            <Bouton variante="plein" disabled={bloque} onClick={suivant}>
+              {cle === "pret"
+                ? t("pied.ouvrir")
+                : cle === "modele" && choix.aTelecharger
+                  ? t("pied.telechargerContinuer")
+                  : t("pied.continuer")}
             </Bouton>
           </footer>
         </main>
