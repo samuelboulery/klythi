@@ -104,7 +104,15 @@ cd src-tauri && cargo clippy --locked --all-targets -- -D warnings && cargo fmt 
   (`ubuntu-26.04`, `macos-26`, `windows-2025`) and Xcode on `macos-26` by
   `xcode-select` (26.6): move them on purpose. `windows-11-arm` is the one
   exception, GitHub has no versioned Windows ARM64 label.
-- CI: `.github/workflows/verifier.yml` (core and interface, each push) and
+- **Pull requests start as drafts.** `app (macos)` does not run on a draft
+  (GitHub's macOS machines are slow to get), only once the PR is marked ready
+  for review, then on every push. Mark it ready when it is ready to merge, and
+  turn it back into a draft for more than a small fix. While it is a draft,
+  check macOS code on the developer's Mac: the App commands above, plus
+  `export_bindings` (never the app itself). `main` requires `app (macos)`: a
+  missing check blocks the merge, a skipped job would not, so never replace the
+  dynamic matrix with an `if:` on the job.
+- CI: `.github/workflows/verifier.yml` (core, interface and app, each push) and
   `construire.yml` (the three installers, started by hand), `moteur.yml` (the
   transcription engine and a whole meeting on a small pinned model, weekly,
   `scripts/ci/moteur.sh`). See `BUILD.md`.
