@@ -2,18 +2,17 @@
   "chargement": "Chargement des modes",
   "reessayer": "Réessayer",
   "fermer": "Fermer",
-  "ajouter": "Ajouter un mode",
   "nouveau": "Nouveau mode",
   "copie": "{{nom}} (copie)",
   "liste": {
-    "ordre": "Dans l’ordre de «\u00a0mode suivant\u00a0»",
+    "ordre": "Ordre de défilement",
     "vide": "Aucun mode. Sans mode, la dictée est collée telle qu’elle est reconnue.",
-    "choisir": "Choisissez un mode à gauche pour le modifier.",
     "prefixe": "Mode",
-    "parDefaut": "actif",
+    "parDefaut": "Actif",
     "nonEnregistre": "non validé",
-    "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps"
+    "aucuneApp": "Aucune app associée",
+    "note": "Le raccourci «\u00a0Mode suivant\u00a0» parcourt cette liste. Une app associée à un mode est prioritaire.",
+    "position": "Position {{position}} sur {{total}}"
   },
   "actions": {
     "monter": "Monter",
@@ -58,13 +57,11 @@
     }
   },
   "editeur": {
-    "mode": "Mode",
     "nom": "Nom",
     "icone": "Icône",
     "teinte": "Teinte",
     "raccourci": "Raccourci",
     "raccourciAide": "Ouvre une dictée dans ce mode, de n’importe quelle app\u00a0; un second appui la ferme.",
-    "traitementGroupe": "Ce que le modèle de texte fait de la dictée",
     "traitement": "Traitement",
     "traitementNote": "Hors «\u00a0Sans mise en forme\u00a0», la dictée passe par le modèle de texte avant d’être collée\u00a0: quelques secondes de plus. Au-delà de {{secondes}}\u00a0s ou en cas d’échec, le texte reconnu est collé tel quel.",
     "instructions": "Instructions du mode",
@@ -91,7 +88,8 @@
     "abandonner": "Abandonner les modifications",
     "enregistrer": "Valider",
     "activer": "Activer",
-    "actif": "Mode actif"
+    "actif": "Mode actif",
+    "enregistrerActiver": "Enregistrer et activer"
   },
   "teintes": {
     "gray": "Gris",
@@ -118,5 +116,6 @@
   },
   "erreurs": {
     "invalid_input": "Mode refusé\u00a0: son nom est vide, ou son raccourci est déjà pris."
-  }
+  },
+  "modifier": "Modifier le mode"
 }

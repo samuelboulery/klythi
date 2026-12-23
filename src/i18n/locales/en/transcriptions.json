@@ -24,6 +24,8 @@
   "explorateur": "File Explorer",
   "finder": "the Finder",
   "fichiers": {
+    "local": "Transcribed on this computer.",
+    "depot": "Drop an audio or video file",
     "choisir": "Transcribe files…",
     "choisirAide": "Audio or video files, transcribed on this computer, one transcript per file",
     "pistes": "Meeting in several tracks…",
@@ -145,6 +147,7 @@
     "lire": "Play",
     "pause": "Pause",
     "position": "Playback position",
+    "deplacer": "Seek in transcript",
     "plusLent": "Slower playback",
     "plusRapide": "Faster playback",
     "vitesse": "Playback speed {{v}}",

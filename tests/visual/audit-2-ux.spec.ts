@@ -52,7 +52,7 @@ test("DS-01 : un thème clair dessine les contrôles natifs en clair", async ({
     .getByRole("navigation", { name: "Sections des réglages" })
     .getByRole("button", { name: /^Langue et apparence/ })
     .click();
-  await page.getByRole("radio", { name: "Porcelaine" }).click();
+  await page.getByRole("radio", { name: "Trame Jour" }).click();
   await expect(html).toHaveAttribute("data-theme", "porcelaine");
   expect(await schema()).toBe("light");
 });
@@ -104,7 +104,7 @@ test("HV-03 : en anglais, l'heure d'une réunion tient sur une ligne", async ({
   await page.waitForLoadState("networkidle");
   await attendreStable(page);
   const heures = await page.evaluate(() =>
-    Array.from(document.querySelectorAll<HTMLElement>("main span"))
+    Array.from(document.querySelectorAll<HTMLElement>("main time[datetime]"))
       .filter((el) => /^\d{1,2}:\d{2}\s?[AP]M$/.test(el.textContent ?? ""))
       .map((el) => ({
         texte: el.textContent,
@@ -114,7 +114,7 @@ test("HV-03 : en anglais, l'heure d'une réunion tient sur une ligne", async ({
         ),
       })),
   );
-  expect(heures.length).toBeGreaterThan(0);
+  expect(heures).toHaveLength(3);
   for (const h of heures) expect(h.lignes, h.texte ?? "").toBe(1);
 });
 
@@ -122,6 +122,7 @@ test("PE01 : renommer une personne dit qui, et prévient d'une fusion", async ({
   page,
 }) => {
   await ouvrirFiche(page, "Point hebdomadaire");
+  await page.getByRole("tab", { name: "Personnes", exact: true }).click();
   await page.getByRole("button", { name: "Renommer Camille" }).click();
   const dialogue = page.getByRole("dialog", { name: "Renommer Camille" });
   await expect(dialogue).toBeVisible();

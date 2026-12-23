@@ -720,7 +720,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-213 commands, 206 called by the interface. Generated from
+213 commands, 207 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -746,7 +746,7 @@ open) or is to retire.
 | `api::history`         | `copy_dictation`                             | yes                     |
 | `api::history`         | `empty_dictation_trash`                      | yes                     |
 | `api::history`         | `export_dictations`                          | yes                     |
-| `api::history`         | `get_dictation`                              | no                      |
+| `api::history`         | `get_dictation`                              | yes                     |
 | `api::history`         | `list_dictations`                            | yes                     |
 | `api::history`         | `purge_dictation`                            | yes                     |
 | `api::history`         | `reprocess_dictation`                        | yes                     |

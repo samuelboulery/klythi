@@ -1,15 +1,22 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { Icone } from "./icones/Icone";
+import type { Symbole } from "./icones/traces";
 import { cx } from "./cx";
 
 export interface OptionOnglet<T extends string> {
   valeur: T;
   libelle: string;
+  icon?: Symbole;
 }
 
 interface Commun<T extends string> {
   options: OptionOnglet<T>[];
   valeur: T;
   onChange: (valeur: T) => void;
+  /** Compact segmented tabs for the notebook. */
+  segmente?: boolean;
+  /** Full row with the active choice underlined, even for filters. */
+  underline?: boolean;
   /** Accessible name of the set. */
   "aria-label": string;
 }
@@ -33,6 +40,8 @@ export const Onglets = <T extends string>({
   onChange,
   id,
   filtre = false,
+  segmente = false,
+  underline = false,
   ...rest
 }: OngletsProps<T>) => {
   const liste = useRef<HTMLDivElement>(null);
@@ -57,10 +66,16 @@ export const Onglets = <T extends string>({
       ref={liste}
       role={filtre ? "group" : "tablist"}
       className={cx(
-        "flex w-fit shrink-0",
-        filtre
-          ? "h-controle items-stretch rounded-controle border border-arete-champ bg-surface-repos"
-          : "gap-serre",
+        "max-w-full shrink-0",
+        segmente
+          ? "grid w-full grid-cols-[2fr_3fr] rounded-ligne bg-surface-repos p-serre"
+          : underline
+            ? "flex w-full"
+            : "flex w-fit",
+        !segmente &&
+          (filtre && !underline
+            ? "h-controle items-stretch rounded-controle border border-arete-controle bg-surface-repos p-serre"
+            : "flex-wrap gap-x-large border-b border-arete-filet"),
       )}
       {...rest}
     >
@@ -83,15 +98,23 @@ export const Onglets = <T extends string>({
                 })}
             onClick={() => onChange(option.valeur)}
             className={cx(
-              "focus-contour mouvement-vif cursor-pointer whitespace-nowrap px-moyen text-corps transition-colors hover:brightness-125",
-              filtre ? "rounded-icone" : "h-controle rounded-controle",
+              "focus-contour mouvement-vif cursor-pointer whitespace-nowrap text-corps font-medium transition-colors hover:text-accent",
+              option.icon && "inline-flex items-center gap-petit",
+              segmente
+                ? "h-8 rounded-controle"
+                : filtre && !underline
+                  ? "rounded-[calc(var(--radius-controle)-var(--spacing-serre))] px-moyen"
+                  : "h-controle border-b-2",
               actif
-                ? "bg-surface-selection font-medium text-encre-titre"
-                : filtre
-                  ? "text-encre-second"
-                  : "bg-surface-onglet text-encre-second",
+                ? segmente
+                  ? "bg-surface-taillee font-semibold text-encre-titre"
+                  : filtre && !underline
+                    ? "bg-surface-taillee text-accent"
+                    : "border-accent text-accent"
+                : "border-transparent text-encre-second",
             )}
           >
+            {option.icon && <Icone symbole={option.icon} cote={18} />}
             {option.libelle}
           </button>
         );

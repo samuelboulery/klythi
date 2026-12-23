@@ -95,8 +95,8 @@ L'audio, les transcriptions, les comptes rendus et les empreintes vocales
 restent dans le dossier de données de l'app. Le réseau sert à quatre choses :
 télécharger un modèle quand vous le demandez (`huggingface.co`), lire la liste des packs de vocabulaire sur
 `klythi.app` quand vous ouvrez l'onglet Packs, chercher une mise à jour sur
-`github.com` (macOS, au lancement puis toutes les 6 heures, réglable dans
-À propos), et joindre un serveur Ollama si vous en désignez un sur une autre
+`github.com` (macOS, et Windows hors Microsoft Store, au lancement puis toutes
+les 6 heures, réglable dans À propos), et joindre un serveur Ollama si vous en désignez un sur une autre
 machine : il reçoit alors le texte confié au modèle de texte, transcriptions de
 réunion comprises. Le journal technique ne contient ni texte dicté ni titre de réunion.
 

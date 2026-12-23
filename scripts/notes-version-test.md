@@ -1,11 +1,13 @@
 Version bêta de Klythi, pour les testeurs.
 
 L'installeur Windows n'est pas encore signé : Windows demande une
-confirmation la première fois. Il ne se met pas à jour seul : pour une
-nouvelle version, retéléchargez-le. Les sommes SHA-256 des fichiers sont dans
+confirmation la première fois. Les sommes SHA-256 des fichiers sont dans
 `SHA256SUMS.txt` (`Get-FileHash Klythi-Windows-x64.exe` dans PowerShell pour
-comparer). La version Mac est signée et notarisée par Apple, et se met à jour
-seule.
+comparer). La version Mac est signée et notarisée par Apple.
+
+Sur Mac comme sur Windows, Klythi signale les mises à jour et les installe en
+un clic. Sur Windows, depuis la bêta 20 ou une version plus ancienne,
+installer une fois la nouvelle version à la main.
 
 - **Windows** : télécharger `Klythi-Windows-x64.exe` (ou `Klythi-Windows-ARM64.exe`
   sur un PC ARM, par exemple Surface Pro X ou Copilot+ Snapdragon). Au message

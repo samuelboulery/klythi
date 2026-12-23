@@ -1,6 +1,6 @@
 # Politique de confidentialité de Klythi
 
-Dernière mise à jour : 21 décembre 2026.
+Dernière mise à jour : 23 décembre 2026.
 
 Klythi est une app de dictée et de notes de réunion. Elle fonctionne sur votre
 ordinateur : sans compte, sans télémétrie, sans rapport de plantage, sans
@@ -60,10 +60,12 @@ désinstallation :
   transcriptions de réunion, pour en tirer le compte rendu, le titre et les
   réponses à vos questions. Klythi vous prévient quand l'adresse n'est pas celle de votre
   ordinateur.
-- **La recherche de mises à jour, sur macOS** : au lancement puis toutes les
+- **La recherche de mises à jour, sur macOS et sur Windows** : au lancement puis toutes les
   6 heures, Klythi demande à `github.com` s'il existe une version plus
   récente. GitHub voit votre adresse IP et la version demandée, rien d'autre.
-  Réglages, À propos, permet de couper cette recherche automatique.
+  Réglages, À propos, permet de couper cette recherche automatique. Installée
+  depuis le Microsoft Store, Klythi ne fait pas cette recherche : le Store la
+  met à jour.
 
 Rien d'autre : ni l'audio ni les empreintes vocales ne sortent, et vos textes
 ne partent que vers le serveur Ollama que vous avez désigné.
@@ -132,7 +134,7 @@ Pour toute question ou pour signaler un contenu :
 
 # Klythi privacy policy
 
-Last updated: December 21, 2026.
+Last updated: December 23, 2026.
 
 Klythi is a dictation and meeting notes app. It runs on your computer: no
 account, no telemetry, no crash reports, no ads.
@@ -185,10 +187,11 @@ uninstall:
   clipboard when the mode reads them, and meeting transcripts, to write the
   summary, the title and the answers to your questions. Klythi warns you
   when the address is not your own computer.
-- **Checking for updates, on macOS**: at launch and then every 6 hours,
+- **Checking for updates, on macOS and Windows**: at launch and then every 6 hours,
   Klythi asks `github.com` whether a newer version exists. GitHub sees your
   IP address and the version requested, nothing else. Settings, About, turns
-  this automatic check off.
+  this automatic check off. Installed from the Microsoft Store, Klythi does
+  not make this check: the Store updates it.
 
 Nothing else: no audio and no voiceprint leaves, and your text goes only to
 the Ollama server you chose.

@@ -120,17 +120,14 @@ export const DetailDictee = ({
   ];
 
   return (
-    <Feuille idTitre={idTitre} onFermer={surFermer}>
-      <div className="flex flex-col gap-moyen">
+    <Feuille large idTitre={idTitre} onFermer={surFermer}>
+      <div className="flex flex-col gap-large p-page max-ample:p-large">
         <div className="flex items-center gap-moyen">
-          <span className="grid size-8 shrink-0 place-items-center rounded-icone bg-surface-repos text-encre-second">
-            <Icone symbole="text.bubble" cote={16} />
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-controle bg-nav-active text-accent">
+            <Icone symbole="waveform" cote={21} />
           </span>
           <div className="flex min-w-0 flex-col">
-            <h2
-              id={idTitre}
-              className="text-corps font-medium text-encre-titre"
-            >
+            <h2 id={idTitre} className="text-titre-section text-encre-titre">
               {entree.app_name
                 ? t("detail.titreApp", { app: entree.app_name })
                 : t("detail.titre")}
@@ -143,13 +140,15 @@ export const DetailDictee = ({
           </div>
         </div>
 
-        <div
-          ref={zoneTexte}
-          onMouseUp={lireSelection}
-          onKeyUp={lireSelection}
-          className="max-h-65 overflow-y-auto select-text whitespace-pre-wrap text-corps text-encre-corps"
-        >
-          {entree.text}
+        <div className="carte-trame grain-trame rounded-carte border border-arete-filet p-large">
+          <div
+            ref={zoneTexte}
+            onMouseUp={lireSelection}
+            onKeyUp={lireSelection}
+            className="max-h-65 overflow-y-auto select-text whitespace-pre-wrap wrap-anywhere text-extrait text-encre-titre"
+          >
+            {entree.text}
+          </div>
         </div>
 
         {entendu !== null ? (
@@ -212,7 +211,7 @@ export const DetailDictee = ({
             </p>
           )}
           {sansModele && (
-            <Bouton onClick={() => aller("modeles")}>
+            <Bouton onClick={() => aller("modeles", "texte")}>
               {t("detail.ouvrirModeles")}
             </Bouton>
           )}
@@ -247,9 +246,7 @@ export const DetailDictee = ({
           </div>
         )}
 
-        <div className="flex items-center gap-petit pt-petit">
-          {/* Four buttons overflow the 412 px of the sheet on Windows: the
-              rarer two go in a menu, Copy and Close stay in view. */}
+        <div className="flex flex-wrap items-center gap-petit border-t border-arete-filet pt-large">
           <Menu
             titre={t("actions")}
             elements={[
@@ -265,7 +262,7 @@ export const DetailDictee = ({
             ]}
           />
           <span className="flex-1" />
-          <Bouton onClick={() => void copier(false)}>
+          <Bouton variante="plein" onClick={() => void copier(false)}>
             {t("detail.copier")}
           </Bouton>
           <Bouton onClick={surFermer}>{t("detail.fermer")}</Bouton>

@@ -2,17 +2,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type } from "@tauri-apps/plugin-os";
 import { commands } from "@/bindings";
-import { Bouton, Icone, cx } from "@/ui";
+import { Bouton, Icone, Marque, cx } from "@/ui";
 import { BarreTitre } from "../BarreTitre";
 import { useModeleEnRoute } from "../PremierModele";
 import { Fond } from "../Shell";
 import { useNavigation } from "../navigation";
 import { necessaires, useAutorisationsMac } from "../useAutorisationsMac";
+import { Welcome } from "./Welcome";
 import { useChoixModele } from "./ChoixModele";
 import { EtapeDictee } from "./Dictee";
 import {
   EtapeAutorisations,
-  EtapeBienvenue,
   EtapePret,
   EtapeRaccourci,
   EtapeReunions,
@@ -157,22 +157,32 @@ export const PriseEnMain = ({
   const plusTard = i > iModele && cle !== "pret";
   const restantes = cles.length - 1 - i;
 
+  if (cle === "bienvenue") {
+    return (
+      <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
+        <Fond />
+        <BarreTitre />
+        <Welcome onStart={suivant} />
+      </div>
+    );
+  }
+
   return (
     <div className="relative isolate flex h-screen cursor-default select-none overflow-hidden text-corps text-encre-corps">
       <Fond />
       <BarreTitre />
-      <div className="relative flex min-w-0 flex-1 pt-titre">
+      <div className="relative flex min-w-0 flex-1 max-ample:flex-col">
         <nav
           aria-label={t("rail.nom")}
-          className="flex w-barre shrink-0 flex-col gap-page px-moyen pt-large pb-large"
+          className="flex w-barre shrink-0 flex-col gap-page overflow-y-auto border-r border-arete-filet bg-fond px-large pt-titre pb-large max-ample:w-full max-ample:gap-petit max-ample:border-r-0 max-ample:border-b max-ample:pb-petit"
         >
-          <div className="flex items-center gap-petit px-petit text-accent-obsidienne">
-            <Icone symbole="waveform" cote={18} />
-            <span className="text-titre-section text-encre-titre">
-              {t("rail.marque")}
+          <div className="flex min-h-11 items-center justify-between gap-petit px-moyen max-ample:hidden">
+            <Marque className="text-marque" />
+            <span className="text-meta tabular-nums text-encre-second">
+              {i + 1} / {cles.length}
             </span>
           </div>
-          <ol className="flex flex-col gap-fin">
+          <ol className="flex flex-col gap-serre max-ample:flex-row max-ample:overflow-x-auto max-ample:py-serre">
             {cles.map((c, n) => {
               const courant = n === i;
               const vue = !courant && n <= atteinte;
@@ -193,26 +203,21 @@ export const PriseEnMain = ({
                     }
                     onClick={() => revenir(n)}
                     className={cx(
-                      "focus-contour mouvement-doux flex h-8 w-full items-center gap-petit rounded-controle px-petit text-left text-corps transition-colors",
-                      courant && "bg-surface-choisie text-encre-titre",
+                      "focus-contour mouvement-vif flex min-h-10 w-full items-center gap-moyen rounded-controle px-moyen py-petit text-left text-corps transition-colors max-ample:min-w-9 max-ample:justify-center max-ample:px-serre",
+                      courant
+                        ? "bg-surface-taillee font-semibold text-accent ring-1 ring-arete-filet"
+                        : "text-encre-second",
                       vue &&
-                        "cursor-pointer text-encre-corps hover:bg-surface-effleuree",
-                      !vue && !courant && "text-encre-second",
+                        "cursor-pointer hover:bg-surface-taillee hover:text-accent",
                     )}
                   >
                     <span
                       aria-hidden="true"
                       className={cx(
-                        "grid size-5 shrink-0 place-items-center rounded-full text-legende tabular-nums",
-                        courant && "bg-accent-plein text-blanc",
-                        fait && "bg-surface-selection text-accent-obsidienne",
-                        // Skipped: an open ring and a dash, no check.
+                        "grid size-5 shrink-0 place-items-center font-mono text-legende tabular-nums",
+                        fait && "text-succes",
                         passee &&
-                          "border border-dashed border-arete-survol text-encre-second",
-                        !fait &&
-                          !passee &&
-                          !courant &&
-                          "border border-arete-survol text-encre-second",
+                          "rounded-full border border-dashed border-arete-champ",
                       )}
                     >
                       {fait ? (
@@ -220,16 +225,18 @@ export const PriseEnMain = ({
                       ) : passee ? (
                         <Icone symbole="minus" cote={10} epaisseur={2.5} />
                       ) : (
-                        n + 1
+                        String(n + 1).padStart(2, "0")
                       )}
                     </span>
-                    {t(`rail.etapes.${c}`)}
+                    <span className="max-ample:sr-only">
+                      {t(`rail.etapes.${c}`)}
+                    </span>
                   </button>
                 </li>
               );
             })}
           </ol>
-          <div className="flex-1" />
+          <div className="flex-1 max-ample:hidden" />
           {plusTard && (
             <div className="flex flex-col gap-fin px-serre">
               <Bouton
@@ -243,14 +250,14 @@ export const PriseEnMain = ({
               {/* Where to come back, said before leaving (UX-PE10). */}
               <p
                 id={idReprendre}
-                className="px-petit text-legende text-encre-second"
+                className="px-petit text-corps text-encre-second max-ample:sr-only"
               >
                 {t("rail.reprendre")}
               </p>
             </div>
           )}
           {restantes > 0 && (
-            <p className="px-petit text-corps text-encre-second">
+            <p className="px-petit text-corps text-encre-second max-ample:sr-only">
               {t("rail.reste", {
                 count: restantes,
                 minutes: minutes(restantes),
@@ -258,20 +265,23 @@ export const PriseEnMain = ({
             </p>
           )}
         </nav>
-        <main className="flex min-w-0 flex-1 flex-col px-page pb-page">
-          <div className="flex min-h-0 flex-1 overflow-y-auto">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface-taillee px-page pt-titre pb-bloc max-ample:px-large max-ample:pt-0 max-ample:pb-moyen">
+          <div key={cle} className="flex min-h-0 flex-1 overflow-y-auto">
             <div
-              key={cle}
               ref={contenu}
               // Pinned to the top: the title stays put from step to step,
               // only the bottom moves (HV-08).
-              className="mx-auto mb-auto flex w-full max-w-150 animate-ecran flex-col gap-page pt-chapitre pb-large"
+              className="mx-auto mb-auto flex w-full min-w-0 max-w-165 animate-ecran flex-col gap-page px-serre pt-bloc pb-large max-ample:gap-large max-ample:pt-petit"
             >
-              {cle === "bienvenue" && <EtapeBienvenue />}
               {cle === "autorisations" && (
                 <EtapeAutorisations autorisations={autorisations} />
               )}
-              {cle === "modele" && <EtapeModele choix={choix} />}
+              {cle === "modele" && (
+                <EtapeModele
+                  choix={choix}
+                  focusTextModel={retour !== null && cles[retour] === "modes"}
+                />
+              )}
               {cle === "raccourci" && <EtapeRaccourci />}
               {cle === "dictee" && (
                 <EtapeDictee
@@ -289,9 +299,7 @@ export const PriseEnMain = ({
               )}
             </div>
           </div>
-          {/* A hairline parts the scrolling step from its buttons: a card cut
-              by the footer no longer reads as stuck to it (ESP-06). */}
-          <footer className="mx-auto flex w-full max-w-150 items-center gap-moyen border-t border-arete-filet pt-moyen">
+          <footer className="mx-auto flex w-full max-w-165 flex-wrap items-center gap-moyen px-serre pt-large max-ample:gap-serre">
             {i > 0 && cle !== "pret" && (
               <Bouton variante="fantome" onClick={() => revenir(i - 1)}>
                 {t("pied.retour")}
@@ -303,19 +311,12 @@ export const PriseEnMain = ({
                 {t("pied.passer")}
               </Bouton>
             )}
-            <Bouton
-              variante="plein"
-              autoFocus={cle === "bienvenue"}
-              disabled={bloque}
-              onClick={suivant}
-            >
-              {cle === "bienvenue"
-                ? t("pied.commencer")
-                : cle === "pret"
-                  ? t("pied.ouvrir")
-                  : cle === "modele" && choix.aTelecharger
-                    ? t("pied.telechargerContinuer")
-                    : t("pied.continuer")}
+            <Bouton variante="plein" disabled={bloque} onClick={suivant}>
+              {cle === "pret"
+                ? t("pied.ouvrir")
+                : cle === "modele" && choix.aTelecharger
+                  ? t("pied.telechargerContinuer")
+                  : t("pied.continuer")}
             </Bouton>
           </footer>
         </main>

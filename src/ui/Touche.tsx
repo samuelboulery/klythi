@@ -31,7 +31,7 @@ export const Touche = ({
 }) => (
   <kbd
     className={cx(
-      "rounded-touche bg-surface-survol px-demi py-fin font-sans normal-case tracking-normal tabular-nums text-encre-second",
+      "rounded-touche border border-arete-controle bg-surface-taillee px-demi py-fin font-mono normal-case tracking-normal tabular-nums text-encre-second",
       compacte ? "text-legende" : "text-corps",
     )}
   >

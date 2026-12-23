@@ -1,36 +1,28 @@
 import { Icone } from "@/ui";
-import { cx } from "@/ui";
-import { symboleDe, teinteDe, type Teinte } from "./logique";
+import { symboleDe, teinteDe } from "./logique";
 
-// Written out in full: Tailwind finds a class by reading it.
-const FONDS: Record<Teinte, string> = {
-  gray: "bg-teinte-gray",
-  blue: "bg-teinte-blue",
-  indigo: "bg-teinte-indigo",
-  orange: "bg-teinte-orange",
-  green: "bg-teinte-green",
-  purple: "bg-teinte-purple",
-  teal: "bg-teinte-teal",
-};
+/** Only keys from the tint palette may enter a CSS variable name. */
+export const couleurMode = (teinte: string) =>
+  `var(--color-teinte-${teinteDe(teinte)})`;
 
-/** A mode's square icon: its tint, its drawn symbol in white (IconeCarree on the Mac). */
 export const IconeMode = ({
   icone,
   teinte,
-  cote = 24,
 }: {
   icone: string;
   teinte: string;
-  cote?: number;
-}) => (
-  <span
-    aria-hidden="true"
-    style={{ width: cote, height: cote }}
-    className={cx(
-      "grid shrink-0 place-items-center rounded-icone text-blanc",
-      FONDS[teinteDe(teinte)],
-    )}
-  >
-    <Icone symbole={symboleDe(icone)} cote={Math.round(cote * 0.68)} />
-  </span>
-);
+}) => {
+  const teinteMode = couleurMode(teinte);
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-[42px] shrink-0 place-items-center rounded-ligne"
+      style={{
+        color: `color-mix(in srgb, ${teinteMode} 65%, var(--color-encre-titre))`,
+        backgroundColor: `color-mix(in srgb, ${teinteMode} 12%, transparent)`,
+      }}
+    >
+      <Icone symbole={symboleDe(icone)} cote={18} />
+    </span>
+  );
+};

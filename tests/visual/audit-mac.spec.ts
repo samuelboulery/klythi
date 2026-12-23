@@ -60,6 +60,7 @@ test("MAC-T-10 : l'essai du modèle de texte qui échoue le dit sous son bouton"
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page.evaluate(() => {
     const interne = (
       window as unknown as {

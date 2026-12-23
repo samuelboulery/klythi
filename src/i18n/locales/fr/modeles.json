@@ -1,4 +1,12 @@
 {
+  "storage": {
+    "label": "Espace estimé des modèles installés",
+    "families": "Familles de modèles",
+    "transcription": "Transcription",
+    "texte": "Texte et IA",
+    "voix": "Voix",
+    "unknown": "—"
+  },
   "erreurs": {
     "missing_model": "Un modèle manque. Téléchargez-le ici.",
     "missing_tool": "Le moteur du modèle embarqué manque à l’installation\u00a0: réinstallez Klythi.",
@@ -50,8 +58,8 @@
     "motsSur": "1 mot sur {{n}} à reprendre"
   },
   "texte": {
-    "titre": "Modèle de texte",
-    "note": "Ce réglage ne change que le compte rendu, le titre automatique, les questions et les modes de dictée. Le modèle embarqué tourne dans Klythi, sur cet ordinateur\u00a0: rien à installer, il se télécharge une fois ici et s’arrête après cinq minutes sans usage. Ollama, lui, doit tourner à côté avec son modèle installé.",
+    "titre": "Réécriture et comptes rendus",
+    "note": "Ce modèle reformule les dictées, rédige les comptes rendus, génère les titres et répond à vos questions.",
     "source": "Modèle de texte",
     "sources": {
       "local": "Modèle embarqué (Gemma, Qwen…)",
@@ -60,6 +68,7 @@
       "apple": "Apple Intelligence (sur ce Mac)"
     },
     "local": {
+      "aide": "Klythi télécharge le modèle une fois. Le moteur local s’arrête après cinq minutes d’inactivité.",
       "modele": "Modèle",
       "aucun": "Aucun",
       "fichier": "Fichier",
@@ -84,6 +93,7 @@
       "arreter": "Arrêter"
     },
     "ollama": {
+      "aide": "Lancez Ollama avec le modèle déjà installé.",
       "adresse": "Adresse",
       "modele": "Modèle",
       "rafraichir": "Rafraîchir",

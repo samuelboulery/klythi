@@ -224,55 +224,83 @@ ${corps.join("\n")}
 // --- Site: a static page per language, images copied beside it.
 const PAGE = {
   fr: {
-    titre: "Nouveautés de Klythi",
     titreDocument:
       "Nouveautés de Klythi, dictée et comptes rendus de réunion en local",
     description:
       "Ce qui change dans Klythi, l’app de dictée et de comptes rendus de réunion qui tourne sur votre Mac ou votre PC : chaque version, en images.",
     chapeau:
-      "Ce qui change dans Klythi, version après version. Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows téléchargé sur ce site ne se met pas à jour seul : retéléchargez-le pour passer à une nouvelle version.",
-    accueil: "Retour à l'accueil",
+      "Sur Mac, Klythi signale les mises à jour et les installe en un clic ; sur Windows, le Microsoft Store s'en charge. L'installeur Windows de ce site fonctionne comme sur Mac. Depuis la bêta 20 ou une version plus ancienne, installez une fois la nouvelle version à la main.",
     accueilLien: "/",
     telecharger: "Télécharger la dernière version",
-    telechargerSuite: "pour Mac ou Windows.",
     telechargerLien: "/#telecharger",
     image:
-      "Klythi : vous parlez, le texte s’écrit. Dictée et comptes rendus de réunion, sur votre ordinateur.",
+      "Klythi : votre voix, en clair. Dictée et comptes rendus de réunion, sur votre ordinateur.",
     imageFichier: "partage.png",
     autre: "English",
     autreLien: "/nouveautes/en/",
     lien: "/nouveautes/",
-    mention:
-      "Cette page ne charge aucune ressource extérieure et ne pose aucun cookie. Le serveur compte les visites sans vous suivre.",
     evitement: "Aller au contenu",
-    agrandir: "(taille réelle)",
+    agrandir: "Agrandir la capture",
+    menu: "Navigation principale",
+    sommaire: "Versions",
+    logo: "Klythi, accueil",
+    trame: "Changer de thème",
+    accueilPage: "Accueil",
+    nouveautes: "Nouveautés",
+    confidentialite: "Confidentialité",
+    credit: "Pied de page",
+    haut: "Haut de page",
+    download: "Télécharger",
+    descriptionPage:
+      "Les nouvelles fonctions de Klythi, les améliorations et les correctifs, version après version.",
+    maj: "Comment mettre Klythi à jour ?",
+    fermer: "Fermer",
+    precedente: "Capture précédente",
+    suivante: "Capture suivante",
+    lire: "Lire la note de version",
+    replier: "Replier la note",
+    copier: "Copier le lien",
   },
   en: {
-    titre: "What's new in Klythi",
     titreDocument: "What’s new in Klythi, local dictation and meeting notes",
     description:
       "What changes in Klythi, the dictation and meeting notes app that runs on your Mac or PC: every release, with screenshots.",
     chapeau:
-      "What changes in Klythi, release after release. On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer downloaded from this site does not update itself: download it again to move to a new release.",
-    accueil: "klythi.app",
+      "On a Mac, Klythi points out updates and installs them in one click; on Windows, the Microsoft Store takes care of them. The Windows installer from this site works as on a Mac. From beta 20 or earlier, install the new version by hand once.",
     accueilLien: "/en/",
     telecharger: "Download the latest release",
-    telechargerSuite: "for Mac or Windows.",
     telechargerLien: "/en/#telecharger",
     image:
-      "Klythi: you speak, the text is typed. Dictation and meeting summaries, on your computer.",
+      "Klythi: your voice, in writing. Dictation and meeting summaries, on your computer.",
     imageFichier: "partage-en.png",
     autre: "Français",
     autreLien: "/nouveautes/",
     lien: "/nouveautes/en/",
-    mention:
-      "This page loads nothing from elsewhere and sets no cookie. The server counts visits without tracking you.",
     evitement: "Skip to content",
-    agrandir: "(full size)",
+    agrandir: "Open screenshot",
+    menu: "Main navigation",
+    sommaire: "Releases",
+    logo: "Klythi home",
+    trame: "Switch theme",
+    accueilPage: "Home",
+    nouveautes: "What’s new",
+    confidentialite: "Privacy",
+    credit: "Footer",
+    haut: "Back to top",
+    download: "Download",
+    descriptionPage:
+      "New features, improvements and fixes in Klythi, release by release.",
+    maj: "How do I update Klythi?",
+    fermer: "Close",
+    precedente: "Previous screenshot",
+    suivante: "Next screenshot",
+    lire: "Read release notes",
+    replier: "Collapse notes",
+    copier: "Copy link",
   },
 };
 
-// Largeur affichée des captures (nouveautes.css) : le bloc fait 820 px au
+// Largeur affichée des captures (reader.css) : le bloc fait 820 px au
 // plus, deux captures s'y partagent la ligne dès 768 px, et sous 640 px
 // elles prennent tout l'écran.
 const tailles = (nombre) =>
@@ -286,39 +314,112 @@ const libelleVersion = (version, l) =>
     .replace(/-beta\.?/, l === "fr" ? " bêta " : " beta ")
     .replace(/-([a-z]+)\.?/, " $1 ");
 
+// Trame miniatures for the original screenshots. Future notes fall back to
+// their responsive WebP. The viewer always opens the original photograph.
+const MINIATURES = {
+  fr: {
+    "carnet-direct.webp": {
+      label: "Carnet en direct",
+      body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Réunion en cours<small>12:47</small></b>
+  <span class="speech"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Moi<small>12:30</small></span>On fait le point lundi ?
+  <span class="speech participants"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1a5 5 0 0 1 10 0v1M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2"/></svg>Autres<small>12:42</small></span>Oui, à dix heures.</span></span>`,
+    },
+    "choix-modele.webp": {
+      label: "Choix du modèle",
+      body: `<span class="stage" aria-hidden="true"><span class="preview choix-modele"><b>Modèle de transcription</b>
+  <span class="option picked"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Précis et rapide<small>706 Mo</small></span>
+  <span class="option">Léger<small>208 Mo</small></span>
+  <span class="option">Toutes les langues</span></span></span>`,
+    },
+    "notifications.webp": {
+      label: "Notifications",
+      body: `<span class="stage" aria-hidden="true"><span class="preview notifications"><b><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v4l2 4H4l2-4zM10 20q2 2 4 0"/></svg>Notifications</b><span class="switch-row">Compte rendu prêt<i></i></span><span class="switch-row">Fichier transcrit<i></i></span><span class="switch-row">Nouvelle version<i></i></span></span></span>`,
+    },
+    "vocabulaire.webp": {
+      label: "Vocabulaire",
+      body: `<span class="stage" aria-hidden="true"><span class="preview vocabulaire"><b>Vocabulaire</b><span class="preview-tabs">Mes termes<span>Packs</span></span><span class="option">Klythi<small>cliti</small></span><span class="option">Figma<small>figue ma</small></span></span></span>`,
+    },
+    "prise-en-main.webp": {
+      label: "Prise en main",
+      body: `<span class="stage" aria-hidden="true"><span class="preview prise-en-main"><b class="welcome">Bienvenue<small>01 / 08</small></b><span class="preview-title">Klythi écrit ce que vous dites.</span><span class="progress"></span></span></span>`,
+    },
+    "langue-themes.webp": {
+      label: "Thèmes",
+      body: `<span class="stage" aria-hidden="true"><span class="preview langue-themes"><b>Apparence</b><span class="swatches"><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>`,
+    },
+    "premier-modele.webp": {
+      label: "Premier modèle",
+      body: `<span class="stage" aria-hidden="true"><span class="preview premier-modele"><b>Choisir un modèle</b><span class="option">Canary v2<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span><span class="option">Canary 180M Flash<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span><span class="option">Whisper Medium<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span></span></span>`,
+    },
+  },
+  en: {
+    "carnet-direct.webp": {
+      label: "Live notebook",
+      body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Meeting in progress<small>12:47</small></b>
+  <span class="speech"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Me<small>12:30</small></span>Shall we catch up on Monday?
+  <span class="speech participants"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1a5 5 0 0 1 10 0v1M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2"/></svg>Others<small>12:42</small></span>Yes, at ten.</span></span>`,
+    },
+    "choix-modele.webp": {
+      label: "Choosing a model",
+      body: `<span class="stage" aria-hidden="true"><span class="preview choix-modele"><b>Transcription model</b>
+  <span class="option picked"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Accurate and fast<small>706 MB</small></span>
+  <span class="option">Light<small>208 MB</small></span>
+  <span class="option">All languages</span></span></span>`,
+    },
+    "notifications.webp": {
+      label: "Notifications",
+      body: `<span class="stage" aria-hidden="true"><span class="preview notifications"><b><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v4l2 4H4l2-4zM10 20q2 2 4 0"/></svg>Notifications</b><span class="switch-row">Meeting summary ready<i></i></span><span class="switch-row">File transcribed<i></i></span><span class="switch-row">New version<i></i></span></span></span>`,
+    },
+    "vocabulaire.webp": {
+      label: "Vocabulary",
+      body: `<span class="stage" aria-hidden="true"><span class="preview vocabulaire"><b>Vocabulary</b><span class="preview-tabs">My terms<span>Packs</span></span><span class="option">Klythi<small>cliti</small></span><span class="option">Figma<small>figue ma</small></span></span></span>`,
+    },
+    "prise-en-main.webp": {
+      label: "Onboarding",
+      body: `<span class="stage" aria-hidden="true"><span class="preview prise-en-main"><b class="welcome">Welcome<small>01 / 08</small></b><span class="preview-title">Klythi writes what you say.</span><span class="progress"></span></span></span>`,
+    },
+    "langue-themes.webp": {
+      label: "Themes",
+      body: `<span class="stage" aria-hidden="true"><span class="preview langue-themes"><b>Appearance</b><span class="swatches"><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>`,
+    },
+    "premier-modele.webp": {
+      label: "First model",
+      body: `<span class="stage" aria-hidden="true"><span class="preview premier-modele"><b>Choose a model</b><span class="option">Canary v2<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span><span class="option">Canary 180M Flash<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span><span class="option">Whisper Medium<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span></span></span>`,
+    },
+  },
+};
+
 const htmlNote = (n, l) => {
+  const p = PAGE[l];
   const t = n.textes[l];
   const figures = n.images
-    .map(
-      (im) =>
-        // Affichée sur 400 px environ : un lien ouvre la capture en taille réelle (audit L16).
-        `<figure class="version__figure"><a class="version__agrandir" href="/nouveautes/images/${n.date}/${im.fichier}"><img src="/nouveautes/images/${n.date}/${im.fichier}" srcset="/nouveautes/images/${n.date}/${im.reduite} 800w, /nouveautes/images/${n.date}/${im.fichier} ${im.largeur}w" sizes="${tailles(n.images.length)}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async"><span class="lecteur-seul"> ${PAGE[l].agrandir}</span></a></figure>`,
-    )
-    .join("\n          ");
+    .map((im) => {
+      const path = `/nouveautes/images/${n.date}`;
+      const src = `${path}/${im.fichier}`;
+      const thumb = MINIATURES[l][im.fichier];
+      const label = echapper(thumb?.label ?? t.titre);
+      const preview =
+        thumb?.body ??
+        `<img src="${src}" srcset="${path}/${im.reduite} 800w, ${src} ${im.largeur}w" sizes="${tailles(n.images.length)}" alt="${echapper(im[l])}" width="${im.largeur}" height="${im.hauteur}" loading="lazy" decoding="async">`;
+      return `<a class="capture" data-label="${label}" data-alt="${echapper(im[l])}" href="${src}" aria-label="${p.agrandir} · ${label}">
+  ${preview}
+  <span class="zoom"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM17 17l5 5M8 11h6m-3 3V8"/></svg></span>
+</a>`;
+    })
+    .join("\n");
   const systemes = n.systemes
-    ? `<span class="version__systeme">${n.systemes.map((s) => (s === "macos" ? "macOS" : "Windows")).join(", ")}</span>`
+    ? ` · ${n.systemes.map((s) => (s === "macos" ? "macOS" : "Windows")).join(", ")}`
     : "";
-  // data-note : le worker du site retire la note tant que sa release n'est pas publiée.
-  return `<article class="version" id="${n.date}" data-note="${n.date}" aria-labelledby="titre-${n.date}">
-        <div class="version__date">
-          <p class="legende"><time datetime="${n.date}">${dateLisible(n.date, l)}</time>${n.version ? ` · ${libelleVersion(n.version, l)}` : ""}</p>
-          ${systemes}
-        </div>
-        <div class="version__contenu">
-          <h2 id="titre-${n.date}"><a href="#${n.date}">${echapper(t.titre)}</a></h2>
-          <p class="chapeau">${echapper(t.resume)}</p>${
-            n.images.length
-              ? `
-          <div class="version__images version__images--${n.images.length}">
-          ${figures}
-          </div>`
-              : ""
-          }
-          <div class="version__corps">
-          ${htmlArticle(t.article)}
-          </div>
-        </div>
-      </article>`;
+  // Whole article suppressed by the worker until the release is available.
+  return `<article class="entry" id="${n.date}" data-section data-note="${n.date}" aria-labelledby="titre-${n.date}">
+  <div class="meta"><div><time datetime="${n.date}">${dateLisible(n.date, l)}</time>${n.version ? ` · ${libelleVersion(n.version, l)}` : ""}${systemes}</div>
+  <button hidden class="copy" data-copy="${n.date}" aria-label="${p.copier} · ${echapper(t.titre)}" title="${p.copier}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M7.5 11.5l-3 3a4 4 0 0 0 5.7 5.7l3-3M16.5 12.5l3-3a4 4 0 0 0-5.7-5.7l-3 3"/></svg><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></button></div>
+  <h2 id="titre-${n.date}"><a href="#${n.date}">${echapper(t.titre)}</a></h2>
+  <p class="intro">${echapper(t.resume)}</p>
+${figures ? `  <div class="captures">${figures}</div>` : ""}
+  <details><summary><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span>${p.lire}</span><span>${p.replier}</span></summary>
+  <div class="notes">${htmlArticle(t.article)}</div></details>
+</article>`;
 };
 
 const ecrireSite = (notes) => {
@@ -340,16 +441,17 @@ const ecrireSite = (notes) => {
       .reverse()
       .map((n) => htmlNote(n, l))
       .join("\n\n      ");
+    const other = l === "fr" ? "en" : "fr";
     const page = `<!doctype html>
 <html lang="${l}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>${p.titreDocument}</title>
   <meta name="description" content="${p.description}">
-  <meta name="theme-color" content="#07080a">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="${SITE}${p.lien}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Klythi">
@@ -365,45 +467,52 @@ const ecrireSite = (notes) => {
   <link rel="alternate" hreflang="fr" href="${SITE}/nouveautes/">
   <link rel="alternate" hreflang="en" href="${SITE}/nouveautes/en/">
   <link rel="alternate" hreflang="x-default" href="${SITE}/nouveautes/en/">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="/assets/klythi-256.png">
-  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/site.css">
-  <link rel="stylesheet" href="/css/nouveautes.css">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/klythi-256.png">
+<script src="/js/reader-theme.js"></script>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/nouveautes.css">
+<link rel="stylesheet" href="/css/reader.css">
+<script defer src="/js/trame.js"></script>
+<script defer src="/js/reader.js"></script>
+<script defer src="/js/editions.js"></script>
 </head>
 <!-- Generated by scripts/notes-version.mjs from notes-version/. Do not edit. -->
-<body class="page-versions">
-  <a class="evitement bouton bouton--doux bouton--compact" href="#contenu">${p.evitement}</a>
-
-  <div class="fond-halo" aria-hidden="true"></div>
-  <header class="entete">
-    <div class="conteneur entete__barre">
-      <a class="marque" href="${p.accueilLien}">
-        <img src="/assets/klythi-56.png" srcset="/assets/klythi-56.png 2x, /assets/klythi-256.png 3x" alt="" width="28" height="28">
-        <span>Klythi</span>
-      </a>
-      <a class="legal__langue" href="${p.autreLien}" hreflang="${l === "fr" ? "en" : "fr"}" lang="${l === "fr" ? "en" : "fr"}">${p.autre}</a>
-    </div>
-  </header>
-
-  <main id="contenu" class="conteneur versions">
-    <header class="versions__tete">
-      <h1>${p.titre}</h1>
-      <p class="chapeau">${p.chapeau}</p>
-      <p class="note"><a href="${p.telechargerLien}">${p.telecharger}</a> ${p.telechargerSuite}</p>
-    </header>
-
-      ${articles}
-  </main>
-
-  <footer class="pied">
-    <div class="conteneur">
-      <p class="pied__mention"><a href="${p.accueilLien}">${p.accueil}</a> · <a href="${p.telechargerLien}">${p.telecharger}</a> · ${p.mention}</p>
-    </div>
-  </footer>
-</body>
-</html>
+<body id="top" class="nouveautes">
+<a class="skip" href="#contenu">${p.evitement}</a>
+<header class="mast">
+<a class="brand" href="${p.accueilLien}" aria-label="${p.logo}"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a>
+<nav id="links" aria-label="${p.menu}"><a href="${p.accueilLien}">${p.accueilPage}</a><a href="${p.lien}" aria-current="page">${p.nouveautes}</a><a href="/confidentialite/${l === "en" ? "en/" : ""}">${p.confidentialite}</a></nav>
+<div class="tools"><a id="language" lang="${other}" hreflang="${other}" href="${p.autreLien}" aria-label="${p.autre}">${other.toUpperCase()}</a><button type="button" aria-label="${p.trame}" data-theme-toggle></button>
+<a class="get" href="${p.telechargerLien}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>${p.download}</span></a>
+<button id="menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="links"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button></div>
+</header>
+<main id="contenu">
+<div class="cover">
+<div class="lead">
+<h1>${p.nouveautes}<span>.</span></h1>
+<p>${p.descriptionPage}</p>
+</div><div class="art" data-art="sheets" aria-hidden="true">
+<img src="/assets/art/sheets-light.png" alt="" width="340" height="286">
+<img src="/assets/art/sheets-dark.png" alt="" width="340" height="286">
+<canvas width="340" height="286" hidden></canvas></div></div>
+<div class="layout"><aside hidden class="contents"><h2>${p.sommaire}</h2><button class="index-toggle" aria-controls="index" aria-expanded="false" type="button">${p.sommaire}<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+<nav id="index" aria-label="${p.sommaire}"></nav></aside>
+<div class="reading releases">
+${articles}
+<section class="updates"><h2>${p.maj}</h2><p>${p.chapeau}</p>
+ <a href="${p.telechargerLien}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>${p.telecharger}</a></section>
+ </div></div>
+<dialog id="gallery" aria-labelledby="shot-title">
+<div class="viewer">
+<div class="viewer-head"><h2 id="shot-title"></h2><button aria-label="${p.fermer}" data-close autofocus><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<img id="shot" alt="">
+<div class="viewer-controls"><button data-step="-1" aria-label="${p.precedente}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="counter" aria-live="polite"></span><button data-step="1" aria-label="${p.suivante}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</div></dialog>
+<div id="notice" role="status"></div></main>
+<footer><a class="brand" href="${p.accueilLien}" aria-label="${p.logo}"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a><nav aria-label="${p.credit}"><a href="${p.accueilLien}">${p.accueilPage}</a><a href="${p.lien}" aria-current="page">${p.nouveautes}</a><a href="/confidentialite/${l === "en" ? "en/" : ""}">${p.confidentialite}</a><a href="https://github.com/samuelboulery/klythi">GitHub</a></nav>
+<a href="#top"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>${p.haut}</a></footer>
+</body></html>
 `;
     const fichier = path.join(
       dossierSite,

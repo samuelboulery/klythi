@@ -1,9 +1,12 @@
+import { usePreferenceList } from "./preferences";
 import { useId, type ReactNode } from "react";
 import { Legende } from "./Legende";
 import type { NiveauTitre } from "./niveau";
 
 export interface GroupeProps {
   titre?: string;
+  /** Flat library rows share the page background. */
+  liste?: boolean;
   /** `Rangee` children. A hairline is drawn between two of them. */
   children: ReactNode;
   /** Explanation under the group, in place of a footer. */
@@ -22,6 +25,7 @@ export interface GroupeProps {
  */
 export const Groupe = ({
   titre,
+  liste = false,
   children,
   note,
   intro,
@@ -29,6 +33,7 @@ export const Groupe = ({
   niveau,
 }: GroupeProps) => {
   const id = useId();
+  const preference = usePreferenceList();
   const legende = titre ? (
     <Legende id={id} niveau={niveau}>
       {titre}
@@ -37,10 +42,14 @@ export const Groupe = ({
   return (
     <section
       aria-labelledby={titre ? id : undefined}
-      className="flex w-full flex-col gap-petit"
+      className={
+        preference
+          ? "flex w-full flex-col gap-moyen"
+          : "flex w-full flex-col gap-petit"
+      }
     >
       {actions ? (
-        <div className="flex items-end justify-between gap-moyen">
+        <div className="flex flex-wrap items-center justify-between gap-moyen">
           {legende ?? <span />}
           <div className="flex items-center gap-petit">{actions}</div>
         </div>
@@ -48,7 +57,15 @@ export const Groupe = ({
         legende
       )}
       {intro && <p className="text-corps text-encre-second">{intro}</p>}
-      <div className="surface-taillee flex flex-col rounded-carte [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:top-0 [&>*+*]:before:right-0 [&>*+*]:before:left-large [&>*+*]:before:h-px [&>*+*]:before:bg-arete-filet">
+      <div
+        className={
+          preference
+            ? "flex min-w-0 flex-col divide-y divide-arete-filet border-y border-arete-filet"
+            : liste
+              ? "flex min-w-0 flex-col divide-y divide-arete-filet"
+              : "surface-taillee flex flex-col rounded-carte [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:top-0 [&>*+*]:before:right-0 [&>*+*]:before:left-large [&>*+*]:before:h-px [&>*+*]:before:bg-arete-filet"
+        }
+      >
         {children}
       </div>
       {note && <p className="text-corps text-encre-second">{note}</p>}

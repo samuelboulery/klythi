@@ -5,8 +5,13 @@
   "annuler": "Cancel",
   "sansTitre": "Untitled meeting",
   "enregistrer": "Record a meeting",
-  "recherche": "Title or text",
-  "actions": "More actions",
+  "recherche": "Search or ask a question",
+  "fichiersAudio": "Audio files",
+  "filtre": "Filter meetings",
+  "toutes": "All ({{count}})",
+  "restantes": "Open actions ({{count}})",
+  "aucuneAction": "No open actions",
+  "voirToutes": "Show all meetings",
   "ouvrirDossier": "Show the recordings folder",
   "jours": {
     "aujourdhui": "Today",
@@ -29,12 +34,14 @@
     "actions": "Actions for {{titre}}"
   },
   "sous": {
+    "done": "Done",
     "actions_one": "{{count}} action item",
     "actions_other": "{{count}} action items",
     "sansCompteRendu": "no summary"
   },
   "question": {
-    "libelle": "Ask all your meetings a question",
+    "decisions": "What decisions were made?",
+    "actions": "Which actions are still open?",
     "invite": "What did we decide about the budget?",
     "manque": "Type a question first.",
     "demander": "Ask",
@@ -97,6 +104,7 @@
     "confirmer": "Rename"
   },
   "fiche": {
+    "tabs": "Meeting content",
     "retour": "Meetings",
     "chargement": "Meeting",
     "modifierTranscription": "Edit the transcript",
@@ -138,6 +146,8 @@
     "aide": "Give a voice a name: it applies everywhere, in the transcript, the summary and the action items.",
     "parole": "{{duree}} of speech",
     "ecouter": "Listen to {{voix}}",
+    "pauseExtrait": "Pause the sample of {{voix}}",
+    "positionExtrait": "Position in the sample of {{voix}}",
     "ecouterCourt": "Listen",
     "nommer": "Name of {{voix}}",
     "nom": "Name",
@@ -160,6 +170,8 @@
     "ouvrirModeles": "Open Models"
   },
   "notes": {
+    "tab": "Notes",
+    "empty": "No notes or markers in this meeting.",
     "titre": "Notes and markers",
     "aller": "Go to this moment",
     "repere": "Marker"

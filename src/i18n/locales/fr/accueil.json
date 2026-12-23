@@ -28,20 +28,30 @@
     "telechargerContinuer": "Télécharger et continuer"
   },
   "bienvenue": {
-    "legende": "Bienvenue",
-    "titre": "Klythi écrit ce que vous dites",
-    "texte": "Un raccourci, vous parlez, le texte s’écrit dans l’app ouverte. Klythi prend aussi vos réunions en notes. Deux minutes pour le régler et faire une première dictée.",
+    "titre": "Vous parlez. Klythi écrit.",
+    "texte": "Un raccourci suffit pour dicter dans vos apps.",
     "ecoute": "Ce que Klythi écoute",
     "micro": "Votre micro",
     "microAide": "Seulement pendant une dictée ou une réunion, jamais en continu.",
     "son": "Le son de l’ordinateur",
     "sonAide": "Pendant une réunion enregistrée, pour entendre les autres personnes.",
-    "garde": "Ce qu’il garde",
-    "local": "Tout reste sur cet ordinateur",
-    "localAide": "Transcription, modes et comptes rendus tournent ici. Rien de ce que vous dites n’est envoyé."
+    "garde": "Par défaut, tout reste sur cet ordinateur",
+    "local": "Votre voix reste sur cet ordinateur",
+    "localAide": "Par défaut, Klythi transcrit, reformule et résume sur cet ordinateur. Si vous choisissez un serveur Ollama distant, il recevra le texte à reformuler ou à résumer.",
+    "reunions": "Klythi prend aussi vos réunions en notes.",
+    "exemple": "Voir un exemple",
+    "animer": "Lancer la dictée simulée",
+    "masquer": "Masquer la dictée simulée",
+    "rejouer": "Rejouer la dictée simulée",
+    "fermer": "Fermer l’exemple",
+    "phrase": "On déjeune ensemble jeudi ?",
+    "insertion": "La phrase s’insère à l’endroit du curseur, dans l’app ouverte.",
+    "simulation": "Dictée simulée · Micro désactivé",
+    "duree": "Configuration en 2\u00a0min",
+    "gardeMac": "Par défaut, tout reste sur ce Mac",
+    "localMac": "Votre voix reste sur ce Mac"
   },
   "autorisations": {
-    "legende": "Autorisations macOS",
     "titre": "Les autorisations, une fois pour toutes",
     "texte": "macOS les demande l’une après l’autre. Vous pourrez les retirer dans Réglages Système."
   },
@@ -72,15 +82,15 @@
   "modele": {
     "legende": "Modèle de transcription",
     "titre": "Choisissez qui vous écoute",
-    "texte": "Le modèle transforme votre voix en texte, ici, même hors ligne. Les modèles diffèrent par la place qu’ils prennent, leur vitesse et leurs erreurs. Celui du haut fait le meilleur compromis pour votre langue.",
+    "texte": "Ce modèle transcrit votre voix sur cet ordinateur, même hors ligne.",
     "texteTitre": "Pour les modes, facultatif",
     "texteNom": "Modèle de texte",
-    "texteAide": "Réécrit vos dictées selon le mode\u00a0: «\u00a0euh oui jeudi ça me va on se cale à 10\u00a0h\u00a0» devient «\u00a0Jeudi me convient, retrouvons-nous à 10\u00a0h.\u00a0» La Voix brute marche sans.",
-    "textePret": "Prêt\u00a0: {{nom}}",
-    "texteTelecharger": "Télécharger {{taille}}",
+    "texteAide": "Reformule vos dictées. La Voix brute fonctionne sans ce modèle.",
+    "textePret": "Prêt",
+    "texteTelecharger": "Télécharger {{nom}} ({{taille}})",
     "texteTelechargement": "Téléchargement de {{nom}}",
     "texteApple": "Apple Intelligence",
-    "texteAppleAide": "Déjà sur votre Mac, rien à télécharger.",
+    "texteAppleAide": "Sans téléchargement sur les Mac compatibles.",
     "texteChoisir": "Utiliser",
     "conseille": "Conseillé",
     "actuel": "Vous utilisez déjà {{nom}}. Le garder ne demande rien.",
@@ -89,26 +99,26 @@
     "profils": {
       "precis": {
         "nom": "Précis et rapide",
-        "pour": "La plupart des ordinateurs : le moins d’erreurs en {{langue}} parmi les modèles rapides."
+        "pour": "Le moins d’erreurs en {{langue}} parmi les modèles rapides."
       },
       "leger": {
         "nom": "Léger",
-        "pour": "Ordinateur ancien, peu de place ou connexion lente."
+        "pour": "Pour les ordinateurs anciens ou avec peu d’espace libre."
       },
       "langues": {
         "nom": "Toutes les langues",
         "pour_one": "Pour dicter dans une langue que les autres ne connaissent pas.",
-        "pour_other": "Pour dicter dans une langue que les autres ne connaissent pas : {{count}} langues."
+        "pour_other": "Pour dicter dans l’une des {{count}} langues disponibles."
       },
       "systeme": {
         "nom": "Intégré à macOS",
-        "pour": "Rien à télécharger, pour dicter tout de suite. Vous pourrez passer à un autre ensuite."
+        "pour": "Dictez tout de suite avec la reconnaissance vocale de votre Mac."
       }
     },
     "faits": {
       "motsSur": "1 mot sur {{n}} à reprendre",
-      "pret": "30\u00a0s de dictée transcrites en {{duree}}",
-      "pretCarte": "30\u00a0s de dictée transcrites en {{duree}}, {{carte}} avec carte graphique",
+      "pret": "30\u00a0s de voix en {{duree}}",
+      "pretCarte": "Avec une carte graphique, {{nom}} transcrit 30\u00a0s de dictée en {{carte}} au lieu de {{duree}}.",
       "taille": "{{taille}} à télécharger",
       "rien": "Rien à télécharger",
       "deja": "Déjà téléchargé",
@@ -127,7 +137,9 @@
       "changerTitre": "Rien n’est définitif.",
       "changer": "Vous changez de modèle dans Modèles, à tout moment. Vos dictées et transcriptions passées restent telles quelles.",
       "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un portable de 2020 sans carte graphique. Plus rapide sur un ordinateur récent."
-    }
+    },
+    "texteAcces": "Modèle de texte facultatif",
+    "texteAppleIndisponible": "Apple Intelligence nécessite macOS 26 ou plus récent et une version compatible de Klythi. Choisissez un modèle à télécharger."
   },
   "relanceModele": {
     "legende": "Avant de commencer",
@@ -137,14 +149,12 @@
     "tous": "Voir tous les modèles"
   },
   "raccourci": {
-    "legende": "Votre raccourci",
     "titre": "Une touche pour parler, partout",
     "texte": "Il marche dans toutes les apps, même quand Klythi est caché. Vous l’essaierez à l’étape suivante.",
     "touche": "Raccourci de dictée",
     "comment": "Comment vous préférez parler"
   },
   "dictee": {
-    "legende": "Première dictée",
     "titre": "Dites quelque chose",
     "consigne": {
       "push_to_talk": "Maintenez {{touche}}, lisez la phrase, puis relâchez.",
@@ -163,7 +173,6 @@
     "reessayer": "Réessayer"
   },
   "modes": {
-    "legende": "Les modes",
     "titre": "La même phrase, six façons de l’écrire",
     "texte": "Un mode réécrit votre dictée avant de la coller. Choisissez-en un pour voir ce qu’il fait de votre phrase.",
     "liste": "Modes",
@@ -209,19 +218,14 @@
     "citation": "«\u00a0{{phrase}}\u00a0»"
   },
   "reunions": {
-    "legende": "Les réunions",
     "titre": "Vos visios, prises en notes",
     "texte": "Quand une visio prend le micro, la pastille de réunion propose d’enregistrer depuis le bord de l’écran. Ensuite, Klythi transcrit chaque personne et rédige le compte rendu.",
-    "detectee": "Réunion détectée",
-    "enregistrer": "Enregistrer",
-    "ignorer": "Ignorer",
     "detecter": "Proposer d’enregistrer quand une réunion commence",
     "detecterAide": "Rien n’est enregistré sans votre clic. La pastille se déplace sur n’importe quel bord.",
     "notes": "Repères et notes pendant l’appel",
     "notesAide": "Ouvrez la pastille pour marquer un moment ou noter une idée sans quitter la visio."
   },
   "pret": {
-    "legende": "C’est prêt",
     "titre": "Klythi est réglé",
     "texte": "Fermez la fenêtre quand vous voulez\u00a0: Klythi reste dans la barre des menus et le raccourci marche partout.",
     "texteWindows": "Fermez la fenêtre quand vous voulez\u00a0: Klythi reste dans la zone de notification et le raccourci marche partout.",

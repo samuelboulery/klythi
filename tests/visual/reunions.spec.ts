@@ -1,3 +1,4 @@
+import { rougesHorsContexte } from "./outils";
 import { expect, test, type Page } from "@playwright/test";
 import {
   allerA,
@@ -36,19 +37,9 @@ const reglesDA = async (page: Page) => {
     await page.locator('[data-entete-page] [data-variante="plein"]').count(),
     "au plus un bouton plein dans l'en-tête",
   ).toBeLessThanOrEqual(1);
-  const rouges = await page.evaluate(() => {
-    const trouves: string[] = [];
-    for (const el of Array.from(document.querySelectorAll("main *"))) {
-      const s = getComputedStyle(el);
-      for (const p of ["color", "background-color", "border-top-color"]) {
-        const m = s.getPropertyValue(p).match(/rgba?\((\d+), (\d+), (\d+)/);
-        if (m && +m[1] > 150 && +m[1] - Math.max(+m[2], +m[3]) > 80)
-          trouves.push(`${el.tagName} ${p}`);
-      }
-    }
-    return trouves;
-  });
-  expect(rouges, "aucun rouge").toEqual([]);
+  expect(await rougesHorsContexte(page, "main"), "rouge hors contexte").toEqual(
+    [],
+  );
   const petites = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -70,7 +61,13 @@ test("liste groupée par jour", async ({ page }) => {
     page.getByRole("heading", { name: "Aujourd’hui" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hier" })).toBeVisible();
-  await expect(page.getByText(/31 min · 1 action/)).toBeVisible();
+  const weekly = page.getByRole("button", {
+    name: /Point hebdomadaire.*31 min.*1 action/,
+  });
+  await expect(weekly.getByText("1 action", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Revue de projet.*Terminé/ }),
+  ).toBeVisible();
   await expect(page.getByText("sans compte rendu")).toBeVisible();
   await expect(
     page
@@ -84,20 +81,27 @@ test("liste groupée par jour", async ({ page }) => {
 
 test("recherche et question à toutes les réunions", async ({ page }) => {
   await ouvrir(page);
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("cadrage");
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("cadrage");
   await expect(page.getByText("Point hebdomadaire")).toHaveCount(0);
   await expect(page.getByText("Atelier de cadrage")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("zzzz");
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("zzzz");
   await expect(page.getByText("Aucun résultat pour « zzzz »")).toBeVisible();
   await page.screenshot({ path: `${DOSSIER}/reunions-aucun-resultat.png` });
-  await page.getByRole("searchbox", { name: "Titre ou texte" }).fill("");
-  const question = page.getByRole("textbox", {
-    name: "Poser une question à toutes vos réunions",
+  await page
+    .getByRole("searchbox", { name: "Rechercher ou poser une question" })
+    .fill("");
+  const question = page.getByRole("searchbox", {
+    name: "Rechercher ou poser une question",
   });
   // Never greyed out: asked empty, it says why and goes to the field.
   await page.getByRole("button", { name: "Demander", exact: true }).click();
   await expect(page.getByText("Écrivez d’abord une question.")).toBeVisible();
   await expect(question).toBeFocused();
+  await expect(question).toHaveAttribute("aria-invalid", "true");
   await question.fill("budget ?");
   await expect(page.getByText("Écrivez d’abord une question.")).toHaveCount(0);
   await page.getByRole("button", { name: "Demander", exact: true }).click();
@@ -111,6 +115,15 @@ test("recherche et question à toutes les réunions", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Point hebdomadaire" }),
   ).toBeVisible();
+  await page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: /Réunions/ })
+    .click();
+  await expect(question).toHaveValue("budget ?");
+  await expect(page.getByRole("button", { name: /^\[1\]/ })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Fichiers audio" }),
+  ).toHaveAttribute("title", "Afficher le dossier des enregistrements");
 });
 
 test("état vide", async ({ page }) => {
@@ -337,9 +350,25 @@ test("fiche avec compte rendu : actions, notes, transcription", async ({
   await action.click();
   await expect(action).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Demander à ce moment" }).count();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   // A note leads to its segment without playing anything.
   await page.getByRole("button", { name: /Demander le budget/ }).click();
+  await expect(
+    page.getByRole("tab", { name: "Transcription", selected: true }),
+  ).toBeVisible();
+  // 0:47 is before the second segment starts (0:48).
+  await expect(page.locator("#segment-0")).toBeFocused();
   await expect(page.locator("#segment-1")).toBeVisible();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Vérifier la date de l.atelier/ })
+    .click();
+  await expect(page.locator("#segment-3")).toBeFocused();
+  expect(
+    await page
+      .locator("audio")
+      .evaluateAll((els) => els.every((el) => (el as HTMLAudioElement).paused)),
+  ).toBe(true);
   await page.screenshot({ path: `${DOSSIER}/reunions-fiche-notes.png` });
   await reglesDA(page);
   expect(await commandesSansFixture(page)).toEqual([]);
@@ -351,6 +380,7 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Faire le compte rendu" }),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "Personnes", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Qui parlait ?" }),
   ).toBeVisible();
@@ -378,6 +408,8 @@ test("fiche sans compte rendu, voix à nommer", async ({ page }) => {
   ).toHaveCount(0);
   await expect(page.getByText("Alex").first()).toBeVisible();
   // Write the report.
+  await page.getByRole("tab", { name: "Compte rendu", exact: true }).click();
+
   await page.getByRole("button", { name: "Faire le compte rendu" }).click();
   await page.getByRole("menuitem", { name: "Résumé court" }).click();
   await expect(page.getByText("Sujets abordés")).toBeVisible();
@@ -412,6 +444,9 @@ test("sans modèle de texte : le lien vers Modèles", async ({ page }) => {
   await page.getByRole("button", { name: "Ouvrir Modèles" }).first().click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Modèles" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Texte et IA", selected: true }),
   ).toBeVisible();
 });
 
@@ -524,6 +559,7 @@ test("en anglais : les voix numérotées et les pistes suivent l'interface", asy
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   const contenu = page.locator("main");
+  await page.getByRole("tab", { name: "People", exact: true }).click();
   await expect(contenu.getByText("Speaker 1").first()).toBeVisible();
   await expect(contenu.getByText(/Intervenant \d/)).toHaveCount(0);
   await expect(contenu.getByText(/\bAutres\b/)).toHaveCount(0);

@@ -18,12 +18,16 @@ import {
   Rangee,
   useConfirmation,
 } from "@/ui";
-import { formatOctets } from "./format";
+import { formatOctets, installedBytes } from "./format";
 import { Ligne } from "./Ligne";
 import { useTelechargements } from "./telechargements";
 
 /** The two voice models, and the people the meetings learned to recognise. */
-export const Voix = () => {
+export const Voix = ({
+  onSize,
+}: {
+  onSize: (bytes: number | null) => void;
+}) => {
   const { t, i18n } = useTranslation("modeles");
   const { reglages, modifier } = useKlythi();
   const [statut, setStatut] = useState<VoicesStatus | null>(null);
@@ -48,14 +52,16 @@ export const Voix = () => {
       ]);
       if (s.status === "ok") setStatut(s.data);
       else echec("get_voices_status", s.error);
+      onSize(m.status === "ok" ? installedBytes(m.data) : null);
       if (m.status === "ok") setModeles(m.data);
       else echec("list_aux_models", m.error);
       if (p.status === "ok") setPersonnes(p.data);
       else echec("list_known_people", p.error);
     } catch (e) {
+      onSize(null);
       echec("voices", String(e));
     }
-  }, [echec]);
+  }, [echec, onSize]);
 
   useEffect(() => {
     void recharger();

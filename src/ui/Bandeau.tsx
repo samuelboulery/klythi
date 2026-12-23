@@ -24,8 +24,7 @@ export interface BandeauProps {
 }
 
 /**
- * Strip at the top of a page. Never a color alone: the art direction has no
- * red, the glyph and the contrast carry an alert.
+ * An alert always carries a label and a glyph in addition to its color.
  */
 export const Bandeau = ({
   message,
@@ -43,7 +42,11 @@ export const Bandeau = ({
   >
     {icone ??
       (ton === "alerte" && (
-        <Icone symbole="exclamationmark.triangle" cote={14} />
+        <Icone
+          symbole="exclamationmark.triangle"
+          cote={18}
+          className="text-erreur"
+        />
       ))}
     {detail ? (
       <div className="flex min-w-0 flex-1 flex-col gap-serre">

@@ -1,117 +1,72 @@
-// Icônes des rubriques, copiées de l’app (src/ui/icones/traces.ts, symboles de
-// src/app/navigation.ts SYMBOLES_RUBRIQUES), carré de 24, traits de 1,6.
-// À regénérer si l’app change ses icônes.
-
-const RUBRIQUES = {
-  "dictees": {
-    "traits": [
-      "M4 9.5V14.5",
-      "M8 6.5V17.5",
-      "M12 4.5V19.5",
-      "M16 6.5V17.5",
-      "M20 9.5V14.5"
-    ]
-  },
-  "modes": {
-    "traits": [
-      "M5.2 18.8 14.4 9.6",
-      "M6.3 16.2 7.8 17.7"
-    ],
-    "pleins": [
-      "M18.6 2.4Q19.26 4.74 21.6 5.4Q19.26 6.06 18.6 8.4Q17.94 6.06 15.6 5.4Q17.94 4.74 18.6 2.4Z",
-      "M20.3 10.1Q20.72 11.58 22.2 12Q20.72 12.42 20.3 13.9Q19.88 12.42 18.4 12Q19.88 11.58 20.3 10.1Z",
-      "M4.8 4.5Q5.17 5.83 6.5 6.2Q5.17 6.57 4.8 7.9Q4.43 6.57 3.1 6.2Q4.43 5.83 4.8 4.5Z"
-    ]
-  },
-  "transcriptions": {
-    "traits": [
-      "M6 3.2h7.5L18 7.7V20a0.8 0.8 0 0 1-0.8 0.8H6A0.8 0.8 0 0 1 5.2 20V4A0.8 0.8 0 0 1 6 3.2Z",
-      "M13.2 3.4v4.4H17.8",
-      "M8 12H15",
-      "M8 15H15",
-      "M8 18H12"
-    ]
-  },
-  "reunions": {
-    "traits": [
-      "M9.2 4.9A3.3 3.3 0 1 1 9.2 11.5A3.3 3.3 0 1 1 9.2 4.9Z",
-      "M3.8 20.4v-1.3a5.4 5.4 0 0 1 10.8 0v1.3"
-    ],
-    "derriere": {
-      "traits": [
-        "M16.8 6.7A2.5 2.5 0 1 1 16.8 11.7A2.5 2.5 0 1 1 16.8 6.7Z",
-        "M21.6 20.4v-1.4a4.2 4.2 0 0 0-3.3-4"
-      ],
-      "masque": [
-        "M9.2 3.6A4.6 4.6 0 1 1 9.2 12.8A4.6 4.6 0 1 1 9.2 3.6Z",
-        "M3.8 20.4v-1.3a5.4 5.4 0 0 1 10.8 0v1.3"
-      ]
-    }
-  },
-  "vocabulaire": {
-    "traits": [
-      "M6.4 3.4H18.6V17.4H6.4A2 2 0 0 0 4.4 19.4V5.4A2 2 0 0 1 6.4 3.4Z",
-      "M4.4 19.4A2 2 0 0 0 6.4 21.4H18.6V17.4",
-      "M9.4 13.4 11.6 7.2H12.2L14.4 13.4",
-      "M10.2 11.2H13.6"
-    ]
-  },
-  "reglages": {
-    "traits": [
-      "M10.507 3.531A8.6 8.6 0 0 1 13.493 3.531L13.764 5.848A6.4 6.4 0 0 1 15.103 6.402L16.933 4.955A8.6 8.6 0 0 1 19.045 7.067L17.598 8.897A6.4 6.4 0 0 1 18.152 10.236L20.469 10.507A8.6 8.6 0 0 1 20.469 13.493L18.152 13.764A6.4 6.4 0 0 1 17.598 15.103L19.045 16.933A8.6 8.6 0 0 1 16.933 19.045L15.103 17.598A6.4 6.4 0 0 1 13.764 18.152L13.493 20.469A8.6 8.6 0 0 1 10.507 20.469L10.236 18.152A6.4 6.4 0 0 1 8.897 17.598L7.067 19.045A8.6 8.6 0 0 1 4.955 16.933L6.402 15.103A6.4 6.4 0 0 1 5.848 13.764L3.531 13.493A8.6 8.6 0 0 1 3.531 10.507L5.848 10.236A6.4 6.4 0 0 1 6.402 8.897L4.955 7.067A8.6 8.6 0 0 1 7.067 4.955L8.897 6.402A6.4 6.4 0 0 1 10.236 5.848L10.507 3.531Z",
-      "M12 9.3A2.7 2.7 0 1 1 12 14.7A2.7 2.7 0 1 1 12 9.3Z"
-    ]
-  },
-  "modeles": {
-    "traits": [
-      "M7.2 7.2H16.8V16.8H7.2Z",
-      "M10 10H14V14H10Z",
-      "M9.6 4V7.2",
-      "M14.4 4V7.2",
-      "M9.6 16.8V20",
-      "M14.4 16.8V20",
-      "M4 9.6H7.2",
-      "M4 14.4H7.2",
-      "M16.8 9.6H20",
-      "M16.8 14.4H20"
-    ]
-  }
+const symbols = {
+  play: "M6 3l14 9-14 9z",
+  pause: "M8 4v16M16 4v16",
+  undo: "M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3",
+  settings:
+    "M10.4 2L13.6 2 14.06 4.58A7.7 7.7 0 0 1 15.79 5.3L17.94 3.8L20.2 6.06 18.7 8.21A7.7 7.7 0 0 1 19.42 9.94L22 10.4L22 13.6 19.42 14.06A7.7 7.7 0 0 1 18.7 15.79L20.2 17.94L17.94 20.2 15.79 18.7A7.7 7.7 0 0 1 14.06 19.42L13.6 22L10.4 22 9.94 19.42A7.7 7.7 0 0 1 8.21 18.7L6.06 20.2L3.8 17.94 5.3 15.79A7.7 7.7 0 0 1 4.58 14.06L2 13.6L2 10.4 4.58 9.94A7.7 7.7 0 0 1 5.3 8.21L3.8 6.06L6.06 3.8 8.21 5.3A7.7 7.7 0 0 1 9.94 4.58L10.4 2ZM12 8.6a3.4 3.4 0 1 1 0 6.8a3.4 3.4 0 1 1 0-6.8Z",
+  mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3",
+  meeting:
+    "M3 20v-2a5 5 0 0 1 10 0v2M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2",
+  keyboard:
+    "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+  type: "M4 8V5h16v3M12 5v14m-4 0h8",
+  folder:
+    "M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18",
+  history: "M3 4v5h5M3.55 9a9 9 0 1 1 .3 7M12 7v5l3.5 2",
+  sliders: "M3 7h6m4 0h8M3 17h10m4 0h4M9 5h4v4H9zM13 15h4v4h-4z",
+  bell: "M6 10a6 6 0 0 1 12 0c0 3 .55 4.65 2.2 6.3a.7.7 0 0 1-.5 1.2H4.3a.7.7 0 0 1-.5-1.2C5.45 14.65 6 13 6 10ZM12 2v2M10 20.25a2.3 2.3 0 0 0 4 0",
+  appearance: "M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 1 1 0-18.5ZM12 3v18M15 6v12M18 8v8",
+  info: "M12 2.75a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 1 1 0-18.5ZM12 7.5v.25M10.5 11H12v5.5m-1.5 0h3",
+  external:
+    "M14 3.5h6.5V10m0-6.5L11 13M10 5H5.5A2 2 0 0 0 3.5 7v11.5a2 2 0 0 0 2 2H17a2 2 0 0 0 2-2V14",
 };
-
-const NS = "http://www.w3.org/2000/svg";
-let compteur = 0;
-
-const chemin = (d, attrs = {}) => {
-  const p = document.createElementNS(NS, "path");
-  p.setAttribute("d", d);
-  for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, v);
-  return p;
-};
-
-/** Icône d’une rubrique de la barre latérale (dictees, modes, transcriptions,
-    reunions, vocabulaire, reglages, modeles), cachée des lecteurs d’écran. */
-export function iconeRubrique(id, cote = 16) {
-  const t = RUBRIQUES[id] ?? { traits: [] };
-  const svg = document.createElementNS(NS, "svg");
-  for (const [k, v] of Object.entries({
-    viewBox: "0 0 24 24", width: String(cote), height: String(cote), fill: "none",
-    stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round",
-    "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false",
-  })) svg.setAttribute(k, v);
-  if (t.derriere) {
-    compteur += 1;
-    const id = `icone-masque-${compteur}`;
-    const masque = document.createElementNS(NS, "mask");
-    for (const [k, v] of Object.entries({ id, maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "24", height: "24" })) masque.setAttribute(k, v);
-    const fond = document.createElementNS(NS, "rect");
-    for (const [k, v] of Object.entries({ width: "24", height: "24", fill: "white", stroke: "none" })) fond.setAttribute(k, v);
-    masque.append(fond, ...t.derriere.masque.map((d) => chemin(d, { fill: "black", stroke: "black", "stroke-width": "3.4" })));
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("mask", `url(#${id})`);
-    g.append(...t.derriere.traits.map((d) => chemin(d)));
-    svg.append(masque, g);
-  }
-  svg.append(...t.traits.map((d) => chemin(d)));
-  if (t.pleins) svg.append(...t.pleins.map((d) => chemin(d, { fill: "currentColor", stroke: "none" })));
-  return svg;
+const icons = [
+  "M3 9v6m4-10v14m5-17v20m5-16v12m4-9v6",
+  "M3 18 15 6l3 3L6 21zM12 9l3 3M5 2v6M2 5h6M19 14v6m-3-3h6",
+  "M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h6",
+  symbols.meeting,
+  "M19 3H7Q4 3 4 6v14q0-3 3-3h12zM4 20q0 1 3 1h12M9 13l3-7 3 7m-5-2h4",
+  symbols.settings,
+  "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+  "M10 3a7 7 0 1 0 .01 0M15 15l6 6",
+  "M10 6l6 6-6 6",
+  "M15 6l-6 6 6 6",
+  "M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0",
+];
+function icon(i) {
+  return (
+    '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+    (symbols[i] || icons[i]) +
+    '"/></svg>'
+  );
 }
+icons.push(
+  "M9 8h11v13H9zM15 5V3H4v13h2",
+  "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+  "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  "M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0zM5 11a7 7 0 1 0 14 0m-7 7v4m-3 0h6",
+  "M3 4h18v13H9l-6 4z",
+  "M3 5h18v14H3zM3 5l9 8 9-8",
+  "M4 6l6 6-6 6m8 0h8",
+  "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-7 9 0 18 7-9 0-18",
+  "M4 5h2m4 0h10M4 12h2m4 0h10M4 19h2m4 0h10",
+  "M3 5h18M3 11h12M3 17h8m7-4v8m-4-4h8",
+  "M12 5Q7 0 5 7q-6 4-1 9 1 7 8 4 7 3 8-4 5-5-1-9-2-7-7-2v15M5 7l3 2m11-2-3 2M4 16l4-2m12 2-4-2",
+);
+function safe(t) {
+  return String(t)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+const clean = (t) =>
+  t
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+const $ = (selector) => document.querySelector(selector);
+
+export { icon, clean, safe, $ };

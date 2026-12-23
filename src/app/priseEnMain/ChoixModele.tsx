@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
-import { formatOctets } from "@/ecrans/modeles/format";
+import { formatOctets, speechBytes } from "@/ecrans/modeles/format";
 import {
   attente,
   attenteCarte,
@@ -15,7 +15,15 @@ import {
 import { useSettings } from "@/hooks/useSettings";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import { useModelStore } from "@/stores/modelStore";
-import { Bandeau, BarreDouce, Choix, Etiquette, Icone, cx } from "@/ui";
+import {
+  Bandeau,
+  BarreDouce,
+  Choix,
+  Etiquette,
+  Icone,
+  cx,
+  type Symbole,
+} from "@/ui";
 
 /** Above this wait, the graphics card's time is told too. */
 const ATTENTE_LONGUE_S = 5;
@@ -28,10 +36,11 @@ export const useLangueParlee = () => {
   return !choisie || choisie === "auto" ? i18n.language : choisie;
 };
 
-/** A fact that names itself ("1 mot sur 21 à reprendre"): no caption to
- * repeat in every card (HIE-07, HIE-08). */
-const Fait = ({ valeur }: { valeur: string }) => (
-  <span className="min-w-0 text-corps text-encre-corps">{valeur}</span>
+const Fait = ({ icone, valeur }: { icone: Symbole; valeur: string }) => (
+  <span className="inline-flex min-w-0 items-center gap-demi">
+    <Icone symbole={icone} cote={14} />
+    {valeur}
+  </span>
 );
 
 /** One use, its model and three facts: errors, wait, download. */
@@ -54,63 +63,58 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
 
   const erreur = erreurDans(info, langue);
   const cpu = attente(info);
-  const carte = attenteCarte(info);
   const vitesse =
     cpu === null
       ? t("modele.faits.vitesseNonMesuree")
-      : cpu > ATTENTE_LONGUE_S && carte !== null
-        ? t("modele.faits.pretCarte", {
-            duree: secondes(cpu, i18n.language),
-            carte: secondes(carte, i18n.language),
-          })
-        : t("modele.faits.pret", { duree: secondes(cpu, i18n.language) });
+      : t("modele.faits.pret", { duree: secondes(cpu, i18n.language) });
 
   return (
-    <span className="flex min-w-0 flex-col gap-moyen">
+    <span className="@container flex min-w-0 flex-col gap-petit">
       <span className="flex flex-col gap-fin">
-        <span className="flex flex-wrap items-baseline gap-x-petit">
-          <span className="text-nom text-encre-titre">
+        <span className="flex flex-wrap items-baseline gap-x-petit gap-y-fin">
+          <span className="text-nom font-semibold text-encre-titre">
             {t(`modele.profils.${profil}.nom`)}
           </span>
           {profil === "precis" && (
-            // A label, not a link: neutral, the accent is for what acts (COU-12).
             <Etiquette>{t("modele.conseille")}</Etiquette>
           )}
-          {!systeme && (
-            <span className="text-corps text-encre-second">{info.name}</span>
-          )}
+          <span className="ml-auto text-meta text-encre-second">
+            {systeme ? t("modele.faits.rien") : info.name}
+          </span>
         </span>
-        <span className="text-corps text-encre-second">
+        <span className="text-corps text-encre-corps">
           {t(`modele.profils.${profil}.pour`, {
             langue: langueNom,
             count: info.supported_languages.length,
           })}
         </span>
       </span>
-      <span className="grid grid-cols-3 gap-moyen">
-        <Fait
-          valeur={
-            erreur === null
-              ? t("modele.faits.erreursNonMesurees")
-              : t("modele.faits.motsSur", { n: motsSur(erreur) })
-          }
-        />
-        <Fait valeur={vitesse} />
-        <Fait
-          valeur={
-            systeme
-              ? t("modele.faits.rien")
-              : info.is_downloaded
+      {!systeme && (
+        <span className="flex flex-wrap gap-x-large gap-y-serre text-meta text-encre-second @lg:grid @lg:grid-cols-[1.1fr_1fr_1fr]">
+          <Fait
+            icone="pencil"
+            valeur={
+              erreur === null
+                ? t("modele.faits.erreursNonMesurees")
+                : t("modele.faits.motsSur", { n: motsSur(erreur) })
+            }
+          />
+          <Fait icone="waveform" valeur={vitesse} />
+          <Fait
+            icone={info.is_downloaded ? "checkmark" : "square.and.arrow.down"}
+            valeur={
+              info.is_downloaded
                 ? t("modele.faits.deja")
                 : t("modele.faits.taille", {
                     taille: formatOctets(
-                      info.size_mb * 1_000_000,
+                      speechBytes(info.size_mb),
                       i18n.language,
                     ),
                   })
-          }
-        />
-      </span>
+            }
+          />
+        </span>
+      )}
       {etat.state === "downloading" && (
         <BarreDouce
           libelle={t("modele.telechargement", { nom: info.name })}
@@ -128,7 +132,9 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
 const CommentChoisir = ({
   liste,
   langue,
+  textModelId,
 }: {
+  textModelId?: string;
   liste: ModeleProfil[];
   langue: string;
 }) => {
@@ -154,6 +160,19 @@ const CommentChoisir = ({
           ];
     }),
   );
+  const accelerated = liste.flatMap(({ info }) => {
+    const cpu = attente(info);
+    const gpu = attenteCarte(info);
+    return cpu !== null && cpu > ATTENTE_LONGUE_S && gpu !== null
+      ? [
+          t("modele.faits.pretCarte", {
+            nom: info.name,
+            duree: secondes(cpu, i18n.language),
+            carte: secondes(gpu, i18n.language),
+          }),
+        ]
+      : [];
+  });
   const points = [
     ["lourdTitre", "lourd"],
     ["reunionsTitre", "reunions"],
@@ -163,27 +182,43 @@ const CommentChoisir = ({
 
   return (
     <div className="flex flex-col gap-petit">
-      <button
-        type="button"
-        aria-expanded={ouvert}
-        aria-controls={id}
-        onClick={() => setOuvert(!ouvert)}
-        className="focus-contour flex cursor-pointer items-center gap-demi self-start rounded-controle text-corps text-accent-obsidienne"
-      >
-        <span
-          className={cx(
-            "mouvement-doux transition-transform",
-            ouvert && "rotate-90",
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-x-large gap-y-serre">
+        <button
+          type="button"
+          aria-expanded={ouvert}
+          aria-controls={ouvert ? id : undefined}
+          onClick={() => setOuvert(!ouvert)}
+          className="focus-contour flex min-h-8 cursor-pointer items-center gap-demi self-start rounded-controle text-corps text-accent-obsidienne"
         >
-          <Icone symbole="chevron.right" cote={12} />
-        </span>
-        {t("modele.aide.titre")}
-      </button>
+          <span
+            className={cx(
+              "mouvement-doux transition-transform",
+              ouvert && "rotate-90",
+            )}
+          >
+            <Icone symbole="chevron.right" cote={12} />
+          </span>
+          {t("modele.aide.titre")}
+        </button>
+        {textModelId && (
+          <button
+            type="button"
+            className="focus-contour flex min-h-8 cursor-pointer items-center gap-demi rounded-controle text-corps text-accent-obsidienne"
+            onClick={() => {
+              const picker = document.getElementById(textModelId);
+              picker?.focus({ preventScroll: true });
+              picker?.scrollIntoView({ block: "center" });
+            }}
+          >
+            {t("modele.texteAcces")}
+            <Icone symbole="arrow.down" cote={14} />
+          </button>
+        )}
+      </div>
       {ouvert && (
         <div
           id={id}
-          className="surface-taillee grid grid-cols-2 gap-x-page gap-y-moyen rounded-carte px-large py-moyen text-corps text-encre-second"
+          className="surface-taillee grid grid-cols-1 gap-x-page ample:grid-cols-2 gap-y-moyen rounded-carte px-large py-moyen text-corps text-encre-second"
         >
           {points.map(([titre, texte]) => (
             <p key={texte}>
@@ -193,7 +228,12 @@ const CommentChoisir = ({
               {t(`modele.aide.${texte}`, { liste: reunions })}
             </p>
           ))}
-          <p className="col-span-2 text-legende text-encre-second">
+          {accelerated.map((comparison) => (
+            <p key={comparison} className="col-span-full">
+              {comparison}
+            </p>
+          ))}
+          <p className="col-span-full text-meta text-encre-second">
             {t("modele.aide.source", { langue: langueNom })}
           </p>
         </div>
@@ -266,7 +306,9 @@ export const useChoixModele = () => {
 export const ChoixModele = ({
   choisi,
   onChoisir,
+  textModelId,
 }: {
+  textModelId?: string;
   /** The model id of the card picked. */
   choisi: string | null;
   onChoisir: (id: string) => void;
@@ -284,6 +326,7 @@ export const ChoixModele = ({
       {erreur && <Bandeau message={erreur} />}
       <div className="flex flex-col gap-moyen">
         <Choix
+          compacte
           aria-label={t("modele.legende")}
           className="flex flex-col gap-moyen"
           valeur={choisi}
@@ -298,7 +341,11 @@ export const ChoixModele = ({
             {t("modele.actuel", { nom: actuel.name })}
           </p>
         )}
-        <CommentChoisir liste={liste} langue={langue} />
+        <CommentChoisir
+          liste={liste}
+          langue={langue}
+          textModelId={textModelId}
+        />
       </div>
     </>
   );

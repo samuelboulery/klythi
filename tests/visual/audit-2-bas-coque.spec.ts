@@ -38,7 +38,22 @@ test("en-tête : l’action principale à la même place partout (HV-11)", async
     .filter({ hasText: "Atelier de cadrage" })
     .first()
     .boundingBox();
-  expect(liste?.width).toBeLessThanOrEqual(720);
+  const grille = await page.locator("[data-entete-page]").evaluate((el) => {
+    const s = getComputedStyle(el);
+    return (
+      el.clientWidth -
+      parseFloat(s.paddingInlineStart) -
+      parseFloat(s.paddingInlineEnd)
+    );
+  });
+  expect(liste?.width).toBeCloseTo(grille, 0);
+  await page.setViewportSize({ width: 1680, height: 900 });
+  const large = await page
+    .getByRole("region")
+    .filter({ hasText: "Atelier de cadrage" })
+    .first()
+    .boundingBox();
+  expect(large?.width).toBe(1070);
 });
 
 test("titre de la fenêtre : la rubrique, puis l’élément ouvert (A11Y-15)", async ({
@@ -99,6 +114,7 @@ for (const largeur of [896, 1040])
     await page.setViewportSize({ width: largeur, height: 700 });
     await ouvrirCoquille(page);
     await allerA(page, "Modes");
+    await page.getByRole("button", { name: "Mode Note" }).click();
     const icones = page
       .getByRole("radiogroup", { name: "Icône" })
       .getByRole("radio");
@@ -146,15 +162,13 @@ test("vocabulaire : pas de compteur à zéro pendant la lecture (ET19)", async (
   await expect(
     page.getByRole("tab", { name: "Packs", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/correction juste après/)).toBeVisible();
-  await expect(page.getByText(/^0 terme/)).toHaveCount(0);
+  await expect(page.getByText(/Correction juste après/)).toBeVisible();
+  await expect(page.getByText(/^0 (terme|\/ 200)/)).toHaveCount(0);
   await page.evaluate(() =>
     (window as unknown as { repondre: () => void }).repondre(),
   );
   await expect(page.getByRole("tab", { name: "Termes · 6" })).toBeVisible();
-  await expect(
-    page.getByRole("tab", { name: "Packs · 1 actif" }),
-  ).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Packs · 1" })).toBeVisible();
 });
 
 test("vocabulaire : l’en-tête suit l’onglet, le saut de ligne se voit (PE26, PE21)", async ({
@@ -167,20 +181,21 @@ test("vocabulaire : l’en-tête suit l’onglet, le saut de ligne se voit (PE26
   await page.getByRole("tab", { name: /^Remplacements/ }).click();
   await expect(ajouter).toHaveCount(0);
   await page.getByRole("button", { name: "Ponctuation dictée" }).click();
+  const rules = page.locator("main [data-search-result]");
+  await expect(rules).toHaveCount(16);
   const valeurs = () =>
-    page
-      .getByRole("textbox", { name: /^Remplacé par, règle/ })
-      .evaluateAll((l) => l.map((e) => (e as HTMLInputElement).value));
-  await expect.poll(valeurs).toContain("↵");
+    rules.evaluateAll((list) =>
+      list.map((row) => row.textContent?.split("Remplacé par ")[1]),
+    );
+  expect(await valeurs()).toContain("↵");
   expect(await valeurs()).toContain("↵↵");
-  expect((await valeurs()).filter((v) => v === "")).toEqual([]);
+  expect((await valeurs()).filter((v) => !v)).toEqual([]);
   // A ↵ typed there is kept as a line break.
-  const champ = page.getByRole("textbox", {
-    name: "Remplacé par, règle 1",
-    exact: true,
-  });
+  await rules.first().click();
+  const champ = page.getByRole("textbox", { name: "Texte à insérer" });
   await champ.fill("a↵b");
   await champ.blur();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -331,6 +346,7 @@ test("A11Y-13 : dans Modèles, chaque « Supprimer » dit ce qu'il supprime", as
 }) => {
   await page.goto("/");
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   const boutons = page.getByRole("button", { name: /^Supprimer / });
   await expect(boutons.first()).toBeVisible();
   const noms = await boutons.evaluateAll((liste) =>

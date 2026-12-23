@@ -1,0 +1,7 @@
+#speak,#menu,#replay,.format,#theme,.hud,#product .intro>p,.shell,iframe,canvas{display:none!important}.lexChoices button{cursor:default}.shell{border:0}
+@media(max-width:910px){
+  .home header{height:auto;min-height:var(--head);gap:4px;padding-top:10px}
+  .home nav{display:flex;position:static;grid-column:1/-1;grid-row:2;flex-direction:row;gap:0 15px;flex-wrap:wrap;justify-content:center;box-shadow:none;background:none;padding:0}
+  .home{min-height:max(100svh,770px)}
+  .home figure{mask-image:linear-gradient(transparent 62%,black 78%)}
+}

@@ -95,7 +95,8 @@ Audio, transcripts, summaries and voiceprints stay in the app’s data folder.
 The network is used for four things: downloading a model when you ask
 (`huggingface.co`), reading the list of vocabulary packs
 on `klythi.app` when you open the Packs tab, looking for an update on
-`github.com` (macOS, at launch then every 6 hours, can be turned off in About),
+`github.com` (macOS, and Windows outside the Microsoft Store, at launch then
+every 6 hours, can be turned off in About),
 and reaching an Ollama server if you point it at another machine, which then
 receives the text given to the text model, meeting transcripts included. The technical
 log holds no dictated text and no meeting title.

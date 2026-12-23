@@ -16,45 +16,11 @@ import {
   Rangee,
 } from "@/ui";
 import { ListeAutorisations } from "../Autorisations";
-import { ChoixLangue } from "../ChoixLangue";
 import type { AutorisationsMac } from "../useAutorisationsMac";
 import { EnteteEtape, LigneInfo } from "./Cadre";
 import { useRaccourci } from "./Dictee";
+import { Illustration } from "./Illustration";
 import { useModeleTexte } from "./ModeleEtape";
-
-/** What Klythi listens to and keeps, before anything is recorded. */
-export const EtapeBienvenue = () => {
-  const { t } = useTranslation("accueil");
-  return (
-    <>
-      <EnteteEtape
-        legende={t("bienvenue.legende")}
-        titre={t("bienvenue.titre")}
-        texte={t("bienvenue.texte")}
-        droite={<ChoixLangue largeur={120} />}
-      />
-      <Groupe titre={t("bienvenue.ecoute")}>
-        <LigneInfo
-          icone={<Icone symbole="mic" cote={16} />}
-          titre={t("bienvenue.micro")}
-          aide={t("bienvenue.microAide")}
-        />
-        <LigneInfo
-          icone={<Icone symbole="waveform" cote={16} epaisseur={1.5} />}
-          titre={t("bienvenue.son")}
-          aide={t("bienvenue.sonAide")}
-        />
-      </Groupe>
-      <Groupe titre={t("bienvenue.garde")}>
-        <LigneInfo
-          icone={<Icone symbole="internaldrive" cote={16} epaisseur={1.5} />}
-          titre={t("bienvenue.local")}
-          aide={t("bienvenue.localAide")}
-        />
-      </Groupe>
-    </>
-  );
-};
 
 /** macOS: the microphone and Accessibility, asked in order. */
 export const EtapeAutorisations = ({
@@ -67,7 +33,6 @@ export const EtapeAutorisations = ({
   return (
     <>
       <EnteteEtape
-        legende={t("autorisations.legende")}
         titre={t("autorisations.titre")}
         texte={t("autorisations.texte")}
       />
@@ -93,34 +58,27 @@ export const EtapeRaccourci = () => {
   const activation = settings?.shortcut_activation ?? "hold_or_toggle";
   return (
     <>
-      <EnteteEtape
-        legende={t("raccourci.legende")}
-        titre={t("raccourci.titre")}
-        texte={t("raccourci.texte")}
-      />
-      <Groupe>
+      <EnteteEtape titre={t("raccourci.titre")} texte={t("raccourci.texte")} />
+      <Groupe liste>
         <Rangee libelle={t("raccourci.touche")}>
           <RaccourciDictee titre={t("raccourci.touche")} />
         </Rangee>
       </Groupe>
       <div className="flex flex-col gap-petit">
-        <p
-          id={nom}
-          className="mb-petit text-legende uppercase text-encre-second"
-        >
+        <p id={nom} className="text-legende uppercase text-encre-second">
           {t("raccourci.comment")}
         </p>
         <Choix
           aria-labelledby={nom}
           compacte
-          className="grid grid-cols-3 gap-petit"
+          className="grid gap-petit"
           valeur={activation}
           onChange={(g) => void updateSetting("shortcut_activation", g)}
           options={GESTES.map((g) => ({
             valeur: g,
             contenu: (
               <span className="flex flex-col gap-fin">
-                <span className="text-corps text-encre-titre">
+                <span className="text-corps font-semibold text-encre-titre">
                   {tc(`gestes.${g}`)}
                 </span>
                 <span className="text-corps text-encre-second">
@@ -135,60 +93,15 @@ export const EtapeRaccourci = () => {
   );
 };
 
-/** A video call, the pastille on the edge, and the offer it makes. */
-const Illustration = () => {
-  const { t } = useTranslation("accueil");
-  return (
-    <div
-      aria-hidden="true"
-      className="surface-taillee relative h-50 overflow-hidden rounded-carte"
-    >
-      <div className="absolute top-moyen bottom-moyen left-page grid w-90 grid-cols-2 gap-demi rounded-ligne border border-arete-controle bg-surface-repos p-petit pt-page">
-        <span className="absolute top-petit left-moyen flex gap-demi">
-          <span className="size-2 rounded-full bg-surface-piste" />
-          <span className="size-2 rounded-full bg-surface-piste" />
-          <span className="size-2 rounded-full bg-surface-piste" />
-        </span>
-        <span className="grid place-items-center rounded-controle bg-surface-repos text-voix-2">
-          <Icone symbole="person.2" cote={30} />
-        </span>
-        <span className="grid place-items-center rounded-controle bg-surface-repos text-voix-1">
-          <Icone symbole="person.2" cote={30} />
-        </span>
-      </div>
-      <div className="absolute top-13 right-13 flex w-44 animate-flottant flex-col gap-petit rounded-ligne border border-arete-bandeau bg-surface-taillee p-moyen shadow-flottant">
-        <span className="text-corps text-encre-titre">
-          {t("reunions.detectee")}
-        </span>
-        <span className="flex gap-demi">
-          <span className="rounded-touche bg-accent-plein px-petit py-fin text-legende text-blanc">
-            {t("reunions.enregistrer")}
-          </span>
-          <span className="rounded-touche bg-surface-bouton px-petit py-fin text-legende text-encre-corps">
-            {t("reunions.ignorer")}
-          </span>
-        </span>
-      </div>
-      <div className="absolute top-16 right-0 grid h-18 w-[34px] place-items-center rounded-l-ligne border border-r-0 border-arete-survol bg-encoche">
-        <span className="size-4 rounded-full border-2 border-accent-obsidienne" />
-      </div>
-    </div>
-  );
-};
-
 /** Meetings: what the pastille does, and whether it offers to record. */
 export const EtapeReunions = () => {
   const { t } = useTranslation("accueil");
   const { reglages, modifier } = useKlythi();
   return (
     <>
-      <EnteteEtape
-        legende={t("reunions.legende")}
-        titre={t("reunions.titre")}
-        texte={t("reunions.texte")}
-      />
+      <EnteteEtape titre={t("reunions.titre")} texte={t("reunions.texte")} />
       <Illustration />
-      <Groupe>
+      <Groupe liste>
         <Rangee
           libelle={t("reunions.detecter")}
           aide={t("reunions.detecterAide")}
@@ -203,7 +116,7 @@ export const EtapeReunions = () => {
             }
           />
         </Rangee>
-        <LigneInfo titre={t("reunions.notes")} aide={t("reunions.notesAide")} />
+        <Rangee libelle={t("reunions.notes")} aide={t("reunions.notesAide")} />
       </Groupe>
     </>
   );
@@ -272,7 +185,6 @@ export const EtapePret = ({
   return (
     <>
       <EnteteEtape
-        legende={t("pret.legende")}
         titre={sansModele ? t("pret.titreSansModele") : t("pret.titre")}
         texte={
           sansModele
@@ -282,7 +194,7 @@ export const EtapePret = ({
               : t("pret.texteWindows")
         }
       />
-      <Groupe>
+      <Groupe liste>
         {lignes.map((l) => (
           <LigneInfo
             key={l.nom}
@@ -299,7 +211,7 @@ export const EtapePret = ({
             }
             titre={l.nom}
             fin={
-              <span className="flex items-center gap-moyen">
+              <span className="flex flex-wrap items-center justify-end gap-petit">
                 <span className="text-corps text-encre-second">{l.valeur}</span>
                 {"action" in l && l.action}
               </span>

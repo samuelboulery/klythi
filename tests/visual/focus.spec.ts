@@ -87,7 +87,14 @@ test("éditeur de mode : la teinte a un nom, le raccourci dit son texte", async 
 }) => {
   await ouvrir(page, "Modes");
   await page.getByRole("button", { name: "Mode Note" }).click();
-  await expect(page.getByRole("combobox", { name: "Teinte" })).toBeVisible();
+  const teinte = page.getByRole("radiogroup", { name: "Teinte" });
+  await expect(teinte).toBeVisible();
+  await expect(teinte.getByRole("radio")).toHaveCount(7);
+  const orange = teinte.getByRole("radio", { name: "Orange" });
+  await expect(orange).toBeChecked();
+  await orange.press("ArrowRight");
+  await expect(teinte.getByRole("radio", { name: "Vert" })).toBeFocused();
+  await expect(teinte.getByRole("radio", { name: "Vert" })).toBeChecked();
 
   const raccourci = page.getByRole("button", {
     name: "Raccourci : Définir le raccourci",

@@ -27,7 +27,12 @@ import {
   Selecteur,
   useConfirmation,
 } from "@/ui";
-import { adresseEnClair, adresseLocale, formatOctets } from "./format";
+import {
+  adresseEnClair,
+  adresseLocale,
+  formatOctets,
+  installedBytes,
+} from "./format";
 import { Ligne } from "./Ligne";
 import { useTelechargements } from "./telechargements";
 
@@ -416,7 +421,11 @@ const Probleme = ({ statut }: { statut: TextModelStatus | null }) => {
 };
 
 /** The text model of the summaries, titles, questions and modes. */
-export const ModeleTexte = () => {
+export const ModeleTexte = ({
+  onSize,
+}: {
+  onSize: (bytes: number | null) => void;
+}) => {
   const { t } = useTranslation("modeles");
   const { reglages, erreur: erreurReglages, modifier } = useKlythi();
   const { erreur, appeler } = useAppel();
@@ -433,7 +442,8 @@ export const ModeleTexte = () => {
     ]);
     if (s) setStatut(s);
     setLocaux(l ?? []);
-  }, [appeler]);
+    onSize(l ? installedBytes(l) : null);
+  }, [appeler, onSize]);
   useEffect(() => {
     void recharger();
   }, [recharger]);
@@ -458,7 +468,16 @@ export const ModeleTexte = () => {
       {erreur && <Bandeau message={erreur} />}
       {erreurReglages && <Bandeau message={libelleErreur(t, erreurReglages)} />}
       <Groupe titre={t("texte.titre")} intro={t("texte.note")}>
-        <Rangee libelle={t("texte.source")}>
+        <Rangee
+          libelle={t("texte.source")}
+          aide={
+            tm.source === "local"
+              ? t("texte.local.aide")
+              : tm.source === "ollama"
+                ? t("texte.ollama.aide")
+                : undefined
+          }
+        >
           <Selecteur
             largeur={280}
             valeur={tm.source}

@@ -1,4 +1,12 @@
 {
+  "storage": {
+    "label": "Estimated storage for installed models",
+    "families": "Model families",
+    "transcription": "Transcription",
+    "texte": "Text and AI",
+    "voix": "Voices",
+    "unknown": "—"
+  },
   "erreurs": {
     "missing_model": "A model is missing. Download it here.",
     "missing_tool": "The bundled text engine is missing from the installation.",
@@ -50,8 +58,8 @@
     "motsSur": "1 word in {{n}} to fix"
   },
   "texte": {
-    "titre": "Text model",
-    "note": "This setting only changes the summary, the automatic title, the questions and the dictation modes. The bundled text engine runs inside Klythi, on this computer: nothing to install, the model downloads once here and the server stops after five minutes of no use. Ollama has to run alongside with its model installed.",
+    "titre": "Rewriting and summaries",
+    "note": "This model rewrites dictations, summarizes meetings, creates titles and answers your questions.",
     "source": "Text model",
     "sources": {
       "local": "Bundled model (Gemma, Qwen…)",
@@ -60,6 +68,7 @@
       "apple": "Apple Intelligence (on this Mac)"
     },
     "local": {
+      "aide": "Klythi downloads the model once. The local engine stops after five minutes of inactivity.",
       "modele": "Model",
       "aucun": "None",
       "fichier": "File",
@@ -84,6 +93,7 @@
       "arreter": "Stop"
     },
     "ollama": {
+      "aide": "Start Ollama with the model already installed.",
       "adresse": "Address",
       "modele": "Model",
       "rafraichir": "Refresh",

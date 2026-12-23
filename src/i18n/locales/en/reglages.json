@@ -36,6 +36,7 @@
       "detailWindows": "Meetings, files"
     },
     "apparence": {
+      "short": "Appearance",
       "nom": "Language and appearance",
       "detail": "Interface language, theme"
     },
@@ -67,7 +68,7 @@
   },
   "dictee": {
     "langue": {
-      "titre": "Spoken language",
+      "titre": "Voice and language",
       "langue": "Language",
       "auto": "Automatic detection"
     },
@@ -128,7 +129,7 @@
     },
     "permissions": {
       "titre": "Permissions",
-      "micro": "Microphone",
+      "micro": "Microphone permission",
       "microAide": "Windows must let Klythi listen to the microphone.",
       "verifier": "Check permissions…",
       "accordee": "The microphone is allowed.",
@@ -291,12 +292,12 @@
     },
     "themes": {
       "systeme": "Match the system",
-      "obsidienne": "Obsidian",
-      "nuit": "Night",
+      "obsidienne": "Trame Night",
+      "nuit": "Indigo",
       "ardoise": "Slate",
       "aubergine": "Aubergine",
       "lagune": "Lagoon",
-      "porcelaine": "Porcelain",
+      "porcelaine": "Trame Day",
       "sauge": "Sage",
       "glycine": "Wisteria",
       "lin": "Linen",

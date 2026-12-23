@@ -32,7 +32,11 @@ test("titres : les groupes des réglages sont sous leur section", async ({
     page.getByRole("heading", { level: 2, name: "Dictée", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 3, name: "Micro", exact: true }),
+    page.getByRole("heading", {
+      level: 3,
+      name: "Voix et langue",
+      exact: true,
+    }),
   ).toBeVisible();
   const liste = await niveaux(page);
   expect(liste).toContain(3);
@@ -134,8 +138,8 @@ test("couleurs forcées : pouce de l'interrupteur et jauge visibles", async ({
 });
 
 for (const [plateforme, taille, interligne, hauteur] of [
-  ["windows", "14px", "20px", 32],
-  ["macos", "13px", "18px", 28],
+  ["windows", "14px", "20px", 44],
+  ["macos", "14px", "20px", 44],
 ] as const) {
   test(`échelle (${plateforme}) : corps par défaut et marges sur la grille`, async ({
     page,

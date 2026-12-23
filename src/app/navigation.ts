@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { create } from "zustand";
 import type { Symbole } from "@/ui";
 
@@ -25,7 +25,11 @@ export const SYMBOLES_RUBRIQUES: Record<Rubrique, Symbole> = {
   modeles: "cpu",
 };
 
+type QuickAction = "reunions" | "transcriptions" | "corbeille" | number;
+
 interface Navigation {
+  actionRapide: QuickAction | null;
+  raccourci: (action: QuickAction) => void;
   rubrique: Rubrique;
   /**
    * Id of the item open in the current section (a meeting, a transcription,
@@ -49,10 +53,35 @@ export const useNavigation = create<Navigation>()((set) => ({
   rubrique: "dictees",
   element: null,
   quitte: null,
-  aller: (rubrique, element = null) => set({ rubrique, element, quitte: null }),
-  ouvrir: (element) => set({ element, quitte: null }),
-  fermer: () => set((s) => ({ element: null, quitte: s.element })),
+  actionRapide: null,
+  raccourci: (action) =>
+    set({
+      rubrique:
+        action === "reunions" || action === "transcriptions"
+          ? action
+          : "dictees",
+      element: null,
+      quitte: null,
+      actionRapide: action,
+    }),
+  aller: (rubrique, element = null) =>
+    set({ rubrique, element, quitte: null, actionRapide: null }),
+  ouvrir: (element) => set({ element, quitte: null, actionRapide: null }),
+  fermer: () =>
+    set((s) => ({ element: null, quitte: s.element, actionRapide: null })),
 }));
+
+/** Consume after navigation mounts the destination, exactly once even in Strict Mode. */
+export function useQuickAction(callback: (action: QuickAction) => void) {
+  const action = useNavigation((s) => s.actionRapide);
+  const handle = useEffectEvent(callback);
+  useEffect(() => {
+    if (action === null || useNavigation.getState().actionRapide !== action)
+      return;
+    useNavigation.setState({ actionRapide: null });
+    handle(action);
+  }, [action]);
+}
 
 /** Marks the control of a list that opens an item, for `useRetourALaLigne`. */
 export const attributLigne = (id: string) => ({ "data-element": id });

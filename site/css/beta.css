@@ -1,0 +1,80 @@
+/* One invitation, one form. The page shares the secondary navigation. */
+.beta-page main{display:grid;align-items:center}
+.beta-page footer{margin-top:0}
+#beta-windows{
+ display:grid;grid-template-columns:1fr 1fr;align-items:center;
+ gap:clamp(48px,7vw,112px);padding-block:clamp(36px,6svh,96px)
+}
+.beta-intro,.beta-request{min-width:0}
+.beta-intro p{font-size:clamp(17px,1.42vw,20px);line-height:1.55;max-width:39ch;margin-top:24px}
+.invite{width:clamp(196px,18vw,256px);margin:-24px 0 16px clamp(-44px,-3vw,-32px);justify-self:start}
+.beta-request{padding-top:48px}
+#beta-form{
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+ background:var(--paper);border:1px solid var(--line);border-radius:var(--panel-radius);
+ box-shadow:var(--floating);padding:clamp(24px,3vw,40px)
+}
+#beta-form fieldset,#beta-merci{grid-area:1/1;min-width:0;border:0;margin:0;padding:0}
+#beta-form fieldset:disabled{visibility:hidden}
+.beta-field{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:24px}
+.beta-field label{font-size:15px;line-height:1.45;font-weight:555}
+.beta-field label span{font-weight:400;color:var(--muted)}
+.beta-field input{
+ width:100%;min-width:0;padding:12px 14px;min-height:48px;
+ font:400 16px/1.45 var(--sans);color:var(--ink);background-color:var(--paper);
+ border:1px solid color-mix(in srgb,var(--muted) 72%,var(--paper));
+ border-radius:var(--control-radius);transition:border-color var(--motion-fast),box-shadow var(--motion-fast)
+}
+.beta-field input::placeholder{color:var(--muted);opacity:1}
+.beta-field input:hover{border-color:var(--muted)}
+.beta-field input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+.beta-field input[aria-invalid=true]{border-color:var(--error);outline-color:var(--error)}
+/* Keep help and validation in one slot so correcting a typo doesn't move the button. */
+.beta-field p{grid-area:3/1}
+.beta-field:has([aria-invalid=true]) #beta-email-aide{visibility:hidden}
+#beta-form :is(#beta-email-erreur,#beta-etat){color:var(--error)}
+#beta-form #beta-etat:not(:empty){margin:-4px 0 16px}
+#beta-form .primary{width:100%;min-height:52px;font-weight:550;font-size:16px}
+#beta-form .primary[aria-disabled=true]{cursor:progress;transform:none}
+#beta-form .primary[aria-disabled=true] svg{animation:send-invite .8s var(--ease) both}
+@keyframes send-invite{40%{transform:translate(5px,-5px);opacity:0}41%{transform:translate(-5px,5px);opacity:0}}
+#beta-form .beta-privacy{margin-top:16px;text-align:center;text-wrap:balance}
+#beta-windows a,#beta-merci button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#beta-windows a:hover,#beta-merci button:hover{color:var(--ink)}
+.beta-privacy a,.beta-intro [data-store-link] a{display:inline;min-height:0}
+.beta-intro [data-store-link]{margin-top:16px}
+#beta-merci{text-align:center}
+#beta-merci>svg{width:48px;height:48px;fill:var(--success)}
+#beta-merci h2{margin:16px 0 12px;font:550 clamp(26px,2.4vw,36px)/1.12 var(--display);letter-spacing:-.04em}
+#beta-merci p{font-size:16px;text-wrap:pretty}
+#beta-merci button{margin-top:20px;font-size:15px}
+#beta-form .primary:disabled{background:var(--wash);color:var(--muted);cursor:default}
+#beta-merci:focus{outline:none}
+#beta-form:has(#beta-merci:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .beta-intro,.beta-request{animation:reader-enter .36s var(--ease) backwards}
+ .beta-request{animation-delay:80ms}
+}
+@media(prefers-reduced-motion:reduce){
+ /* Restore field visibility synchronously before handing keyboard focus back. */
+ #beta-form *{transition-property:none}
+}
+@media(max-width:860px){
+ #beta-windows{width:min(100%,560px);margin:auto;grid-template-columns:minmax(0,1fr);padding-block:24px 40px;gap:28px}
+ .beta-request{padding-top:0}
+ .beta-intro{display:grid;align-items:center;grid-template-columns:1fr minmax(0,32%)}
+ .invite{grid-area:1/2;width:100%;margin:0}
+ .beta-intro p{grid-column:1/-1;margin-top:16px;max-width:none}
+}
+@media(max-width:520px){
+ #beta-windows{padding-block:12px 32px;gap:24px}
+ #titre-beta{font-size:clamp(36px,11.4vw,56px)}
+ .beta-intro p{font-size:16px}
+ #beta-form{padding:20px}
+ .beta-field{margin-bottom:20px}
+}
+@media(max-width:360px){
+ #beta-form{padding:16px}
+}
+
+#beta-form p,.beta-intro [data-store-link]{font-size:14px;line-height:1.5;margin:0;max-width:none}

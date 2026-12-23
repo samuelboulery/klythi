@@ -137,6 +137,25 @@ const rubriques = [
   ],
   ["npm packages (interface)", uniques(paquetsNpm())],
   ["Native libraries", natifs],
+  [
+    "Fonts",
+    [
+      ["Geist", "geist"],
+      ["IBM Plex Mono", "mono"],
+      ["Schibsted Grotesk", "schibsted-grotesk"],
+    ].map(([nom, fichier]) => {
+      const source = `src/styles/fonts/${fichier}-OFL.txt`;
+      return {
+        nom,
+        version: "",
+        licence: "OFL-1.1",
+        source,
+        fichiers: [
+          { nom: source, texte: readFileSync(join(racine, source), "utf8") },
+        ],
+      };
+    }),
+  ],
 ];
 
 // One copy of each licence text, numbered, that the components point to.

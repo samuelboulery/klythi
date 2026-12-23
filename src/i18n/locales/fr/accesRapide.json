@@ -1,0 +1,20 @@
+{
+  "titre": "Accès rapide",
+  "rechercher": "Rechercher une commande",
+  "mode": "Mode actif",
+  "actions": "Actions",
+  "copier": "Copier la dernière dictée",
+  "copie": "Dictée copiée",
+  "repere": "Poser un repère",
+  "reperePose": "Repère ajouté",
+  "carnet": "Ouvrir le carnet de la réunion",
+  "retourReunion": "Retour à la réunion",
+  "enregistrer": "Enregistrer une réunion",
+  "transcrire": "Transcrire un fichier",
+  "autres": "Autres raccourcis",
+  "corbeille": "Corbeille des dictées",
+  "recentes": "Dictées récentes",
+  "aucune": "Aucune commande trouvée.",
+  "modesIndisponibles": "Modes indisponibles. {{raison}}",
+  "historiqueIndisponible": "Historique indisponible. {{raison}}"
+}

@@ -35,11 +35,14 @@ export const aliasDepuis = (texte: string): string[] => {
 export const filtrer = (
   termes: VocabularyTerm[],
   recherche: string,
+  category?: (term: VocabularyTerm) => string,
 ): VocabularyTerm[] => {
   const q = plier(recherche);
   if (!q) return termes;
   return termes.filter((t) =>
-    [t.form, ...(t.aliases ?? [])].some((x) => plier(x).includes(q)),
+    [t.form, ...(t.aliases ?? []), category?.(t) ?? ""].some((x) =>
+      plier(x).includes(q),
+    ),
   );
 };
 

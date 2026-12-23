@@ -1,4 +1,4 @@
-"""Draws klythi's tray icons (five sound bars) into src-tauri/resources.
+"""Draw Klythi's Trame menu bar and notification area icons.
 
 Standard library only. Run from the repository root:
     python3 scripts/klythi-tray-icons.py
@@ -8,24 +8,36 @@ import zlib
 from pathlib import Path
 
 SIZE, SCALE = 64, 4  # final pixels, supersampling factor
-BARS = [(8, 18), (19, 36), (30, 52), (41, 30), (52, 16)]  # centre x, height
-BAR_WIDTH = 7
-WHITE, DARK = (255, 255, 255), (27, 27, 27)
-BLUE, RED, AMBER = (106, 163, 255), (255, 77, 77), (255, 176, 32)
+# The symbol uses the same 32-unit grid as the brand SVG. Each vertical
+# stroke is five units wide, with square ends. The last one is interrupted.
+STROKES = ((3, 9, 23), (11, 1, 31), (19, 6, 26), (27, 1, 13), (27, 19, 31))
+# The activity dot takes the place of the last stroke's upper half.
+ACTIVE = STROKES[:3] + STROKES[4:]
+PROCESSING = tuple((x, 13.5, 18.5) for x, _, _ in ACTIVE)
+WHITE, INK = (255, 255, 255), (7, 20, 43)
+BLUE, LIGHT_BLUE = (0, 73, 237), (119, 183, 255)
+AMBER, LIGHT_AMBER = (161, 77, 0), (255, 188, 120)
+ERROR, LIGHT_ERROR = (180, 29, 54), (255, 150, 163)
 
 
-def inside_bar(x, y, cx, height, flat):
-    """Is the point in the rounded bar centred on (cx, 32)?"""
-    half_w = BAR_WIDTH / 2
-    half_h = max((BAR_WIDTH if flat else height) / 2, half_w)
-    dx, dy = abs(x - cx), abs(y - SIZE / 2)
-    if dx > half_w or dy > half_h:
-        return False
-    straight = half_h - half_w
-    return dy <= straight or dx * dx + (dy - straight) ** 2 <= half_w * half_w
+def sample(x, y, strokes, colour, badge, warning):
+    # macOS renders only the alpha mask. Keep the warning hollow, the
+    # recording dot solid, and the short processing bars recognisable.
+    if badge:
+        radius_squared = (x - 27) ** 2 + (y - 5) ** 2
+        if radius_squared < 25:
+            return None if warning and radius_squared < 6.25 else badge
+
+    for cx, top, bottom in strokes:
+        if abs(x - cx) < 2.5 and top <= y < bottom:
+            return colour
+    return None
 
 
-def render(colour, centre=None, flat=False, badge=False):
+def render(colour, badge=None, warning=False, transcribing=False):
+    strokes = ACTIVE if badge else STROKES
+    if transcribing:
+        strokes = PROCESSING
     rows = []
     for py in range(SIZE):
         row = bytearray([0])  # PNG filter type: none
@@ -33,15 +45,11 @@ def render(colour, centre=None, flat=False, badge=False):
             hits = {}
             for sy in range(SCALE):
                 for sx in range(SCALE):
-                    x, y = px + (sx + 0.5) / SCALE, py + (sy + 0.5) / SCALE
-                    if badge and (x - 54) ** 2 + (y - 10) ** 2 <= 64:
-                        hits[AMBER] = hits.get(AMBER, 0) + 1
-                        continue
-                    for index, (cx, height) in enumerate(BARS):
-                        if inside_bar(x, y, cx, height, flat):
-                            c = centre if centre and index == 2 else colour
-                            hits[c] = hits.get(c, 0) + 1
-                            break
+                    x = (px + (sx + 0.5) / SCALE) * 32 / SIZE
+                    y = (py + (sy + 0.5) / SCALE) * 32 / SIZE
+                    c = sample(x, y, strokes, colour, badge, warning)
+                    if c is not None:
+                        hits[c] = hits.get(c, 0) + 1
             total = sum(hits.values())
             if not total:
                 row += bytes(4)
@@ -65,17 +73,17 @@ def render(colour, centre=None, flat=False, badge=False):
 
 ICONS = {
     "tray_idle": dict(colour=WHITE),
-    "tray_idle_dark": dict(colour=DARK),
-    "tray_idle_warning": dict(colour=WHITE, badge=True),
-    "tray_idle_warning_dark": dict(colour=DARK, badge=True),
-    "tray_recording": dict(colour=WHITE, centre=RED),
-    "tray_recording_dark": dict(colour=DARK, centre=RED),
-    "tray_transcribing": dict(colour=WHITE, centre=BLUE, flat=True),
-    "tray_transcribing_dark": dict(colour=DARK, centre=BLUE, flat=True),
-    "klythi": dict(colour=WHITE, centre=BLUE),
-    "klythi_warning": dict(colour=WHITE, centre=BLUE, badge=True),
-    "recording": dict(colour=WHITE, centre=RED),
-    "transcribing": dict(colour=WHITE, centre=BLUE, flat=True),
+    "tray_idle_dark": dict(colour=INK),
+    "tray_idle_warning": dict(colour=WHITE, badge=LIGHT_ERROR, warning=True),
+    "tray_idle_warning_dark": dict(colour=INK, badge=ERROR, warning=True),
+    "tray_recording": dict(colour=WHITE, badge=LIGHT_AMBER),
+    "tray_recording_dark": dict(colour=INK, badge=AMBER),
+    "tray_transcribing": dict(colour=WHITE, badge=LIGHT_BLUE, transcribing=True),
+    "tray_transcribing_dark": dict(colour=INK, badge=BLUE, transcribing=True),
+    "klythi": dict(colour=LIGHT_BLUE),
+    "klythi_warning": dict(colour=LIGHT_BLUE, badge=LIGHT_ERROR, warning=True),
+    "recording": dict(colour=WHITE, badge=LIGHT_AMBER),
+    "transcribing": dict(colour=WHITE, badge=LIGHT_BLUE, transcribing=True),
 }
 
 if __name__ == "__main__":

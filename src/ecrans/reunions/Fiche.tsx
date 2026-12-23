@@ -1,6 +1,12 @@
 import { phraseLocale } from "@/lib/erreurs";
 import { save } from "@tauri-apps/plugin-dialog";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   commands,
@@ -10,7 +16,17 @@ import {
   type SummaryTemplate,
 } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
-import { Bandeau, Bouton, cx, Groupe, Menu, Page, Roue } from "@/ui";
+import {
+  Bandeau,
+  Bouton,
+  cx,
+  Onglets,
+  PanneauOnglet,
+  Menu,
+  Page,
+  Roue,
+} from "@/ui";
+import { PreferenceList } from "@/ui/preferences";
 import { appeler } from "./appel";
 import { CompteRendu } from "./CompteRendu";
 import { direMisEnCorbeille } from "@/ecrans/transcriptions/avisCorbeille";
@@ -60,7 +76,13 @@ const OPTIONS: ExportOptions = {
  * line of VueReunions): report, actions, voices, notes, audio, transcript,
  * exports. Fine editing of the transcript is the Transcriptions screen's.
  */
-export const Fiche = ({ id }: { id: string }) => {
+export const Fiche = ({
+  id,
+  onDeleted,
+}: {
+  id: string;
+  onDeleted: () => void;
+}) => {
   const { t, i18n } = useTranslation("reunions");
   const { t: tc } = useTranslation("commun");
   const fermer = useNavigation((s) => s.fermer);
@@ -79,6 +101,16 @@ export const Fiche = ({ id }: { id: string }) => {
   }, [statut, titreEnCours]);
   const [modeles, setModeles] = useState<SummaryTemplate[]>([]);
   const [actif, setActif] = useState<number | null>(null);
+  type View = "summary" | "transcript" | "people" | "notes";
+  const [view, setView] = useState<View>("summary");
+  const pendingSegment = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (view !== "transcript" || pendingSegment.current === null) return;
+    const target = document.getElementById(idSegment(pendingSegment.current));
+    pendingSegment.current = null;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+  }, [view]);
   const [renommer, setRenommer] = useState(false);
 
   const revision = etat?.revision ?? null;
@@ -205,6 +237,7 @@ export const Fiche = ({ id }: { id: string }) => {
   const supprimerReunion = async () => {
     const r = await appeler(commands.deleteMeeting(id));
     if (r.ok) {
+      onDeleted();
       fermer();
       direMisEnCorbeille(id, "meeting", () => undefined);
     } else dire(libelleErreur(t, r));
@@ -217,12 +250,12 @@ export const Fiche = ({ id }: { id: string }) => {
 
   const allerAu = (rang: number | null, ms: number | null) => {
     if (!projet) return;
-    const cible = rang ?? segmentAu(projet.segments, ms ?? 0);
-    if (cible < 0) return;
+    if (!projet.segments.length) return;
+    // A note before the first spoken words opens the first passage.
+    const cible = rang ?? Math.max(0, segmentAu(projet.segments, ms ?? 0));
     setActif(cible);
-    document
-      .getElementById(idSegment(cible))
-      ?.scrollIntoView({ block: "center" });
+    pendingSegment.current = cible;
+    setView("transcript");
   };
 
   const retour = { libelle: t("fiche.retour"), action: fermer };
@@ -317,7 +350,7 @@ export const Fiche = ({ id }: { id: string }) => {
           />
           <Menu
             titre={t("fiche.plus")}
-            icone={<Icone symbole="ellipsis.circle" cote={16} />}
+            icone={<Icone symbole="ellipsis" cote={19} />}
             alignement="droite"
             elements={[
               { libelle: t("fiche.renommer"), action: () => setRenommer(true) },
@@ -339,28 +372,12 @@ export const Fiche = ({ id }: { id: string }) => {
         </>
       }
     >
-      <CompteRendu
-        projet={projet}
-        modeles={modeles}
-        tache={tache}
-        surCoche={(i, fait) => void cocher(i, fait)}
-        surChange={() => void charger()}
-        surErreur={dire}
-        surCopie={(texte) => void copier(texte)}
-      />
-      <QuiParlait
-        projet={projet}
-        surChange={() => void charger()}
-        surErreur={dire}
-      />
-      <QuestionReunion id={id} />
-      <NotesEtReperes
-        notes={projet.notes}
-        segments={projet.segments}
-        surAller={allerAu}
-      />
       {projet.tracks.length > 0 && (
-        <Groupe titre={t("audio.titre")}>
+        <div
+          role="group"
+          aria-label={t("audio.titre")}
+          className="flex flex-col gap-petit rounded-carte bg-fond p-petit"
+        >
           {projet.tracks.map((p) => (
             <LecteurPiste
               key={p.path}
@@ -369,15 +386,63 @@ export const Fiche = ({ id }: { id: string }) => {
               dureeSecs={projet.duration_secs}
             />
           ))}
-        </Groupe>
+        </div>
       )}
-      <Transcription
-        segments={projet.segments}
-        voix={projet.speakers}
-        actif={actif}
-        surCopier={surCopier}
-      />
 
+      <Onglets<View>
+        id="meeting"
+        underline
+        aria-label={t("fiche.tabs")}
+        valeur={view}
+        onChange={setView}
+        options={[
+          { valeur: "summary", libelle: t("fiche.compteRendu") },
+          { valeur: "transcript", libelle: t("transcription.titre") },
+          { valeur: "people", libelle: t("voix.personnes") },
+          { valeur: "notes", libelle: t("notes.tab") },
+        ]}
+      />
+      <PanneauOnglet id="meeting" valeur={view} className="pt-petit">
+        <PreferenceList value>
+          <div hidden={view !== "summary"}>
+            {" "}
+            <CompteRendu
+              projet={projet}
+              modeles={modeles}
+              tache={tache}
+              surCoche={(i, fait) => void cocher(i, fait)}
+              surChange={() => void charger()}
+              surErreur={dire}
+              surCopie={(texte) => void copier(texte)}
+            />
+          </div>
+          <div hidden={view !== "people"} className="space-y-large">
+            {" "}
+            <QuiParlait
+              visible={view === "people"}
+              projet={projet}
+              surChange={() => void charger()}
+              surErreur={dire}
+            />
+          </div>
+          {view === "notes" && (
+            <NotesEtReperes
+              notes={projet.notes}
+              segments={projet.segments}
+              surAller={allerAu}
+            />
+          )}
+          {view === "transcript" && (
+            <Transcription
+              segments={projet.segments}
+              voix={projet.speakers}
+              actif={actif}
+              surCopier={surCopier}
+            />
+          )}
+        </PreferenceList>
+      </PanneauOnglet>
+      <QuestionReunion id={id} />
       <DialogueRenommer
         titre={titreProjet(projet.title)}
         ouvert={renommer}

@@ -9,12 +9,12 @@ import {
 } from "@/bindings";
 import { useNavigation } from "@/app/navigation";
 import { Bouton, ChampTexte, Groupe, Menu, Rangee } from "@/ui";
-import { appeler, urlFichier } from "./appel";
+import { appeler } from "./appel";
 import { DialogueRenommer } from "./Dialogues";
 import { libelleErreur } from "./erreurs";
 import { rangVoix } from "./liste";
 import { duree } from "@/lib/duree";
-import { Icone } from "@/ui/icones/Icone";
+import { VoiceSample } from "./LecteurPiste";
 import { nomVoix } from "@/lib/nomsLivres";
 
 /** Voices shown at once, the most talkative first (Mac: four). */
@@ -35,10 +35,12 @@ const POINTS = [
  */
 export const QuiParlait = ({
   projet,
+  visible,
   surChange,
   surErreur,
 }: {
   projet: ProjectDetail;
+  visible: boolean;
   /** A voice was named: the project is read again. */
   surChange: () => void;
   surErreur: (message: string) => void;
@@ -54,6 +56,14 @@ export const QuiParlait = ({
   const [sepEnCours, setSepEnCours] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
 
+  // Keep the draft names when leaving People, but stop its audio.
+  useEffect(() => {
+    if (visible) return;
+    const sample = audio.current;
+    // A pending play() may reject when pause() is called.
+    audio.current = null;
+    sample?.pause();
+  }, [visible]);
   const id = projet.id;
   const lire = useCallback(async () => {
     const [s, v, k] = await Promise.all([
@@ -70,7 +80,6 @@ export const QuiParlait = ({
   useEffect(() => {
     void lire();
   }, [lire, projet.modified_at]);
-  useEffect(() => () => audio.current?.pause(), []);
 
   const renommer = async (de: string, vers: string) => {
     const r = await appeler(commands.renameMeetingSpeaker(id, de, vers));
@@ -80,23 +89,8 @@ export const QuiParlait = ({
     } else surErreur(libelleErreur(t, r));
   };
 
-  /** Plays the voice's longest passage, in the others' track. */
-  const ecouter = (v: UnnamedVoice) => {
-    const piste =
-      projet.tracks.find((p) => p.label !== "Moi") ?? projet.tracks[0];
-    if (!piste) return surErreur(t("voix.sansPiste"));
-    audio.current?.pause();
-    const el = new Audio(urlFichier(piste.path));
-    audio.current = el;
-    el.currentTime = v.sample_start_ms / 1000;
-    el.ontimeupdate = () => {
-      if (el.currentTime * 1000 >= v.sample_end_ms) el.pause();
-    };
-    el.play().catch((e: unknown) => {
-      console.error("voice sample play failed:", e);
-      surErreur(t("voix.lectureImpossible"));
-    });
-  };
+  const piste =
+    projet.tracks.find((p) => p.label !== "Moi") ?? projet.tracks[0];
 
   const separer = async () => {
     setSepEnCours(true);
@@ -116,29 +110,30 @@ export const QuiParlait = ({
       {affichees.length > 0 && (
         <Groupe titre={t("voix.titre")} note={t("voix.aide")}>
           {affichees.map((v) => (
-            <div
-              key={v.label}
-              className="flex flex-col gap-petit px-large py-moyen"
-            >
-              <div className="flex items-center gap-moyen">
-                <span className="flex-1 text-corps text-encre-corps">
-                  {nomVoix(v.label)}
-                </span>
-                <span className="text-corps tabular-nums text-encre-second">
-                  {t("voix.parole", {
-                    duree: duree(v.speaking_ms / 1000, i18n.language),
-                  })}
-                </span>
-                <Bouton
-                  aria-label={t("voix.ecouter", { voix: nomVoix(v.label) })}
-                  icone={<Icone symbole="play" cote={12} />}
-                  onClick={() => ecouter(v)}
-                >
-                  {t("voix.ecouterCourt")}
-                </Bouton>
+            <div key={v.label} className="flex flex-col gap-petit py-large">
+              <div className="flex flex-wrap items-center gap-moyen">
+                <div className="flex flex-col gap-fin">
+                  <span className="text-corps text-encre-corps">
+                    {nomVoix(v.label)}
+                  </span>
+                  <span className="text-corps text-encre-second">
+                    {t("voix.parole", {
+                      duree: duree(v.speaking_ms / 1000, i18n.language),
+                    })}
+                  </span>
+                </div>
+                <div className="ml-auto flex max-w-96 flex-[1_1_260px]">
+                  <VoiceSample
+                    key={`${piste?.path}-${v.sample_start_ms}-${v.sample_end_ms}`}
+                    voice={v}
+                    path={piste?.path}
+                    current={audio}
+                    onError={surErreur}
+                  />
+                </div>
               </div>
               <form
-                className="flex items-center gap-petit"
+                className="flex flex-wrap items-center gap-petit"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const nom = (noms[v.label] ?? "").trim();
@@ -146,7 +141,7 @@ export const QuiParlait = ({
                 }}
               >
                 <ChampTexte
-                  className="min-w-0 flex-1"
+                  className="min-w-0 flex-1 basis-libelle"
                   aria-label={t("voix.nommer", { voix: nomVoix(v.label) })}
                   placeholder={t("voix.nom")}
                   value={noms[v.label] ?? ""}
@@ -222,7 +217,7 @@ export const QuiParlait = ({
             }
           >
             {statut.tool_found && statut.enabled && !statut.models_ready && (
-              <Bouton onClick={() => aller("modeles")}>
+              <Bouton onClick={() => aller("modeles", "voix")}>
                 {t("voix.ouvrirModeles")}
               </Bouton>
             )}

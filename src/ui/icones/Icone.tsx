@@ -7,7 +7,7 @@ export interface IconeProps {
   cote?: number;
   /** Plays the comet once along the strokes each time it turns true. */
   comete?: boolean;
-  /** Stroke width, 1.6 by default. */
+  /** Stroke width, 1.7 by default. */
   epaisseur?: number;
   /** Fills the strokes' shape too (a favorite's star). */
   plein?: boolean;
@@ -15,14 +15,14 @@ export interface IconeProps {
 }
 
 /**
- * A drawn icon of the macOS app. It takes the text color and is hidden from
+ * A Trame glyph. It takes the text color and is hidden from
  * assistive technology: the control that holds it carries the name.
  */
 export const Icone = ({
   symbole,
   cote = 16,
   comete = false,
-  epaisseur = 1.6,
+  epaisseur = 1.7,
   plein = false,
   className,
 }: IconeProps) => {

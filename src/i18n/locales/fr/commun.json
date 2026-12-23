@@ -6,7 +6,10 @@
     "ouvrirParametres": "Ouvrir les paramètres du micro",
     "parametresEchec": "Les paramètres de Windows ne se sont pas ouverts"
   },
+  "marque": "Klythi",
   "rubriques": {
+    "bibliotheque": "Bibliothèque",
+    "configuration": "Configuration",
     "nom": "Rubriques",
     "dictees": {
       "titre": "Dictées",
@@ -16,7 +19,7 @@
     },
     "modes": {
       "titre": "Modes",
-      "sousTitre": "Un mode décide du traitement du texte, et des apps ou du raccourci qui l’activent."
+      "sousTitre": "Choisissez le format de vos dictées et les apps qui l’activent."
     },
     "transcriptions": {
       "titre": "Transcriptions",
@@ -28,7 +31,7 @@
     },
     "vocabulaire": {
       "titre": "Vocabulaire",
-      "sousTitre": "Les mots que Klythi doit écrire comme vous\u00a0: noms, sigles, jargon."
+      "sousTitre": "Ajustez la reconnaissance des noms propres et des expressions métier."
     },
     "reglages": {
       "titre": "Réglages",
@@ -36,7 +39,7 @@
     },
     "modeles": {
       "titre": "Modèles",
-      "sousTitre": "Trois familles de modèles\u00a0: la transcription entend, le texte met en forme, les voix disent qui parle. Tous tournent sur cet ordinateur."
+      "sousTitre": "Gérez les modèles de transcription, de texte et de voix sur cet ordinateur."
     },
     "enregistrement": "Enregistrement en cours",
     "enregistrementPause": "Enregistrement en pause"
@@ -59,6 +62,9 @@
   "alertes_other": "{{count}} alertes",
   "miseAJour": "Mise à jour disponible",
   "recherche": {
+    "suggestions": "Suggestions",
+    "aide": "Utilisez les flèches pour choisir une suggestion et Entrée pour la valider ou accéder au premier résultat.",
+    "question": "Utilisez les flèches pour choisir une question et Entrée pour la poser.",
     "invite": "Rechercher",
     "effacer": "Effacer la recherche"
   },

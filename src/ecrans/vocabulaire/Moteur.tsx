@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type VocabularyStatus } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
-import { appeler } from "@/ecrans/vocabulaire/appel";
+import { appeler } from "./appel";
 import { MAX_VOCABULAIRE } from "@/ecrans/reglages/dictionnaire";
-import { Carte, Etiquette, Icone } from "@/ui";
+import { Bouton, Icone } from "@/ui";
+import { Essai } from "./Essai";
 
 const CLE = {
   "while-listening": "pendant",
@@ -12,48 +13,75 @@ const CLE = {
   "no-model": "aucun",
 } as const;
 
-/**
- * Whether the chosen model hears the list while it listens, or only gets
- * corrected after: what the person can expect from their terms. `nombre` is
- * null until the list is read.
- */
 export const Moteur = ({ nombre }: { nombre: number | null }) => {
   const { t } = useTranslation("vocabulaire");
   const { settings } = useSettings();
   const [etat, setEtat] = useState<VocabularyStatus | null>(null);
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState(() => t("essai.exemple"));
   const modele = settings?.selected_model;
 
   useEffect(() => {
+    let current = true;
     void appeler(commands.getVocabularyStatus()).then((r) => {
-      if (r.ok) setEtat(r.data);
+      if (current) setEtat(r.ok ? r.data : null);
     });
+    return () => {
+      current = false;
+    };
   }, [modele]);
 
-  if (!etat) return null;
-  const cle = CLE[etat.hearing];
+  const cle = etat && CLE[etat.hearing];
   const nom =
-    etat.model_id === "apple-speech"
+    etat?.model_id === "apple-speech"
       ? t("moteur.macos")
-      : (etat.model_name ?? etat.model_id ?? "");
+      : (etat?.model_name ?? etat?.model_id ?? t("moteur.aucun.titre"));
   return (
-    <Carte className="flex items-center gap-moyen">
-      <Icone
-        symbole={cle === "pendant" ? "mic" : "cpu"}
-        className="shrink-0 text-encre-second"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-fin">
-        <span className="text-corps text-encre-titre">
-          {t(`moteur.${cle}.titre`, { modele: nom })}
+    <>
+      <div className="flex flex-wrap items-center gap-moyen rounded-carte bg-fond px-5 py-large">
+        <Icone
+          symbole={cle === "pendant" ? "mic" : "cpu"}
+          cote={18}
+          className="shrink-0 text-accent"
+        />
+        <span className="flex min-w-36 flex-1 flex-col gap-serre">
+          {etat && (
+            <span className="text-corps font-medium text-encre-titre">
+              {nom}
+            </span>
+          )}
+          <span className="text-meta text-encre-second">
+            {nombre !== null &&
+              t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
+            {cle && (
+              <span
+                className={
+                  nombre !== null
+                    ? "before:content-['·'] before:mx-demi"
+                    : undefined
+                }
+              >
+                {t(`moteur.${cle}.etat`)}
+              </span>
+            )}
+          </span>
         </span>
-        <span className="text-corps text-encre-second">
+        <Bouton aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          {t("essai.titre")}
+        </Bouton>
+      </div>
+      {cle && (
+        <p className="text-meta text-encre-second">
           {t(`moteur.${cle}.detail`)}
-        </span>
-      </span>
-      {nombre !== null && (
-        <Etiquette className="shrink-0 tabular-nums">
-          {t("moteur.compte", { count: nombre, max: MAX_VOCABULAIRE })}
-        </Etiquette>
+        </p>
       )}
-    </Carte>
+      {open && (
+        <Essai
+          input={input}
+          onChange={setInput}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 };

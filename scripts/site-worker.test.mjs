@@ -789,3 +789,97 @@ test("un corps trop gros est coupé en flux, même sans Content-Length", async (
   });
   assert.equal(await corpsBorne(petit, 4096), "email=a%40exemple.fr");
 });
+
+// The storefront is static. Verify the form and the anchors against the
+// existing worker even when scripts or storage are unavailable.
+const readPage = (file) =>
+  fs.readFileSync(new URL(`../site/${file}`, import.meta.url), "utf8");
+
+for (const locale of ["fr", "en"]) {
+  const english = locale === "en";
+  const root = english ? "en/" : "";
+  const homepage = readPage(root + "index.html");
+  const beta = readPage("beta-windows/" + root + "index.html");
+  test(`${locale} : la bêta reste raccordée au worker et à ses retours sans JS`, () => {
+    assert.match(
+      homepage,
+      new RegExp(`id="beta-windows"[^>]+href="/beta-windows/${root}"`),
+    );
+    assert.doesNotMatch(homepage, /<form\b/);
+    for (const id of [
+      "beta-merci",
+      "beta-erreur",
+      "telecharger",
+      "dictee",
+      "fichiers",
+      "reunions",
+      "confidentialite",
+      "questions",
+    ]) {
+      assert.ok(homepage.includes(`id="${id}"`), id);
+    }
+    const form = beta.match(/<form\b[^>]*>[\s\S]*?<\/form>/)?.[0];
+    assert.ok(form);
+    assert.match(
+      form,
+      /<form[^>]*method="post"[^>]*action="\/api\/acces-beta"/,
+    );
+    assert.doesNotMatch(form, /\sdisabled\b/);
+    for (const name of ["email", "prenom", "site"]) {
+      assert.ok(form.includes(`name="${name}"`), name);
+    }
+    assert.equal(form.includes('name="langue" value="en"'), english);
+    assert.match(beta, /data-store-link hidden/);
+    assert.match(beta, /connect-src 'self'/);
+    assert.match(beta, /form-action 'self'/);
+    assert.doesNotMatch(beta, /https:\/\/klythi\.app\/#beta-windows/);
+  });
+  test(`${locale} : les liens de téléchargement et les notes restent sous le contrôle du worker`, () => {
+    for (const target of ["mac", "windows-x64", "windows-arm64"]) {
+      assert.ok(homepage.includes(`href="/telecharger/${target}"`), target);
+    }
+    for (const size of ["court", "long"])
+      assert.ok(homepage.includes(`data-version="${size}"`));
+    const releases = readPage("nouveautes/" + root + "index.html");
+    const ids = [
+      ...releases.matchAll(
+        /<article\b[^>]*id="([\d-]+)"[^>]*data-note="([\d-]+)"/g,
+      ),
+    ];
+    assert.ok(ids.length);
+    assert.equal(ids.length, releases.match(/<article\b/g).length);
+    for (const [, id, date] of ids) assert.equal(id, date);
+    // Avoid leaking titles of future releases via a separate static index.
+    assert.match(releases, /<nav id="index"[^>]*><\/nav>/);
+  });
+}
+
+test("les neuf pages de Trame chargent uniquement des ressources locales sous CSP", () => {
+  for (const page of [
+    "index.html",
+    "en/index.html",
+    "404.html",
+    "confidentialite/index.html",
+    "confidentialite/en/index.html",
+    "nouveautes/index.html",
+    "nouveautes/en/index.html",
+    "beta-windows/index.html",
+    "beta-windows/en/index.html",
+  ]) {
+    const html = readPage(page);
+    assert.match(html, /Content-Security-Policy[^>]*script-src 'self';/, page);
+    assert.match(html, /theme-color" content="#f4f7fc"/, page);
+    assert.doesNotMatch(html, /\son(?:load|error|click|submit)\s*=/i, page);
+    assert.doesNotMatch(
+      html,
+      /<script\b(?![^>]*(?:src=|type="application\/ld\+json"))/i,
+      page,
+    );
+    for (const [, src] of html.matchAll(
+      /<(?:script|img|iframe|link rel="(?:stylesheet|preload|icon|apple-touch-icon)")[^>]*?\s(?:src|href)="([^"]+)"/g,
+    )) {
+      assert.match(src, /^\/[^/]/, page);
+      assert.ok(fs.existsSync(new URL(`../site${src}`, import.meta.url)), src);
+    }
+  }
+});

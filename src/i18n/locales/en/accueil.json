@@ -28,20 +28,30 @@
     "telechargerContinuer": "Download and continue"
   },
   "bienvenue": {
-    "legende": "Welcome",
-    "titre": "Klythi writes what you say",
-    "texte": "Press a shortcut, speak, and the text appears in the app you’re using. Klythi also takes notes of your meetings. Two minutes to set it up and make a first dictation.",
+    "titre": "You speak. Klythi writes.",
+    "texte": "Use a shortcut to dictate in any app.",
     "ecoute": "What Klythi listens to",
     "micro": "Your microphone",
     "microAide": "Only during a dictation or a meeting, never all the time.",
     "son": "The computer’s sound",
     "sonAide": "During a recorded meeting, to hear the other participants.",
-    "garde": "What it keeps",
-    "local": "Everything stays on this computer",
-    "localAide": "Transcription, modes and meeting summaries run here. Nothing you say is sent."
+    "garde": "By default, everything stays on this computer",
+    "local": "Your voice stays on this computer",
+    "localAide": "By default, Klythi transcribes, rewrites and summarizes on this computer. If you choose a remote Ollama server, it will receive the text to rewrite or summarize.",
+    "reunions": "Klythi can also take notes during meetings.",
+    "exemple": "See an example",
+    "animer": "Play the sample dictation",
+    "masquer": "Hide the sample dictation",
+    "rejouer": "Replay the sample dictation",
+    "fermer": "Close example",
+    "phrase": "How about lunch on Thursday?",
+    "insertion": "Your words appear at the cursor in the active app.",
+    "simulation": "Sample dictation · Microphone off",
+    "duree": "2-minute setup",
+    "gardeMac": "By default, everything stays on this Mac",
+    "localMac": "Your voice stays on this Mac"
   },
   "autorisations": {
-    "legende": "macOS permissions",
     "titre": "Two permissions, once",
     "texte": "macOS asks for them one after the other. You can remove them in System Settings."
   },
@@ -72,15 +82,15 @@
   "modele": {
     "legende": "Transcription model",
     "titre": "Choose your transcription model",
-    "texte": "The model turns your voice into text, here, even offline. Models differ in the space they take, their speed and their errors. The top one is the best trade-off for your language.",
+    "texte": "This model turns speech into text on your computer, even offline.",
     "texteTitre": "For modes, optional",
     "texteNom": "Text model",
-    "texteAide": "Rewrites your dictations for the mode: “uh yeah Thursday works let’s say 10” becomes “Thursday works for me, let’s meet at 10.” Raw voice works without it.",
-    "textePret": "Ready: {{nom}}",
-    "texteTelecharger": "Download {{taille}}",
+    "texteAide": "Rewrites your dictation. Raw voice works without this model.",
+    "textePret": "Ready",
+    "texteTelecharger": "Download {{nom}} ({{taille}})",
     "texteTelechargement": "Downloading {{nom}}",
     "texteApple": "Apple Intelligence",
-    "texteAppleAide": "Already on your Mac, nothing to download.",
+    "texteAppleAide": "No download on supported Macs.",
     "texteChoisir": "Use",
     "conseille": "Recommended",
     "actuel": "You already use {{nom}}. To keep it, there’s nothing to do.",
@@ -89,26 +99,26 @@
     "profils": {
       "precis": {
         "nom": "Accurate and fast",
-        "pour": "Most computers: the fewest errors in {{langue}} among the fast models."
+        "pour": "The fewest errors in {{langue}} among the fast models."
       },
       "leger": {
         "nom": "Light",
-        "pour": "Older computer, little space or a slow connection."
+        "pour": "For older computers or when disk space is limited."
       },
       "langues": {
         "nom": "All languages",
         "pour_one": "To dictate in a language the others don’t know.",
-        "pour_other": "To dictate in a language the others don’t know: {{count}} languages."
+        "pour_other": "For dictation in any of the {{count}} supported languages."
       },
       "systeme": {
         "nom": "Built into macOS",
-        "pour": "Nothing to download, to dictate right away. You can switch to another later."
+        "pour": "Start dictating right away with speech recognition on your Mac."
       }
     },
     "faits": {
       "motsSur": "1 word in {{n}} to fix",
-      "pret": "Transcribes 30 s in {{duree}}",
-      "pretCarte": "Transcribes 30 s in {{duree}}, {{carte}} with a graphics card",
+      "pret": "30 s of audio in {{duree}}",
+      "pretCarte": "With a graphics card, {{nom}} transcribes 30 s of speech in {{carte}} instead of {{duree}}.",
       "taille": "{{taille}} to download",
       "rien": "Nothing to download",
       "deja": "Already downloaded",
@@ -127,7 +137,9 @@
       "changerTitre": "Nothing is final.",
       "changer": "You can change models in Models at any time. Your past dictations and transcripts stay as they are.",
       "source": "Errors measured in {{langue}} on the FLEURS test set, speed on a 2020 laptop without a graphics card. Faster on a recent computer."
-    }
+    },
+    "texteAcces": "Optional text model",
+    "texteAppleIndisponible": "Apple Intelligence requires macOS 26 or later and a compatible build of Klythi. Choose a model to download."
   },
   "relanceModele": {
     "legende": "Before you start",
@@ -137,14 +149,12 @@
     "tous": "See all models"
   },
   "raccourci": {
-    "legende": "Your shortcut",
     "titre": "One key to speak, anywhere",
     "texte": "It works in every app, even when Klythi is hidden. You’ll try it in the next step.",
     "touche": "Dictation shortcut",
     "comment": "How you’d rather speak"
   },
   "dictee": {
-    "legende": "First dictation",
     "titre": "Say something",
     "consigne": {
       "push_to_talk": "Hold {{touche}}, read the sentence, then let go.",
@@ -163,7 +173,6 @@
     "reessayer": "Try again"
   },
   "modes": {
-    "legende": "Modes",
     "titre": "One sentence, six ways to write it",
     "texte": "A mode rewrites your dictation before pasting it. Pick one to see what it does with your sentence.",
     "liste": "Modes",
@@ -209,19 +218,14 @@
     "citation": "“{{phrase}}”"
   },
   "reunions": {
-    "legende": "Meetings",
     "titre": "Your video calls, as notes",
     "texte": "When a video call takes the microphone, the meeting pill offers to record from the edge of the screen. Afterwards, you get the transcript by speaker and the summary.",
-    "detectee": "Meeting detected",
-    "enregistrer": "Record",
-    "ignorer": "Ignore",
     "detecter": "Offer to record when a meeting starts",
     "detecterAide": "Nothing is recorded until you click. The meeting pill moves to any edge.",
     "notes": "Markers and notes during the call",
     "notesAide": "Open the meeting pill to mark a moment or jot an idea without leaving the call."
   },
   "pret": {
-    "legende": "All set",
     "titre": "Klythi is ready",
     "texte": "Close the window whenever you like: Klythi stays in the menu bar and the shortcut works everywhere.",
     "texteWindows": "Close the window whenever you like: Klythi stays in the notification area and the shortcut works everywhere.",

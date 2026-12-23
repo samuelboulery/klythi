@@ -1,4 +1,6 @@
-// The primitives of the macOS app, by their Mac names. See docs/interface.md.
+// Trame primitives. See docs/interface.md.
+export { Stamp } from "./Stamp";
+export { Marque } from "./Marque";
 export { Page, type PageProps } from "./Page";
 export { EntetePage, type EntetePageProps } from "./EntetePage";
 export { Carte, type CarteProps } from "./Carte";

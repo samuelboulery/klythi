@@ -62,7 +62,7 @@ const PAIRES = [
   },
   // Text written in a color: a link, a timer, a voice's name (the notebook).
   {
-    encres: ["accent-obsidienne", "ambre-repli", "voix-2"],
+    encres: ["accent-obsidienne", "ambre-repli", "voix-2", "succes", "erreur"],
     sur: SOCLES,
     texte: true,
   },
@@ -71,6 +71,14 @@ const PAIRES = [
     sur: ["accent-plein", "accent-plein-survol"],
     texte: true,
   },
+  // Selected section, search suggestion and search placeholder.
+  {
+    encres: ["accent-obsidienne"],
+    sur: SOCLES,
+    par: "nav-active",
+    texte: true,
+  },
+  { encres: ["encre-second"], sur: SOCLES, par: "surface-survol", texte: true },
   // Shapes: 3:1.
   { encres: ["arete-champ", "accent-obsidienne", ...VOIX], sur: SOCLES },
   // A switch reads by its thumb: accent-plein itself has no floor.

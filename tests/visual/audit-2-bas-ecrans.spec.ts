@@ -69,6 +69,9 @@ test("HV-16, PE22 : la feuille d'une dictée, sans trou ni impasse", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Modèles" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Texte et IA", selected: true }),
+  ).toBeVisible();
 });
 
 test("HV-12 : le tri finit la barre de filtres, au bord de la liste", async ({
@@ -84,9 +87,16 @@ test("HV-12 : le tri finit la barre de filtres, au bord de la liste", async ({
     .getByRole("button", { name: /Entretien de saison/ })
     .first()
     .boundingBox())!;
+  const filtre = (await page
+    .getByRole("group", { name: "Affichage de la liste" })
+    .first()
+    .boundingBox())!;
+  expect(recherche.y + recherche.height).toBeLessThan(filtre.y);
   expect(
-    Math.abs(tri.y + tri.height / 2 - recherche.y - recherche.height / 2),
+    Math.abs(tri.y + tri.height / 2 - filtre.y - filtre.height / 2),
   ).toBeLessThan(4);
+  expect(filtre.x).toBeCloseTo(liste.x, 0);
+  expect(recherche.width).toBeGreaterThan(liste.width * 0.9);
   expect(
     Math.abs(tri.x + tri.width - liste.x - liste.width),
   ).toBeLessThanOrEqual(2);
@@ -137,7 +147,7 @@ test("MW-20 : Ctrl+Z dans un segment non envoyé annule la frappe, pas le projet
   await f.click();
   await f.press("End");
   await page.keyboard.type("ABC");
-  await page.keyboard.press("Control+z");
+  await page.keyboard.press("ControlOrMeta+z");
   // The browser undoes its own typing, by letter or by word.
   await expect(f).not.toHaveValue(`${texte}ABC`);
   expect((await f.inputValue()).startsWith(texte)).toBe(true);
@@ -147,7 +157,7 @@ test("MW-20 : Ctrl+Z dans un segment non envoyé annule la frappe, pas le projet
   await page.keyboard.press("Control+f");
   const recherche = page.getByRole("textbox", { name: "Rechercher" });
   await recherche.pressSequentially("saison");
-  await recherche.press("Control+z");
+  await recherche.press("ControlOrMeta+z");
   await expect(recherche).not.toHaveValue("saison");
   await expect(annuler(page)).toBeEnabled();
   await expect(favoris).toHaveCount(avant);
@@ -287,6 +297,7 @@ test("PE25 : notes et repères se suivent dans le temps", async ({ page }) => {
     .getByRole("button", { name: /Point hebdomadaire/ })
     .first()
     .click();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   const lignes = page.getByTitle("Aller à ce moment");
   await expect(lignes.first()).toBeVisible();
   const temps = (await lignes.allTextContents()).map((l) => {

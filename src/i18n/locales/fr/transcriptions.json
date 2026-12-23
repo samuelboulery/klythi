@@ -24,6 +24,8 @@
   "explorateur": "l’Explorateur",
   "finder": "le Finder",
   "fichiers": {
+    "local": "Transcription sur cet ordinateur.",
+    "depot": "Déposez un fichier audio ou vidéo",
     "choisir": "Transcrire des fichiers…",
     "choisirAide": "Des fichiers audio ou vidéo, transcrits sur cet ordinateur, une transcription par fichier",
     "pistes": "Réunion en plusieurs pistes…",
@@ -145,6 +147,7 @@
     "lire": "Lire",
     "pause": "Pause",
     "position": "Position de lecture",
+    "deplacer": "Se déplacer dans la transcription",
     "plusLent": "Lecture plus lente",
     "plusRapide": "Lecture plus rapide",
     "vitesse": "Vitesse de lecture {{v}}",

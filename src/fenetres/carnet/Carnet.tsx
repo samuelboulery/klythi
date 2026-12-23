@@ -158,21 +158,21 @@ export const Carnet = () => {
     <li
       key={ligne.id}
       data-ligne={ligne.text === null ? "repere" : "note"}
-      className="flex items-start gap-petit rounded-ligne bg-surface-repos px-moyen py-petit"
+      className="flex items-start gap-petit rounded-controle bg-accent/7 px-moyen py-2.5"
     >
       <span
         aria-hidden
         className={cx(
           "flex pt-fin",
-          ligne.text === null ? "text-ambre-repli" : "text-encre-second",
+          ligne.text === null ? "text-ambre-repli" : "text-accent",
         )}
       >
-        <Icone symbole={ligne.text === null ? "flag" : "note.text"} cote={13} />
+        <Icone symbole={ligne.text === null ? "flag" : "note.text"} cote={16} />
       </span>
-      <span className="flex-1 select-text text-second text-encre-corps">
+      <span className="min-w-0 flex-1 select-text text-corps wrap-anywhere text-encre-corps">
         {ligne.text ?? t("carnet.repere")}
       </span>
-      <span className="text-mention tabular-nums text-encre-second">
+      <span className="text-second font-mono tabular-nums text-encre-second">
         {horloge(ligne.position_ms / 1000)}
       </span>
     </li>
@@ -196,10 +196,11 @@ export const Carnet = () => {
         </div>
       )}
       <ol
+        tabIndex={0}
         aria-label={vue === "direct" ? t("carnet.direct") : t("carnet.lignes")}
         className={cx(
-          "flex min-h-0 flex-1 flex-col overflow-y-auto pb-petit",
-          vue === "direct" ? "gap-moyen" : "gap-petit",
+          "focus-contour flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-moyen mask-[linear-gradient(to_bottom,transparent,currentColor_14px)] focus-visible:mask-none",
+          vue === "direct" ? "gap-3.5" : "gap-moyen",
         )}
       >
         {vue === "notes" && lignes.map(ligneCarnet)}
@@ -217,19 +218,19 @@ export const Carnet = () => {
             ),
           )}
         {vue === "direct" && direct?.behind && (
-          <li className="text-mention text-encre-second">
+          <li className="text-second text-encre-second">
             {t("carnet.directRetard")}
           </li>
         )}
         {vue === "direct" && enAttente && (
           <li
             data-attente
-            className="flex items-center gap-petit text-mention text-encre-second"
+            className="flex items-center gap-petit text-second text-encre-second"
           >
             <span aria-hidden className="flex gap-serre">
-              <span className="size-1 rounded-full bg-encre-second" />
-              <span className="size-1 rounded-full bg-encre-second" />
-              <span className="size-1 rounded-full bg-encre-second" />
+              <span className="size-1 bg-encre-second" />
+              <span className="size-1 bg-encre-second" />
+              <span className="size-1 bg-encre-second" />
             </span>
             {t("carnet.directAttente")}
           </li>
@@ -252,15 +253,17 @@ export const Carnet = () => {
       }}
       className="surface-taillee flex h-screen w-screen flex-col overflow-hidden rounded-carte text-encre-corps"
     >
-      <header className="flex h-12 shrink-0 items-center gap-petit pl-large pr-petit">
+      <header className="flex h-14 shrink-0 items-center gap-petit pl-large pr-petit">
         <span
           aria-hidden
           className={cx(
-            "size-2 shrink-0 rounded-full",
-            enPause ? "bg-encre-second" : "bg-ambre-repli",
+            "size-2 shrink-0",
+            enPause
+              ? "bg-encre-second"
+              : "bg-ambre-repli ring-4 ring-ambre-repli/10",
           )}
         />
-        <h1 className="text-corps font-semibold text-encre-titre">
+        <h1 className="text-nom font-semibold tracking-tight text-encre-titre">
           {avecDirect ? t("carnet.reunion") : t("carnet.titre")}
         </h1>
         {etat && (
@@ -268,7 +271,7 @@ export const Carnet = () => {
             role="timer"
             aria-label={t("pastille.duree")}
             className={cx(
-              "text-second font-semibold tabular-nums",
+              "text-corps font-mono tabular-nums",
               enPause ? "text-encre-second" : "text-ambre-repli",
             )}
           >
@@ -278,14 +281,16 @@ export const Carnet = () => {
         <span className="flex-1" />
         <BoutonPastille
           symbole="xmark"
+          large
           titre={t("carnet.fermer")}
           aide={t("carnet.fermerAide", { raccourci })}
           onClick={() => void fermer()}
         />
       </header>
       {avecDirect && (
-        <div className="px-large pb-petit">
+        <div className="px-large">
           <Onglets
+            segmente
             id={idVues}
             aria-label={t("carnet.vues")}
             valeur={vue}
@@ -312,7 +317,7 @@ export const Carnet = () => {
           <Bandeau message={echec} />
         </div>
       )}
-      <div className="flex items-center gap-demi border-t border-arete-filet px-moyen py-moyen">
+      <div className="flex items-center gap-petit border-t border-arete-filet p-petit [--spacing-controle:42px]">
         <ChampTexte
           ref={champ}
           compacte
@@ -325,6 +330,7 @@ export const Carnet = () => {
         />
         <BoutonPastille
           symbole="flag"
+          large
           titre={t("pastille.poserRepere")}
           aide={t("pastille.poserRepereAide", { raccourci: repere })}
           disabled={enPause}
@@ -335,8 +341,7 @@ export const Carnet = () => {
   );
 };
 
-/** Something said, under the name of its track (Moi in blue, Autres in the
- * first voice's color, as on the pastille). */
+/** Green for the microphone, blue for computer sound, as in the two meters. */
 const LigneParole = ({
   qui,
   texte,
@@ -350,27 +355,21 @@ const LigneParole = ({
   const moi = qui === "Moi";
   return (
     <li data-ligne="parole" className="flex flex-col gap-fin">
-      <span className="flex items-center gap-demi">
-        <span
-          aria-hidden
-          className={cx(
-            "size-1.5 rounded-full",
-            moi ? "bg-accent-obsidienne" : "bg-voix-2",
-          )}
-        />
-        <span
-          className={cx(
-            "text-second font-semibold",
-            moi ? "text-accent-obsidienne" : "text-voix-2",
-          )}
-        >
-          {moi ? t("panneau.moi") : t("panneau.autres")}
-        </span>
-        <span className="text-mention tabular-nums text-encre-second">
+      <span
+        className={cx(
+          "flex items-center gap-demi text-second font-semibold",
+          moi ? "text-succes" : "text-accent",
+        )}
+      >
+        <Icone symbole={moi ? "mic" : "person.2"} cote={16} />
+        {moi ? t("panneau.moi") : t("panneau.autres")}
+        <span className="font-mono font-normal tabular-nums text-encre-second">
           {horloge(ms / 1000)}
         </span>
       </span>
-      <span className="select-text text-second text-encre-corps">{texte}</span>
+      <span className="select-text text-corps wrap-anywhere text-encre-corps">
+        {texte}
+      </span>
     </li>
   );
 };

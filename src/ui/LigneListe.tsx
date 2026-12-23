@@ -41,12 +41,12 @@ export const LigneListe = ({
       type="button"
       {...bouton}
       className={cx(
-        "focus-contour mouvement-doux flex w-full cursor-pointer gap-moyen rounded-carte px-large text-left transition-colors hover:bg-surface-effleuree",
+        "focus-contour mouvement-doux flex w-full cursor-pointer gap-moyen rounded-controle px-petit text-left transition-colors hover:bg-surface-effleuree",
         compacte
           ? "items-baseline py-petit"
           : uneLigne
             ? "min-h-10 items-center py-moyen"
-            : "min-h-12 items-baseline py-moyen",
+            : "min-h-20 items-center py-large",
       )}
     >
       {children}
@@ -54,10 +54,8 @@ export const LigneListe = ({
     {actions && (
       <div
         className={cx(
-          "mouvement-doux absolute inset-y-0 right-large flex items-center gap-petit transition-opacity",
-          actionsVisibles
-            ? "opacity-100"
-            : "pointer-events-none opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100",
+          "mouvement-doux absolute inset-y-0 right-petit flex items-center gap-petit transition-opacity",
+          actionsVisibles ? "opacity-100" : "actions-ligne",
         )}
       >
         {actions}

@@ -13,7 +13,7 @@ import {
   Roue,
   useConfirmation,
 } from "@/ui";
-import { formatOctets } from "./format";
+import { formatOctets, speechBytes } from "./format";
 import { Ligne } from "./Ligne";
 import {
   attente,
@@ -144,16 +144,13 @@ export const Modele = ({
     info.id,
   );
   const store = useModelStore.getState;
-  const taille = formatOctets(info.size_mb * 1_000_000, i18n.language);
+  const taille = formatOctets(speechBytes(info.size_mb), i18n.language);
   const systeme = info.id === SYSTEME;
-  const etiquettes = [
-    courant ? t("transcription.utilise") : null,
-    usage === "precis" ? t("transcription.recommande") : null,
-  ].filter((e): e is string => e !== null);
   const detail = [
     courant && echecMoteur !== null
       ? t("transcription.echecMoteurCourt")
       : null,
+    usage === "precis" ? t("transcription.recommande") : null,
     usage && usage !== "systeme" ? t(`transcription.usages.${usage}`) : null,
     systeme ? t("transcription.apple.detail") : taille,
   ]
@@ -261,21 +258,17 @@ export const Modele = ({
       {dialogue}
       <Ligne
         nom={systeme ? t("transcription.apple.nom") : info.name}
-        etiquettes={etiquettes}
+        activeLabel={courant ? t("transcription.utilise") : undefined}
         detail={detail}
         apercu={
           systeme ? undefined : apercuModele(info, i18n.language, parlee, t)
         }
-        bas={
-          bas ??
-          // Why there is no Delete, on its own line: not mixed with the
-          // model's facts (U18, FON-21).
-          (!systeme && courant && etat.state === "ready" && (
-            <p className="text-corps text-encre-second">
-              {t("transcription.supprimerUtilise")}
-            </p>
-          ))
+        conseil={
+          !systeme && courant && etat.state === "ready"
+            ? t("transcription.supprimerUtilise")
+            : undefined
         }
+        bas={bas}
       >
         {actions}
       </Ligne>
@@ -317,7 +310,7 @@ export const Transcription = () => {
   const montres = tous ? autres : autres.slice(0, VISIBLES);
 
   return (
-    <div className="flex flex-col gap-large">
+    <div className="flex flex-col gap-page">
       {erreur && <Bandeau message={erreur} />}
       <Groupe titre={t("transcription.titre")} intro={t("transcription.note")}>
         {/* Not "no model" while the list is still being read (audit ET11). */}

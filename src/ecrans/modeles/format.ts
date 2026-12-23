@@ -1,3 +1,14 @@
+/** ModelInfo.size_mb is the whole MiB count from managers/model.rs. */
+export const speechBytes = (mib: number) => mib * 1024 ** 2;
+
+export const installedBytes = (
+  models: { installed: boolean; size_bytes: number }[],
+) =>
+  models.reduce(
+    (bytes, model) => (model.installed ? bytes + model.size_bytes : bytes),
+    0,
+  );
+
 /** "1,6 Go", "575 Mo": decimal units as on the Mac's ByteCountFormatter. */
 export const formatOctets = (octets: number, langue: string): string => {
   const unites = langue.startsWith("fr")

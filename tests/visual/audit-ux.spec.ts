@@ -13,7 +13,13 @@ test("modes : le brouillon survit à un changement de mode et de rubrique", asyn
   await nom.fill("Message bref");
   await expect(page.getByText("Modifications non validées.")).toBeVisible();
 
+  const retour = page
+    .locator("[data-entete-page]")
+    .getByRole("button", { name: "Modes" });
+  await retour.click();
   await page.getByRole("button", { name: "Mode Note" }).click();
+  await expect(nom).toHaveValue("Note");
+  await retour.click();
   await expect(page.getByText("non validé", { exact: true })).toBeVisible();
   await allerA(page, "Dictées");
   await allerA(page, "Modes");
@@ -37,13 +43,14 @@ test("modes : une touche seule est refusée, un clic ailleurs arrête l'écoute"
 
   await bouton.click();
   await expect(bouton).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("heading", { name: "Modes" }).first().click();
+  await page.getByRole("heading", { name: "Modifier le mode" }).first().click();
   await expect(bouton).toHaveAttribute("aria-pressed", "false");
 });
 
 test("modèles : supprimer un modèle demande confirmation", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page.locator('button:enabled:text-is("Supprimer")').first().click();
   const dialogue = page.getByRole("dialog");
   await expect(dialogue).toBeVisible();
@@ -57,6 +64,7 @@ test("une notice s'affiche dans le dialogue ouvert, et s'y ferme", async ({
 }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Modèles");
+  await page.getByRole("tab", { name: "Texte et IA" }).click();
   await page.locator('button:enabled:text-is("Supprimer")').first().click();
   const dialogue = page.getByRole("dialog");
   await expect(dialogue).toBeVisible();
@@ -144,8 +152,7 @@ test("dictées : Copier dit qu’il a copié", async ({ page }) => {
 test("dictées : la corbeille est une vue avec retour", async ({ page }) => {
   await ouvrirCoquille(page);
   await allerA(page, "Dictées");
-  await page.getByRole("button", { name: "Plus d’actions" }).click();
-  await page.getByRole("menuitem", { name: /^Voir la corbeille/ }).click();
+  await page.getByRole("button", { name: /^Voir la corbeille/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Corbeille" }),
   ).toBeVisible();

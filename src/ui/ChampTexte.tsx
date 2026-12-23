@@ -6,7 +6,7 @@ import {
 import { cx } from "./cx";
 
 const SURFACE =
-  "focus-contour mouvement-doux rounded-controle border bg-surface-repos px-petit text-encre-corps transition-colors placeholder:text-encre-second disabled:opacity-desactive";
+  "focus-contour mouvement-doux rounded-controle border bg-surface-repos text-encre-corps transition-colors placeholder:text-encre-second disabled:opacity-desactive";
 
 export interface ChampTexteProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Refused entry: the edge turns to full ink. Say why next to the field. */
@@ -31,8 +31,8 @@ export const ChampTexte = forwardRef<HTMLInputElement, ChampTexteProps>(
       className={cx(
         SURFACE,
         "h-controle",
-        !compacte && "text-corps",
-        invalide ? "border-encre-titre" : "border-arete-champ",
+        compacte ? "px-petit" : "text-corps px-moyen",
+        invalide ? "border-erreur" : "border-arete-champ",
         className,
       )}
       {...rest}
@@ -54,8 +54,8 @@ export const ZoneTexte = forwardRef<HTMLTextAreaElement, ZoneTexteProps>(
       aria-invalid={invalide || undefined}
       className={cx(
         SURFACE,
-        "w-full resize-y py-demi text-corps",
-        invalide ? "border-encre-titre" : "border-arete-champ",
+        "w-full resize-y px-moyen py-petit text-corps",
+        invalide ? "border-erreur" : "border-arete-champ",
         className,
       )}
       {...rest}

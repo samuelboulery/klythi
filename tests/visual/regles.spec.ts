@@ -1,3 +1,4 @@
+import { rougesHorsContexte } from "./outils";
 import { expect, test, type Page } from "@playwright/test";
 import {
   allerA,
@@ -8,9 +9,9 @@ import {
   THEMES,
 } from "./outils";
 
-// Art direction rules of the Mac app (Theme.swift, recette.md) that a browser
+// Trame rules that a browser
 // can measure. The shell is the sidebar, the title strip and the window
-// background; the old screens under src/components are only held to "no red".
+// background; the screens use the same semantic error ink.
 
 const PROPRIETES = [
   "color",
@@ -97,40 +98,6 @@ const horsPalette = (page: Page, racine: string, permises: string[]) =>
     { racine, permises, proprietes: [...PROPRIETES] },
   );
 
-/** Any computed color that reads as red, on the whole page. */
-const rouges = (page: Page) =>
-  page.evaluate(
-    (proprietes) => {
-      const trouves: string[] = [];
-      // Plain arrays: see `palette`.
-      for (const el of Array.from(document.querySelectorAll("*"))) {
-        const style = getComputedStyle(el);
-        for (const p of proprietes) {
-          const m = style
-            .getPropertyValue(p)
-            .match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);
-          if (!m) continue;
-          const [r, g, b, a] = [
-            Number(m[1]),
-            Number(m[2]),
-            Number(m[3]),
-            m[4] === undefined ? 1 : Number(m[4]),
-          ];
-          const ligne = `${el.tagName.toLowerCase()} ${p}: ${m[0]}`;
-          if (
-            a > 0 &&
-            r > 150 &&
-            r - Math.max(g, b) > 80 &&
-            !trouves.includes(ligne)
-          )
-            trouves.push(ligne);
-        }
-      }
-      return trouves;
-    },
-    [...PROPRIETES],
-  );
-
 /** Visible controls under `racine` smaller than 24 by 24 px (WCAG 2.5.8). */
 const petitesCibles = (page: Page, racine: string) =>
   page.evaluate((racine) => {
@@ -189,7 +156,10 @@ for (const plateforme of ["windows", "macos"] as const) {
           await horsPalette(page, COQUILLE, permises),
           `couleurs hors palette dans la coquille, ${nom}`,
         ).toEqual([]);
-        expect(await rouges(page), `aucun rouge, ${nom}`).toEqual([]);
+        expect(
+          await rougesHorsContexte(page),
+          `rouge hors contexte, ${nom}`,
+        ).toEqual([]);
         expect(
           await petitesCibles(page, COQUILLE),
           `cibles de moins de 24 px dans la coquille, ${nom}`,
@@ -211,7 +181,7 @@ for (const plateforme of ["windows", "macos"] as const) {
         await horsPalette(page, "body", await palette(page)),
         "couleurs hors palette",
       ).toEqual([]);
-      expect(await rouges(page), "aucun rouge").toEqual([]);
+      expect(await rougesHorsContexte(page), "rouge hors contexte").toEqual([]);
       expect(
         await petitesCibles(page, "main"),
         "cibles de moins de 24 px",

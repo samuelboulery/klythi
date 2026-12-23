@@ -395,7 +395,11 @@ export const Traitements = ({
           actions={
             <>
               {versModeles(j) && (
-                <Bouton onClick={() => aller("modeles")}>
+                <Bouton
+                  onClick={() =>
+                    aller("modeles", sansModele(j) ? null : "texte")
+                  }
+                >
                   {t("traitement.ouvrirModeles")}
                 </Bouton>
               )}

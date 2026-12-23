@@ -1,7 +1,12 @@
+import { useListSearch } from "@/hooks/useListSearch";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryQuery, ProjectKind } from "@/bindings";
-import { useNavigation, useRetourALaLigne } from "@/app/navigation";
+import {
+  useNavigation,
+  useQuickAction,
+  useRetourALaLigne,
+} from "@/app/navigation";
 import {
   Bandeau,
   Bouton,
@@ -52,8 +57,8 @@ export const ListeTranscriptions = () => {
   // Files are transcribed in Fichiers' language, else in the dictation's.
   const langueParDefaut =
     reglages?.files.language ?? settings?.selected_language ?? null;
-  const [saisie, setSaisie] = useState("");
-  const [recherche, setRecherche] = useState("");
+  const [saisie, setSaisie] = useListSearch("transcriptions");
+  const [recherche, setRecherche] = useState(saisie.trim());
   const [type, setType] = useState<Type>("transcription");
   const [favoris, setFavoris] = useState(false);
   const [tag, setTag] = useState("");
@@ -81,7 +86,7 @@ export const ListeTranscriptions = () => {
     favorites_only: favoris,
     sort: tri,
   };
-  const { liste, tags, erreur, setErreur, recharger } =
+  const { loadedSearch, liste, tags, erreur, setErreur, recharger } =
     useBibliotheque(requete);
   useRetourALaLigne(liste !== null);
   const files = useFilesJobs();
@@ -95,6 +100,9 @@ export const ListeTranscriptions = () => {
     setErreurAction(await mettreEnFile(choix.chemins, pistes));
   };
 
+  useQuickAction((action) => {
+    if (action === "transcriptions") void lancer(true, false);
+  });
   const agir = async (suite: Promise<Reponse<unknown>>) => {
     const r = await suite;
     if (r.ok) {
@@ -119,7 +127,6 @@ export const ListeTranscriptions = () => {
 
   return (
     <Page
-      large
       titre={tc("rubriques.transcriptions.titre")}
       sousTitre={tc("rubriques.transcriptions.sousTitre")}
       actions={
@@ -133,6 +140,7 @@ export const ListeTranscriptions = () => {
           </Bouton>
           <Bouton
             variante="plein"
+            icone={<Icone symbole="doc.badge.plus" cote={18} />}
             title={t("fichiers.choisirAide")}
             onClick={() => void lancer(true, false)}
           >
@@ -158,6 +166,12 @@ export const ListeTranscriptions = () => {
         />
       )}
 
+      <div className="grain-trame flex flex-col gap-demi rounded-carte border border-dashed border-arete-controle bg-fond px-page py-5 text-corps font-medium text-encre-titre">
+        {t("fichiers.depot")}
+        <span className="text-meta font-normal text-encre-second">
+          {t("fichiers.local")}
+        </span>
+      </div>
       <FileEnCours
         jobs={files.jobs}
         surAnnuler={(id) => void files.annuler(id)}
@@ -169,12 +183,15 @@ export const ListeTranscriptions = () => {
         }}
       />
 
-      <div className="flex flex-wrap items-center gap-petit">
+      <div className="flex flex-wrap items-center gap-x-petit gap-y-moyen">
         <ChampRecherche
           valeur={saisie}
           onChange={setSaisie}
           invite={t("rechercheInvite")}
-          largeur={200}
+          loadedSearch={loadedSearch}
+          suggestions={
+            liste?.slice(0, 3).map((p) => titreProjet(p.title)) ?? []
+          }
         />
         <Onglets
           filtre
@@ -183,7 +200,7 @@ export const ListeTranscriptions = () => {
           onChange={(v) => setFavoris(v === "favoris")}
           options={[
             { valeur: "tout", libelle: t("filtres.tout") },
-            { valeur: "favoris", libelle: t("filtres.favoris") },
+            { valeur: "favoris", icon: "star", libelle: t("filtres.favoris") },
           ]}
         />
         <Selecteur<Type>
@@ -209,9 +226,13 @@ export const ListeTranscriptions = () => {
             ]}
           />
         )}
-        {/* At the end of the one toolbar, level with the list's edge (UI
-            audit HV-12). Each option says it is an order: no label. */}
-        <span className="ml-auto flex">
+        <span className="ml-auto flex items-center gap-petit">
+          <span
+            aria-hidden="true"
+            className="text-corps text-encre-second @max-[720px]:hidden"
+          >
+            {t("tri.titre")}
+          </span>
           <Selecteur<Tri>
             aria-label={t("tri.titre")}
             largeur={130}
@@ -265,6 +286,7 @@ export const ListeTranscriptions = () => {
         )
       ) : (
         <Groupe
+          liste
           titre={
             t("decompte", { count: liste.length }) +
             (total >= 60 ? `, ${duree(total, i18n.language)}` : "")

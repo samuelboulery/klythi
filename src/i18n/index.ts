@@ -22,6 +22,7 @@ export const LEGACY_NAMESPACE = "translation";
  */
 export const NAMESPACES = [
   "commun",
+  "accesRapide",
   "dictees",
   "modes",
   "transcriptions",

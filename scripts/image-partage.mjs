@@ -1,67 +1,41 @@
-// L'image de partage de klythi.app (audit L6) : 1200 × 630, la carte
-// « summary_large_image » des réseaux et des messageries. Rendue par
-// Playwright depuis les couleurs, la police et le logo du site, pour
-// qu'elle suive la marque sans fichier de dessin à part.
-//
-// node scripts/image-partage.mjs  écrit site/assets/partage.png et partage-en.png
+// Render both Trame social cards with local licensed fonts and artwork.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
-const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const site = path.join(racine, "site");
-const page64 = (f) => fs.readFileSync(path.join(site, f)).toString("base64");
+const site = fileURLToPath(new URL("../site/", import.meta.url));
+const inline = (file) =>
+  fs.readFileSync(path.join(site, file)).toString("base64");
+const cards = [
+  ["fr", "Votre voix,", "en clair.", "KLYTHI.APP", "partage.png"],
+  ["en", "Your voice,", "in writing.", "KLYTHI.APP/EN", "partage-en.png"],
+];
 
-const TEXTES = {
-  fr: {
-    fichier: "assets/partage.png",
-    titre: "Vous parlez,<br>le texte s’écrit.",
-    texte: "Dictée et comptes rendus de réunion, sur votre ordinateur.",
-    pied: "Windows et macOS · klythi.app",
-  },
-  en: {
-    fichier: "assets/partage-en.png",
-    titre: "You speak,<br>the text is typed.",
-    texte: "Dictation and meeting summaries, on your computer.",
-    pied: "Windows and macOS · klythi.app/en",
-  },
-};
-
-const html = (langue, t) => `<!doctype html>
-<html lang="${langue}"><head><meta charset="utf-8"><style>
-@font-face { font-family: "Bricolage"; src: url(data:font/woff2;base64,${page64("fonts/bricolage-grotesque.woff2")}) format("woff2"); font-weight: 200 800; }
-* { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; overflow: hidden; background: #07080a; color: #fff;
-  font-family: "Bricolage", system-ui, sans-serif; position: relative; }
-.halo { position: absolute; inset: 0;
-  background: radial-gradient(60% 80% at 78% 18%, rgb(46 70 130 / 0.55), transparent 70%),
-              radial-gradient(40% 50% at 92% 90%, rgb(91 140 255 / 0.18), transparent 70%); }
-.contenu { position: absolute; left: 88px; top: 92px; right: 88px; }
-.marque { display: flex; align-items: center; gap: 20px; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; }
-.marque img { width: 72px; height: 72px; }
-h1 { margin-top: 64px; font-size: 92px; font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; color: rgb(255 255 255 / 0.96); }
-p { margin-top: 32px; font-size: 32px; line-height: 1.35; color: rgb(255 255 255 / 0.7); max-width: 900px; }
-.pied { position: absolute; left: 88px; bottom: 72px; font-size: 26px; color: #9db9ff; }
-</style></head><body>
-<div class="halo"></div>
-<div class="contenu">
-  <div class="marque"><img src="data:image/png;base64,${page64("assets/klythi-256.png")}" alt="">Klythi</div>
-  <h1>${t.titre}</h1>
-  <p>${t.texte}</p>
-</div>
-<div class="pied">${t.pied}</div>
-</body></html>`;
-
-const navigateur = await chromium.launch();
-const onglet = await navigateur.newPage({
-  viewport: { width: 1200, height: 630 },
-  deviceScaleFactor: 1,
-});
-for (const [langue, t] of Object.entries(TEXTES)) {
-  await onglet.setContent(html(langue, t));
-  await onglet.evaluate(() => document.fonts.ready);
-  await onglet.screenshot({ path: path.join(site, t.fichier) });
-  console.log(`site/${t.fichier} écrite`);
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+  });
+  for (const [lang, first, second, domain, file] of cards) {
+    await page.setContent(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>
+    @font-face{font-family:Schibsted;src:url(data:font/woff2;base64,${inline("fonts/SchibstedGrotesk.woff2")});font-weight:400 900}
+    @font-face{font-family:Mono;src:url(data:font/woff2;base64,${inline("fonts/IBM-Plex-Mono.woff2")})}
+    body{margin:0;padding:62px 74px;background:#f4f7fc;color:#07142b;font-family:Schibsted}
+    header{display:flex;align-items:center;font-size:42px;font-weight:650;letter-spacing:-.02em;gap:.3125em}
+    svg{width:42px;height:42px;position:relative;top:2px}
+    h1{position:absolute;top:215px;margin:0;font:495 86px/1.05 Schibsted;letter-spacing:-.054em}
+    span{display:block;color:#0049ed}
+    img{position:absolute;right:26px;top:15px;width:650px;image-rendering:pixelated}
+    footer{position:absolute;bottom:62px;left:76px;font:18px Mono}
+  </style><body>
+    <header><svg viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</header>
+    <h1>${first}<span>${second}</span></h1>
+    <img alt="" src="data:image/png;base64,${inline("assets/art/trame-light.png")}">
+    <footer>${domain}</footer></body></html>`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(site, "assets", file) });
+  }
+} finally {
+  await browser.close();
 }
-await navigateur.close();

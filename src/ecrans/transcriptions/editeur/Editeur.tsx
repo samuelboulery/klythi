@@ -35,6 +35,7 @@ import {
   remplacerPlage,
 } from "../logique";
 import { duree } from "@/lib/duree";
+import { AudioCapsule } from "@/ui/AudioCapsule";
 import { useExports } from "./useExports";
 import { useFenetre } from "./useFenetre";
 import { useLecteur } from "./useLecteur";
@@ -73,7 +74,7 @@ export const Editeur = ({
   const aller = useNavigation((s) => s.aller);
   const projet = useProjet(id);
   const { detail, brouillon, executer } = projet;
-  const lecteur = useLecteur(detail?.tracks ?? []);
+  const lecteur = useLecteur(detail?.tracks ?? [], detail?.duration_secs);
   const tags = useBibliothequeTags();
 
   const [millisecondes, setMillisecondes] = useState(false);
@@ -393,7 +394,7 @@ export const Editeur = ({
 
   return (
     <div
-      className="h-full"
+      className="h-full overflow-y-auto"
       onKeyDown={(e) => {
         const geste = gesteHistorique(e, mac);
         if (geste) {
@@ -422,11 +423,19 @@ export const Editeur = ({
               }
         }
         actions={
-          <Menu
-            titre={t("export.titre")}
-            elements={menuExport}
-            alignement="droite"
-          />
+          <>
+            <Bouton
+              icone={<Icone symbole="doc.text" cote={14} />}
+              onClick={() => void exports.copier()}
+            >
+              {reunion ? t("export.copierReunion") : t("export.copier")}
+            </Bouton>
+            <Menu
+              titre={t("export.titre")}
+              elements={menuExport}
+              alignement="droite"
+            />
+          </>
         }
       >
         {projet.occupe && (
@@ -467,108 +476,114 @@ export const Editeur = ({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-petit">
-          <Bouton
-            icone={
-              lecteur.lecture ? (
-                <Icone symbole="pause" cote={12} />
-              ) : (
-                <Icone symbole="play" cote={12} />
-              )
-            }
-            disabled={!lecteur.possible}
-            onClick={lecteur.basculer}
-          >
-            {lecteur.lecture ? t("lecture.pause") : t("lecture.lire")}
-          </Bouton>
-          <span
-            role="timer"
-            aria-label={t("lecture.position")}
-            className="min-w-12 text-corps text-encre-second tabular-nums"
-          >
-            {horodatage(lecteur.tempsMs, millisecondes)}
-          </span>
-          <Bouton
-            variante="icone"
-            aria-label={t("lecture.plusLent")}
-            title={t("lecture.plusLent")}
-            disabled={!lecteur.possible}
-            onClick={() => lecteur.changerVitesse(false)}
-            icone={
-              <Icone symbole="chevron.down" cote={12} className="rotate-90" />
-            }
-          />
-          <span
-            role="status"
-            aria-label={t("lecture.vitesse", {
-              v: nomVitesse(lecteur.vitesse, i18n.language),
-            })}
-            className="min-w-10 text-center text-corps text-encre-second tabular-nums"
-          >
-            {nomVitesse(lecteur.vitesse, i18n.language)}
-          </span>
-          <Bouton
-            variante="icone"
-            aria-label={t("lecture.plusRapide")}
-            title={t("lecture.plusRapide")}
-            disabled={!lecteur.possible}
-            onClick={() => lecteur.changerVitesse(true)}
-            icone={<Icone symbole="chevron.right" cote={12} />}
-          />
-          <span className="flex-1" />
-          <Menu
-            titre={t("affichage.titre")}
-            elements={affichage}
-            alignement="droite"
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("edition.annuler")}
-            title={t("edition.annulerAide", {
-              touches: libelleRaccourci(
-                mac ? "command+z" : "ctrl+z",
-                mac,
-                i18n.language,
-              ),
-            })}
-            disabled={!detail.can_undo || lectureSeule}
-            onClick={() => void projet.defaire()}
-            icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("edition.retablir")}
-            title={t("edition.retablirAide", {
-              touches: libelleRaccourci(
-                mac ? "shift+command+z" : "ctrl+y",
-                mac,
-                i18n.language,
-              ),
-            })}
-            disabled={!detail.can_redo || lectureSeule}
-            onClick={() => void projet.retablir()}
-            icone={
-              <Icone
-                symbole="arrow.uturn.backward"
-                cote={14}
-                className="-scale-x-100"
+        <div className="flex flex-col gap-petit">
+          <div className="flex min-w-0 items-center gap-petit rounded-carte bg-fond p-petit">
+            <AudioCapsule
+              label={t(lecteur.lecture ? "lecture.pause" : "lecture.lire")}
+              playing={lecteur.lecture}
+              toggle={lecteur.basculer}
+              disabled={!lecteur.possible}
+              timerLabel={t("lecture.position")}
+              elapsed={horodatage(lecteur.tempsMs, millisecondes)}
+              track={{
+                label: t("lecture.deplacer"),
+                duration: lecteur.duration,
+                position: lecteur.tempsMs / 1000,
+                segments,
+                seek: lecteur.seek,
+              }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-petit">
+            <div className="flex items-center">
+              <Bouton
+                variante="icone"
+                aria-label={t("lecture.plusLent")}
+                title={t("lecture.plusLent")}
+                disabled={!lecteur.possible}
+                onClick={() => lecteur.changerVitesse(false)}
+                icone={
+                  <Icone
+                    symbole="chevron.down"
+                    cote={12}
+                    className="rotate-90"
+                  />
+                }
               />
-            }
-          />
-          <Bouton
-            variante="icone"
-            aria-label={t("recherche.ouvrir")}
-            title={t("recherche.aide", {
-              touches: libelleRaccourci(
-                mac ? "shift+command+f" : "ctrl+shift+f",
-                mac,
-                i18n.language,
-              ),
-            })}
-            aria-pressed={rechercheOuverte}
-            onClick={() => setRechercheOuverte((v) => !v)}
-            icone={<Icone symbole="magnifyingglass" cote={14} />}
-          />
+              <span
+                role="status"
+                aria-label={t("lecture.vitesse", {
+                  v: nomVitesse(lecteur.vitesse, i18n.language),
+                })}
+                className="min-w-10 text-center font-mono text-corps text-encre-second tabular-nums"
+              >
+                {nomVitesse(lecteur.vitesse, i18n.language)}
+              </span>
+              <Bouton
+                variante="icone"
+                aria-label={t("lecture.plusRapide")}
+                title={t("lecture.plusRapide")}
+                disabled={!lecteur.possible}
+                onClick={() => lecteur.changerVitesse(true)}
+                icone={<Icone symbole="chevron.right" cote={12} />}
+              />
+            </div>
+            <div className="ml-auto flex items-center gap-serre">
+              <Menu
+                titre={t("affichage.titre")}
+                elements={affichage}
+                alignement="droite"
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("edition.annuler")}
+                title={t("edition.annulerAide", {
+                  touches: libelleRaccourci(
+                    mac ? "command+z" : "ctrl+z",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                disabled={!detail.can_undo || lectureSeule}
+                onClick={() => void projet.defaire()}
+                icone={<Icone symbole="arrow.uturn.backward" cote={14} />}
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("edition.retablir")}
+                title={t("edition.retablirAide", {
+                  touches: libelleRaccourci(
+                    mac ? "shift+command+z" : "ctrl+y",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                disabled={!detail.can_redo || lectureSeule}
+                onClick={() => void projet.retablir()}
+                icone={
+                  <Icone
+                    symbole="arrow.uturn.backward"
+                    cote={14}
+                    className="-scale-x-100"
+                  />
+                }
+              />
+              <Bouton
+                variante="icone"
+                aria-label={t("recherche.ouvrir")}
+                title={t("recherche.aide", {
+                  touches: libelleRaccourci(
+                    mac ? "shift+command+f" : "ctrl+shift+f",
+                    mac,
+                    i18n.language,
+                  ),
+                })}
+                aria-pressed={rechercheOuverte}
+                onClick={() => setRechercheOuverte((v) => !v)}
+                icone={<Icone symbole="magnifyingglass" cote={14} />}
+              />
+            </div>
+          </div>
         </div>
 
         {rechercheOuverte && (
@@ -634,7 +649,7 @@ export const Editeur = ({
           onScroll={surDefilement}
           role="list"
           aria-label={t("segments.liste")}
-          className="surface-taillee relative min-h-50 flex-1 select-text overflow-y-auto rounded-carte"
+          className="relative min-h-28 flex-1 select-text overflow-y-auto border-y border-arete-filet"
         >
           {visibles.length === 0 ? (
             <EtatVide
@@ -707,13 +722,6 @@ export const Editeur = ({
             }
           >
             {t("menu.reveler", { gestionnaire })}
-          </Bouton>
-          <span className="flex-1" />
-          <Bouton
-            icone={<Icone symbole="doc.text" cote={14} />}
-            onClick={() => void exports.copier()}
-          >
-            {reunion ? t("export.copierReunion") : t("export.copier")}
           </Bouton>
         </div>
       </Page>

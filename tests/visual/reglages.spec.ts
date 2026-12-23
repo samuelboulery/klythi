@@ -42,8 +42,15 @@ test("réglages : le sommaire mène à chaque section", async ({ page }) => {
     await expect(
       sommaire.getByRole("button", { name: new RegExp(`^${nom}`) }),
     ).toHaveAttribute("aria-current", "true");
+    // The section name is also announced when the first visible heading
+    // names its group (e.g. Dictée → Voix et langue).
+    const section = page
+      .getByRole("region", { name: nom, exact: true })
+      .filter({
+        has: page.getByRole("heading", { level: 2, name: nom, exact: true }),
+      });
     await expect(
-      page.getByRole("heading", { level: 2, name: nom, exact: true }),
+      section.locator("h2:not(.sr-only), h3").first(),
     ).toBeInViewport();
     const fichier = nom
       .normalize("NFD")
@@ -126,10 +133,10 @@ test("réglages : un thème choisi s'applique à la fenêtre", async ({ page }) 
   await attendreStable(page);
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "obsidienne");
-  await expect(page.getByRole("radio", { name: "Obsidienne" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Trame Nuit" })).toBeChecked();
   for (const [nom, theme] of [
-    ["Nuit", "nuit"],
-    ["Porcelaine", "porcelaine"],
+    ["Indigo", "nuit"],
+    ["Trame Jour", "porcelaine"],
   ] as const) {
     await page.getByRole("radio", { name: nom }).click();
     await expect(html).toHaveAttribute("data-theme", theme);

@@ -7,7 +7,7 @@ export interface EntetePageProps {
   titre: string;
   sousTitre?: string;
   /**
-   * Controls at the window's right edge, on the subtitle's first line: the
+   * Controls at the window's right edge, on the title's first line: the
    * same place on every screen. At most one `Bouton variante="plein"`: the
    * main action of the page.
    */
@@ -39,12 +39,12 @@ export const EntetePage = ({
   return (
     <header
       data-entete-page
-      className="shrink-0 px-page pt-chapitre pb-page max-ample:pt-bloc max-ample:pb-large"
+      className="@container mx-auto w-full max-w-[calc(var(--spacing-colonne)+2*var(--spacing-gouttiere))] shrink-0 px-gouttiere pt-bloc pb-page max-ample:pb-large [@media(max-height:500px)]:pb-petit"
     >
       {/* Compact window: the actions go under the title instead of
           squeezing it into a column of single words. */}
-      <div className="relative flex items-start max-ample:flex-wrap max-ample:gap-y-moyen">
-        <div className="flex min-w-0 flex-1 flex-col gap-serre max-ample:basis-full">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-y-serre @max-[680px]:grid-cols-1 @max-[680px]:gap-y-petit">
+        <div className="contents">
           {retour && (
             <button
               type="button"
@@ -64,24 +64,26 @@ export const EntetePage = ({
             className={cx(
               "text-titre-page text-encre-titre outline-none",
               detail && "line-clamp-2",
+              !actions &&
+                !detail &&
+                "@[680px]:flex @[680px]:min-h-controle @[680px]:items-center",
             )}
           >
             {titre}
           </h1>
           {sousTitre && (
-            <p className="max-w-150 text-chapeau text-encre-second">
+            <p
+              className={cx(
+                "col-span-full text-chapeau text-encre-second",
+                !detail && "[@media(max-height:500px)]:sr-only",
+              )}
+            >
               {sousTitre}
             </p>
           )}
         </div>
         {actions && (
-          <div
-            className={cx(
-              "ml-moyen flex shrink-0 items-center gap-petit max-ample:mt-0 max-ample:ml-0 max-ample:shrink max-ample:flex-wrap",
-              // The title's own line high: a longer subtitle moves nothing.
-              sousTitre && "mt-bloc",
-            )}
-          >
+          <div className="col-start-2 row-start-1 ml-moyen flex items-center gap-petit @max-[680px]:col-auto @max-[680px]:row-auto @max-[680px]:ml-0 @max-[680px]:flex-wrap">
             {actions}
           </div>
         )}

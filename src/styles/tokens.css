@@ -1,28 +1,37 @@
-/* klythi design tokens: the "Obsidienne organique" art direction of murmur,
- * the macOS Swift app (its Theme.swift), is the default theme; the other themes are
- * at the end of the file. Every color of the app lives in this file and nowhere else (`pnpm check:da` enforces it). Names are the Swift
- * ones: Jeton (spacing, radius), Encre (ink), Surface, Arete, Police, Mouvement.
- */
+/* Trame. Keep persisted theme IDs and the existing utility names. */
+@font-face {
+  font-family: Geist;
+  src: url(./fonts/Geist.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url(./fonts/IBM-Plex-Mono.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url(./fonts/SchibstedGrotesk.woff2) format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 @theme static {
   /* Reset Tailwind's palette: only named tokens exist. */
   --color-*: initial;
 
-  /* Color.fondObsidienne, surfaceTaillee, accentObsidienne, accentPlein,
-     ambreRepli; halo-voile is haloFroid at 20%, the halo of FondOrganique. Amber is for listening and recording only.
-     The ground is half a step lighter than the Mac app's #07080a (UI audit N7,
-     Sam's choice of 2026-12-18), and the cards a step above it; the
-     landing keeps #07080a. */
-  --color-fond-obsidienne: #0a0c0f;
-  --color-surface-taillee: #14181d;
+  /* Trame workspace: sidebar, paper, interactive and recording inks. */
+  --color-fond-obsidienne: #090f1d;
+  --color-surface-taillee: #0e1728;
   --color-halo-voile: rgb(46 70 130 / 0.2);
-  --color-accent-obsidienne: #5b8cff;
-  --color-accent-plein: #3f6ce0;
-  /* Darker on hover, not lighter: white on it stays above 4.5:1 (5.46). */
-  --color-accent-plein-survol: #3862d2;
-  --color-ambre-repli: #e8a061;
+  --color-accent-obsidienne: #77b7ff;
+  --color-accent-plein: #1454df;
+  --color-accent-plein-survol: #093fc4;
+  --color-ambre-repli: #ffbc78;
   /* Icones.eclatComete: the glow of the comet on a sidebar icon. */
-  --color-eclat-comete: #9db9ff;
+  --color-eclat-comete: #77b7ff;
   /* The comet's own stroke: white on every theme. On a light theme it runs
      over the accent icon (5.4:1 or more), where the accent would vanish. */
   --color-trait-comete: #ffffff;
@@ -32,12 +41,14 @@
   /* Text set on a filled button. */
   --color-blanc: #ffffff;
   --color-transparent: transparent;
+  --color-nav-active: rgb(119 183 255 / 0.11);
+  --color-succes: #68ddce;
+  --color-erreur: #ff96a3;
 
-  /* Encre: named opacities of white, never multiplied together. Three inks
-     for text (titre, corps, second), and eteinte for what is disabled. */
-  --color-encre-titre: rgb(255 255 255 / 0.94);
-  --color-encre-corps: rgb(255 255 255 / 0.82);
-  --color-encre-second: rgb(255 255 255 / 0.58);
+  /* Three readable inks and one disabled state. */
+  --color-encre-titre: #edf5ff;
+  --color-encre-corps: #edf5ff;
+  --color-encre-second: #a9bad3;
   --color-encre-eteinte: rgb(255 255 255 / 0.26);
 
   /* Surface: fills of a control, by role. */
@@ -50,19 +61,19 @@
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12); /* switch track, off */
   --color-surface-contour: rgb(
-    91 140 255 / 0.6
+    119 183 255 / 0.6
   ); /* accent veil: the edge of a field that has focus or listens */
   --color-pouce-eteint: rgb(255 255 255 / 0.7); /* switch thumb, off */
-  --color-voile: rgb(0 0 0 / 0.5); /* behind a dialog */
+  --color-voile: #010a2090; /* behind a dialog */
 
   /* Arete: hairlines. A hairline is always 1px. */
-  --color-arete-filet: rgb(255 255 255 / 0.06);
-  --color-arete-controle: rgb(255 255 255 / 0.08);
-  --color-arete-bandeau: rgb(255 255 255 / 0.1);
-  --color-arete-survol: rgb(255 255 255 / 0.14);
+  --color-arete-filet: #223047;
+  --color-arete-controle: #2c3b53;
+  --color-arete-bandeau: #2c3b53;
+  --color-arete-survol: #77b7ff;
   /* The edge of what is typed in or ticked: 3:1 on the ground and on a
      card (WCAG 1.4.11), where the other hairlines only decorate. */
-  --color-arete-champ: rgb(255 255 255 / 0.38);
+  --color-arete-champ: #476891;
 
   /* Themes.voix: speaker dots, away from amber and from the accent. */
   --color-voix-1: #d98fb0;
@@ -72,12 +83,7 @@
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
 
-  /* Themes.teintes: the tint of a mode's square icon. The Mac's list less red
-     and pink (no red in the art direction), each a muted system hue: 3:1
-     at least under the white glyph, 4.5:1 or more in the high-contrast
-     themes, which set their own. The names stay English: they are the keys
-     a mode is saved with (the Swift app's format), not words of the
-     interface. */
+  /* Saved mode tint keys. White glyphs retain at least 3:1. */
   --color-teinte-gray: #7d8590;
   --color-teinte-blue: #4a7be0;
   --color-teinte-indigo: #6b66d4;
@@ -96,14 +102,17 @@
   --spacing-moyen: 12px;
   --spacing-large: 16px;
   --spacing-page: 24px;
+  --spacing-gouttiere: 24px;
   --spacing-bloc: 32px;
   --spacing-chapitre: 48px;
   --spacing-fil: 2px; /* accent stroke: active row, waiting arc */
-  --spacing-controle: 28px; /* height of every control */
-  --spacing-barre: 212px; /* sidebar width */
+  --spacing-controle-fenetre: 28px; /* small native windows and their previews */
+  --spacing-controle: var(--spacing-controle-fenetre);
+  --spacing-recherche: 46px;
+  --spacing-barre: clamp(222px, 17vw, 265px); /* sidebar width */
   --spacing-titre: 28px; /* title bar strip, where the traffic lights live */
-  --spacing-rangee-rubrique: 28px; /* a sidebar row: 6 + 16 + 6, as RangeeRubrique */
-  --spacing-colonne: 720px; /* reading width of a page */
+  --spacing-rangee-rubrique: 44px;
+  --spacing-colonne: 1070px; /* reading width of a page */
   --spacing-libelle: 160px; /* narrowest label of a row: below it, the control moves under */
 
   /* Below this width the window is compact (`max-ample:`): the sidebar
@@ -114,26 +123,41 @@
 
   /* Jeton: radii. */
   --radius-touche: 5px;
-  --radius-icone: 7px;
+  --radius-icone: 8px;
   --radius-controle: 8px;
   --radius-ligne: 12px;
   --radius-carte: 16px;
 
-  /* Police: one role per text, never a bare size. The main window uses two
-     sizes under a section title: 13 for body and metadata (told apart by
-     ink, encre-corps or encre-second) and 11 for capital captions only;
-     a row's name (meeting, transcription, mode, model) is 15. Nothing
-     useful under 12px. text-second and text-mention are for the small
-     windows (HUD, pastille, carnet, panneau), where every pixel counts. */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
-    system-ui, sans-serif;
-  /* Figures stay in the app's font: there is no monospace face. */
-  --font-mono: var(--font-sans);
-  --text-titre-page: 26px;
-  --text-titre-page--line-height: 32px;
-  --text-titre-page--font-weight: 300;
-  --text-titre-page--letter-spacing: -0.4px;
+  /* The small windows use the compact scale. The full window sets its
+     scale below, on data-platform. */
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", var(--font-sans);
+  --font-mono: "IBM Plex Mono", monospace;
+  --text-welcome-title: clamp(42px, min(6.26vw, 8svh), 84px);
+  --text-welcome-title--line-height: 1.07;
+  --text-welcome-title--font-weight: 530;
+  --text-welcome-title--letter-spacing: -0.05em;
+  --text-welcome-example: clamp(34px, min(5.36vw, 7.3svh), 76px);
+  --text-welcome-example--line-height: 1.07;
+  --text-welcome-example--font-weight: 530;
+  --text-welcome-example--letter-spacing: -0.05em;
+  --text-welcome-copy: clamp(16px, min(1.82vw, 2.34svh), 21px);
+  --text-welcome-copy--line-height: 1.5;
+  --text-titre-accueil: clamp(34px, 3.55vw, 52px);
+  --text-titre-accueil--line-height: 1.04;
+  --text-titre-accueil--font-weight: 495;
+  --text-titre-accueil--letter-spacing: -0.054em;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-marque: 23px;
+  --text-marque--line-height: 1;
+  --text-extrait: clamp(17px, 1.35vw, 21px);
+  --text-extrait--line-height: 1.56;
+  --text-extrait--letter-spacing: -0.022em;
+  --text-titre-page: clamp(28px, 2.4vw, 37px);
+  --text-titre-page--line-height: 1.17;
+  --text-titre-page--font-weight: 600;
+  --text-titre-page--letter-spacing: -0.041em;
   --text-titre-section: 17px;
   --text-titre-section--line-height: 22px;
   --text-titre-section--font-weight: 600;
@@ -149,12 +173,12 @@
   --text-lecture--line-height: 21px;
   --text-second: 12px;
   --text-second--line-height: 16px;
-  --text-legende: 11px;
-  --text-legende--line-height: 14px;
-  --text-legende--font-weight: 500;
-  --text-legende--letter-spacing: 0.6px;
-  --text-mention: 11px;
-  --text-mention--line-height: 14px;
+  --text-legende: 12px;
+  --text-legende--line-height: 18px;
+  --text-legende--font-weight: 400;
+  --text-legende--letter-spacing: 0.068em;
+  --text-mention: 12px;
+  --text-mention--line-height: 16px;
 
   /* Depth, from the page up: what sticks in it, the title strip, an open
      menu, the drop target over a screen, the notices. A native <dialog> is
@@ -165,15 +189,16 @@
   --z-index-depot: 50;
   --z-index-notice: 60;
 
-  /* A floating surface (menu, dialog) lifts off the page. */
-  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow-action:
+    inset 0 1px 0 #ffffff28, inset 0 -1px 0 #0016561c, 0 2px 6px #00257115;
 
-  /* Mouvement: SwiftUI springs approximated by a curve and a duration.
-     vif = snappy(0.18, extraBounce 0.08), doux = smooth(0.26),
-     ample = spring(0.42, bounce 0.16), jauge = stiffness 190, damping 13. */
-  --ease-vif: cubic-bezier(0.3, 1.2, 0.6, 1);
-  --ease-doux: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-ample: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* A floating surface (menu, dialog) lifts off the page. */
+  --shadow-flottant: 0 2px 6px #051c4506, 0 20px 56px #051c450b;
+
+  /* Trame: 160 ms for feedback, 220 ms for panels. */
+  --ease-vif: cubic-bezier(0.2, 0.72, 0.22, 1);
+  --ease-doux: var(--ease-vif);
+  --ease-ample: var(--ease-vif);
   --ease-jauge: cubic-bezier(0.3, 1.6, 0.5, 1);
 
   /* A gauge that follows a stream of values (a download): steady, no spring. */
@@ -246,13 +271,12 @@
 @theme inline {
   --color-fond: var(--color-fond-obsidienne);
   --color-accent: var(--color-accent-obsidienne);
+  --color-plein: var(--color-accent-plein);
   --color-encre-sur-plein: var(--color-blanc);
 }
 
-/* Windows reads at 14px with 32px controls, the size of its own apps; the
-   Mac keeps 13 and 28, as the Swift app. Only the main window carries
-   data-platform (src/boot.tsx): the small windows keep their sizes. */
-:root[data-platform="windows"] {
+/* Shared desktop scale. Native title bars retain their platform height. */
+:root[data-platform] {
   --text-nom: 16px;
   --text-nom--line-height: 22px;
   --text-corps: 14px;
@@ -261,15 +285,27 @@
   --text-chapeau--line-height: 21px;
   --text-lecture: 14px;
   --text-lecture--line-height: 23px;
-  --spacing-controle: 32px;
+  --spacing-controle: 44px;
+  --spacing-gouttiere: clamp(22px, 4vw, 82px);
+  @supports (width: round(4vw, 1px)) {
+    --spacing-gouttiere: clamp(22px, round(4vw, 1px), 82px);
+  }
+}
+:root[data-platform="windows"] {
   /* Windows 11 draws its caption buttons 32 high (audit MW-10). */
   --spacing-titre: 32px;
 }
 
 :root {
-  --duree-vif: 180ms;
-  --duree-doux: 260ms;
-  --duree-ample: 420ms;
+  --grain: url("./art/grain.svg");
+  /* Fixed navy dictation bubble, independent of the window behind it. */
+  --hud-fond: #07142b;
+  --hud-encre: #edf5ff;
+  --hud-mode: #223450;
+  --hud-signal: #0b1a32, #183668, #1f55bf, #3482ff, #75bbff, #b7e1ff, #f2fcff;
+  --duree-vif: 160ms;
+  --duree-doux: 160ms;
+  --duree-ample: 220ms;
   --duree-jauge: 620ms;
   --duree-lineaire: 200ms;
 
@@ -280,16 +316,83 @@
   --opacite-attente: 0.35;
 }
 
-/* surfaceTaillee(): carved fill and its 1px gradient edge, at any radius. */
-@utility surface-taillee {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--color-surface-taillee), var(--color-surface-taillee))
-      padding-box,
-    var(--arete-taillee) border-box;
+@layer components {
+  .text-legende,
+  .tabular-nums,
+  kbd {
+    font-family: var(--font-mono);
+  }
+  .text-titre-page,
+  .text-titre-section,
+  .text-titre-accueil {
+    font-family: var(--font-display);
+  }
+}
+@utility actions-ligne {
+  @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    .group:not(:hover):not(:focus-within) & {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
 }
 
-/* Mouvement.vif, doux, ample: a named spring, never a hand-set duration. */
+/* The panel edge stays visible on its own paper. */
+@utility surface-taillee {
+  border: 1px solid var(--color-arete-filet);
+  background-color: var(--color-surface-taillee);
+}
+
+@utility grain-trame {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    pointer-events: none;
+    width: min(48%, 288px);
+    height: min(100%, 112px);
+    border-start-end-radius: inherit;
+    /* Fixed-size square cells. Only the fade follows the available area. */
+    background-color: var(--color-accent-obsidienne);
+    mask-image:
+      radial-gradient(
+        ellipse 100% 100% at right top,
+        #000b,
+        #0004 48%,
+        transparent 98%
+      ),
+      var(--grain);
+    mask-mode: alpha, luminance;
+    mask-size:
+      100% 100%,
+      96px 96px;
+    mask-repeat: no-repeat, repeat;
+    mask-position: right top;
+    mask-composite: intersect;
+  }
+}
+@utility storage-trame {
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 9px,
+    transparent 9px 11px
+  );
+}
+@utility carte-trame {
+  background-image: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--color-accent-obsidienne) 8%, transparent),
+    color-mix(in srgb, var(--color-accent-obsidienne) 3%, transparent)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent-obsidienne) 20%,
+    var(--color-surface-taillee)
+  );
+}
 @utility mouvement-vif {
   transition-duration: var(--duree-vif);
   transition-timing-function: var(--ease-vif);
@@ -326,10 +429,25 @@
 @utility focus-contour {
   outline: none;
   &:focus-visible {
-    /* The accent opaque: 6.3:1 on the ground, where its 60% veil
-       (surface-contour) stops at 2.9:1. */
+    /* Keep the ring opaque on every surface. */
     outline: 2px solid var(--color-accent-obsidienne);
     outline-offset: 1px;
+  }
+}
+
+/* Keep the native slider in Windows contrast themes. */
+@media (forced-colors: none) {
+  .pixel-track-input {
+    appearance: none;
+    background: transparent;
+  }
+  .pixel-track-input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--spacing-serre);
+    height: calc(var(--spacing) * 10);
+    background: var(--color-accent-obsidienne);
+    box-shadow: 0 0 0 2px var(--color-surface-taillee);
+    border-radius: 1px;
   }
 }
 
@@ -428,14 +546,6 @@
    that has no theme yet. */
 :root,
 [data-theme="obsidienne"] {
-  /* Arete.taillee: light on top, shadow below. Four stops, not a ramp. */
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.075) 0%,
-    rgb(255 255 255 / 0.03) 14%,
-    rgb(0 0 0 / 0.28) 62%,
-    rgb(0 0 0 / 0.55) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
 }
 /* Obsidienne, set again so a preview inside another theme can show it. Copied
@@ -443,21 +553,24 @@
    `node scripts/check-contrastes.mjs --ecrire`; the check fails on a stale copy. */
 [data-theme="obsidienne"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #0a0c0f;
-  --color-surface-taillee: #14181d;
+  --color-fond-obsidienne: #090f1d;
+  --color-surface-taillee: #0e1728;
   --color-halo-voile: rgb(46 70 130 / 0.2);
-  --color-accent-obsidienne: #5b8cff;
-  --color-accent-plein: #3f6ce0;
-  --color-accent-plein-survol: #3862d2;
-  --color-ambre-repli: #e8a061;
-  --color-eclat-comete: #9db9ff;
+  --color-accent-obsidienne: #77b7ff;
+  --color-accent-plein: #1454df;
+  --color-accent-plein-survol: #093fc4;
+  --color-ambre-repli: #ffbc78;
+  --color-eclat-comete: #77b7ff;
   --color-trait-comete: #ffffff;
   --color-encoche: #000000;
   --color-blanc: #ffffff;
   --color-transparent: transparent;
-  --color-encre-titre: rgb(255 255 255 / 0.94);
-  --color-encre-corps: rgb(255 255 255 / 0.82);
-  --color-encre-second: rgb(255 255 255 / 0.58);
+  --color-nav-active: rgb(119 183 255 / 0.11);
+  --color-succes: #68ddce;
+  --color-erreur: #ff96a3;
+  --color-encre-titre: #edf5ff;
+  --color-encre-corps: #edf5ff;
+  --color-encre-second: #a9bad3;
   --color-encre-eteinte: rgb(255 255 255 / 0.26);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -467,14 +580,14 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
-  --color-surface-contour: rgb(91 140 255 / 0.6);
+  --color-surface-contour: rgb(119 183 255 / 0.6);
   --color-pouce-eteint: rgb(255 255 255 / 0.7);
-  --color-voile: rgb(0 0 0 / 0.5);
-  --color-arete-filet: rgb(255 255 255 / 0.06);
-  --color-arete-controle: rgb(255 255 255 / 0.08);
-  --color-arete-bandeau: rgb(255 255 255 / 0.1);
-  --color-arete-survol: rgb(255 255 255 / 0.14);
-  --color-arete-champ: rgb(255 255 255 / 0.38);
+  --color-voile: #010a2090;
+  --color-arete-filet: #223047;
+  --color-arete-controle: #2c3b53;
+  --color-arete-bandeau: #2c3b53;
+  --color-arete-survol: #77b7ff;
+  --color-arete-champ: #476891;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -488,35 +601,29 @@
   --color-teinte-green: #4f9d6c;
   --color-teinte-purple: #9468cc;
   --color-teinte-teal: #3f9ba3;
-  --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow-flottant: 0 2px 6px #051c4506, 0 20px 56px #051c450b;
 }
-/* Nuit: deep night blue, a touch lighter than obsidian; cards stand further off the ground. */
+/* Trame, indigo. */
 [data-theme="nuit"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #070c1f;
-  --color-surface-taillee: #121b3a;
+  --color-nav-active: #b1afff1c;
+  --color-fond-obsidienne: #080c21;
+  --color-surface-taillee: #101932;
   --color-halo-voile: rgb(72 102 210 / 0.26);
-  --color-accent-obsidienne: #8fb0ff;
-  --color-accent-plein: #3a62e6;
-  --color-accent-plein-survol: #3155cc;
+  --color-accent-obsidienne: #b1afff;
+  --color-accent-plein: #4845c5;
+  --color-accent-plein-survol: #3936ad;
   --color-ambre-repli: #f2b072;
-  --color-eclat-comete: #c2d4ff;
+  --color-eclat-comete: #b1afff;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #8fb0ff99;
   --color-pouce-eteint: rgb(255 255 255 / 0.7);
   --color-voile: rgb(0 0 0 / 0.5);
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.13) 0%,
-    rgb(255 255 255 / 0.05) 14%,
-    rgb(0 0 0 / 0.3) 62%,
-    rgb(0 0 0 / 0.6) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
-  --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-corps: rgb(255 255 255 / 0.86);
-  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-titre: #f0efff;
+  --color-encre-corps: #f0efff;
+  --color-encre-second: #b6bfeb;
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -526,11 +633,11 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
-  --color-arete-filet: rgb(255 255 255 / 0.08);
-  --color-arete-controle: rgb(255 255 255 / 0.11);
-  --color-arete-bandeau: rgb(255 255 255 / 0.12);
-  --color-arete-survol: rgb(255 255 255 / 0.18);
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-filet: #343f67ad;
+  --color-arete-controle: #343f67;
+  --color-arete-bandeau: #343f67;
+  --color-arete-survol: #b1afff;
+  --color-arete-champ: #5d6499;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -538,33 +645,27 @@
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
 }
-/* Ardoise: anthracite grey, lit top edge on cards, jade accent. */
+/* Trame · Ardoise */
 [data-theme="ardoise"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #141518;
-  --color-surface-taillee: #212328;
+  --color-nav-active: #72ddba1c;
+  --color-fond-obsidienne: #0b141a;
+  --color-surface-taillee: #14212b;
   --color-halo-voile: rgb(150 170 200 / 0.12);
-  --color-accent-obsidienne: #5ed3ae;
-  --color-accent-plein: #1d7a62;
-  --color-accent-plein-survol: #196a55;
+  --color-accent-obsidienne: #72ddba;
+  --color-accent-plein: #006846;
+  --color-accent-plein-survol: #005237;
   --color-ambre-repli: #eaa466;
-  --color-eclat-comete: #a8f0d8;
+  --color-eclat-comete: #72ddba;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #5ed3ae99;
   --color-pouce-eteint: rgb(255 255 255 / 0.7);
   --color-voile: rgb(0 0 0 / 0.5);
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.13) 0%,
-    rgb(255 255 255 / 0.05) 14%,
-    rgb(0 0 0 / 0.3) 62%,
-    rgb(0 0 0 / 0.6) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
-  --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-corps: rgb(255 255 255 / 0.86);
-  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-titre: #eaf9f8;
+  --color-encre-corps: #eaf9f8;
+  --color-encre-second: #acc7c7;
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -574,11 +675,11 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
-  --color-arete-filet: rgb(255 255 255 / 0.08);
-  --color-arete-controle: rgb(255 255 255 / 0.11);
-  --color-arete-bandeau: rgb(255 255 255 / 0.12);
-  --color-arete-survol: rgb(255 255 255 / 0.18);
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-filet: #30494ead;
+  --color-arete-controle: #30494e;
+  --color-arete-bandeau: #30494e;
+  --color-arete-survol: #72ddba;
+  --color-arete-champ: #43746d;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #a3b8e8;
@@ -586,33 +687,27 @@
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
 }
-/* Aubergine: dark plum, violet halo, lavender accent. */
+/* Trame · Aubergine */
 [data-theme="aubergine"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #130e1c;
-  --color-surface-taillee: #211a2e;
+  --color-nav-active: #d9a6ff1c;
+  --color-fond-obsidienne: #180f20;
+  --color-surface-taillee: #241731;
   --color-halo-voile: rgb(150 100 230 / 0.24);
-  --color-accent-obsidienne: #bba2ff;
-  --color-accent-plein: #6c46d6;
-  --color-accent-plein-survol: #5f3cc0;
+  --color-accent-obsidienne: #d9a6ff;
+  --color-accent-plein: #8736b2;
+  --color-accent-plein-survol: #702498;
   --color-ambre-repli: #efab6c;
-  --color-eclat-comete: #dccfff;
+  --color-eclat-comete: #d9a6ff;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #bba2ff99;
   --color-pouce-eteint: rgb(255 255 255 / 0.7);
   --color-voile: rgb(0 0 0 / 0.5);
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.13) 0%,
-    rgb(255 255 255 / 0.05) 14%,
-    rgb(0 0 0 / 0.3) 62%,
-    rgb(0 0 0 / 0.6) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
-  --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-corps: rgb(255 255 255 / 0.86);
-  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-titre: #f7eeff;
+  --color-encre-corps: #f7eeff;
+  --color-encre-second: #cab1d8;
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -622,11 +717,11 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
-  --color-arete-filet: rgb(255 255 255 / 0.08);
-  --color-arete-controle: rgb(255 255 255 / 0.11);
-  --color-arete-bandeau: rgb(255 255 255 / 0.12);
-  --color-arete-survol: rgb(255 255 255 / 0.18);
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-filet: #50365fad;
+  --color-arete-controle: #50365f;
+  --color-arete-bandeau: #50365f;
+  --color-arete-survol: #d9a6ff;
+  --color-arete-champ: #7f5c95;
   --color-voix-1: #d98fb0;
   --color-voix-2: #6fc3c9;
   --color-voix-3: #8fbf9f;
@@ -634,33 +729,27 @@
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
 }
-/* Lagune: deep blue-green, turquoise accent. */
+/* Trame · Lagune */
 [data-theme="lagune"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #08171b;
-  --color-surface-taillee: #11262b;
+  --color-nav-active: #4fdef41c;
+  --color-fond-obsidienne: #05151c;
+  --color-surface-taillee: #0a2330;
   --color-halo-voile: rgb(40 170 180 / 0.22);
-  --color-accent-obsidienne: #5ed4dc;
-  --color-accent-plein: #157780;
-  --color-accent-plein-survol: #11666e;
+  --color-accent-obsidienne: #4fdef4;
+  --color-accent-plein: #005f78;
+  --color-accent-plein-survol: #004d66;
   --color-ambre-repli: #efab6c;
-  --color-eclat-comete: #b0f0f4;
+  --color-eclat-comete: #4fdef4;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #5ed4dc99;
   --color-pouce-eteint: rgb(255 255 255 / 0.7);
   --color-voile: rgb(0 0 0 / 0.5);
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.13) 0%,
-    rgb(255 255 255 / 0.05) 14%,
-    rgb(0 0 0 / 0.3) 62%,
-    rgb(0 0 0 / 0.6) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
-  --color-encre-titre: rgb(255 255 255 / 0.96);
-  --color-encre-corps: rgb(255 255 255 / 0.86);
-  --color-encre-second: rgb(255 255 255 / 0.66);
+  --color-encre-titre: #e7faff;
+  --color-encre-corps: #e7faff;
+  --color-encre-second: #9ccbd7;
   --color-encre-eteinte: rgb(255 255 255 / 0.3);
   --color-surface-effleuree: rgb(255 255 255 / 0.035);
   --color-surface-onglet: rgb(255 255 255 / 0.04);
@@ -670,11 +759,11 @@
   --color-surface-survol: rgb(255 255 255 / 0.08);
   --color-surface-selection: rgb(255 255 255 / 0.1);
   --color-surface-piste: rgb(255 255 255 / 0.12);
-  --color-arete-filet: rgb(255 255 255 / 0.08);
-  --color-arete-controle: rgb(255 255 255 / 0.11);
-  --color-arete-bandeau: rgb(255 255 255 / 0.12);
-  --color-arete-survol: rgb(255 255 255 / 0.18);
-  --color-arete-champ: rgb(255 255 255 / 0.42);
+  --color-arete-filet: #214958ad;
+  --color-arete-controle: #214958;
+  --color-arete-bandeau: #214958;
+  --color-arete-survol: #4fdef4;
+  --color-arete-champ: #2f7687;
   --color-voix-1: #d98fb0;
   --color-voix-2: #a3b8e8;
   --color-voix-3: #8fbf9f;
@@ -682,33 +771,29 @@
   --color-voix-5: #b5c97a;
   --color-voix-6: #9aa8bd;
 }
-/* Porcelaine: cold white, white cards; the light counterpart of obsidian. */
+/* Trame · Porcelaine */
 [data-theme="porcelaine"] {
   color-scheme: light;
-  --color-fond-obsidienne: #f4f5f8;
+  --color-nav-active: #0049ed12;
+  --color-succes: #00695d;
+  --color-erreur: #b41d36;
+  --color-fond-obsidienne: #f3f6fb;
   --color-surface-taillee: #ffffff;
   --color-halo-voile: rgb(91 140 255 / 0.12);
-  --color-accent-obsidienne: #2f62d9;
-  --color-accent-plein: #2f62d9;
-  --color-accent-plein-survol: #2754c0;
-  --color-ambre-repli: #a6560c;
-  --color-eclat-comete: #2f62d9;
+  --color-accent-obsidienne: #0049ed;
+  --color-accent-plein: #084eee;
+  --color-accent-plein-survol: #093fc4;
+  --color-ambre-repli: #a14d00;
+  --color-eclat-comete: #0049ed;
   --color-trait-comete: #ffffff;
-  --color-surface-contour: #2f62d999;
+  --color-surface-contour: rgb(0 73 237 / 0.6);
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
-  --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.4) 14%,
-    rgb(0 0 0 / 0.08) 62%,
-    rgb(0 0 0 / 0.16) 100%
-  );
+  --shadow-flottant: 0 2px 6px #051c4506, 0 20px 56px #051c450b;
   --scrollbar-thumb: rgb(14 20 32 / 0.18);
-  --color-encre-titre: rgb(14 20 32 / 0.92);
-  --color-encre-corps: rgb(14 20 32 / 0.84);
-  --color-encre-second: rgb(14 20 32 / 0.68);
+  --color-encre-titre: #07142b;
+  --color-encre-corps: #07142b;
+  --color-encre-second: #415470;
   --color-encre-eteinte: rgb(14 20 32 / 0.32);
   --color-surface-effleuree: rgb(14 20 32 / 0.03);
   --color-surface-onglet: rgb(14 20 32 / 0.04);
@@ -718,11 +803,11 @@
   --color-surface-survol: rgb(14 20 32 / 0.07);
   --color-surface-selection: rgb(14 20 32 / 0.09);
   --color-surface-piste: rgb(14 20 32 / 0.12);
-  --color-arete-filet: rgb(14 20 32 / 0.07);
-  --color-arete-controle: rgb(14 20 32 / 0.1);
-  --color-arete-bandeau: rgb(14 20 32 / 0.1);
-  --color-arete-survol: rgb(14 20 32 / 0.16);
-  --color-arete-champ: rgb(14 20 32 / 0.5);
+  --color-arete-filet: #dce3ef;
+  --color-arete-controle: #cbd6e7;
+  --color-arete-bandeau: #cbd6e7;
+  --color-arete-survol: #0049ed;
+  --color-arete-champ: #5d8aea;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -730,33 +815,29 @@
   --color-voix-5: #6b7d22;
   --color-voix-6: #59687f;
 }
-/* Sauge: pale green-grey, fir green accent. */
+/* Trame · Sauge */
 [data-theme="sauge"] {
   color-scheme: light;
-  --color-fond-obsidienne: #ebefe9;
-  --color-surface-taillee: #fafbf8;
+  --color-nav-active: #0066451c;
+  --color-succes: #00695d;
+  --color-erreur: #b41d36;
+  --color-fond-obsidienne: #eff7f3;
+  --color-surface-taillee: #fbfffd;
   --color-halo-voile: rgb(90 170 125 / 0.16);
-  --color-accent-obsidienne: #23704c;
-  --color-accent-plein: #23704c;
-  --color-accent-plein-survol: #1c5e3f;
+  --color-accent-obsidienne: #006645;
+  --color-accent-plein: #006645;
+  --color-accent-plein-survol: #005239;
   --color-ambre-repli: #985008;
-  --color-eclat-comete: #23704c;
+  --color-eclat-comete: #006645;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #23704c99;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
   --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.4) 14%,
-    rgb(0 0 0 / 0.08) 62%,
-    rgb(0 0 0 / 0.16) 100%
-  );
   --scrollbar-thumb: rgb(18 30 24 / 0.18);
-  --color-encre-titre: rgb(18 30 24 / 0.92);
-  --color-encre-corps: rgb(18 30 24 / 0.84);
-  --color-encre-second: rgb(18 30 24 / 0.68);
+  --color-encre-titre: #07271f;
+  --color-encre-corps: #07271f;
+  --color-encre-second: #395f50;
   --color-encre-eteinte: rgb(18 30 24 / 0.32);
   --color-surface-effleuree: rgb(18 30 24 / 0.03);
   --color-surface-onglet: rgb(18 30 24 / 0.04);
@@ -766,11 +847,11 @@
   --color-surface-survol: rgb(18 30 24 / 0.07);
   --color-surface-selection: rgb(18 30 24 / 0.09);
   --color-surface-piste: rgb(18 30 24 / 0.12);
-  --color-arete-filet: rgb(18 30 24 / 0.07);
-  --color-arete-controle: rgb(18 30 24 / 0.1);
-  --color-arete-bandeau: rgb(18 30 24 / 0.1);
-  --color-arete-survol: rgb(18 30 24 / 0.16);
-  --color-arete-champ: rgb(18 30 24 / 0.5);
+  --color-arete-filet: #c5dcd2ad;
+  --color-arete-controle: #c5dcd2;
+  --color-arete-bandeau: #c5dcd2;
+  --color-arete-survol: #006645;
+  --color-arete-champ: #539880;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #4a5fb0;
@@ -778,33 +859,29 @@
   --color-voix-5: #6b7d22;
   --color-voix-6: #59687f;
 }
-/* Glycine: lavender white, violet accent. */
+/* Trame · Glycine */
 [data-theme="glycine"] {
   color-scheme: light;
-  --color-fond-obsidienne: #f1eef8;
-  --color-surface-taillee: #fdfcff;
+  --color-nav-active: #6235bc1c;
+  --color-succes: #00695d;
+  --color-erreur: #b41d36;
+  --color-fond-obsidienne: #f5f2fc;
+  --color-surface-taillee: #fffeff;
   --color-halo-voile: rgb(140 105 235 / 0.14);
-  --color-accent-obsidienne: #6440c8;
-  --color-accent-plein: #6440c8;
-  --color-accent-plein-survol: #5534ae;
+  --color-accent-obsidienne: #6235bc;
+  --color-accent-plein: #6235bc;
+  --color-accent-plein-survol: #5127a4;
   --color-ambre-repli: #9c520c;
-  --color-eclat-comete: #6440c8;
+  --color-eclat-comete: #6235bc;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #6440c899;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
   --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.4) 14%,
-    rgb(0 0 0 / 0.08) 62%,
-    rgb(0 0 0 / 0.16) 100%
-  );
   --scrollbar-thumb: rgb(26 20 40 / 0.18);
-  --color-encre-titre: rgb(26 20 40 / 0.92);
-  --color-encre-corps: rgb(26 20 40 / 0.84);
-  --color-encre-second: rgb(26 20 40 / 0.68);
+  --color-encre-titre: #25153c;
+  --color-encre-corps: #25153c;
+  --color-encre-second: #594970;
   --color-encre-eteinte: rgb(26 20 40 / 0.32);
   --color-surface-effleuree: rgb(26 20 40 / 0.03);
   --color-surface-onglet: rgb(26 20 40 / 0.04);
@@ -814,11 +891,11 @@
   --color-surface-survol: rgb(26 20 40 / 0.07);
   --color-surface-selection: rgb(26 20 40 / 0.09);
   --color-surface-piste: rgb(26 20 40 / 0.12);
-  --color-arete-filet: rgb(26 20 40 / 0.07);
-  --color-arete-controle: rgb(26 20 40 / 0.1);
-  --color-arete-bandeau: rgb(26 20 40 / 0.1);
-  --color-arete-survol: rgb(26 20 40 / 0.16);
-  --color-arete-champ: rgb(26 20 40 / 0.5);
+  --color-arete-filet: #d7cfe9ad;
+  --color-arete-controle: #d7cfe9;
+  --color-arete-bandeau: #d7cfe9;
+  --color-arete-survol: #6235bc;
+  --color-arete-champ: #987cd1;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -826,33 +903,29 @@
   --color-voix-5: #6b7d22;
   --color-voix-6: #59687f;
 }
-/* Lin: warm off-white paper, no halo. */
+/* Trame · Lin */
 [data-theme="lin"] {
   color-scheme: light;
-  --color-fond-obsidienne: #f2efe7;
-  --color-surface-taillee: #fbfaf6;
+  --color-nav-active: #8450191c;
+  --color-succes: #00695d;
+  --color-erreur: #b41d36;
+  --color-fond-obsidienne: #fbf5eb;
+  --color-surface-taillee: #fffdf9;
   --color-halo-voile: rgb(255 255 255 / 0);
-  --color-accent-obsidienne: #2c5bc8;
-  --color-accent-plein: #2c5bc8;
-  --color-accent-plein-survol: #2550b2;
+  --color-accent-obsidienne: #845019;
+  --color-accent-plein: #845019;
+  --color-accent-plein-survol: #69400d;
   --color-ambre-repli: #9c520c;
-  --color-eclat-comete: #2c5bc8;
+  --color-eclat-comete: #845019;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #2c5bc899;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
   --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.4) 14%,
-    rgb(0 0 0 / 0.08) 62%,
-    rgb(0 0 0 / 0.16) 100%
-  );
   --scrollbar-thumb: rgb(30 27 22 / 0.18);
-  --color-encre-titre: rgb(30 27 22 / 0.92);
-  --color-encre-corps: rgb(30 27 22 / 0.84);
-  --color-encre-second: rgb(30 27 22 / 0.68);
+  --color-encre-titre: #301c0e;
+  --color-encre-corps: #301c0e;
+  --color-encre-second: #6a503c;
   --color-encre-eteinte: rgb(30 27 22 / 0.32);
   --color-surface-effleuree: rgb(30 27 22 / 0.03);
   --color-surface-onglet: rgb(30 27 22 / 0.04);
@@ -862,11 +935,11 @@
   --color-surface-survol: rgb(30 27 22 / 0.07);
   --color-surface-selection: rgb(30 27 22 / 0.09);
   --color-surface-piste: rgb(30 27 22 / 0.12);
-  --color-arete-filet: rgb(30 27 22 / 0.07);
-  --color-arete-controle: rgb(30 27 22 / 0.1);
-  --color-arete-bandeau: rgb(30 27 22 / 0.1);
-  --color-arete-survol: rgb(30 27 22 / 0.16);
-  --color-arete-champ: rgb(30 27 22 / 0.5);
+  --color-arete-filet: #e4d5c1ad;
+  --color-arete-controle: #e4d5c1;
+  --color-arete-bandeau: #e4d5c1;
+  --color-arete-survol: #845019;
+  --color-arete-champ: #aa855c;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -874,33 +947,29 @@
   --color-voix-5: #6b7d22;
   --color-voix-6: #59687f;
 }
-/* Brume: light blue-grey, keeps the blue halo. */
+/* Trame · Brume */
 [data-theme="brume"] {
   color-scheme: light;
-  --color-fond-obsidienne: #e4e9f1;
-  --color-surface-taillee: #f2f5f9;
+  --color-nav-active: #005e921c;
+  --color-succes: #00695d;
+  --color-erreur: #b41d36;
+  --color-fond-obsidienne: #ecf5fb;
+  --color-surface-taillee: #f9fdff;
   --color-halo-voile: rgb(91 140 255 / 0.18);
-  --color-accent-obsidienne: #2a59cc;
-  --color-accent-plein: #2a59cc;
-  --color-accent-plein-survol: #244eb4;
+  --color-accent-obsidienne: #005e92;
+  --color-accent-plein: #005e92;
+  --color-accent-plein-survol: #004b76;
   --color-ambre-repli: #975008;
-  --color-eclat-comete: #2a59cc;
+  --color-eclat-comete: #005e92;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #2a59cc99;
   --color-pouce-eteint: rgb(14 20 32 / 0.58);
   --color-voile: rgb(16 22 34 / 0.35);
   --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.4) 14%,
-    rgb(0 0 0 / 0.08) 62%,
-    rgb(0 0 0 / 0.16) 100%
-  );
   --scrollbar-thumb: rgb(16 24 40 / 0.18);
-  --color-encre-titre: rgb(16 24 40 / 0.94);
-  --color-encre-corps: rgb(16 24 40 / 0.84);
-  --color-encre-second: rgb(16 24 40 / 0.7);
+  --color-encre-titre: #061f36;
+  --color-encre-corps: #061f36;
+  --color-encre-second: #38576f;
   --color-encre-eteinte: rgb(16 24 40 / 0.34);
   --color-surface-effleuree: rgb(16 24 40 / 0.03);
   --color-surface-onglet: rgb(16 24 40 / 0.04);
@@ -910,11 +979,11 @@
   --color-surface-survol: rgb(16 24 40 / 0.07);
   --color-surface-selection: rgb(16 24 40 / 0.09);
   --color-surface-piste: rgb(16 24 40 / 0.12);
-  --color-arete-filet: rgb(16 24 40 / 0.07);
-  --color-arete-controle: rgb(16 24 40 / 0.1);
-  --color-arete-bandeau: rgb(16 24 40 / 0.1);
-  --color-arete-survol: rgb(16 24 40 / 0.16);
-  --color-arete-champ: rgb(16 24 40 / 0.52);
+  --color-arete-filet: #c3d8e6ad;
+  --color-arete-controle: #c3d8e6;
+  --color-arete-bandeau: #c3d8e6;
+  --color-arete-survol: #005e92;
+  --color-arete-champ: #5492b6;
   --color-voix-1: #a85079;
   --color-voix-2: #1f7279;
   --color-voix-3: #3f8357;
@@ -925,28 +994,24 @@
 /* Contraste élevé sombre: pure black, full white ink, visible hairlines, no halo. Text at 7:1 (AAA). */
 [data-theme="contraste-sombre"] {
   color-scheme: dark;
-  --color-fond-obsidienne: #000000;
-  --color-surface-taillee: #0b0b0c;
+  --color-nav-active: #9ed4ff0d;
+  --color-fond-obsidienne: #01050e;
+  --color-surface-taillee: #050c19;
   --color-halo-voile: rgb(255 255 255 / 0);
-  --color-accent-obsidienne: #a3c2ff;
-  --color-accent-plein: #1d48c0;
-  --color-accent-plein-survol: #183da6;
+  --color-accent-obsidienne: #9ed4ff;
+  --color-accent-plein: #003c9e;
+  --color-accent-plein-survol: #002f85;
   --color-ambre-repli: #ffc485;
-  --color-eclat-comete: #ffffff;
+  --color-eclat-comete: #9ed4ff;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #a3c2ff99;
   --color-pouce-eteint: rgb(255 255 255 / 1);
   --color-voile: rgb(0 0 0 / 0.5);
   --shadow-flottant: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.55) 0%,
-    rgb(255 255 255 / 0.55) 100%
-  );
   --scrollbar-thumb: rgb(255 255 255 / 0.44);
-  --color-encre-titre: rgb(255 255 255 / 1);
-  --color-encre-corps: rgb(255 255 255 / 1);
-  --color-encre-second: rgb(255 255 255 / 0.88);
+  --color-encre-titre: #ffffff;
+  --color-encre-corps: #ffffff;
+  --color-encre-second: #e0efff;
   --color-encre-eteinte: rgb(255 255 255 / 0.5);
   --color-surface-effleuree: rgb(255 255 255 / 0.08);
   --color-surface-onglet: rgb(255 255 255 / 0.09);
@@ -957,9 +1022,9 @@
   --color-surface-selection: rgb(255 255 255 / 0.22);
   --color-surface-piste: rgb(255 255 255 / 0.4);
   --color-arete-filet: rgb(255 255 255 / 0.4);
-  --color-arete-controle: rgb(255 255 255 / 0.55);
-  --color-arete-bandeau: rgb(255 255 255 / 0.45);
-  --color-arete-survol: rgb(255 255 255 / 0.75);
+  --color-arete-controle: #95b7df;
+  --color-arete-bandeau: #95b7df;
+  --color-arete-survol: #9ed4ff;
   --color-arete-champ: rgb(255 255 255 / 0.8);
   --color-voix-1: #f2a8c8;
   --color-voix-2: #7fe0e6;
@@ -978,28 +1043,26 @@
 /* Contraste élevé clair: pure white, black ink, cards drawn by a firm hairline. Text at 7:1 (AAA). */
 [data-theme="contraste-clair"] {
   color-scheme: light;
-  --color-fond-obsidienne: #ffffff;
+  --color-nav-active: #0038990d;
+  --color-succes: #004f44;
+  --color-erreur: #8f132b;
+  --color-fond-obsidienne: #f7fbff;
   --color-surface-taillee: #ffffff;
   --color-halo-voile: rgb(255 255 255 / 0);
-  --color-accent-obsidienne: #0b3fb0;
-  --color-accent-plein: #0b3fb0;
-  --color-accent-plein-survol: #08338f;
+  --color-accent-obsidienne: #003899;
+  --color-accent-plein: #003899;
+  --color-accent-plein-survol: #002c81;
   --color-ambre-repli: #7a4100;
-  --color-eclat-comete: #0b3fb0;
+  --color-eclat-comete: #003899;
   --color-trait-comete: #ffffff;
   --color-surface-contour: #0b3fb099;
   --color-pouce-eteint: rgb(0 0 0 / 0.7);
   --color-voile: rgb(16 22 34 / 0.35);
   --shadow-flottant: 0 16px 40px -12px rgb(16 24 40 / 0.28);
-  --arete-taillee: linear-gradient(
-    to bottom,
-    rgb(0 0 0 / 0.7) 0%,
-    rgb(0 0 0 / 0.7) 100%
-  );
   --scrollbar-thumb: rgb(0 0 0 / 0.28);
-  --color-encre-titre: rgb(0 0 0 / 1);
-  --color-encre-corps: rgb(0 0 0 / 1);
-  --color-encre-second: rgb(0 0 0 / 0.86);
+  --color-encre-titre: #010817;
+  --color-encre-corps: #010817;
+  --color-encre-second: #172947;
   --color-encre-eteinte: rgb(0 0 0 / 0.45);
   --color-surface-effleuree: rgb(0 0 0 / 0.05);
   --color-surface-onglet: rgb(0 0 0 / 0.055);
@@ -1010,12 +1073,12 @@
   --color-surface-selection: rgb(0 0 0 / 0.14);
   --color-surface-piste: rgb(0 0 0 / 0.16);
   --color-arete-filet: rgb(0 0 0 / 0.45);
-  --color-arete-controle: rgb(0 0 0 / 0.6);
-  --color-arete-bandeau: rgb(0 0 0 / 0.5);
-  --color-arete-survol: rgb(0 0 0 / 0.8);
+  --color-arete-controle: #48638a;
+  --color-arete-bandeau: #48638a;
+  --color-arete-survol: #003899;
   --color-arete-champ: rgb(0 0 0 / 0.75);
   --color-voix-1: #8f3c63;
-  --color-voix-2: #136168;
+  --color-voix-2: #105b60;
   --color-voix-3: #2c6942;
   --color-voix-4: #5b3fa8;
   --color-voix-5: #535f12;
@@ -1027,4 +1090,98 @@
   --color-teinte-green: #316243;
   --color-teinte-purple: #703cb2;
   --color-teinte-teal: #276065;
+}
+
+/* The first screen has no rail. Leave the native traffic lights and the
+   Windows caption controls a full title strip above the language picker. */
+.welcome {
+  --edge: clamp(64px, 10svh, 104px);
+  --inset: clamp(22px, 3.8vw, 60px);
+}
+.welcome > header,
+.welcome > footer {
+  min-height: var(--edge);
+  padding-inline: var(--inset);
+}
+.welcome > footer {
+  padding-block: var(--spacing-petit);
+}
+.welcome-stage {
+  height: clamp(205px, 40.5svh, 466px);
+  margin-bottom: clamp(20px, 3.8svh, 48px);
+}
+.welcome-playing {
+  transform: translateY(-9%) scale(0.79);
+}
+.welcome .text-welcome-example {
+  display: grid;
+  align-items: center;
+  min-height: clamp(45px, min(6.7vw, 8.56svh), 90px);
+}
+.welcome-actions {
+  margin-top: clamp(22px, 3.8svh, 32px);
+  gap: 14px;
+}
+.welcome-actions button {
+  min-height: 52px;
+  padding-inline: 23px;
+  font-size: var(--text-nom);
+}
+.welcome-actions button:first-child {
+  min-width: 212px;
+}
+@media (width <= 670px) {
+  .welcome-stage {
+    height: clamp(185px, 35svh, 344px);
+  }
+  .welcome .text-welcome-title {
+    font-size: clamp(36px, 9vw, 54px);
+    max-width: 11em;
+    margin-inline: auto;
+  }
+  .welcome .text-welcome-example {
+    font-size: clamp(30px, 7vw, 42px);
+    min-height: 2.14em;
+  }
+  .welcome-actions {
+    gap: var(--spacing-petit);
+  }
+  .welcome-actions button {
+    min-height: 48px;
+    padding-inline: var(--spacing-moyen);
+    font-size: var(--text-corps);
+  }
+  .welcome-actions button:first-child {
+    min-width: 0;
+  }
+  .welcome > footer {
+    justify-content: center;
+    padding-bottom: var(--spacing-large);
+  }
+}
+@media (height <= 630px) {
+  .welcome {
+    --edge: 56px;
+  }
+  .welcome-stage {
+    height: 180px;
+  }
+  .welcome-playing {
+    transform: translateY(-16%) scale(0.69);
+  }
+  .welcome-actions {
+    margin-top: 20px;
+  }
+  .welcome-actions button {
+    min-height: 46px;
+  }
+}
+:root:not([data-theme]),
+[data-theme="obsidienne"] {
+  --sign-inks:
+    #050a14, #0c2051, #093aa7, #0c58f1, #238aff, #60bdff, #a5dcff, #eefaff;
+}
+[data-theme="porcelaine"] {
+  --sign-inks:
+    #f4f7fc, #c9dcff, #84b3ff, #4b8aff, #185cf5, #0041d6, #042994, #031e6c;
 }

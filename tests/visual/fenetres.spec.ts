@@ -61,7 +61,7 @@ const ouvrir = async (page: Page, fenetre: keyof typeof TAILLES) => {
 
 /**
  * Elements of the page drawn in amber (text, fill, background, edge): the
- * art direction keeps amber to listening and recording.
+ * Trame reserves amber for meeting recordings. Dictation uses a blue field.
  */
 const ambres = (page: Page) =>
   page.evaluate(() => {
@@ -99,9 +99,14 @@ const ambres = (page: Page) =>
     return trouves;
   });
 
-/** Any computed color that reads as red. */
+/** Trame reserves its red token for failures and the stop action. */
 const rouges = (page: Page) =>
   page.evaluate(() => {
+    const probe = document.createElement("i");
+    probe.style.color = "var(--color-erreur)";
+    document.body.append(probe);
+    const errorColor = getComputedStyle(probe).color;
+    probe.remove();
     const trouves: string[] = [];
     for (const el of Array.from(document.querySelectorAll("*"))) {
       const s = getComputedStyle(el);
@@ -122,6 +127,13 @@ const rouges = (page: Page) =>
           +m[3],
           m[4] === undefined ? 1 : +m[4],
         ];
+        if (
+          s.getPropertyValue(p) === errorColor &&
+          el.closest(
+            '[role="alert"], [data-phase="error"], [data-phase="echec"], [data-stop], [data-point="failed"], [data-point="error"]',
+          )
+        )
+          continue;
         if (a > 0 && r > 150 && r - Math.max(g, b) > 80)
           trouves.push(`${el.tagName} ${p}`);
       }
@@ -261,7 +273,16 @@ test.describe("HUD", () => {
     ).toHaveAttribute("aria-valuenow", "60");
     await expect(page.getByText("Message", { exact: true })).toBeVisible();
     await expect(page.getByText("0:12")).toBeVisible();
-    await capturer(page, "hud-ecoute", true);
+    await capturer(page, "hud-ecoute", false);
+    const pixels = page.getByRole("meter").locator("canvas");
+    await expect(pixels).toBeVisible();
+    await expect(pixels).toHaveCSS("height", "44px");
+    await expect(pixels).toHaveCSS("image-rendering", "pixelated");
+    const picture = () =>
+      pixels.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+    const loud = await picture();
+    await emettre(page, "hud-level", { level: 0 });
+    await expect.poll(picture).not.toBe(loud);
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
@@ -296,7 +317,7 @@ test.describe("HUD", () => {
     await expect(
       page.getByText("mode suivant, relâchez Ctrl+Espace pour coller"),
     ).toBeVisible();
-    await capturer(page, "hud-modes", true);
+    await capturer(page, "hud-modes", false);
     await expect(page.getByText("Changer de mode")).toBeHidden({
       timeout: 3000,
     });
@@ -516,17 +537,28 @@ test.describe("HUD", () => {
     expect(await consigne.evaluate((e) => getComputedStyle(e).fontSize)).toBe(
       "12px",
     );
-    await capturer(page, "hud-huit-modes", true);
+    await capturer(page, "hud-huit-modes", false);
   });
 
   test.describe("mouvement permis", () => {
     test.use({ reducedMotion: "no-preference" });
     test("l'onde traverse la jauge", async ({ page }) => {
       await ouvrir(page, "hud");
+      const pixels = page.getByRole("meter").locator("canvas");
+      await expect(pixels).toBeVisible();
       for (const level of [0.2, 0.9, 0.5, 1, 0.3])
         await emettre(page, "hud-level", { level });
-      // capturer waits for the gauge's transitions to end.
-      await capturer(page, "hud-onde", true);
+      await expect(page.getByRole("meter")).toHaveAttribute(
+        "aria-valuenow",
+        "30",
+      );
+      // A repeated level moves the sample history in normal motion.
+      const picture = () =>
+        pixels.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+      const wave = await picture();
+      await emettre(page, "hud-level", { level: 0.3 });
+      await expect.poll(picture).not.toBe(wave);
+      await capturer(page, "hud-onde", false);
     });
   });
 });
@@ -948,6 +980,7 @@ test.describe("panneau", () => {
       .locator('[data-fenetre="panneau"]')
       .screenshot({ path: `${DOSSIER}/fenetre-panneau-reunion.png` });
     expect((await ambres(page)).length).toBeGreaterThan(0);
+    expect(await rouges(page)).toEqual([]);
 
     // Quitting during a recording asks first (audit U16).
     await page.getByRole("button", { name: "Quitter Klythi" }).click();
@@ -1054,7 +1087,9 @@ test.describe("panneau", () => {
     await expect(page.locator('[data-fenetre="panneau"]')).toBeVisible();
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: /^Mode / }).click();
-    const coupe = await page.getByRole("menu").evaluate((menu) => {
+    const coupe = await page.getByRole("menu").evaluate(async (menu) => {
+      // The popover scales in. Compare layout and viewport bounds at 1:1.
+      await Promise.all(menu.getAnimations().map((a) => a.finished));
       if (menu.scrollHeight <= menu.clientHeight) return null;
       const bas = menu.getBoundingClientRect().top + menu.clientHeight;
       const entree = Array.from(
