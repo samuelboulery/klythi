@@ -36,7 +36,7 @@ Gratuit et open source, version 1.0.0, en bêta.
 
 ## Ce que fait l'app
 
-**Dictée.** Ctrl+Espace sous Windows, Option+Espace sous macOS (modifiable).
+**Dictée.** Ctrl+Espace sous Windows, Ctrl+Option+Espace sous macOS (modifiable).
 L'historique garde chaque dictée avec le nom de l'app où elle a été écrite.
 
 **Modes.** Un mode décide de ce que devient la dictée avant d'être collée.

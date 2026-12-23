@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0-beta.21",
+  "images": [
+    {
+      "fichier": "trame.webp",
+      "fr": "L'écran Dictées avec la nouvelle identité : fond bleu nuit, nouveau signe à côté du nom Klythi, et la dernière dictée dans une carte dont le coin se défait en pixels bleus.",
+      "en": "The Dictations screen with the new identity: a midnight blue background, the new mark next to the Klythi name, and the latest dictation in a card whose corner breaks up into blue pixels."
+    },
+    {
+      "fichier": "acces-rapide.webp",
+      "fr": "L'accès rapide ouvert par-dessus l'app : un champ de recherche, le mode actif, le raccourci de dictée, puis Copier la dernière dictée, Enregistrer une réunion et Transcrire un fichier.",
+      "en": "Quick access open over the app: a search field, the active mode, the dictation shortcut, then Copy latest dictation, Record a meeting and Transcribe a file."
+    }
+  ],
+  "fr": {
+    "titre": "Klythi change de visage",
+    "resume": "Nouvelle identité et accès rapide à toutes les commandes. En réunion, le repère passe à Ctrl+Alt+M et le carnet à Ctrl+Alt+N (⌃⌥M et ⌃⌥N sur Mac)."
+  },
+  "en": {
+    "titre": "Klythi gets a new look",
+    "resume": "A new identity, and quick access to every command. In meetings, the marker moves to Ctrl+Alt+M and the notebook to Ctrl+Alt+N (⌃⌥M and ⌃⌥N on a Mac)."
+  }
+}

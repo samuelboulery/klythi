@@ -36,7 +36,7 @@ the developer documentation is in French.
 
 ## What it does
 
-**Dictation.** Ctrl+Space on Windows, Option+Space on macOS (configurable).
+**Dictation.** Ctrl+Space on Windows, Ctrl+Option+Space on macOS (configurable).
 The history keeps each dictation with the name of the app it was typed into.
 
 **Modes.** A mode decides what happens to the dictation before it is pasted.
