@@ -12,7 +12,7 @@
 // (resources/**/*) and Réglages > À propos opens. Not committed: construire
 // generates it before each build.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -90,11 +90,13 @@ const crates = (manifeste) => {
 
 /** The npm packages Vite bundles: the production dependencies. */
 const paquetsNpm = () => {
-  const sortiePnpm = execFileSync(
-    "pnpm",
-    ["licenses", "list", "--prod", "--json"],
-    { cwd: racine, encoding: "utf8", maxBuffer: 1 << 26 },
-  );
+  // Through the shell: on Windows pnpm is a .cmd shim, which execFileSync
+  // cannot find (ENOENT).
+  const sortiePnpm = execSync("pnpm licenses list --prod --json", {
+    cwd: racine,
+    encoding: "utf8",
+    maxBuffer: 1 << 26,
+  });
   const parLicence = JSON.parse(sortiePnpm);
   return Object.values(parLicence)
     .flat()
