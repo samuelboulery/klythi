@@ -208,7 +208,7 @@ Reduced motion stops them all (`tokens.css`).
 | `mouvement-vif`      | `ease-vif`, 160ms            | a press, a toggle                        |
 | `mouvement-doux`     | `ease-doux`, 160ms           | hover, appear, a choice                  |
 | `mouvement-ample`    | `ease-ample`, 220ms          | a screen change                          |
-| `mouvement-jauge`    | `ease-jauge`, 620ms (bouncy) | a level that lives (the pastille's ring) |
+| `mouvement-jauge`    | `ease-jauge`, 620ms (bouncy) | a gauge that fills (the pastille's ring) |
 | `mouvement-lineaire` | `ease-lineaire`, 200ms       | a gauge fed by a stream (a download)     |
 
 Animations, each a token: `animate-roue` (the waiting arc turns),
@@ -237,6 +237,9 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
   In Meetings one field handles both filtering and questions (HV-06).
   The adjacent Ask action and Enter submit a question, with clickable sources.
   Clearing a query preserves the open-actions filter. The sort picker aligns with the right edge of the list.
+- Live sound has one drawing, `PixelMeter` (`src/fenetres/hud`), on
+  `--hud-fond` in every theme: `wide` in the dictation bubble, `square` on the
+  pastille's button, `short` for a meeting's track (pastille, panneau).
 - Use `grain-trame` for the pixel corner and `carte-trame` for the tinted
   background of featured cards. The corner uses the luminance of `--grain`
   as a mask for the active accent ink, including after a theme change.

@@ -99,10 +99,16 @@ pub fn notch_width(app: &tauri::AppHandle, screen: (f64, f64)) -> Option<f64> {
     imp::notch_width(app, screen)
 }
 
-/// Puts the pastille over the menu bar, where the notch is (macOS, docked
-/// on top), or back to the floating level. Nothing elsewhere.
-pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
-    imp::set_over_menu_bar(window, over)
+/// Shows a small window that takes typing (the carnet) and gives it the
+/// keyboard. On a Mac Klythi is not activated for it: that would leave the
+/// full screen app or the desktop the user is on for the main window's.
+pub fn show_with_keyboard(window: &tauri::WebviewWindow) -> ApiResult<()> {
+    imp::show_with_keyboard(window)
+}
+
+/// Whether the mouse's main button is down right now, whatever the window.
+pub fn primary_button_down() -> bool {
+    imp::primary_button_down()
 }
 
 /// True when Klythi runs from its Microsoft Store package (MSIX), which the

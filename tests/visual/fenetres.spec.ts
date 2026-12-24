@@ -727,6 +727,66 @@ test.describe("pastille", () => {
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
+  test("le son reprend la jauge de la dictée, sur le bouton et chaque piste", async ({
+    page,
+  }) => {
+    await ouvrir(page, "pastille");
+    await emettre(page, "pastille-state", pastille({ shape: "recording" }));
+    const puce = page.locator("[data-puce] [data-jauge] canvas");
+    await expect(puce).toBeVisible();
+    // The cursor over a window that is never the key one (a Mac's AppKit).
+    await emettre(page, "pastille-hover", { inside: true });
+    const moi = page.getByRole("meter", { name: /Moi/ });
+    await expect(page.getByRole("meter")).toHaveCount(2);
+    await expect(moi).toHaveAttribute("aria-valuenow", "42");
+    const image = () =>
+      puce.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    const avant = await image();
+    await emettre(page, "meeting-levels", { mic: 0.1, others: 0.05 });
+    await expect(moi).toHaveAttribute("aria-valuenow", "10");
+    await expect.poll(image).not.toBe(avant);
+    await emettre(page, "pastille-hover", { inside: false });
+    await expect(page.getByRole("meter")).toHaveCount(0);
+  });
+
+  test("tirée par un bouton, la pastille se déplace sans l'actionner", async ({
+    page,
+  }) => {
+    await ouvrir(page, "pastille");
+    await emettre(page, "pastille-state", pastille({ shape: "recording" }));
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __TAURI_INTERNALS__: { invoke: (...a: unknown[]) => unknown };
+        appels: string[];
+      };
+      w.appels = [];
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = (...a) => {
+        w.appels.push(String(a[0]));
+        return invoke(...a);
+      };
+    });
+    const appels = () =>
+      page.evaluate(() =>
+        (window as unknown as { appels: string[] }).appels.filter((c) =>
+          ["drag_pastille", "open_window"].includes(c),
+        ),
+      );
+    const cadre = await page.locator("[data-puce]").boundingBox();
+    if (!cadre) throw new Error("no button");
+    const [x, y] = [cadre.x + 20, cadre.y + 20];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 2, y + 1);
+    expect(await appels()).toEqual([]);
+    await page.mouse.move(x + 10, y + 12, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(appels).toEqual(["drag_pastille"]);
+    // Pressed and let go in place: a click again.
+    await page.mouse.click(x, y);
+    await expect.poll(appels).toEqual(["drag_pastille", "open_window"]);
+  });
+
   test("un échec de commande se dit sur la pastille", async ({ page }) => {
     await ouvrir(page, "pastille");
     await emettre(

@@ -26,12 +26,14 @@ use ::windows::Win32::System::Threading::{
 use ::windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomation2, IUIAutomationTextPattern, UIA_TextPatternId,
 };
+use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use ::windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowRect,
-    GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    EnumWindows, GetForegroundWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW,
+    GetWindowRect, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
     SetWindowDisplayAffinity, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, GW_OWNER,
-    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WDA_EXCLUDEFROMCAPTURE,
-    WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    SM_SWAPBUTTON, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    WDA_EXCLUDEFROMCAPTURE, WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_EX_TRANSPARENT,
 };
 use log::{debug, warn};
 
@@ -477,7 +479,25 @@ pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> 
 }
 
 /// The taskbar is at the bottom: on top, the pastille is a window like any.
-pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}
+pub fn show_with_keyboard(window: &tauri::WebviewWindow) -> ApiResult<()> {
+    window
+        .show()
+        .and_then(|()| window.set_focus())
+        .map_err(|e| failed("The window did not show", e))
+}
+
+pub fn primary_button_down() -> bool {
+    // SAFETY: both calls take plain values and read the input state.
+    unsafe {
+        // Physical buttons: swapped, the main one is the right.
+        let button = if GetSystemMetrics(SM_SWAPBUTTON) != 0 {
+            VK_RBUTTON
+        } else {
+            VK_LBUTTON
+        };
+        GetAsyncKeyState(i32::from(button.0)) < 0
+    }
+}
 
 /// True when the process has a package identity, that is when Windows runs
 /// Klythi from its MSIX package (the Microsoft Store). Asked with an empty

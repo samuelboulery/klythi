@@ -10,20 +10,24 @@ use std::ffi::c_void;
 
 use log::{debug, warn};
 use objc2::rc::Retained;
-use objc2::runtime::AnyObject;
-use objc2::MainThreadMarker;
+use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol};
+use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass, MainThreadMarker};
 use objc2_app_kit::{
-    NSApplicationActivationPolicy, NSFloatingWindowLevel, NSPopUpMenuWindowLevel,
-    NSRunningApplication, NSScreen, NSStatusWindowLevel, NSWindow, NSWindowCollectionBehavior,
-    NSWindowSharingType, NSWindowStyleMask, NSWorkspace,
+    NSApplicationActivationPolicy, NSEvent, NSFloatingWindowLevel, NSPopUpMenuWindowLevel,
+    NSResponder, NSRunningApplication, NSScreen, NSStatusWindowLevel, NSTrackingArea,
+    NSTrackingAreaOptions, NSWindow, NSWindowCollectionBehavior, NSWindowSharingType,
+    NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
+use tauri::Manager;
 use tauri_nspanel::WebviewWindowExt;
+use tauri_specta::Event;
 
-use panel::PastillePanel;
+use panel::{CarnetPanel, PastillePanel};
 
 use super::{app_name, MicUser, ScreenRect, WindowStyle, MIN_CALL_WINDOW};
 use crate::api::modes::AppRef;
+use crate::api::windows::{PastilleHover, PASTILLE_LABEL};
 use crate::api::{ApiError, ApiErrorCode, ApiResult};
 
 fn failed(what: &str, e: impl std::fmt::Display) -> ApiError {
@@ -512,8 +516,9 @@ pub fn selected_text() -> ApiResult<Option<String>> {
 
 /* ---------- small windows ---------- */
 
-/// The pastille's panel class: floats, never becomes the key window. Apart,
-/// because the macro brings its own imports.
+/// The panels: both float and answer without activating Klythi. The
+/// pastille never becomes the key window, the carnet does, to take typing.
+/// Apart, because the macro brings its own imports.
 mod panel {
     #[allow(unused_imports)]
     use tauri::Manager;
@@ -525,7 +530,85 @@ mod panel {
                 is_floating_panel: true
             }
         })
+        panel!(CarnetPanel {
+            config: {
+                can_become_key_window: true,
+                can_become_main_window: false,
+                is_floating_panel: true
+            }
+        })
     }
+}
+
+/// Tells the window server that a click on this panel leaves Klythi
+/// inactive. AppKit only does so for a panel born with
+/// `NonactivatingPanel`: set later, on a window turned into a panel, the
+/// style alone lets the click activate the app, and macOS then goes to the
+/// desktop of its main window. tauri-nspanel does the same from 2.1.1.
+fn keep_app_inactive(ns_window: &NSWindow) {
+    if !ns_window.respondsToSelector(sel!(_setPreventsActivation:)) {
+        warn!("This macOS cannot keep Klythi inactive on a panel's click");
+        return;
+    }
+    // SAFETY: on the main thread, the window answers this selector, which
+    // takes one BOOL and returns nothing.
+    let _: () = unsafe { msg_send![ns_window, _setPreventsActivation: true] };
+}
+
+define_class!(
+    // SAFETY: NSObject has no subclassing requirements; the class only
+    // holds the app's handle.
+    #[unsafe(super(NSObject))]
+    #[name = "KlythiPastilleHover"]
+    #[ivars = tauri::AppHandle]
+    struct HoverWatcher;
+
+    impl HoverWatcher {
+        #[unsafe(method(mouseEntered:))]
+        fn entered(&self, _event: &NSEvent) {
+            self.tell(true);
+        }
+
+        #[unsafe(method(mouseExited:))]
+        fn exited(&self, _event: &NSEvent) {
+            self.tell(false);
+        }
+    }
+);
+
+impl HoverWatcher {
+    fn tell(&self, inside: bool) {
+        if let Err(e) = (PastilleHover { inside }).emit_to(self.ivars(), PASTILLE_LABEL) {
+            debug!("Failed to emit PastilleHover: {e}");
+        }
+    }
+}
+
+/// Runs on the main thread: follows the cursor over the pastille even
+/// though it is never the key window, which WebKit's own tracking needs.
+fn watch_hover(app: &tauri::AppHandle, ns_window: &NSWindow) {
+    let Some(view) = ns_window.contentView() else {
+        warn!("The pastille has no view: it will not unfold under the cursor");
+        return;
+    };
+    let watcher = HoverWatcher::alloc().set_ivars(app.clone());
+    // SAFETY: `init` is NSObject's, the superclass of this class.
+    let watcher: Retained<HoverWatcher> = unsafe { msg_send![super(watcher), init] };
+    // SAFETY: the owner answers mouseEntered: and mouseExited:, and lives as
+    // long as the app (kept below; the area does not hold it).
+    let area = unsafe {
+        NSTrackingArea::initWithRect_options_owner_userInfo(
+            NSTrackingArea::alloc(),
+            view.bounds(),
+            NSTrackingAreaOptions::MouseEnteredAndExited
+                | NSTrackingAreaOptions::ActiveAlways
+                | NSTrackingAreaOptions::InVisibleRect,
+            Some(&watcher),
+            None,
+        )
+    };
+    view.addTrackingArea(&area);
+    std::mem::forget(watcher);
 }
 
 pub fn style_window(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
@@ -545,6 +628,9 @@ pub fn style_window(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiRes
         .map_err(|e| failed("The main thread", e))
 }
 
+const PANEL_MASK: NSWindowStyleMask =
+    NSWindowStyleMask::Borderless.union(NSWindowStyleMask::NonactivatingPanel);
+
 /// Runs on the main thread.
 fn dress(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
     let level = match style {
@@ -554,12 +640,20 @@ fn dress(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
             let panel = window
                 .to_panel::<PastillePanel>()
                 .map_err(|e| failed("The pastille panel", e))?;
-            panel.set_style_mask(
-                NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel,
-            );
+            panel.set_style_mask(PANEL_MASK);
+            panel.set_hides_on_deactivate(false);
+            // Over the menu bar, where the notch is, and over the floating
+            // windows of the call apps.
+            NSStatusWindowLevel
+        }
+        WindowStyle::Carnet => {
+            let panel = window
+                .to_panel::<CarnetPanel>()
+                .map_err(|e| failed("The carnet panel", e))?;
+            panel.set_style_mask(PANEL_MASK);
+            panel.set_hides_on_deactivate(false);
             NSFloatingWindowLevel
         }
-        WindowStyle::Carnet => NSFloatingWindowLevel,
         WindowStyle::Panneau => NSPopUpMenuWindowLevel,
     };
     let pointer = window
@@ -577,8 +671,12 @@ fn dress(window: &tauri::WebviewWindow, style: WindowStyle) -> ApiResult<()> {
         NSWindowCollectionBehavior::CanJoinAllSpaces
             | NSWindowCollectionBehavior::FullScreenAuxiliary,
     );
+    if matches!(style, WindowStyle::Pastille | WindowStyle::Carnet) {
+        keep_app_inactive(ns_window);
+    }
     if style == WindowStyle::Pastille {
         ns_window.setHasShadow(false);
+        watch_hover(window.app_handle(), ns_window);
     }
     Ok(())
 }
@@ -617,24 +715,36 @@ fn read_notch(w: f64, h: f64) -> Option<f64> {
     (width > 0.0).then_some(width)
 }
 
-pub fn set_over_menu_bar(window: &tauri::WebviewWindow, over: bool) {
-    let target = window.clone();
-    let result = window.run_on_main_thread(move || {
-        let Ok(pointer) = target.ns_window() else {
-            return;
-        };
-        // SAFETY: on the main thread, `pointer` is this app's live NSWindow
-        // (the pastille's NSPanel), owned by Tauri for the window's life.
-        let ns_window = unsafe { &*(pointer as *const NSWindow) };
-        ns_window.setLevel(if over {
-            NSStatusWindowLevel
-        } else {
-            NSFloatingWindowLevel
-        });
-    });
-    if let Err(e) = result {
-        warn!("The pastille's level could not change: {e}");
-    }
+pub fn show_with_keyboard(window: &tauri::WebviewWindow) -> ApiResult<()> {
+    window
+        .with_webview(|webview| {
+            // SAFETY: Tauri calls this on the main thread with this window's
+            // live NSWindow and WKWebView, an NSResponder.
+            let (ns_window, view) = unsafe {
+                (
+                    &*(webview.ns_window() as *const NSWindow),
+                    &*(webview.inner() as *const NSResponder),
+                )
+            };
+            ns_window.orderFrontRegardless();
+            ns_window.makeKeyWindow();
+            ns_window.makeFirstResponder(Some(view));
+        })
+        .map_err(|e| failed("The window did not show", e))
+}
+
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {
+    fn CGEventSourceButtonState(state: i32, button: u32) -> bool;
+}
+
+pub fn primary_button_down() -> bool {
+    /// `kCGEventSourceStateCombinedSessionState`.
+    const SESSION: i32 = 0;
+    /// `kCGMouseButtonLeft`: the main button, swapped or not.
+    const LEFT: u32 = 0;
+    // SAFETY: takes plain values and reads the session's input state.
+    unsafe { CGEventSourceButtonState(SESSION, LEFT) }
 }
 
 /// No Store package on macOS: Klythi updates itself there (`api::updates`).

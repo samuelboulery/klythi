@@ -45,7 +45,21 @@ pub fn notch_width(_app: &tauri::AppHandle, _screen: (f64, f64)) -> Option<f64> 
     None
 }
 
-pub fn set_over_menu_bar(_window: &tauri::WebviewWindow, _over: bool) {}
+pub fn show_with_keyboard(window: &tauri::WebviewWindow) -> ApiResult<()> {
+    window
+        .show()
+        .and_then(|()| window.set_focus())
+        .map_err(|e| {
+            ApiError::new(
+                ApiErrorCode::Internal,
+                format!("The window did not show: {e}"),
+            )
+        })
+}
+
+pub fn primary_button_down() -> bool {
+    false
+}
 
 pub fn store_package() -> bool {
     false

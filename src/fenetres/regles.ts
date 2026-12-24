@@ -137,6 +137,9 @@ export const phraseErreur = (message: string): string => {
   return t.length > 160 ? `${t.slice(0, 159).trim()}…` : t;
 };
 
+/** How far the pastille is pulled before it follows the cursor (px): less is a click. */
+export const seuilGlisse = 4;
+
 /** How long the unfolded pastille waits, once the cursor left it, to fold back (ms). */
 export const replieApres = 500;
 

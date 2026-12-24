@@ -8,6 +8,7 @@
 //! (but the carnet, which takes typing), hidden from screen capture as on the
 //! Mac (`sharingType = .none`), the panneau excepted.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -15,8 +16,8 @@ use log::{debug, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{
-    AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder,
+    AppHandle, LogicalPosition, LogicalSize, Manager, PhysicalPosition, Position, WebviewUrl,
+    WebviewWindow, WebviewWindowBuilder,
 };
 use tauri_specta::Event;
 
@@ -306,8 +307,9 @@ struct Shown {
     dropped_on: Option<Rect>,
     /// The size the pastille's page draws, in logical pixels.
     pastille_size: Option<(f64, f64)>,
-    /// Being dragged: Rust leaves the window where the cursor takes it.
-    dragging: bool,
+    /// The drag that moves it now (`DRAGS`): until it ends, nothing else
+    /// places the window.
+    drag: Option<u64>,
     /// What the pastille's page was last told about its place.
     layout: Option<PastilleLayout>,
     /// The tray icon, from its last click.
@@ -505,21 +507,23 @@ pub struct PastilleLayout {
     pub notch_width: Option<f64>,
 }
 
+/// The cursor came over the pastille or left it, to its window only. Sent on
+/// a Mac, where WebKit sees the cursor pass in the key window alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
+pub struct PastilleHover {
+    pub inside: bool,
+}
+
 /// How far below the pastille window's top its body starts on a side: the
 /// page draws the rounded join to the screen's edge above it.
 const JOIN: f64 = 18.0;
 
-/// Puts the pastille where it belongs. Returns its frame and its screen.
-fn place_pastille(app: &AppHandle, window: &WebviewWindow) -> Option<(Rect, Screen)> {
-    let dock = dock(app);
-    let (dropped, size) = with_shown(|s| (s.dropped_on, s.pastille_size));
-    let all = screens(app);
-    let screen = dropped
-        .and_then(|work| all.iter().find(|s| s.work == work).copied())
-        .or_else(|| screen_at(app, None))?;
-    let centered_top = cfg!(target_os = "macos");
-    let on_top = dock.edge == PastilleEdge::Top;
-    let notch_width = if on_top && centered_top {
+/// On a Mac, the top edge is the middle of the screen, around the notch.
+const CENTERED_TOP: bool = cfg!(target_os = "macos");
+
+/// Tells the pastille's page where it sits, when that changed.
+fn tell_layout(app: &AppHandle, dock: PastilleDock, screen: &Screen) {
+    let notch_width = if dock.edge == PastilleEdge::Top && CENTERED_TOP {
         platform::notch_width(
             app,
             (screen.full.w / screen.scale, screen.full.h / screen.scale),
@@ -532,11 +536,21 @@ fn place_pastille(app: &AppHandle, window: &WebviewWindow) -> Option<(Rect, Scre
         notch_width,
     };
     if with_shown(|s| s.layout.replace(layout)) != Some(layout) {
-        platform::set_over_menu_bar(window, on_top && centered_top);
         if let Err(e) = layout.emit(app) {
             warn!("Failed to emit PastilleLayout: {e}");
         }
     }
+}
+
+/// Puts the pastille where it belongs. Returns its frame and its screen.
+fn place_pastille(app: &AppHandle, window: &WebviewWindow) -> Option<(Rect, Screen)> {
+    let dock = dock(app);
+    let (dropped, size) = with_shown(|s| (s.dropped_on, s.pastille_size));
+    let all = screens(app);
+    let screen = dropped
+        .and_then(|full| all.iter().find(|s| s.full == full).copied())
+        .or_else(|| screen_at(app, None))?;
+    tell_layout(app, dock, &screen);
     let (lw, lh) = size.unwrap_or((PASTILLE_START_SIZE.0 as f64, PASTILLE_START_SIZE.1 as f64));
     let wanted = LogicalSize::new(lw, lh).to_physical::<u32>(screen.scale);
     if window.inner_size().ok() != Some(wanted) {
@@ -545,7 +559,7 @@ fn place_pastille(app: &AppHandle, window: &WebviewWindow) -> Option<(Rect, Scre
         }
     }
     let size = (wanted.width as f64, wanted.height as f64);
-    let (x, y) = pastille_origin(dock, screen.work, screen.full, size, centered_top);
+    let (x, y) = pastille_origin(dock, screen.work, screen.full, size, CENTERED_TOP);
     move_to(window, (x, y));
     Some((
         Rect {
@@ -599,13 +613,7 @@ fn place_carnet(app: &AppHandle, carnet: &WebviewWindow) {
 fn show_carnet(app: &AppHandle) -> ApiResult<()> {
     let carnet = ensure(app, CARNET_LABEL)?;
     place_carnet(app, &carnet);
-    carnet
-        .show()
-        .map_err(|e| internal("The carnet could not show", e))?;
-    // It takes the keyboard (`makeKeyAndOrderFront`).
-    if let Err(e) = carnet.set_focus() {
-        warn!("The carnet did not take the focus: {e}");
-    }
+    platform::show_with_keyboard(&carnet)?;
     with_shown(|s| s.carnet = true);
     Ok(())
 }
@@ -632,7 +640,7 @@ pub(crate) fn sync_meeting_windows(
             s.pastille,
             s.carnet,
             s.last_place.is_none_or(|at| at.elapsed() >= PLACE_EVERY),
-            s.dragging,
+            s.drag.is_some(),
         )
     });
     if !visible {
@@ -681,7 +689,7 @@ pub(crate) fn sync_meeting_windows(
 /// The pastille's page changed size: the window follows at once, still
 /// against its edge, and the carnet with it.
 fn replace_now(app: &AppHandle) {
-    if with_shown(|s| s.dragging || !s.pastille) {
+    if with_shown(|s| s.drag.is_some() || !s.pastille) {
         return;
     }
     if let Some(window) = app.get_webview_window(PASTILLE_LABEL) {
@@ -854,57 +862,218 @@ pub async fn close_window(app: AppHandle, window: AppWindow) -> ApiResult<()> {
     }
 }
 
-/// The pastille was dropped after a drag: it docks on the nearest edge
-/// (`dock_at`), saved in `MeetingSettings::pastille_dock` and returned.
-/// Emits `KlythiSettingsChanged`.
+/// The pastille is pulled: its window follows the cursor until the button
+/// is let go, then glides (`glide`: false under reduced motion) to the
+/// nearest edge (`dock_at`), saved in `MeetingSettings::pastille_dock`.
+/// Returns once it is there, or once another drag has taken it up.
+/// Emits `PastilleLayout` and `KlythiSettingsChanged`.
 #[tauri::command]
 #[specta::specta]
-pub async fn pastille_drag_ended(app: AppHandle) -> ApiResult<PastilleDock> {
+pub async fn drag_pastille(app: AppHandle, glide: bool) -> ApiResult<()> {
+    tauri::async_runtime::spawn_blocking(move || drag(&app, glide))
+        .await
+        .map_err(|e| internal("The pastille's drag stopped", e))?
+}
+
+/// How often a dragged pastille joins the cursor.
+const DRAG_TICK: Duration = Duration::from_millis(8);
+/// How long it takes to reach its edge once let go.
+const GLIDE: Duration = Duration::from_millis(220);
+/// Numbers the drags: the last one holds the pastille.
+static DRAGS: AtomicU64 = AtomicU64::new(0);
+
+/// How many of a screen's physical pixels make a unit of the desktop, the
+/// one plane that all the screens share: points on a Mac, where each screen
+/// has its own pixels, and pixels elsewhere.
+fn desk_unit(scale: f64) -> f64 {
+    if cfg!(target_os = "macos") {
+        scale
+    } else {
+        1.0
+    }
+}
+
+fn on_desk(rect: Rect, scale: f64) -> Rect {
+    let unit = desk_unit(scale);
+    Rect {
+        x: rect.x / unit,
+        y: rect.y / unit,
+        w: rect.w / unit,
+        h: rect.h / unit,
+    }
+}
+
+fn desk_cursor(app: &AppHandle) -> ApiResult<(f64, f64)> {
     let cursor = app
         .cursor_position()
         .map_err(|e| internal("The cursor could not be read", e))?;
-    let point = (cursor.x, cursor.y);
-    let all = screens(&app);
-    // The menu bar is outside the work area: a drop on it is on its screen.
-    let screen = all
-        .iter()
-        .find(|s| s.full.contains(point))
-        .copied()
-        .or_else(|| screen_at(&app, Some(point)))
-        .ok_or_else(|| ApiError::new(ApiErrorCode::Internal, "No screen"))?;
-    let frame = app
-        .get_webview_window(PASTILLE_LABEL)
-        .and_then(|w| Some((w.outer_position().ok()?, w.outer_size().ok()?)))
-        .map(|(p, s)| Rect {
-            x: p.x as f64,
-            y: p.y as f64,
-            w: s.width as f64,
-            h: s.height as f64,
-        })
-        .unwrap_or(Rect {
-            x: point.0,
-            y: point.1,
-            w: 0.0,
-            h: 0.0,
-        });
-    let dock = dock_at(point, frame, screen.work, TOP_ZONE * screen.scale);
-    recording::update_meeting_settings(&app, |meeting| meeting.pastille_dock = dock);
-    with_shown(|s| {
-        s.dropped_on = Some(screen.work);
-        s.dragging = false;
-        s.last_place = None;
-    });
-    replace_now(&app);
-    Ok(dock)
+    // tao gives a Mac's cursor in the pixels of the primary screen.
+    let unit = app
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map_or(1.0, |m| desk_unit(m.scale_factor()));
+    Ok((cursor.x / unit, cursor.y / unit))
 }
 
-/// The pastille is pressed for a drag (`true`) or let go without moving
-/// (`false`): while it is dragged, Rust does not put it back in its place.
-#[tauri::command]
-#[specta::specta]
-pub fn set_pastille_dragging(dragging: bool) -> ApiResult<()> {
-    with_shown(|s| s.dragging = dragging);
-    Ok(())
+/// Eased way from `from` to `to`, `t` from 0 to 1: fast, then settling.
+fn glide_at(from: (f64, f64), to: (f64, f64), t: f64) -> (f64, f64) {
+    let k = 1.0 - (1.0 - t.clamp(0.0, 1.0)).powi(3);
+    (from.0 + (to.0 - from.0) * k, from.1 + (to.1 - from.1) * k)
+}
+
+/// The pastille's window under the cursor, on the desktop.
+struct Dragged<'a> {
+    window: &'a WebviewWindow,
+    at: (f64, f64),
+    /// The page's size, in logical pixels, once it was given to the window.
+    drawn: Option<(f64, f64)>,
+    size: (f64, f64),
+}
+
+impl Dragged<'_> {
+    fn move_to(&mut self, to: (f64, f64)) {
+        if to == self.at {
+            return;
+        }
+        let position: Position = if cfg!(target_os = "macos") {
+            LogicalPosition::new(to.0, to.1).into()
+        } else {
+            PhysicalPosition::new(to.0.round() as i32, to.1.round() as i32).into()
+        };
+        if let Err(e) = self.window.set_position(position) {
+            warn!("The pastille could not follow the cursor: {e}");
+        }
+        self.at = to;
+    }
+
+    /// The page may change while it moves (a marker, its other edge).
+    fn take_page_size(&mut self) {
+        let page = with_shown(|s| s.pastille_size);
+        let Some((w, h)) = page.filter(|_| page != self.drawn) else {
+            return;
+        };
+        self.drawn = page;
+        let scale = self.window.scale_factor().unwrap_or(1.0);
+        let unit = scale / desk_unit(scale);
+        let size = (w * unit, h * unit);
+        if size == self.size {
+            return;
+        }
+        if let Err(e) = self.window.set_size(LogicalSize::new(w, h)) {
+            warn!("The pastille could not take its size: {e}");
+        }
+        self.size = size;
+        // A Mac's window grows from its bottom: placed again at once.
+        let at = std::mem::replace(&mut self.at, (f64::NAN, f64::NAN));
+        self.move_to(at);
+    }
+}
+
+fn drag(app: &AppHandle, glide: bool) -> ApiResult<()> {
+    let drag = DRAGS.fetch_add(1, Ordering::Relaxed) + 1;
+    with_shown(|s| s.drag = Some(drag));
+    let result = follow_cursor(app, drag, glide);
+    let mine = with_shown(|s| {
+        let mine = s.drag == Some(drag);
+        if mine {
+            s.drag = None;
+            s.last_place = None;
+        }
+        mine
+    });
+    if mine {
+        replace_now(app);
+    }
+    result
+}
+
+fn follow_cursor(app: &AppHandle, drag: u64, glide: bool) -> ApiResult<()> {
+    let taken_up = || with_shown(|s| s.drag != Some(drag));
+    let window = app
+        .get_webview_window(PASTILLE_LABEL)
+        .ok_or_else(|| ApiError::new(ApiErrorCode::Internal, "No pastille to drag"))?;
+    let frame = {
+        let position = window
+            .outer_position()
+            .map_err(|e| internal("The pastille's place could not be read", e))?;
+        let size = window
+            .outer_size()
+            .map_err(|e| internal("The pastille's size could not be read", e))?;
+        let scale = window
+            .scale_factor()
+            .map_err(|e| internal("The pastille's scale could not be read", e))?;
+        on_desk(
+            Rect {
+                x: position.x as f64,
+                y: position.y as f64,
+                w: size.width as f64,
+                h: size.height as f64,
+            },
+            scale,
+        )
+    };
+    let mut cursor = desk_cursor(app)?;
+    let held = (cursor.0 - frame.x, cursor.1 - frame.y);
+    let mut pastille = Dragged {
+        window: &window,
+        at: (frame.x, frame.y),
+        drawn: with_shown(|s| s.pastille_size),
+        size: (frame.w, frame.h),
+    };
+    while platform::primary_button_down() {
+        if taken_up() {
+            return Ok(());
+        }
+        cursor = desk_cursor(app)?;
+        pastille.take_page_size();
+        pastille.move_to((cursor.0 - held.0, cursor.1 - held.1));
+        std::thread::sleep(DRAG_TICK);
+    }
+
+    // Let go: the menu bar is outside the work area, a drop on it is on its
+    // screen.
+    let all = screens(app);
+    let screen = all
+        .iter()
+        .find(|s| on_desk(s.full, s.scale).contains(cursor))
+        .or(all.first())
+        .copied()
+        .ok_or_else(|| ApiError::new(ApiErrorCode::Internal, "No screen"))?;
+    let (work, full) = (
+        on_desk(screen.work, screen.scale),
+        on_desk(screen.full, screen.scale),
+    );
+    let frame = Rect {
+        x: pastille.at.0,
+        y: pastille.at.1,
+        w: pastille.size.0,
+        h: pastille.size.1,
+    };
+    let zone = TOP_ZONE * screen.scale / desk_unit(screen.scale);
+    let dock = dock_at(cursor, frame, work, zone);
+    recording::update_meeting_settings(app, |meeting| meeting.pastille_dock = dock);
+    with_shown(|s| s.dropped_on = Some(screen.full));
+    tell_layout(app, dock, &screen);
+
+    let (from, began) = (pastille.at, Instant::now());
+    loop {
+        if taken_up() {
+            return Ok(());
+        }
+        let t = if glide {
+            began.elapsed().as_secs_f64() / GLIDE.as_secs_f64()
+        } else {
+            1.0
+        };
+        pastille.take_page_size();
+        let to = pastille_origin(dock, work, full, pastille.size, CENTERED_TOP);
+        pastille.move_to(glide_at(from, to, t));
+        if t >= 1.0 {
+            return Ok(());
+        }
+        std::thread::sleep(DRAG_TICK);
+    }
 }
 
 /// The size of what the pastille's page draws, in logical pixels: the
@@ -1040,6 +1209,16 @@ mod tests {
             let frame = rect(x, y, size.0, size.1);
             assert_eq!(dock_at(frame.center(), frame, ZONE, 48.0), d);
         }
+    }
+
+    #[test]
+    fn a_dropped_pastille_glides_to_its_edge() {
+        let (from, to) = ((100.0, 200.0), (0.0, 260.0));
+        assert_eq!(glide_at(from, to, 0.0), from);
+        assert_eq!(glide_at(from, to, 1.0), to);
+        assert_eq!(glide_at(from, to, 3.0), to, "a late tick stops there");
+        let (x, _) = glide_at(from, to, 0.5);
+        assert!(x < 50.0, "more than half the way at half the time: {x}");
     }
 
     #[test]
