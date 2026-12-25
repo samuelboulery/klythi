@@ -239,8 +239,9 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
   Clearing a query preserves the open-actions filter. The sort picker aligns with the right edge of the list.
 - Live sound has one drawing, `PixelMeter` (`src/fenetres/hud`), on
   `--hud-fond` in every theme: `wide` in the dictation bubble,
-  `short` for a meeting's track (pastille, panneau). The pastille's round
-  button keeps its sign, in a ring that brightens with the sound.
+  `short` for a meeting's track (pastille, panneau), faded on both sides. The
+  pastille's round button keeps its sign, in a ring that brightens with the
+  sound.
 - Use `grain-trame` for the pixel corner and `carte-trame` for the tinted
   background of featured cards. The corner uses the luminance of `--grain`
   as a mask for the active accent ink, including after a theme change.

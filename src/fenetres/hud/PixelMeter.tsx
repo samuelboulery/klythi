@@ -38,10 +38,8 @@ const paint = (
     const w = Math.round(((col + 1) * (width + 1)) / cols) - x - 1;
     const u = col / cols;
     // Leave room for the right-edge fade: the newest sample should be
-    // visible even before another level arrives. The short format does not
-    // fade: its last column is the newest sample.
-    const along =
-      format === "wide" ? Math.min(1, u / 0.88) : col / Math.max(1, cols - 1);
+    // visible even before another level arrives.
+    const along = Math.min(1, u / (format === "wide" ? 0.88 : 0.75));
     const index = along * (samples.length - 1);
     const left = Math.floor(index);
     const energy = still
@@ -121,8 +119,9 @@ export const PixelMeter = ({
         height={height}
         className={cx(
           "h-full w-full [image-rendering:pixelated] forced-colors:hidden",
-          format === "wide" &&
-            "mask-r-from-[calc(100%-40px)] mask-r-to-[calc(100%-4px)]",
+          format === "wide"
+            ? "mask-r-from-[calc(100%-40px)] mask-r-to-[calc(100%-4px)]"
+            : "mask-x-from-[calc(100%-12px)] mask-x-to-100%",
         )}
       />
       {CLOCHE.map((ceiling, index) => (
