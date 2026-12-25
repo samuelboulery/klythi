@@ -67,8 +67,8 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
 };
 
 /**
- * The permissions as rows: the two needed ones, asked in order, then the
- * optional one. Shared by the permissions screen and the getting-started.
+ * The permissions as rows: the microphone, needed, then the automatic paste
+ * and the other apps' sound, both optional. Shared by the permissions screen and the getting-started.
  */
 export const ListeAutorisations = ({
   autorisations,
@@ -80,14 +80,14 @@ export const ListeAutorisations = ({
   const { t } = useTranslation("accueil");
   const { etat, accessibiliteDemandee, demander } = autorisations;
   // The microphone's prompt comes first, so two system prompts never show at
-  // once. Once it was answered, even refused, Accessibility is asked on its
+  // once. Once it was answered, even refused, the paste is asked on its
   // own: the two are independent (audit MW-09).
   const attendMicro = etat?.microphone === "not_asked";
 
   const bouton = (permission: MacPermission, libelle: string) => (
     <Bouton
       variante="doux"
-      // Accessibility waits for the microphone's first prompt only.
+      // The paste waits for the microphone's first prompt only.
       disabled={permission === "accessibility" && attendMicro}
       onClick={() => {
         onErreur(null);
@@ -122,12 +122,14 @@ export const ListeAutorisations = ({
           )}
         />
         <Ligne
-          icone={<Icone symbole="accessibility" cote={16} epaisseur={1.5} />}
+          icone={<Icone symbole="doc.on.doc" cote={16} epaisseur={1.5} />}
           titre={t("permissions.accessibilite")}
           aide={
-            accessibiliteDemandee && accessibilite !== "granted"
-              ? t("permissions.accessibiliteAttente")
-              : t("permissions.accessibiliteAide")
+            accessibilite === "granted"
+              ? t("permissions.accessibiliteOk")
+              : accessibiliteDemandee
+                ? t("permissions.accessibiliteAttente")
+                : t("permissions.accessibiliteAide")
           }
           acces={accessibilite}
           action={bouton(
@@ -165,15 +167,15 @@ export const ListeAutorisations = ({
 };
 
 /**
- * macOS first launch, and any launch where the microphone or Accessibility
- * is missing: asks for each, in order, and lets the user through once both
- * are granted. The other apps' sound is optional: macOS asks for it at the
+ * macOS first launch, and any launch where the microphone is missing: asks
+ * for it, offers the automatic paste, and lets the user through once the
+ * microphone is granted. The other apps' sound is optional: macOS asks for it at the
  * first meeting recording, so it only gets a button once refused.
  */
 export const Autorisations = ({
   onTerminer,
 }: {
-  /** `pret`: the microphone and Accessibility are granted. */
+  /** `pret`: the microphone is granted. */
   onTerminer: (pret: boolean) => void;
 }) => {
   const { t } = useTranslation("accueil");

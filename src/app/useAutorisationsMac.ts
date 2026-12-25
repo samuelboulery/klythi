@@ -8,9 +8,12 @@ import {
   type MacPermissions,
 } from "@/bindings";
 
-/** The two without which dictation does nothing. */
-export const necessaires = (p: MacPermissions) =>
-  p.microphone === "granted" && p.accessibility === "granted";
+/**
+ * The one without which dictation does nothing. Without `accessibility`, the
+ * text is copied instead of pasted: macOS 27.3 puts a full-page warning in
+ * front of that access, so it is offered and never required.
+ */
+export const necessaires = (p: MacPermissions) => p.microphone === "granted";
 
 /** One read a second while the screen is up: System Settings answers out of sight. */
 const RYTHME_MS = 1000;

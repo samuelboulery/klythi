@@ -306,11 +306,11 @@ test("autorisations : l’aide revient une fois l’accès accordé (PE16, MW-11
   await page.getByRole("button", { name: "Commencer" }).click();
   const micro = page.getByRole("group", { name: "Micro" });
   await micro.getByRole("button", { name: "Autoriser…" }).click();
-  const acces = page.getByRole("group", { name: "Accessibilité" });
+  const acces = page.getByRole("group", { name: "Collage automatique" });
   await acces.getByRole("button", { name: "Autoriser…" }).click();
   await expect(acces.getByText("Autorisé")).toBeVisible();
   await expect(acces).toHaveAccessibleDescription(
-    "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
+    "Klythi colle le texte dans l’app où vous écrivez.",
   );
   await expect(page.getByText("Ouvrir les Réglages")).toHaveCount(0);
 });

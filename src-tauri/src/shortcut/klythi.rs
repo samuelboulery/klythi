@@ -86,6 +86,12 @@ fn wanted(settings: &AppSettings, recording: bool) -> Table {
     table
 }
 
+/// The keys of every klythi shortcut, the meeting ones included.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(super) fn keys(settings: &AppSettings) -> Vec<String> {
+    wanted(settings, true).into_values().collect()
+}
+
 /// Brings `registered` to `wanted`: every shortcut that goes or changes is
 /// removed first, then every new one is set. A removal that fails is logged
 /// and forgotten (nothing more can be done for it); a registration that

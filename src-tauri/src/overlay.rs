@@ -203,8 +203,22 @@ fn force_overlay_topmost(overlay_window: &tauri::webview::WebviewWindow) {
     });
 }
 
+/// Where the pointer is, in the unit Enigo gives (see below).
+fn mouse_location(app_handle: &AppHandle) -> Option<(i32, i32)> {
+    let known = input::get_cursor_position(app_handle);
+    // Enigo exists only once klythi may control the other apps. tao reads the
+    // same logical point and scales it by the primary monitor.
+    #[cfg(target_os = "macos")]
+    let known = known.or_else(|| {
+        let scale = app_handle.primary_monitor().ok()??.scale_factor();
+        let point = app_handle.cursor_position().ok()?.to_logical::<f64>(scale);
+        Some((point.x as i32, point.y as i32))
+    });
+    known
+}
+
 fn get_monitor_with_cursor(app_handle: &AppHandle) -> Option<tauri::Monitor> {
-    if let Some(mouse_location) = input::get_cursor_position(app_handle) {
+    if let Some(mouse_location) = mouse_location(app_handle) {
         if let Ok(monitors) = app_handle.available_monitors() {
             for monitor in monitors {
                 // On Windows both the cursor (enigo -> GetCursorPos) and the
@@ -684,6 +698,19 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
         hud_message(app_handle, notice),
         Some(notice.clone()),
     );
+    hold_overlay(app_handle);
+}
+
+/// Says that the text waits on the clipboard, in place of the session's
+/// overlay and for as long as a notice.
+pub fn show_copied_overlay(app_handle: &AppHandle) {
+    crate::api::dictation::hud_copied(app_handle);
+    hold_overlay(app_handle);
+}
+
+/// Keeps what the HUD shows now for [`NOTICE_HOLD`], then hides it unless
+/// something newer has shown.
+fn hold_overlay(app_handle: &AppHandle) {
     if !OVERLAY_ENABLED.load(Ordering::Relaxed) {
         hide_recording_overlay(app_handle);
         return;

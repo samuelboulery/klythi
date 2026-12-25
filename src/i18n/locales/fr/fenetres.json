@@ -18,6 +18,8 @@
     "duree": "Durée",
     "mode": "Mode {{nom}}",
     "changerDeMode": "Changer de mode",
+    "copie": "Texte copié",
+    "copieAide": "Collez-le où vous voulez avec ⌘V.",
     "colle": "Collé",
     "mots_one": "{{count}} mot",
     "mots_other": "{{count}} mots"
@@ -84,6 +86,7 @@
   "panneau": {
     "nom": "Klythi",
     "pret": "Prêt à dicter.",
+    "copie": "Texte copié, à coller avec ⌘V.",
     "pretEn": "Prêt à dicter en {{langue}}.",
     "ecoute": "Écoute…",
     "transcription": "Transcription…",

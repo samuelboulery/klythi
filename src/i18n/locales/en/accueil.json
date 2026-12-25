@@ -52,8 +52,8 @@
     "localMac": "Your voice stays on this Mac"
   },
   "autorisations": {
-    "titre": "Two permissions, once",
-    "texte": "macOS asks for them one after the other. You can remove them in System Settings."
+    "titre": "Permissions, once",
+    "texte": "Only the microphone is needed to dictate. You can remove them in System Settings."
   },
   "permissions": {
     "legende": "First launch",
@@ -64,9 +64,10 @@
     "micro": "Microphone",
     "microAide": "To hear your voice.",
     "microRefuse": "Denied. Turn Klythi on in System Settings > Privacy & Security > Microphone.",
-    "accessibilite": "Accessibility",
-    "accessibiliteAide": "To read your shortcut and type the text into the app you are using.",
-    "accessibiliteAttente": "Turn Klythi on in System Settings > Privacy & Security > Accessibility.",
+    "accessibilite": "Automatic paste",
+    "accessibiliteAide": "Optional. Without it, Klythi copies the text and you paste it with ⌘V. macOS will show a warning, because this access opens all your apps. Klythi uses it for the shortcut, the paste and the text you have selected.",
+    "accessibiliteOk": "Klythi pastes the text into the app you are writing in.",
+    "accessibiliteAttente": "Add Klythi in System Settings > Privacy & Security > System & App Protection Override (Accessibility before macOS 27.3). If you choose apps one by one, pasting works in those only.",
     "sonSysteme": "The computer’s sound",
     "sonSystemeAide": "To record the other participants. macOS asks the first time you record.",
     "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings > Privacy & Security > System Audio Recording.",
@@ -74,7 +75,7 @@
     "ouvrir": "Open System Settings",
     "accordee": "Allowed",
     "facultatif": "Optional",
-    "bilan": "The microphone and Accessibility are needed to dictate.",
+    "bilan": "The microphone is needed to dictate.",
     "pret": "Everything is ready to dictate.",
     "echec": "The permissions could not be read.",
     "demandeEchec": "The request did not go through: {{message}}"
@@ -170,6 +171,7 @@
     "champ": "The text appears here",
     "placeholder": "The cursor is ready…",
     "reussie": "First dictation done.",
+    "copiee": "Text copied: paste it here with ⌘V.",
     "attente": "The model is still downloading, dictation will work in a moment.",
     "chargement": "The model is loading…",
     "sansModele": "No model chosen: go back to the Model step.",

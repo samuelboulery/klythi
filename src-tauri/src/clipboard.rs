@@ -31,6 +31,11 @@ pub(crate) fn with_enigo<T: Send + 'static>(
     app_handle
         .run_on_main_thread(move || {
             let result = (|| {
+                // Allowed since the app opened: nothing to restart.
+                #[cfg(target_os = "macos")]
+                if app.try_state::<EnigoState>().is_none() {
+                    crate::commands::initialize_enigo(app.clone())?;
+                }
                 let enigo_state = app
                     .try_state::<EnigoState>()
                     .ok_or("Enigo state not initialized")?;
@@ -847,6 +852,9 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasteOutcome {
     Pasted,
+    /// macOS does not let klythi paste: the text is on the clipboard, for the
+    /// user to paste.
+    Copied,
     /// The focused window takes no input from klythi, so nothing arrived.
     Blocked,
 }
@@ -866,7 +874,23 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    let settings = get_settings(&app_handle);
+    #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+    let mut settings = get_settings(&app_handle);
+
+    #[cfg(target_os = "macos")]
+    if sends_keys(settings.paste_method) {
+        use crate::api::permissions::{control, Control};
+        match control() {
+            Control::None => {
+                write_text_to_clipboard(&app_handle, &with_trailing_space(text, &settings))?;
+                info!("Text copied: macOS does not let klythi paste");
+                return Ok(PasteOutcome::Copied);
+            }
+            // The keys may be dropped without a word: the text stays at hand.
+            Control::ChosenApps => settings.clipboard_handling = ClipboardHandling::CopyToClipboard,
+            Control::Everywhere => {}
+        }
+    }
 
     // Windows drops the keystrokes klythi sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
@@ -897,6 +921,15 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     outcome
 }
 
+/// The text as it is pasted: with a space after it when the setting asks.
+fn with_trailing_space(text: String, settings: &AppSettings) -> String {
+    if settings.append_trailing_space {
+        format!("{} ", text)
+    } else {
+        text
+    }
+}
+
 fn paste_as_configured(
     text: String,
     app_handle: AppHandle,
@@ -906,12 +939,7 @@ fn paste_as_configured(
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
-    // Append trailing space if setting is enabled
-    let text = if settings.append_trailing_space {
-        format!("{} ", text)
-    } else {
-        text
-    };
+    let text = with_trailing_space(text, &settings);
 
     info!(
         "Using paste method: {:?}, delay before: {}ms, delay after: {}ms",

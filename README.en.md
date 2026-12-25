@@ -110,8 +110,8 @@ participants before you record a meeting. Details in
 - **Windows 10 or 11** on x64, **Windows 11** on ARM64, where speaker identification
   runs under x64 emulation.
 - **macOS 13.3 or later**, Apple Silicon. Recording the computer’s sound needs
-  macOS 14.2. Grant microphone, accessibility (to paste the text) and system
-  audio recording.
+  macOS 14.2. Only the microphone is needed to dictate; automatic paste
+  and the sound of other apps each have their own permission, optional.
 
 ## Building from source
 

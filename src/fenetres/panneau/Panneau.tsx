@@ -290,6 +290,8 @@ export const Panneau = () => {
         return t("panneau.transcription");
       case "formatting":
         return `${hud.mode_name ? nomMode(hud.mode_name) : t("hud.miseEnForme")}…`;
+      case "copied":
+        return t("panneau.copie");
       case "error":
         return phraseErreur(hud.phase.message);
     }
@@ -497,6 +499,7 @@ export const Panneau = () => {
                   "bg-ambre-repli ring-3 ring-ambre-repli/15",
                 (phase === "transcribing" || phase === "formatting") &&
                   "bg-encre-second",
+                phase === "copied" && "bg-succes",
                 phase === "error" && "bg-erreur",
               )}
             />

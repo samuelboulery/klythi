@@ -53,7 +53,7 @@
   },
   "autorisations": {
     "titre": "Les autorisations, une fois pour toutes",
-    "texte": "macOS les demande l’une après l’autre. Vous pourrez les retirer dans Réglages Système."
+    "texte": "Seul le micro est nécessaire pour dicter. Vous pourrez les retirer dans Réglages Système."
   },
   "permissions": {
     "legende": "Premier lancement",
@@ -64,9 +64,10 @@
     "micro": "Micro",
     "microAide": "Pour entendre votre voix.",
     "microRefuse": "Refusé. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Microphone.",
-    "accessibilite": "Accessibilité",
-    "accessibiliteAide": "Pour lire votre raccourci et écrire le texte dans l’app au premier plan.",
-    "accessibiliteAttente": "Activez Klythi dans Réglages Système > Confidentialité et sécurité > Accessibilité.",
+    "accessibilite": "Collage automatique",
+    "accessibiliteAide": "Facultatif. Sans lui, Klythi copie le texte et vous le collez avec ⌘V. macOS affichera un avertissement, car cet accès ouvre toutes vos apps. Klythi s’en sert pour le raccourci, le collage et le texte que vous avez sélectionné.",
+    "accessibiliteOk": "Klythi colle le texte dans l’app où vous écrivez.",
+    "accessibiliteAttente": "Ajoutez Klythi dans Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps (Accessibilité avant macOS 27.3). Si vous choisissez des apps une par une, le collage ne marche que dans celles-ci.",
     "sonSysteme": "Son de l’ordinateur",
     "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
     "sonSystemeRefuse": "Refusé. Seul votre micro sera enregistré. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Enregistrement audio du système.",
@@ -74,7 +75,7 @@
     "ouvrir": "Ouvrir Réglages Système",
     "accordee": "Autorisé",
     "facultatif": "Facultatif",
-    "bilan": "Le micro et l’Accessibilité sont nécessaires pour dicter.",
+    "bilan": "Le micro est nécessaire pour dicter.",
     "pret": "Tout est prêt pour dicter.",
     "echec": "Les autorisations n’ont pas pu être lues.",
     "demandeEchec": "La demande n’a pas abouti : {{message}}"
@@ -170,6 +171,7 @@
     "champ": "Le texte s’écrit ici",
     "placeholder": "Le curseur est prêt…",
     "reussie": "Première dictée réussie.",
+    "copiee": "Texte copié\u00a0: collez-le ici avec ⌘V.",
     "attente": "Le modèle finit de se télécharger, la dictée marchera dans un instant.",
     "chargement": "Le modèle se charge…",
     "sansModele": "Aucun modèle choisi\u00a0: revenez à l’étape Modèle.",
