@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0-beta.22",
+  "images": [
+    {
+      "fichier": "pastille-reunion.webp",
+      "fr": "À droite du carnet en direct, la pastille de réunion dépliée affiche une jauge pour Moi et une pour Autres, puis les boutons pour poser un repère, mettre en pause et arrêter.",
+      "en": "To the right of the live notebook, the expanded meeting pill shows separate audio meters for Me and Others, followed by buttons to add a marker, pause and stop."
+    },
+    {
+      "fichier": "comparatif-modeles.webp",
+      "fr": "Dans « Comment choisir ? », un tableau compare le temps de transcription d’une heure de réunion pour trois modèles, sans et avec carte graphique.",
+      "en": "In “How to choose?”, a table compares how long three models take to transcribe a one-hour meeting with and without a graphics card."
+    }
+  ],
+  "fr": {
+    "titre": "Moins d’écho en réunion",
+    "resume": "Quand vous utilisez les haut-parleurs, Klythi réduit les doublons dans la transcription et l’écho à la réécoute. Sur Mac, la pastille reste accessible en plein écran."
+  },
+  "en": {
+    "titre": "Less echo in meetings",
+    "resume": "When you use speakers, Klythi reduces duplicate lines in the transcript and echo during playback. On Mac, you can use the meeting pill in full screen."
+  }
+}
