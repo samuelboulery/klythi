@@ -55,7 +55,7 @@ test("premier lancement, Windows : le parcours de bout en bout", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Comment choisir ?" }).click();
   await expect(
-    page.getByText(/environ 5\smin avec Parakeet Ultra/),
+    page.getByRole("row", { name: /^Parakeet Ultra 5\smin 3\smin$/ }),
   ).toBeVisible();
   await capturer(page, "2-modele");
   await precis.check();
