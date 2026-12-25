@@ -4,6 +4,7 @@
 //! The summary, its title and its actions come after, from a text model.
 
 use std::path::Path;
+use std::time::Instant;
 
 use anyhow::{anyhow, Context, Result};
 use chrono::{DateTime, SubsecRound, Utc};
@@ -14,9 +15,11 @@ use klythi_core::{actions, editing, DetailedSegment, MeetingInfo, Project, Segme
 use log::{info, warn};
 use tauri::AppHandle;
 
+use super::echo::{self, Cleaned};
+use super::recorder::{clean_track_path, ME, OTHERS};
 use super::voices::{self, ToolWav, VoicePass};
 use crate::api::ApiError;
-use crate::audio_toolkit::read_wav_samples;
+use crate::audio_toolkit::{read_wav_samples, save_wav_file};
 use crate::managers::transcription::{ChunkControl, SpokenSpan, TranscriptionManager};
 use crate::settings::{get_settings, AppSettings};
 
@@ -84,10 +87,21 @@ pub fn transcribe_tracks<'c>(
     let mut language = String::new();
     let mut audio_secs: f64 = 0.0;
     let mut voices_problem = None;
+    let read = |path: &Path| {
+        read_wav_samples(path).with_context(|| format!("Failed to read {}", path.display()))
+    };
+    let others = audio.iter().find(|track| track.label == OTHERS);
     for track in audio {
-        let samples = read_wav_samples(track.path)
-            .with_context(|| format!("Failed to read {}", track.path.display()))?;
+        let mut samples = read(track.path)?;
         audio_secs = audio_secs.max(samples.len() as f64 / RATE);
+        if let Some(others) = others.filter(|_| track.label == ME) {
+            let played = read(others.path)?;
+            let control = control(track.label);
+            samples = match remove_echo(track.path, samples, &played, control.as_ref()) {
+                Some(samples) => samples,
+                None => return Ok(None),
+            };
+        }
         let pass = voices.filter(|_| track.voices);
         let separated = pass.and_then(|pass| match track_turns(pass, track.path, separating) {
             Ok(found) => found,
@@ -143,6 +157,47 @@ pub fn transcribe_tracks<'c>(
         audio_secs,
         voices_problem,
     }))
+}
+
+/// The microphone track without what the speakers played, which would be
+/// transcribed a second time. The cleaned track is also written next to the
+/// recorded one, for playback. `None` if `control` stopped it.
+fn remove_echo(
+    path: &Path,
+    heard: Vec<f32>,
+    played: &[f32],
+    control: &dyn ChunkControl,
+) -> Option<Vec<f32>> {
+    let started = Instant::now();
+    let track = match echo::clean(&heard, played, &|| control.proceed()) {
+        Cleaned::Stopped => return None,
+        Cleaned::NoEcho => return Some(heard),
+        Cleaned::Track(track) => track,
+    };
+    info!(
+        "Meeting track {ME}: the speakers' echo was removed in {:.1}s",
+        started.elapsed().as_secs_f64()
+    );
+    // Without the file, only playback keeps the echo.
+    if let Err(e) = keep_clean_track(path, &track) {
+        warn!("The microphone track without its echo was not saved: {e:#}");
+    }
+    Some(track)
+}
+
+/// Writes the cleaned copy of the track at `path`, whole or not at all.
+fn keep_clean_track(path: &Path, track: &[f32]) -> Result<()> {
+    let clean = clean_track_path(path).ok_or_else(|| anyhow!("The track has no recording"))?;
+    let folder = clean.parent().unwrap_or(Path::new(""));
+    std::fs::create_dir_all(folder)?;
+    let partial = clean.with_extension("partiel");
+    let written = save_wav_file(&partial, track)
+        .and_then(|()| std::fs::rename(&partial, &clean).map_err(Into::into));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&partial);
+        let _ = std::fs::remove_dir(folder);
+    }
+    written
 }
 
 /// The turns of a track and the WAV they were heard in; `None` when nobody

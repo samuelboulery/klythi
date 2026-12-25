@@ -45,7 +45,7 @@ use uuid::Uuid;
 
 use super::{voices, ApiError, ApiErrorCode, ApiResult};
 use crate::meetings::commands::{MeetingActionView, MeetingTrackFile};
-use crate::meetings::recorder::{ME, OTHERS};
+use crate::meetings::recorder::{playable_track, ME, OTHERS};
 use crate::meetings::MeetingManager;
 
 type Meetings<'a> = State<'a, Arc<MeetingManager>>;
@@ -404,13 +404,11 @@ fn tracks_of(project: &Project) -> Vec<MeetingTrackFile> {
     [OTHERS, ME]
         .iter()
         .filter_map(|label| {
-            let path = recording.join(label.to_lowercase()).join(name);
-            path.is_file().then(|| {
-                crate::media_scope::allow(&path);
-                MeetingTrackFile {
-                    label: label.to_string(),
-                    path: path.to_string_lossy().into_owned(),
-                }
+            let path = playable_track(recording, label, name)?;
+            crate::media_scope::allow(&path);
+            Some(MeetingTrackFile {
+                label: label.to_string(),
+                path: path.to_string_lossy().into_owned(),
             })
         })
         .collect()

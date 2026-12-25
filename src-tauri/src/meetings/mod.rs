@@ -3,6 +3,7 @@
 
 pub mod commands;
 pub mod direct;
+mod echo;
 pub mod headless;
 pub mod pipeline;
 pub mod recorder;

@@ -24,8 +24,10 @@ pub struct Track {
 /// with the label of its track ("Moi : ..."). Sorted by start, then by track
 /// rank. A single track is never prefixed.
 ///
-/// Nothing is deduplicated and no echo between tracks is handled: the
-/// tracks start together and are only interleaved.
+/// Nothing is deduplicated: the tracks start together and are only
+/// interleaved. The microphone track comes without the speakers' echo (the
+/// app's `meetings::echo`), or each sentence of the others would be there
+/// twice.
 pub fn merge(tracks: Vec<Track>) -> Vec<DetailedSegment> {
     let alone = tracks.len() < 2;
     let mut ranked: Vec<(usize, DetailedSegment)> = Vec::new();
