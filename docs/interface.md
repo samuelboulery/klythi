@@ -240,8 +240,8 @@ Animations, each a token: `animate-roue` (the waiting arc turns),
 - Live sound has one drawing, `PixelMeter` (`src/fenetres/hud`), on
   `--hud-fond` in every theme: `wide` in the dictation bubble,
   `short` for a meeting's track (pastille, panneau), faded on both sides. The
-  pastille's round button keeps its sign, in a ring that brightens with the
-  sound.
+  pastille's button keeps its sign, in a ring that brightens with the sound.
+  Its corners (12) and the rail's share a centre: rail = 12 + the gap.
 - Use `grain-trame` for the pixel corner and `carte-trame` for the tinted
   background of featured cards. The corner uses the luminance of `--grain`
   as a mask for the active accent ink, including after a theme change.
