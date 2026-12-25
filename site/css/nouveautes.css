@@ -17,7 +17,12 @@
 .live i{width:.6em;height:.6em;background:var(--record);border-radius:50%;box-shadow:0 0 0 .28em color-mix(in srgb,var(--record) 12%,transparent)}
 .preview .speech{margin:1.2em 0 .26em;color:var(--accent);font-weight:570;font-size:.95em}
 .preview .participants{color:var(--success)}
-.preview .meter{width:53%;margin-left:auto}
+.pastille-reunion .speech{color:var(--ink)}
+.pastille-reunion .speech .action-icon{color:var(--success)}
+.pastille-reunion .participants .action-icon{color:var(--accent)}
+.pastille-reunion .speech:after{content:'';margin-left:auto;width:min(60%,144px);aspect-ratio:9/2;border-radius:var(--control-radius);background:url("/assets/art/meeting-levels.png") center top/100% 200% no-repeat}
+.pastille-reunion .participants:after{background-position:center bottom}
+@media(min-resolution:1.5dppx){.pastille-reunion .speech:after{image-rendering:pixelated}}
 .preview .option{margin-top:.7em;border:1px solid var(--line);padding:.66em;border-radius:.54em;gap:.38em}
 .preview .picked{color:var(--accent);border-color:currentColor;background:var(--hint)}
 .option:not(.picked) svg{margin-left:auto}

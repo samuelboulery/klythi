@@ -332,18 +332,13 @@ const quickAccessPreview = (title, search, copy, record, transcribe) =>
   <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0"/></svg>${record}</span>
   <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v6h5M9 14h6m-3-3v6"/></svg>${transcribe}</span></span></span>`;
 
-// A static sample of the two pixel meters in the expanded meeting pill.
-const meterPreview = (levels) =>
-  `<svg class="meter" viewBox="0 0 ${levels.length * 4 - 1} 27" stroke="currentColor" stroke-width="3" stroke-dasharray="3 1"><path d="${levels
-    .map((level, i) => `M${i * 4 + 1.5} ${12 - level * 4}v${level * 8 + 3}`)
-    .join("")}"/></svg>`;
+// The two rows of meeting-levels.png capture the app's PixelMeter (short)
+// with the same simulated tracks as the expanded meeting screenshot.
 const meetingPreview = (title, me, others) =>
   `<span class="stage" aria-hidden="true"><span class="preview pastille-reunion">
   <b class="live"><i></i>${title}<small>12:47</small></b>
-  <span class="speech">${micIcon}${me}
-  ${meterPreview([0, 0, 1, 0, 1, 2, 1, 3, 2, 1, 1, 0, 0, 1, 1, 2, 3, 1, 2, 1, 1, 0, 0, 1, 0, 1, 2, 1, 0, 0])}</span>
-  <span class="speech participants">${participantsIcon}${others}
-  ${meterPreview([0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 2, 1, 2, 3, 2, 1, 2, 1, 0, 0, 1, 2, 1, 3, 2, 1, 1, 0, 1, 0])}</span></span></span>`;
+  <span class="speech">${micIcon}${me}</span>
+  <span class="speech participants">${participantsIcon}${others}</span></span></span>`;
 const comparisonPreview = (title, cpu, gpu) =>
   `<span class="stage" aria-hidden="true"><span class="preview comparatif-modeles">
   <b><svg class="action-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${title}</b>
