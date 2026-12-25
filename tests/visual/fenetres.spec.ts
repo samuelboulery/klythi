@@ -727,20 +727,22 @@ test.describe("pastille", () => {
     expect(await commandesSansFixture(page)).toEqual([]);
   });
 
-  test("le son reprend la jauge de la dictée, sur le bouton et chaque piste", async ({
+  test("le son reprend la jauge de la dictée sur chaque piste, le bouton garde son micro", async ({
     page,
   }) => {
     await ouvrir(page, "pastille");
     await emettre(page, "pastille-state", pastille({ shape: "recording" }));
-    const puce = page.locator("[data-puce] [data-jauge] canvas");
-    await expect(puce).toBeVisible();
+    const puce = page.locator("[data-puce]");
+    await expect(puce.locator("[data-jauge]")).toHaveCount(0);
+    await expect(puce.locator("svg")).toHaveCount(2);
     // The cursor over a window that is never the key one (a Mac's AppKit).
     await emettre(page, "pastille-hover", { inside: true });
     const moi = page.getByRole("meter", { name: /Moi/ });
     await expect(page.getByRole("meter")).toHaveCount(2);
     await expect(moi).toHaveAttribute("aria-valuenow", "42");
+    const jauge = moi.locator("canvas");
     const image = () =>
-      puce.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+      jauge.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
     const avant = await image();
     await emettre(page, "meeting-levels", { mic: 0.1, others: 0.05 });
     await expect(moi).toHaveAttribute("aria-valuenow", "10");

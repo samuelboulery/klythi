@@ -8,8 +8,6 @@ import type {
 import { useTranslation } from "react-i18next";
 import type { PastilleEdge, PastilleShape, ProposalAnswer } from "@/bindings";
 import { Icone, cx } from "@/ui";
-import { PixelMeter } from "../hud/PixelMeter";
-import { useMouvementReduit, type NiveauPiste } from "../niveauxReunion";
 import { BoutonPastille } from "../BoutonPastille";
 
 /** The rounded join between the rail and the screen's edge, in px. */
@@ -57,11 +55,11 @@ const Joint = ({
   />
 );
 
-/** The button that is the pastille at rest: while it records, the sound as the
- * dictation bubble draws it; else a sign in a ring. */
+/** The round button that is the pastille at rest: a sign in a ring, which
+ * brightens with the sound while it records. */
 export const MicrophoneButton = ({
   forme,
-  niveau,
+  niveau = 0,
   pourcent,
   titre,
   aide,
@@ -69,15 +67,14 @@ export const MicrophoneButton = ({
   onClick,
 }: {
   forme: PastilleShape["shape"];
-  /** The sound being recorded; nothing before nor after. */
-  niveau?: NiveauPiste;
+  /** The sound being recorded, 0 to 1. */
+  niveau?: number;
   pourcent: number | null;
   titre: string;
   aide?: string;
   ouvert: boolean | undefined;
   onClick: () => void;
 }) => {
-  const reduit = useMouvementReduit();
   const c = tour(19.5);
   const enPause = forme === "paused";
   const bleu = ["proposed", "preparing", "ready", "to_transcribe"].includes(
@@ -89,7 +86,7 @@ export const MicrophoneButton = ({
       : forme === "proposed"
         ? "4 6"
         : `${c} ${c}`;
-  const ecoute = niveau && ENREGISTREMENT.includes(forme) && !enPause;
+  const allume = ENREGISTREMENT.includes(forme) && !enPause;
   return (
     <button
       type="button"
@@ -99,55 +96,46 @@ export const MicrophoneButton = ({
       aria-expanded={ouvert}
       onClick={onClick}
       className={cx(
-        "focus-contour relative flex size-11 shrink-0 cursor-pointer items-center justify-center",
-        ecoute ? "rounded-controle" : "rounded-full bg-surface-repos",
+        "focus-contour relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-repos",
         bleu ? "text-accent-obsidienne" : "text-encre-titre",
         enPause && "text-encre-second",
       )}
     >
-      {!ecoute && (
-        <svg
-          width="44"
-          height="44"
-          viewBox="0 0 44 44"
-          aria-hidden
-          className="absolute inset-0 -rotate-90"
-        >
-          <circle
-            cx="22"
-            cy="22"
-            r="19.5"
-            fill="none"
-            strokeWidth="2"
-            className="stroke-surface-survol"
-          />
-          <circle
-            cx="22"
-            cy="22"
-            r="19.5"
-            fill="none"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeDasharray={arc}
-            className={cx(
-              "mouvement-jauge transition-[stroke-dasharray]",
-              bleu
-                ? "stroke-accent-obsidienne"
-                : enPause
-                  ? "stroke-encre-second"
-                  : "stroke-ambre-repli",
-            )}
-          />
-        </svg>
-      )}
-      {ecoute ? (
-        <PixelMeter
-          samples={niveau.onde}
-          level={niveau.niveau}
-          still={reduit}
-          format="square"
+      <svg
+        width="44"
+        height="44"
+        viewBox="0 0 44 44"
+        aria-hidden
+        className="absolute inset-0 -rotate-90"
+      >
+        <circle
+          cx="22"
+          cy="22"
+          r="19.5"
+          fill="none"
+          strokeWidth="2"
+          className="stroke-surface-survol"
         />
-      ) : forme === "paused" ? (
+        <circle
+          cx="22"
+          cy="22"
+          r="19.5"
+          fill="none"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={arc}
+          className={cx(
+            "mouvement-jauge transition-[opacity,stroke-dasharray]",
+            bleu
+              ? "stroke-accent-obsidienne"
+              : enPause
+                ? "stroke-encre-second"
+                : "stroke-ambre-repli",
+          )}
+          style={{ opacity: allume ? 0.35 + 0.65 * niveau : 1 }}
+        />
+      </svg>
+      {forme === "paused" ? (
         <Icone symbole="pause" cote={16} />
       ) : forme === "ready" ? (
         <Icone symbole="checkmark" cote={18} epaisseur={2.6} />

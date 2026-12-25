@@ -15,8 +15,8 @@ interface NiveauxReunion {
   /** Null without a microphone track. */
   moi: NiveauPiste | null;
   autres: NiveauPiste;
-  /** The louder of the two, for the folded pastille. */
-  ensemble: NiveauPiste;
+  /** The louder of the two, for the ring of the folded pastille. */
+  ensemble: number;
 }
 
 const plat = (niveau: number): NiveauPiste => ({
@@ -27,7 +27,7 @@ const plat = (niveau: number): NiveauPiste => ({
 const depuis = (moi: number | null, autres: number): NiveauxReunion => ({
   moi: moi === null ? null : plat(moi),
   autres: plat(autres),
-  ensemble: plat(Math.max(moi ?? 0, autres)),
+  ensemble: Math.max(moi ?? 0, autres),
 });
 
 const suite = (piste: NiveauPiste | null, niveau: number): NiveauPiste => ({
@@ -44,7 +44,7 @@ export const useNiveauxReunion = (
     setNiveaux((avant) => ({
       moi: mic === null ? null : suite(avant?.moi ?? null, mic),
       autres: suite(avant?.autres ?? null, others),
-      ensemble: suite(avant?.ensemble ?? null, Math.max(mic ?? 0, others)),
+      ensemble: Math.max(mic ?? 0, others),
     })),
   );
   return niveaux ?? depuis(etat?.mic_level ?? null, etat?.others_level ?? 0);

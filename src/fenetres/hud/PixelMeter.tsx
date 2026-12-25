@@ -3,10 +3,10 @@ import { cx } from "@/ui";
 import { CLOCHE, barresAllumees, hauteurBarre } from "../regles";
 
 /**
- * `wide`: the dictation bubble. `square`: the pastille's button, as high.
+ * `wide`: the dictation bubble.
  * `short`: one track of a meeting, in the pastille and the panneau.
  */
-type MeterFormat = "wide" | "square" | "short";
+type MeterFormat = "wide" | "short";
 
 /** Rows of 5 px. */
 const rowsOf = (format: MeterFormat) => (format === "short" ? 5 : 9);
@@ -38,8 +38,8 @@ const paint = (
     const w = Math.round(((col + 1) * (width + 1)) / cols) - x - 1;
     const u = col / cols;
     // Leave room for the right-edge fade: the newest sample should be
-    // visible even before another level arrives. The narrow formats do not
-    // fade: their last column is the newest sample.
+    // visible even before another level arrives. The short format does not
+    // fade: its last column is the newest sample.
     const along =
       format === "wide" ? Math.min(1, u / 0.88) : col / Math.max(1, cols - 1);
     const index = along * (samples.length - 1);
