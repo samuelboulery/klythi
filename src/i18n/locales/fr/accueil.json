@@ -140,7 +140,7 @@
       "taille": "La place prise sur le disque, et en mémoire pendant une dictée. Un modèle plus lourd n’est pas toujours plus juste.",
       "changerTitre": "Changer d’avis",
       "changer": "À tout moment, dans Modèles. Vos dictées et transcriptions passées restent telles quelles.",
-      "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un portable de 2020. Plus rapide sur un ordinateur récent."
+      "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un PC portable de 2020 (processeur AMD Ryzen 4750U). Plus rapide sur un ordinateur récent."
     },
     "texteAcces": "Modèle de texte facultatif",
     "texteAppleIndisponible": "Apple Intelligence nécessite macOS 26 ou plus récent et une version compatible de Klythi. Choisissez un modèle à télécharger."

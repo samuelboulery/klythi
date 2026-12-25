@@ -140,7 +140,7 @@
       "taille": "The space taken on disk, and in memory during a dictation. A heavier model isn’t always more accurate.",
       "changerTitre": "Changing later",
       "changer": "At any time, in Models. Your past dictations and transcripts stay as they are.",
-      "source": "Errors measured in {{langue}} on the FLEURS test set, speed on a 2020 laptop. Faster on a recent computer."
+      "source": "Errors measured in {{langue}} on the FLEURS test set, speed on a 2020 PC laptop (AMD Ryzen 4750U processor). Faster on a recent computer."
     },
     "texteAcces": "Optional text model",
     "texteAppleIndisponible": "Apple Intelligence requires macOS 26 or later and a compatible build of Klythi. Choose a model to download."
