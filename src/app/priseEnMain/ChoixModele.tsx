@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import { formatOctets, speechBytes } from "@/ecrans/modeles/format";
@@ -25,8 +25,8 @@ import {
   type Symbole,
 } from "@/ui";
 
-/** Above this wait, the graphics card's time is told too. */
-const ATTENTE_LONGUE_S = 5;
+/** The length the meeting times are told for. */
+const REUNION_S = 3600;
 
 /** The language the models are judged in: the spoken one, else the UI's. */
 export const useLangueParlee = () => {
@@ -128,7 +128,81 @@ const CarteProfil = ({ p, langue }: { p: ModeleProfil; langue: string }) => {
   );
 };
 
-/** What helps to choose, folded: size, meetings, errors, changing later. */
+/** One thing to weigh: its name on the left, what to know on the right. */
+const Repere = ({
+  icone,
+  nom,
+  children,
+}: {
+  icone: Symbole;
+  nom: string;
+  children: ReactNode;
+}) => (
+  <div className="grid gap-x-large gap-y-serre py-moyen @xl:grid-cols-[var(--spacing-libelle)_1fr]">
+    <dt className="flex items-center gap-petit self-start font-semibold text-encre-titre">
+      <span className="text-encre-second">
+        <Icone symbole={icone} cote={14} />
+      </span>
+      {nom}
+    </dt>
+    <dd className="flex min-w-0 flex-col gap-petit">{children}</dd>
+  </div>
+);
+
+/** One hour of meeting with each model, without and with a graphics card. */
+const DureesReunion = ({ liste }: { liste: ModeleProfil[] }) => {
+  const { t } = useTranslation("accueil");
+  const lignes = liste.flatMap(({ info }) => {
+    const cpu = attente(info, REUNION_S);
+    return cpu === null || info.id === SYSTEME
+      ? []
+      : [{ info, cpu, carte: attenteCarte(info, REUNION_S) }];
+  });
+  if (lignes.length === 0) return null;
+  const avecCarte = lignes.some((l) => l.carte !== null);
+  const minutes = (s: number | null) =>
+    s === null
+      ? t("modele.aide.nonMesure")
+      : t("modele.aide.minutes", { minutes: Math.max(1, Math.round(s / 60)) });
+  const colonne = "py-serre pl-large text-right";
+
+  return (
+    <table className="w-full">
+      <caption className="sr-only">{t("modele.aide.tableau")}</caption>
+      <thead className="text-meta text-encre-second">
+        <tr>
+          <th scope="col" className="py-serre text-left font-normal">
+            {t("modele.aide.reunion")}
+          </th>
+          <th scope="col" className={cx(colonne, "font-normal")}>
+            {t("modele.aide.sansCarte")}
+          </th>
+          {avecCarte && (
+            <th scope="col" className={cx(colonne, "font-normal")}>
+              {t("modele.aide.avecCarte")}
+            </th>
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {lignes.map(({ info, cpu, carte }) => (
+          <tr key={info.id}>
+            <th scope="row" className="py-serre text-left font-normal">
+              {info.name}
+            </th>
+            <td className={colonne}>{minutes(cpu)}</td>
+            {avecCarte && <td className={colonne}>{minutes(carte)}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
+
+/**
+ * What helps to choose, folded: the cards' three facts in their order and
+ * with their icons, then changing later.
+ */
 const CommentChoisir = ({
   liste,
   langue,
@@ -145,40 +219,6 @@ const CommentChoisir = ({
     new Intl.DisplayNames([i18n.language], { type: "language" }).of(
       langue.split("-")[0],
     ) ?? langue;
-  const reunions = new Intl.ListFormat(i18n.language, {
-    type: "conjunction",
-  }).format(
-    liste.flatMap(({ info }) => {
-      const s = attente(info, 3600);
-      return s === null || info.id === SYSTEME
-        ? []
-        : [
-            t("modele.aide.reunionModele", {
-              minutes: Math.max(1, Math.round(s / 60)),
-              nom: info.name,
-            }),
-          ];
-    }),
-  );
-  const accelerated = liste.flatMap(({ info }) => {
-    const cpu = attente(info);
-    const gpu = attenteCarte(info);
-    return cpu !== null && cpu > ATTENTE_LONGUE_S && gpu !== null
-      ? [
-          t("modele.faits.pretCarte", {
-            nom: info.name,
-            duree: secondes(cpu, i18n.language),
-            carte: secondes(gpu, i18n.language),
-          }),
-        ]
-      : [];
-  });
-  const points = [
-    ["lourdTitre", "lourd"],
-    ["reunionsTitre", "reunions"],
-    ["erreursTitre", "erreurs"],
-    ["changerTitre", "changer"],
-  ] as const;
 
   return (
     <div className="flex flex-col gap-petit">
@@ -218,22 +258,30 @@ const CommentChoisir = ({
       {ouvert && (
         <div
           id={id}
-          className="surface-taillee grid grid-cols-1 gap-x-page ample:grid-cols-2 gap-y-moyen rounded-carte px-large py-moyen text-corps text-encre-second"
+          className="surface-taillee @container flex flex-col rounded-carte px-large text-pretty text-corps text-encre-corps"
         >
-          {points.map(([titre, texte]) => (
-            <p key={texte}>
-              <span className="text-encre-titre">
-                {t(`modele.aide.${titre}`)}
-              </span>{" "}
-              {t(`modele.aide.${texte}`, { liste: reunions })}
-            </p>
-          ))}
-          {accelerated.map((comparison) => (
-            <p key={comparison} className="col-span-full">
-              {comparison}
-            </p>
-          ))}
-          <p className="col-span-full text-meta text-encre-second">
+          <dl className="divide-y divide-arete-filet">
+            <Repere icone="pencil" nom={t("modele.aide.erreursTitre")}>
+              <p>{t("modele.aide.erreurs")}</p>
+            </Repere>
+            <Repere icone="waveform" nom={t("modele.aide.vitesseTitre")}>
+              <p>{t("modele.aide.vitesse")}</p>
+              <DureesReunion liste={liste} />
+            </Repere>
+            <Repere
+              icone="square.and.arrow.down"
+              nom={t("modele.aide.tailleTitre")}
+            >
+              <p>{t("modele.aide.taille")}</p>
+            </Repere>
+            <Repere
+              icone="arrow.counterclockwise"
+              nom={t("modele.aide.changerTitre")}
+            >
+              <p>{t("modele.aide.changer")}</p>
+            </Repere>
+          </dl>
+          <p className="border-t border-arete-filet py-moyen text-meta text-encre-second">
             {t("modele.aide.source", { langue: langueNom })}
           </p>
         </div>

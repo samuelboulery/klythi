@@ -118,7 +118,6 @@
     "faits": {
       "motsSur": "1 mot sur {{n}} à reprendre",
       "pret": "30\u00a0s de voix en {{duree}}",
-      "pretCarte": "Avec une carte graphique, {{nom}} transcrit 30\u00a0s de dictée en {{carte}} au lieu de {{duree}}.",
       "taille": "{{taille}} à télécharger",
       "rien": "Rien à télécharger",
       "deja": "Déjà téléchargé",
@@ -126,17 +125,22 @@
       "vitesseNonMesuree": "Vitesse non mesurée"
     },
     "aide": {
-      "titre": "Comment choisir ?",
-      "lourdTitre": "Plus lourd n’est pas plus juste.",
-      "lourd": "La taille, c’est la place sur le disque et la mémoire prise pendant une dictée. Comparez plutôt les erreurs.",
-      "reunionsTitre": "Les réunions comptent aussi.",
-      "reunions": "Le même modèle les transcrit. Une heure de réunion prend environ {{liste}}.",
-      "reunionModele": "{{minutes}}\u00a0min avec {{nom}}",
-      "erreursTitre": "Les erreurs, c’est ce que vous corrigerez.",
-      "erreurs": "Surtout des noms propres et des mots rares. Le Vocabulaire les réduit, quel que soit le modèle.",
-      "changerTitre": "Rien n’est définitif.",
-      "changer": "Vous changez de modèle dans Modèles, à tout moment. Vos dictées et transcriptions passées restent telles quelles.",
-      "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un portable de 2020 sans carte graphique. Plus rapide sur un ordinateur récent."
+      "titre": "Comment choisir\u00a0?",
+      "erreursTitre": "Erreurs",
+      "erreurs": "À comparer en premier. Ce sont les mots à corriger, surtout des noms propres. La fonctionnalité d’ajout de vocabulaire en réduit le nombre.",
+      "vitesseTitre": "Vitesse",
+      "vitesse": "Le même modèle transcrit vos réunions, plus longues.",
+      "tableau": "Temps de transcription d’une heure de réunion, par modèle",
+      "reunion": "1\u00a0h de réunion",
+      "sansCarte": "Sans carte graphique",
+      "avecCarte": "Avec carte",
+      "minutes": "{{minutes}}\u00a0min",
+      "nonMesure": "Non mesuré",
+      "tailleTitre": "Taille",
+      "taille": "La place prise sur le disque, et en mémoire pendant une dictée. Un modèle plus lourd n’est pas toujours plus juste.",
+      "changerTitre": "Changer d’avis",
+      "changer": "À tout moment, dans Modèles. Vos dictées et transcriptions passées restent telles quelles.",
+      "source": "Erreurs mesurées en {{langue}} sur le jeu de test FLEURS, vitesse sur un PC portable de 2020 (processeur AMD Ryzen 4750U). Plus rapide sur un ordinateur récent."
     },
     "texteAcces": "Modèle de texte facultatif",
     "texteAppleIndisponible": "Apple Intelligence nécessite macOS 26 ou plus récent et une version compatible de Klythi. Choisissez un modèle à télécharger."
