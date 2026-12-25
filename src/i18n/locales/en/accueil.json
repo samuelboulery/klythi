@@ -127,7 +127,7 @@
     "aide": {
       "titre": "How to choose?",
       "erreursTitre": "Errors",
-      "erreurs": "Compare these first. They are the words to fix, mostly names, and Vocabulary reduces them.",
+      "erreurs": "Compare these first. They are the words to fix, mostly names. The feature for adding vocabulary reduces them.",
       "vitesseTitre": "Speed",
       "vitesse": "The same model transcribes your meetings, which are longer.",
       "tableau": "Time to transcribe a one-hour meeting, by model",

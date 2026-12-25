@@ -127,7 +127,7 @@
     "aide": {
       "titre": "Comment choisir\u00a0?",
       "erreursTitre": "Erreurs",
-      "erreurs": "À comparer en premier. Ce sont les mots à corriger, surtout des noms propres, et le Vocabulaire en réduit le nombre.",
+      "erreurs": "À comparer en premier. Ce sont les mots à corriger, surtout des noms propres. La fonctionnalité d’ajout de vocabulaire en réduit le nombre.",
       "vitesseTitre": "Vitesse",
       "vitesse": "Le même modèle transcrit vos réunions, plus longues.",
       "tableau": "Temps de transcription d’une heure de réunion, par modèle",
