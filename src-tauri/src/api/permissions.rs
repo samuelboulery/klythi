@@ -77,6 +77,7 @@ pub fn open_macos_privacy_settings(permission: MacPermission) -> ApiResult<()> {
 }
 
 /// What klythi may do in the other apps.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Control {
     /// Nothing: no paste, no event tap.
