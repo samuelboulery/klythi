@@ -179,6 +179,32 @@ pub struct PastilleState {
     pub collapsed: bool,
 }
 
+/// The two tracks' levels while a meeting records, `LEVELS_PER_TICK` times
+/// as often as `PastilleState`, to the pastille and the panneau: their
+/// meters move as the dictation's (`HudLevel`).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Type, Event)]
+pub struct MeetingLevels {
+    /// Microphone track, 0 to 1; `None` without that track.
+    pub mic: Option<f32>,
+    /// The others' track, 0 to 1.
+    pub others: f32,
+}
+
+impl MeetingLevels {
+    fn of(live: &LiveView) -> Self {
+        let level = |label: &str| {
+            live.tracks
+                .iter()
+                .find(|t| t.label == label && !live.paused)
+                .map_or(0.0, |t| t.level)
+        };
+        Self {
+            mic: live.microphone.then(|| level(ME)),
+            others: level(OTHERS),
+        }
+    }
+}
+
 /// A line of the notebook: a note typed during the meeting, or a bare marker.
 /// At the same position a marker comes first. Saved with the meeting as its
 /// `notes` ("0:47  text", one per line) and given to the summary.
@@ -271,6 +297,8 @@ pub struct MeetingStart {
 pub const NOTE_MAX_CHARS: usize = 2_000;
 /// How often the pastille is drawn again while something shows.
 const WATCH_TICK: Duration = Duration::from_millis(250);
+/// How many times the levels are sent in a `WATCH_TICK` (20 a second).
+const LEVELS_PER_TICK: u32 = 5;
 /// While an end is proposed the microphone is read every second, as the
 /// Mac's countdown checks the others' sound (`proposerFin`, `pas`).
 const ENDING_POLL: Duration = Duration::from_secs(1);
@@ -682,12 +710,7 @@ impl Watch {
         now: Instant,
     ) -> PastilleState {
         if let Some(live) = recording {
-            let level = |label: &str| {
-                live.tracks
-                    .iter()
-                    .find(|t| t.label == label)
-                    .map_or(0.0, |t| t.level)
-            };
+            let levels = MeetingLevels::of(live);
             let elapsed = live.elapsed.as_secs_f64();
             let shape = if let Some(ending) = &self.ending {
                 PastilleShape::Ending {
@@ -724,8 +747,8 @@ impl Watch {
             return PastilleState {
                 shape,
                 elapsed_secs: elapsed,
-                mic_level: live.microphone.then(|| level(ME)),
-                others_level: level(OTHERS),
+                mic_level: levels.mic,
+                others_level: levels.others,
                 notebook_open: self.notebook_open,
                 collapsed: self.collapsed && foldable,
             };
@@ -873,10 +896,34 @@ pub(crate) fn spawn_watch(app: AppHandle) {
         .name("meeting-watch".into())
         .spawn(move || loop {
             step(&app);
-            thread::sleep(WATCH_TICK);
+            wait_with_levels(&app);
         });
     if let Err(e) = spawned {
         error!("The meeting watch could not start: {e}");
+    }
+}
+
+/// Waits for the next tick; while a meeting records, sends its levels
+/// meanwhile.
+fn wait_with_levels(app: &AppHandle) {
+    if !manager(app).is_ok_and(|m| m.is_recording()) {
+        thread::sleep(WATCH_TICK);
+        return;
+    }
+    for _ in 0..LEVELS_PER_TICK {
+        thread::sleep(WATCH_TICK / LEVELS_PER_TICK);
+        let Some(live) = manager(app).ok().and_then(|m| m.live()) else {
+            continue;
+        };
+        let levels = MeetingLevels::of(&live);
+        for window in [
+            super::windows::PASTILLE_LABEL,
+            super::windows::PANNEAU_LABEL,
+        ] {
+            if let Err(e) = levels.emit_to(app, window) {
+                debug!("Failed to emit MeetingLevels: {e}");
+            }
+        }
     }
 }
 

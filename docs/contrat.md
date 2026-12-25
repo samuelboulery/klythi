@@ -293,6 +293,9 @@ Events:
   `no_transcription_model` is said in the app's words and leads to Models).
   Precedence while recording: ending, paused,
   marker, silent, starting, recording.
+- `MeetingLevels { mic, others }`, 20 a second while recording (0 when paused),
+  to `pastille` and `panneau` only; `mic` null without a microphone track. Their
+  meters are the dictation's.
 - `NotebookChanged { lines: { id, position_ms, text | null }[] }`, null text is
   a marker.
 - `LiveTranscript { first, lines: { id, track, start_ms, end_ms, text }[],
@@ -638,25 +641,33 @@ Pastille: docked on the left or right edge of the work area (default right,
 above the menu bar, and the interface leaves the notch's width empty; any
 other screen keeps the x where it was dropped. The window is sized to its
 content (`set_pastille_size`), so nothing transparent catches clicks. A drop
-docks on the nearest edge, or on top within 48 px of the top. Carnet: 372 x 480,
+docks on the nearest edge, or on top within 48 px of the top. Pulled from
+anywhere, buttons included, by 4 px or more: below that it is a click. Rust
+moves it (`drag_pastille`), not the system's window drag. Carnet: 372 x 480,
 fixed, opened against the pastille on its inner side (below it on top).
 
-| Command                                      | Does                                                          | Errors                                     | Called from                          |
-| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
-| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                                |                                            | pastille ("Ouvrir"), panneau, carnet |
-| `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused              | `invalid_input`                            | pastille, panneau                    |
-| `close_window(window)`                       | hides                                                         | `invalid_input` (pastille while recording) | carnet, panneau                      |
-| `pastille_drag_ended() -> PastilleDock`      | docks on the nearest edge, saves the dock                     |                                            | pastille                             |
-| `set_pastille_dragging(dragging)`            | stops placing the pastille while it moves                     |                                            | pastille                             |
-| `set_pastille_size(width, height)`           | fits the window to the content (logical px)                   | `invalid_input`                            | pastille                             |
-| `get_pastille_layout() -> PastilleLayout`    | edge and notch width, also as an event                        |                                            | pastille                             |
-| `quit_app()`                                 | stops and keeps a recording, quits                            |                                            | panneau                              |
-| `close_main_window()`                        | marks `close_explained`, closes main as its close button does |                                            | main (`CloseExplanation`)            |
+On a Mac the pastille and the carnet are panels that never activate Klythi: a
+click, a drag or a note typed leaves the user in the full screen app or on the
+desktop where they are. Only "Ouvrir" and "Modèles", which show the main
+window, go to it.
+
+| Command                                      | Does                                                                                                                         | Errors                                     | Called from                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| `open_main_window(route: MainRoute \| null)` | shows main, emits `NavigateTo`                                                                                               |                                            | pastille ("Ouvrir"), panneau, carnet |
+| `open_window(window: AppWindow)`             | carnet while recording; HUD and pastille refused                                                                             | `invalid_input`                            | pastille, panneau                    |
+| `close_window(window)`                       | hides                                                                                                                        | `invalid_input` (pastille while recording) | carnet, panneau                      |
+| `drag_pastille(glide: boolean)`              | follows the cursor until the release, then docks on the nearest edge and saves the dock; `glide`: false under reduced motion |                                            | pastille                             |
+| `set_pastille_size(width, height)`           | fits the window to the content (logical px)                                                                                  | `invalid_input`                            | pastille                             |
+| `get_pastille_layout() -> PastilleLayout`    | edge and notch width, also as an event                                                                                       |                                            | pastille                             |
+| `quit_app()`                                 | stops and keeps a recording, quits                                                                                           |                                            | panneau                              |
+| `close_main_window()`                        | marks `close_explained`, closes main as its close button does                                                                |                                            | main (`CloseExplanation`)            |
 
 Event `NavigateTo { route: { screen, project_id } }`, `screen`: `dictations`,
 `modes`, `transcriptions`, `meetings`, `models`, `settings`.
 Event `PastilleLayout { edge, notch_width: number | null }`: after the
 pastille is placed on another edge or screen.
+Event `PastilleHover { inside }`, to `pastille` only, on a Mac: the cursor came
+or left. WebKit follows it in the key window alone, which the pastille never is.
 Event `CloseExplanation { tray }`: the first close of the main window that
 leaves Klythi running (always on macOS; elsewhere with a tray icon or a
 recording) is held, and the window says where Klythi stays (`tray`: menu bar
@@ -720,7 +731,7 @@ left click keeps the menu), the right click shows the menu. Status (`HudState`, 
 
 <!-- commandes:debut -->
 
-213 commands, 207 called by the interface. Generated from
+212 commands, 206 called by the interface. Generated from
 `specta_builder()` by `node scripts/check-contrat.mjs --ecrire`;
 `pnpm check:contrat` fails in CI when this list is stale. A command no
 screen calls is kept on purpose (remote control, a window the tests do not
@@ -836,12 +847,11 @@ open) or is to retire.
 | `api::voices`          | `title_meeting`                              | yes                     |
 | `api::windows`         | `close_main_window`                          | yes                     |
 | `api::windows`         | `close_window`                               | yes                     |
+| `api::windows`         | `drag_pastille`                              | yes                     |
 | `api::windows`         | `get_pastille_layout`                        | yes                     |
 | `api::windows`         | `open_main_window`                           | yes                     |
 | `api::windows`         | `open_window`                                | yes                     |
-| `api::windows`         | `pastille_drag_ended`                        | yes                     |
 | `api::windows`         | `quit_app`                                   | yes                     |
-| `api::windows`         | `set_pastille_dragging`                      | yes                     |
 | `api::windows`         | `set_pastille_size`                          | yes                     |
 | `commands`             | `get_app_settings`                           | yes                     |
 | `commands`             | `get_default_settings`                       | yes                     |

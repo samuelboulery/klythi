@@ -44,7 +44,12 @@ import {
   useEvenement,
   type Resultat,
 } from "../commun";
-import { TrackLevel } from "../TrackLevel";
+import { PixelMeter } from "../hud/PixelMeter";
+import {
+  useMouvementReduit,
+  useNiveauxReunion,
+  type NiveauPiste,
+} from "../niveauxReunion";
 import { aPlat, libelleRaccourci, phraseErreur } from "../regles";
 import { horloge } from "@/lib/duree";
 import { nomMode } from "@/lib/nomsLivres";
@@ -110,7 +115,8 @@ export const Panneau = () => {
   const [actif, setActif] = useState<string | null>(null);
   const [reglages, setReglages] = useState<AppSettings | null>(null);
   const [dernieres, setDernieres] = useState<Dictation[] | null>(null);
-  const [niveaux, setNiveaux] = useState<PastilleState | null>(null);
+  const [pastille, setPastille] = useState<PastilleState | null>(null);
+  const niveaux = useNiveauxReunion(pastille);
   /** The dictation just copied, for its check mark. */
   const [copie, setCopie] = useState<number | null>(null);
   const [echec, setEchec] = useState<string | null>(null);
@@ -158,7 +164,7 @@ export const Panneau = () => {
       "get_pastille_state",
       commands.getPastilleState(),
       surEchec,
-    ).then((n) => n && setNiveaux(n));
+    ).then((n) => n && setPastille(n));
     // Closes when it loses the keyboard, as the Mac's (PanneauMenu.swift, windowDidResignKey).
     const perdu = () =>
       void executer("close_window", commands.closeWindow("panneau"), surEchec);
@@ -177,7 +183,7 @@ export const Panneau = () => {
     setActif(m.active_id);
   });
   useEvenement(events.dictationHistoryChanged, () => void lireDerniere());
-  useEvenement(events.pastilleState, setNiveaux);
+  useEvenement(events.pastilleState, setPastille);
 
   // The alerts: the active notices, and Secure Input on the Mac
   // (SecureInputWarning.tsx says when it matters).
@@ -524,17 +530,10 @@ export const Panneau = () => {
           </div>
           {enregistrement && (
             <div className="flex items-center gap-moyen text-second text-encre-second">
-              {niveaux?.mic_level != null && (
-                <Niveau
-                  libelle={t("panneau.moi")}
-                  valeur={niveaux.mic_level}
-                  mic
-                />
+              {niveaux.moi && (
+                <Niveau libelle={t("panneau.moi")} piste={niveaux.moi} mic />
               )}
-              <Niveau
-                libelle={t("panneau.autres")}
-                valeur={niveaux?.others_level ?? 0}
-              />
+              <Niveau libelle={t("panneau.autres")} piste={niveaux.autres} />
             </div>
           )}
           {echec && <Bandeau message={echec} />}
@@ -824,24 +823,33 @@ export const Panneau = () => {
   );
 };
 
-/** Short pixel meters for the two real audio levels. The vertical scale
- * stays still even as the leading group of pixels lights up. */
+/** A track's sound, as the dictation bubble draws it. */
 const Niveau = ({
   libelle,
-  valeur,
+  piste,
   mic = false,
 }: {
   libelle: string;
-  valeur: number;
+  piste: NiveauPiste;
   mic?: boolean;
-}) => (
-  <span className="flex min-w-0 flex-1 items-center gap-serre">
-    <Icone
-      symbole={mic ? "mic" : "person.2"}
-      cote={14}
-      className={mic ? "text-succes" : "text-accent"}
-    />
-    {libelle}
-    <TrackLevel value={valeur} mic={mic} />
-  </span>
-);
+}) => {
+  const reduit = useMouvementReduit();
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-serre">
+      <Icone
+        symbole={mic ? "mic" : "person.2"}
+        cote={14}
+        className={mic ? "text-succes" : "text-accent"}
+      />
+      {libelle}
+      <span className="flex min-w-0 flex-1 rounded-controle bg-(--hud-fond) p-serre">
+        <PixelMeter
+          samples={piste.onde}
+          level={piste.niveau}
+          still={reduit}
+          format="short"
+        />
+      </span>
+    </span>
+  );
+};

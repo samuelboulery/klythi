@@ -49,7 +49,6 @@ export const Illustration = () => {
         >
           <MicrophoneButton
             forme="proposed"
-            niveau={0}
             pourcent={null}
             titre={t("pastille.nom")}
             ouvert={undefined}

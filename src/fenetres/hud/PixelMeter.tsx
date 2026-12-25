@@ -1,5 +1,15 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { cx } from "@/ui";
 import { CLOCHE, barresAllumees, hauteurBarre } from "../regles";
+
+/**
+ * `wide`: the dictation bubble.
+ * `short`: one track of a meeting, in the pastille and the panneau.
+ */
+type MeterFormat = "wide" | "short";
+
+/** Rows of 5 px. */
+const rowsOf = (format: MeterFormat) => (format === "short" ? 5 : 9);
 
 // Trame's grain is fixed. Each column gets its light from the last 22
 // levels sent by the recorder. No timer, random peaks or second audio feed.
@@ -13,6 +23,7 @@ const paint = (
   samples: number[],
   still: boolean,
   level: number,
+  format: MeterFormat,
 ) => {
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -21,14 +32,15 @@ const paint = (
     .getPropertyValue("--hud-signal")
     .split(",");
   const cols = Math.max(1, Math.round((width + 1) / 5));
-  const rows = 9;
+  const rows = rowsOf(format);
   for (let col = 0; col < cols; col++) {
     const x = Math.round((col * (width + 1)) / cols);
     const w = Math.round(((col + 1) * (width + 1)) / cols) - x - 1;
     const u = col / cols;
     // Leave room for the right-edge fade: the newest sample should be
     // visible even before another level arrives.
-    const index = Math.min(1, u / 0.88) * (samples.length - 1);
+    const along = Math.min(1, u / (format === "wide" ? 0.88 : 0.75));
+    const index = along * (samples.length - 1);
     const left = Math.floor(index);
     const energy = still
       ? Number(u < level)
@@ -52,21 +64,27 @@ const paint = (
 };
 
 /** System colours need real DOM fills. Use the same sample history and
- * the accessible, stationary gauge in reduced motion. */
+ * the accessible, stationary gauge in reduced motion. Without a `label`, the
+ * meter only decorates what already has a name. */
 export const PixelMeter = ({
   samples,
   level,
   still,
   label,
+  valueText,
+  format = "wide",
 }: {
   samples: number[];
   level: number;
   still: boolean;
-  label: string;
+  label?: string;
+  valueText?: string;
+  format?: MeterFormat;
 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const lit = barresAllumees(level);
+  const height = rowsOf(format) * 5 - 1;
 
   useLayoutEffect(() => {
     const el = canvas.current;
@@ -76,17 +94,21 @@ export const PixelMeter = ({
     return () => resize.disconnect();
   }, []);
   useLayoutEffect(() => {
-    if (canvas.current && width) paint(canvas.current, samples, still, level);
-  }, [samples, still, level, width]);
+    if (canvas.current && width)
+      paint(canvas.current, samples, still, level, format);
+  }, [samples, still, level, width, format]);
 
   return (
     <div
-      role="meter"
+      role={label ? "meter" : undefined}
+      aria-hidden={label ? undefined : true}
       aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(level * 100)}
-      className="flex h-11 min-w-0 flex-1 items-center justify-center gap-fin"
+      aria-valuemin={label ? 0 : undefined}
+      aria-valuemax={label ? 100 : undefined}
+      aria-valuenow={label ? Math.round(level * 100) : undefined}
+      aria-valuetext={label ? valueText : undefined}
+      className="flex min-w-0 flex-1 items-center justify-center gap-fin"
+      style={{ height }}
       data-hud="jauge"
       data-jauge
     >
@@ -94,8 +116,13 @@ export const PixelMeter = ({
         aria-hidden
         ref={canvas}
         width={width}
-        height={44}
-        className="h-full w-full [image-rendering:pixelated] mask-r-from-[calc(100%-40px)] mask-r-to-[calc(100%-4px)] forced-colors:hidden"
+        height={height}
+        className={cx(
+          "h-full w-full [image-rendering:pixelated] forced-colors:hidden",
+          format === "wide"
+            ? "mask-r-from-[calc(100%-40px)] mask-r-to-[calc(100%-4px)]"
+            : "mask-x-from-[calc(100%-12px)] mask-x-to-100%",
+        )}
       />
       {CLOCHE.map((ceiling, index) => (
         <span
@@ -103,7 +130,11 @@ export const PixelMeter = ({
           data-eteinte={
             (still ? index >= lit : samples[index] === 0) || undefined
           }
-          className="hidden w-fin forced-colors:block"
+          className={cx(
+            "hidden w-fin",
+            // 44 px hold one bar in three.
+            (format === "wide" || index % 3 === 0) && "forced-colors:block",
+          )}
           style={{
             height: still ? ceiling : hauteurBarre(ceiling, samples[index]),
           }}

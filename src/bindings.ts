@@ -2098,25 +2098,15 @@ async closeWindow(window: AppWindow) : Promise<Result<null, ApiError>> {
 }
 },
 /**
- * The pastille was dropped after a drag: it docks on the nearest edge
- * (`dock_at`), saved in `MeetingSettings::pastille_dock` and returned.
- * Emits `KlythiSettingsChanged`.
+ * The pastille is pulled: its window follows the cursor until the button
+ * is let go, then glides (`glide`: false under reduced motion) to the
+ * nearest edge (`dock_at`), saved in `MeetingSettings::pastille_dock`.
+ * Returns once it is there, or once another drag has taken it up.
+ * Emits `PastilleLayout` and `KlythiSettingsChanged`.
  */
-async pastilleDragEnded() : Promise<Result<PastilleDock, ApiError>> {
+async dragPastille(glide: boolean) : Promise<Result<null, ApiError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("pastille_drag_ended") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * The pastille is pressed for a drag (`true`) or let go without moving
- * (`false`): while it is dragged, Rust does not put it back in its place.
- */
-async setPastilleDragging(dragging: boolean) : Promise<Result<null, ApiError>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("set_pastille_dragging", { dragging }) };
+    return { status: "ok", data: await TAURI_INVOKE("drag_pastille", { glide }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2260,12 +2250,14 @@ hudState: HudState,
 klythiSettingsChanged: KlythiSettingsChanged,
 knownPeopleChanged: KnownPeopleChanged,
 liveTranscript: LiveTranscript,
+meetingLevels: MeetingLevels,
 meetingsState: MeetingsState,
 modelDownload: ModelDownload,
 modesChanged: ModesChanged,
 navigateTo: NavigateTo,
 notebookChanged: NotebookChanged,
 noticesChanged: NoticesChanged,
+pastilleHover: PastilleHover,
 pastilleLayout: PastilleLayout,
 pastilleState: PastilleState,
 recordingStateEvent: RecordingStateEvent,
@@ -2284,12 +2276,14 @@ hudState: "hud-state",
 klythiSettingsChanged: "klythi-settings-changed",
 knownPeopleChanged: "known-people-changed",
 liveTranscript: "live-transcript",
+meetingLevels: "meeting-levels",
 meetingsState: "meetings-state",
 modelDownload: "model-download",
 modesChanged: "modes-changed",
 navigateTo: "navigate-to",
 notebookChanged: "notebook-changed",
 noticesChanged: "notices-changed",
+pastilleHover: "pastille-hover",
 pastilleLayout: "pastille-layout",
 pastilleState: "pastille-state",
 recordingStateEvent: "recording-state-event",
@@ -3310,6 +3304,20 @@ export type MeetingJob = {
  * The recording's folder name, or the meeting's id for a new summary.
  */
 id: string; title: string; step: MeetingStep }
+/**
+ * The two tracks' levels while a meeting records, `LEVELS_PER_TICK` times
+ * as often as `PastilleState`, to the pastille and the panneau: their
+ * meters move as the dictation's (`HudLevel`).
+ */
+export type MeetingLevels = { 
+/**
+ * Microphone track, 0 to 1; `None` without that track.
+ */
+mic: number | null; 
+/**
+ * The others' track, 0 to 1.
+ */
+others: number }
 export type MeetingListItem = { id: string; title: string; 
 /**
  * RFC 3339, UTC.
@@ -3769,6 +3777,11 @@ export type PastilleEdge = "left" | "right" |
  * notch when the screen has one.
  */
 "top"
+/**
+ * The cursor came over the pastille or left it, to its window only. Sent on
+ * a Mac, where WebKit sees the cursor pass in the key window alone.
+ */
+export type PastilleHover = { inside: boolean }
 /**
  * The pastille's place on the screen, as its page draws it.
  */

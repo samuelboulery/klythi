@@ -11,10 +11,10 @@ import {
   useRef,
   useState,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   commands,
   events,
@@ -26,7 +26,12 @@ import {
 } from "@/bindings";
 import { Icone, cx } from "@/ui";
 import { nomVoix, titreProjet } from "@/lib/nomsLivres";
-import { TrackLevel } from "../TrackLevel";
+import { PixelMeter } from "../hud/PixelMeter";
+import {
+  useMouvementReduit,
+  useNiveauxReunion,
+  type NiveauPiste,
+} from "../niveauxReunion";
 import { BoutonPastille } from "../BoutonPastille";
 import {
   estMac,
@@ -40,6 +45,7 @@ import {
   pourcentPreparation,
   raccourcisReunion,
   replieApres,
+  seuilGlisse,
 } from "../regles";
 import { horloge } from "@/lib/duree";
 import { phraseErreur } from "@/lib/erreurs";
@@ -56,31 +62,26 @@ import {
 const MOI = "Moi";
 const AUTRES = "Autres";
 
-/** Pixel meters keep a visible label for each track. */
-const Piste = ({
-  nom,
-  valeur,
-  mic = false,
-}: {
-  nom: string;
-  valeur: number;
-  mic?: boolean;
-}) => {
+/** One track's sound, as the dictation bubble draws it, over its name. */
+const Piste = ({ nom, piste }: { nom: string; piste: NiveauPiste }) => {
   const { t } = useTranslation("fenetres");
-  const v = Math.min(Math.max(valeur, 0), 1);
+  const reduit = useMouvementReduit();
   return (
-    <span
-      role="meter"
-      aria-label={t("pastille.niveau", { nom })}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(v * 100)}
-      aria-valuetext={
-        v > 0 ? `${Math.round(v * 100)} %` : t("pastille.aucunSon")
-      }
-      className="flex w-11 flex-col items-center gap-fin"
-    >
-      <TrackLevel mic={mic} value={v} />
+    <span className="flex w-11 flex-col items-center gap-fin">
+      <span className="flex w-full">
+        <PixelMeter
+          samples={piste.onde}
+          level={piste.niveau}
+          still={reduit}
+          format="short"
+          label={t("pastille.niveau", { nom })}
+          valueText={
+            piste.niveau > 0
+              ? `${Math.round(piste.niveau * 100)} %`
+              : t("pastille.aucunSon")
+          }
+        />
+      </span>
       <span className="text-second text-encre-second">{nom}</span>
     </span>
   );
@@ -102,11 +103,24 @@ export const Pastille = () => {
   const [echec, setEchec] = useState<string | null>(null);
   const [survol, setSurvol] = useState(false);
   const [glisse, setGlisse] = useState(false);
-  const glisseRef = useRef(false);
+  /** Bumped by each drag: one taken up again leaves the older. */
+  const prise = useRef(0);
+  /** The press became a drag: its release is not a click. */
   const bouge = useRef(false);
   const racine = useRef<HTMLDivElement>(null);
   const sortie = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mac = estMac();
+  const niveaux = useNiveauxReunion(etat);
+  const reduit = useMouvementReduit();
+
+  const entrer = () => {
+    clearTimeout(sortie.current);
+    setSurvol(true);
+  };
+  const sortir = () => {
+    clearTimeout(sortie.current);
+    sortie.current = setTimeout(() => setSurvol(false), replieApres);
+  };
 
   const surEchec = (e: ApiError | string) => setEchec(phraseEchec(t, e));
 
@@ -126,38 +140,7 @@ export const Pastille = () => {
       commands.getPastilleLayout(),
       surEchec,
     ).then((p) => p && setPlace(p));
-    // Let go after a drag: the window docks on the nearest edge, kept for
-    // the next meetings. Only a move that follows a press on the rail
-    // counts, not Rust placing the window.
-    let attente: ReturnType<typeof setTimeout> | undefined;
-    let retirer: (() => void) | undefined;
-    let fini = false;
-    getCurrentWindow()
-      .onMoved(() => {
-        if (!glisseRef.current) return;
-        bouge.current = true;
-        setGlisse(true);
-        clearTimeout(attente);
-        attente = setTimeout(() => {
-          glisseRef.current = false;
-          setGlisse(false);
-          void executer(
-            "pastille_drag_ended",
-            commands.pastilleDragEnded(),
-            surEchec,
-          );
-        }, 250);
-      })
-      .then((r) => (fini ? r() : (retirer = r)))
-      .catch((e: unknown) =>
-        console.error("fenetres: pastille move listener failed", e),
-      );
-    return () => {
-      fini = true;
-      clearTimeout(attente);
-      clearTimeout(sortie.current);
-      retirer?.();
-    };
+    return () => clearTimeout(sortie.current);
     // Read once at mount; events keep it current.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once at mount; events keep it current
   }, []);
@@ -170,6 +153,11 @@ export const Pastille = () => {
   });
   useEvenement(events.klythiSettingsChanged, (m) => setKlythi(m.settings));
   useEvenement(events.pastilleLayout, setPlace);
+  // On a Mac, WebKit follows the cursor in the key window alone, which the
+  // pastille never is: AppKit tells when it comes and goes.
+  useEvenement(events.pastilleHover, ({ inside }) =>
+    inside ? entrer() : sortir(),
+  );
 
   // The window takes the size of what is drawn, at each change.
   useLayoutEffect(() => {
@@ -177,7 +165,6 @@ export const Pastille = () => {
     if (!el) return;
     let derniere = "";
     const dire = () => {
-      if (glisseRef.current) return;
       const w = Math.ceil(el.offsetWidth);
       const h = Math.ceil(el.offsetHeight);
       const cle = `${w}x${h}`;
@@ -210,7 +197,6 @@ export const Pastille = () => {
   const deplie = enregistrement && (survol || etat.notebook_open || glisse);
   const pourcent =
     forme.shape === "preparing" ? pourcentPreparation(forme.step) : null;
-  const niveau = Math.max(etat.mic_level ?? 0, etat.others_level);
   const repere =
     libelleRaccourci(klythi?.meeting.marker_shortcut, mac, i18n.language) ??
     libelleRaccourci(raccourcisReunion(mac).repere, mac, i18n.language);
@@ -228,15 +214,6 @@ export const Pastille = () => {
     etat.notebook_open
       ? faire("close_window", commands.closeWindow("carnet"))
       : faire("open_window", commands.openWindow("carnet"));
-
-  const entrer = () => {
-    clearTimeout(sortie.current);
-    setSurvol(true);
-  };
-  const sortir = () => {
-    clearTimeout(sortie.current);
-    sortie.current = setTimeout(() => setSurvol(false), replieApres);
-  };
 
   const libellePuce = enregistrement
     ? t(etat.notebook_open ? "pastille.fermerCarnet" : "pastille.ouvrirCarnet")
@@ -262,10 +239,8 @@ export const Pastille = () => {
         haut ? "flex-row border-t pt-demi" : "flex-col border-t pt-demi",
       )}
     >
-      {etat.mic_level !== null && (
-        <Piste nom={nomVoix(MOI)} valeur={etat.mic_level} mic />
-      )}
-      <Piste nom={nomVoix(AUTRES)} valeur={etat.others_level} />
+      {niveaux.moi && <Piste nom={nomVoix(MOI)} piste={niveaux.moi} />}
+      <Piste nom={nomVoix(AUTRES)} piste={niveaux.autres} />
       <Filet haut={haut} />
       <BoutonPastille
         symbole="flag"
@@ -513,34 +488,43 @@ export const Pastille = () => {
     }
   };
 
-  // Press on the rail (not on a button): the window follows the cursor.
-  // Let go without moving: Rust places it again.
-  const appui = (e: MouseEvent) => {
-    if ((e.target as HTMLElement).closest("button")) return;
-    glisseRef.current = true;
+  // Pressed anywhere, buttons included, then pulled: Rust moves the window
+  // with the cursor until the release, then glides it to the nearest edge.
+  const appui = (e: PointerEvent) => {
+    if (e.button !== 0) return;
     bouge.current = false;
-    void executer(
-      "set_pastille_dragging",
-      commands.setPastilleDragging(true),
-      surEchec,
-    );
-    // A press that never moved the window: Rust places it again. Windows
-    // may keep the mouseup while it moves the window, hence the timer too.
-    const sansDeplacement = () => {
-      if (!glisseRef.current || bouge.current) return;
-      glisseRef.current = false;
+    const suivre = (m: globalThis.PointerEvent) => {
+      if (
+        Math.hypot(m.screenX - e.screenX, m.screenY - e.screenY) < seuilGlisse
+      )
+        return;
+      finir();
+      const mienne = ++prise.current;
+      bouge.current = true;
+      setGlisse(true);
       void executer(
-        "set_pastille_dragging",
-        commands.setPastilleDragging(false),
+        "drag_pastille",
+        commands.dragPastille(!reduit),
         surEchec,
-      );
+      ).then(() => {
+        if (prise.current === mienne) setGlisse(false);
+      });
     };
-    const lacher = () => {
-      window.removeEventListener("mouseup", lacher);
-      setTimeout(sansDeplacement, 300);
+    const finir = () => {
+      window.removeEventListener("pointermove", suivre);
+      window.removeEventListener("pointerup", finir);
+      window.removeEventListener("pointercancel", finir);
     };
-    window.addEventListener("mouseup", lacher);
-    setTimeout(sansDeplacement, 1500);
+    window.addEventListener("pointermove", suivre);
+    window.addEventListener("pointerup", finir);
+    window.addEventListener("pointercancel", finir);
+  };
+  // `detail` 0: a button pressed from the keyboard.
+  const clic = (e: MouseEvent) => {
+    if (bouge.current && e.detail > 0) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
 
   return (
@@ -548,7 +532,12 @@ export const Pastille = () => {
       ref={racine}
       edge={cote}
       shape={forme.shape}
-      interactions={{ onMouseDown: appui, onEnter: entrer, onLeave: sortir }}
+      interactions={{
+        onPointerDown: appui,
+        onClickCapture: clic,
+        onEnter: entrer,
+        onLeave: sortir,
+      }}
       dragging={glisse}
       encoche={encoche}
       highContrast={klythi?.theme.startsWith("contraste-")}
@@ -557,7 +546,7 @@ export const Pastille = () => {
     >
       <MicrophoneButton
         forme={forme.shape}
-        niveau={niveau}
+        niveau={niveaux.ensemble}
         pourcent={pourcent}
         titre={libellePuce}
         aide={

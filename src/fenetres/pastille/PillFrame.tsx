@@ -1,4 +1,10 @@
-import type { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
+import type {
+  CSSProperties,
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+  Ref,
+} from "react";
 import { useTranslation } from "react-i18next";
 import type { PastilleEdge, PastilleShape, ProposalAnswer } from "@/bindings";
 import { Icone, cx } from "@/ui";
@@ -18,8 +24,12 @@ export const ENREGISTREMENT = [
   "silent",
 ];
 
-/** Circumference of a circle of radius `r`. */
-const tour = (r: number) => 2 * Math.PI * r;
+/** The button's outline, 12 px corners like `rounded-ligne`, drawn from the
+ * middle of the top so that progress starts there. */
+const CONTOUR =
+  "M22 2.5H32A9.5 9.5 0 0 1 41.5 12V32A9.5 9.5 0 0 1 32 41.5H12A9.5 9.5 0 0 1 2.5 32V12A9.5 9.5 0 0 1 12 2.5Z";
+/** Its length, rounded: whole dashes all around. */
+const TOUR = 140;
 
 /**
  * One of the two joins: a square whose corner toward the rail is filled,
@@ -42,17 +52,19 @@ const Joint = ({
       width: JOINT,
       height: JOINT,
       background: `radial-gradient(circle at ${coin}, transparent ${JOINT - 0.5}px, var(${
-        encoche ? "--color-encoche" : "--color-surface-taillee"
+        encoche ? "--color-encoche" : "--hud-fond"
       }) ${JOINT}px)`,
       ...style,
     }}
   />
 );
 
-/** The round button that is the pastille at rest: the microphone in a ring. */
+/** The button that is the pastille at rest: a sign in a ring, which brightens
+ * with the sound while it records. Its corners share their centre with the
+ * rail's: 12 px, plus the 6 px between the two. */
 export const MicrophoneButton = ({
   forme,
-  niveau,
+  niveau = 0,
   pourcent,
   titre,
   aide,
@@ -60,24 +72,24 @@ export const MicrophoneButton = ({
   onClick,
 }: {
   forme: PastilleShape["shape"];
-  niveau: number;
+  /** The sound being recorded, 0 to 1. */
+  niveau?: number;
   pourcent: number | null;
   titre: string;
   aide?: string;
   ouvert: boolean | undefined;
   onClick: () => void;
 }) => {
-  const c = tour(19.5);
   const enPause = forme === "paused";
   const bleu = ["proposed", "preparing", "ready", "to_transcribe"].includes(
     forme,
   );
   const arc =
     forme === "preparing" && pourcent !== null
-      ? `${(c * pourcent) / 100} ${c}`
+      ? `${(TOUR * pourcent) / 100} ${TOUR}`
       : forme === "proposed"
         ? "4 6"
-        : `${c} ${c}`;
+        : `${TOUR} ${TOUR}`;
   const allume = ENREGISTREMENT.includes(forme) && !enPause;
   return (
     <button
@@ -88,7 +100,7 @@ export const MicrophoneButton = ({
       aria-expanded={ouvert}
       onClick={onClick}
       className={cx(
-        "focus-contour relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-repos",
+        "focus-contour relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-ligne bg-surface-repos",
         bleu ? "text-accent-obsidienne" : "text-encre-titre",
         enPause && "text-encre-second",
       )}
@@ -98,23 +110,20 @@ export const MicrophoneButton = ({
         height="44"
         viewBox="0 0 44 44"
         aria-hidden
-        className="absolute inset-0 -rotate-90"
+        className="absolute inset-0"
       >
-        <circle
-          cx="22"
-          cy="22"
-          r="19.5"
+        <path
+          d={CONTOUR}
           fill="none"
           strokeWidth="2"
           className="stroke-surface-survol"
         />
-        <circle
-          cx="22"
-          cy="22"
-          r="19.5"
+        <path
+          d={CONTOUR}
           fill="none"
           strokeWidth="2.5"
           strokeLinecap="round"
+          pathLength={TOUR}
           strokeDasharray={arc}
           className={cx(
             "mouvement-jauge transition-[opacity,stroke-dasharray]",
@@ -229,7 +238,9 @@ export const PillFrame = ({
   edge: PastilleEdge;
   shape: PastilleShape["shape"];
   interactions?: {
-    onMouseDown: (event: MouseEvent) => void;
+    onPointerDown: (event: PointerEvent) => void;
+    /** Before the buttons: the click that ends a drag is not theirs. */
+    onClickCapture: (event: MouseEvent) => void;
     onEnter: () => void;
     onLeave: () => void;
   };
@@ -242,7 +253,8 @@ export const PillFrame = ({
 }) => {
   const { t } = useTranslation("fenetres");
   const top = edge === "top";
-  const fond = encoche ? "bg-encoche" : "bg-surface-taillee";
+  // The dictation bubble's navy, the same in every theme.
+  const fond = encoche ? "bg-encoche" : "bg-(--hud-fond)";
   const joints: {
     coin: Parameters<typeof Joint>[0]["coin"];
     style: CSSProperties;
@@ -263,34 +275,31 @@ export const PillFrame = ({
             { coin: "100% 100%", style: { bottom: -JOINT, left: 0 } },
           ];
 
-  // "deep": the whole rail moves the window, the clock and the level
-  // meters too; only its buttons keep the click.
   const rail = (
     <div
-      data-tauri-drag-region={interactions ? "deep" : undefined}
       data-rail
-      // The physical notch remains black, including with a light theme.
-      data-theme={
-        encoche ? (highContrast ? "contraste-sombre" : "obsidienne") : undefined
-      }
-      onMouseDown={interactions?.onMouseDown}
+      // Navy, or the notch's black: dark inks, including with a light theme.
+      data-theme={highContrast ? "contraste-sombre" : "obsidienne"}
+      onPointerDown={interactions?.onPointerDown}
+      onClickCapture={interactions?.onClickCapture}
       onMouseEnter={interactions?.onEnter}
       onMouseLeave={interactions?.onLeave}
       onFocus={interactions?.onEnter}
       onBlur={interactions?.onLeave}
       className={cx(
-        "relative flex shrink-0 cursor-grab select-none flex-col items-center gap-demi border-arete-controle",
+        "relative flex shrink-0 select-none flex-col items-center gap-demi border-arete-controle",
         fond,
+        dragging ? "cursor-grabbing" : "cursor-grab",
         dragging
-          ? "rounded-[28px] border"
+          ? "rounded-[18px] border"
           : top
             ? cx(
-                "rounded-b-[22px] px-petit pb-petit pt-demi",
+                "rounded-b-[20px] px-petit pb-petit pt-demi",
                 !encoche && "border-x border-b",
               )
             : edge === "right"
-              ? "rounded-l-[20px] border-y border-l"
-              : "rounded-r-[20px] border-y border-r",
+              ? "rounded-l-[18px] border-y border-l"
+              : "rounded-r-[18px] border-y border-r",
         !top && "w-14 pb-petit pt-demi",
       )}
       style={{ minWidth: top ? undefined : RAIL }}
