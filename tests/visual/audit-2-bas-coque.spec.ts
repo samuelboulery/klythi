@@ -244,10 +244,20 @@ test("réglages, Windows : tout le sommaire tient à 700 px (MW-16)", async ({
   // Just under the height where the second lines come back, and over it.
   for (const height of [700, 805, 806]) {
     await page.setViewportSize({ width: 1040, height });
-    expect(
-      await nav.evaluate((e) => e.scrollHeight - e.clientHeight),
-      `rien à défiler à ${height} px`,
-    ).toBeLessThanOrEqual(0);
+    // The rows take their new height a frame before the column does: read
+    // once the window has drawn at this size, then until it settles.
+    await page.waitForFunction((h) => window.innerHeight === h, height);
+    await page.evaluate(
+      () =>
+        new Promise((fait) =>
+          requestAnimationFrame(() => requestAnimationFrame(fait)),
+        ),
+    );
+    await expect
+      .poll(() => nav.evaluate((e) => e.scrollHeight - e.clientHeight), {
+        message: `rien à défiler à ${height} px`,
+      })
+      .toBeLessThanOrEqual(0);
   }
   await expect(nav.getByText("Langue, micro, autorisations")).toBeVisible();
   await page.setViewportSize({ width: 1040, height: 700 });
