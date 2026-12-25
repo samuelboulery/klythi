@@ -64,6 +64,9 @@ symphonia-adapter-libopus = "0.2.9"
 # Resamples a decoded file to 16 kHz; the version handy-recorder already uses.
 rubato = "5"
 handy-recorder = "0.1.1"
+# Takes the speakers' sound out of a meeting's microphone track: WebRTC's echo
+# canceller (AEC3) in pure Rust, no C++ to build.
+sonora = "0.3.0"
 # klythi: the meeting logic shared with the Mac app (library format, summary,
 # exports), with nothing of Tauri or Windows in it.
 klythi-core = { path = "../crates/klythi-core" }

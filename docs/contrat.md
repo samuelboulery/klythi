@@ -309,7 +309,11 @@ pending, behind, running, failed }`, on each change while a meeting records
   the meeting is transcribed again from its files after the stop, and none
   of it is saved. Each track is cut by the voice detector at the pauses (a
   turn longer than 15 s at its quietest moment) and decoded by the chosen
-  model, dictation first.
+  model, dictation first. Without headphones, what the speakers play is taken
+  out of `Moi` (`meetings::echo`), here once the echo is found, after a few
+  seconds, and from the first word in the final transcript. The cleaned track
+  is kept as `<stamp>/moi-sans-echo/<stamp>.wav`: the `Moi` file of a
+  meeting's `tracks` when it exists. The recorded one never changes.
 
 `meeting.marker_shortcut` and `notebook_shortcut` are set while a meeting
 records only (`add_meeting_marker`, `toggle_notebook`), and removed when it

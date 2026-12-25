@@ -72,16 +72,34 @@ case "$(uname)" in
   Darwin) donnees="$maison/Library/Application Support/app.klythi.desktop" ;;
   *) donnees="$maison/.local/share/app.klythi.desktop" ;;
 esac
-mkdir -p "$donnees/models" "$travail/reunion/autres" "$travail/reunion/moi"
+mkdir -p "$donnees/models"
+for r in reunion echo; do mkdir -p "$travail/$r/autres" "$travail/$r/moi"; done
 cp "$travail/modele.gguf" "$donnees/models/moonshine-streaming-tiny-Q8_0.gguf"
 cp "$travail/parole.wav" "$travail/reunion/autres/piste.wav"
-cp "$travail/parole.wav" "$travail/reunion/moi/piste.wav"
-HOME="$maison" XDG_DATA_HOME="$maison/.local/share" \
-  "$klythi" --process-meeting "$travail/reunion" --model "$modele_id" \
-  > "$travail/sortie.txt"
+# « Moi » dit autre chose au même moment : la seconde moitié d'abord. Le même
+# son sur les deux pistes serait un écho, que Klythi retire (plus bas).
+node -e '
+  const fs = require("node:fs");
+  const [, source, cible] = process.argv;
+  const wav = fs.readFileSync(source);
+  const son = wav.indexOf("data") + 8;
+  const milieu = son + 2 * Math.floor((wav.length - son) / 4);
+  fs.writeFileSync(cible, Buffer.concat([
+    wav.subarray(0, son), wav.subarray(milieu), wav.subarray(son, milieu),
+  ]));
+' "$travail/parole.wav" "$travail/reunion/moi/piste.wav"
+cp "$travail/parole.wav" "$travail/echo/autres/piste.wav"
+cp "$travail/parole.wav" "$travail/echo/moi/piste.wav"
 # Le rapport est la dernière ligne ; il ne contient jamais le texte.
-rapport=$(tail -n 1 "$travail/sortie.txt")
+traiter() {
+  HOME="$maison" XDG_DATA_HOME="$maison/.local/share" \
+    "$klythi" --process-meeting "$travail/$1" --model "$modele_id" \
+    > "$travail/sortie.txt"
+  tail -n 1 "$travail/sortie.txt"
+}
+rapport=$(traiter reunion)
 echo "$rapport"
+[ ! -e "$travail/reunion/moi-sans-echo" ] || { echo "réunion : un écho trouvé où il n'y en a pas" >&2; exit 1; }
 RAPPORT="$rapport" DONNEES="$donnees" node -e '
   const r = JSON.parse(process.env.RAPPORT);
   const fs = require("node:fs");
@@ -95,4 +113,17 @@ RAPPORT="$rapport" DONNEES="$donnees" node -e '
   const projet = JSON.parse(fs.readFileSync(fichier, "utf8"));
   if (JSON.stringify(projet).length < 100) echec("projet vide dans la bibliothèque");
   console.log("réunion transcrite et enregistrée");
+'
+
+echo "== Une réunion sur haut-parleurs : le micro n'entend que l'écho"
+rapport=$(traiter echo)
+echo "$rapport"
+[ -s "$travail/echo/moi-sans-echo/piste.wav" ] || { echo "écho : pas de piste nettoyée" >&2; exit 1; }
+RAPPORT="$rapport" node -e '
+  const r = JSON.parse(process.env.RAPPORT);
+  const echec = (m) => { console.error(`écho : ${m}`); process.exit(1); };
+  const passages = (label) => r.tracks.find((t) => t.label === label)?.spans;
+  if (!(passages("Autres") >= 1)) echec("aucune parole sur la piste Autres");
+  if (passages("Moi") !== 0) echec(`${passages("Moi")} passages transcrits en double`);
+  console.log("les autres ne sont transcrits qu’une fois");
 '

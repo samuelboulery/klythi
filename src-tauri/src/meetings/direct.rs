@@ -19,7 +19,8 @@ use log::{info, warn};
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
-use super::recorder::Tap;
+use super::echo::EchoCanceller;
+use super::recorder::{Tap, ME};
 use crate::api::recording::{LiveTranscript, LiveTranscriptLine};
 use crate::audio_toolkit::chunking::speech_spans;
 use crate::audio_toolkit::vad::gain_for_peak;
@@ -403,6 +404,10 @@ impl Direct {
             dictating,
         };
         let mut decoded = 0usize;
+        // What the speakers played is taken out of the microphone, as in the
+        // final transcript, or each sentence would show twice. Only the first
+        // ones may, while the echo is being found.
+        let mut echo = EchoCanceller::new();
         while !self.stopped() {
             // Everything written since the last look.
             let mut received = match audio.recv_timeout(TICK) {
@@ -412,7 +417,7 @@ impl Direct {
             };
             received.extend(audio.try_iter());
             let now = Instant::now();
-            for (label, samples) in received {
+            for (label, samples) in without_echo(&mut echo, received) {
                 if !tracks.contains_key(label) {
                     match detector() {
                         Ok(scorer) => {
@@ -503,6 +508,35 @@ impl Direct {
         self.lock().running = false;
         info!("Live transcript ended: {decoded} stretches shown");
     }
+}
+
+/// What was `received`, the microphone cleaned as far as the computer's sound
+/// is known; it follows a little later. All of it once nothing comes: a pause
+/// must not hold the last words back.
+fn without_echo(
+    echo: &mut EchoCanceller,
+    received: Vec<(&'static str, Vec<f32>)>,
+) -> Vec<(&'static str, Vec<f32>)> {
+    let quiet = received.is_empty();
+    let mut blocks = Vec::with_capacity(received.len() + 1);
+    // Cleaned as it goes: after a long decode, minutes may be waiting.
+    let mut cleaned = Vec::new();
+    for (label, samples) in received {
+        if label == ME {
+            echo.push_microphone(&samples);
+        } else {
+            echo.push_reference(&samples);
+            blocks.push((label, samples));
+        }
+        cleaned.extend(echo.take());
+    }
+    if quiet {
+        cleaned = echo.flush();
+    }
+    if !cleaned.is_empty() {
+        blocks.push((ME, cleaned));
+    }
+    blocks
 }
 
 /// Lets go of the model when the worker ends, however it ends.
@@ -638,6 +672,18 @@ mod tests {
         assert!(secs(span.start) < 1.0 && secs(span.end) > 2.9, "{span:?}");
     }
 
+    /// A sound that varies like a voice does: a constant is no sound, and
+    /// the echo canceller drops it.
+    fn voice(samples: usize) -> Vec<f32> {
+        let mut seed = 7u32;
+        (0..samples)
+            .map(|_| {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (seed as f32 / u32::MAX as f32 - 0.5) * 0.8
+            })
+            .collect()
+    }
+
     /// Frames louder than this are speech, for the loop's tests.
     struct LoudFrames;
 
@@ -658,7 +704,13 @@ mod tests {
         fn score(&mut self, frames: &[f32]) -> anyhow::Result<Vec<f32>> {
             Ok(frames
                 .chunks(FRAME)
-                .map(|f| if f[0].abs() > 0.1 { 0.9 } else { 0.05 })
+                .map(|f| {
+                    if f.iter().any(|x| x.abs() > 0.1) {
+                        0.9
+                    } else {
+                        0.05
+                    }
+                })
                 .collect())
         }
     }
@@ -718,7 +770,7 @@ mod tests {
 
         /// Two seconds of voice then a second and a half of quiet.
         fn say(&self, track: &'static str) {
-            let mut audio = vec![0.3; 2 * RATE];
+            let mut audio = voice(2 * RATE);
             audio.extend(vec![0.0; 3 * RATE / 2]);
             self.tap.send((track, audio)).unwrap();
         }
@@ -754,6 +806,34 @@ mod tests {
             lines.extend(change.lines.iter().cloned());
         }
         assert_eq!(lines, view.lines);
+    }
+
+    #[test]
+    fn what_the_speakers_played_shows_once() {
+        let mut echo = EchoCanceller::new();
+        let played = voice(20 * RATE);
+        let mut heard = Vec::new();
+        // The microphone hears the speakers 50 ms later, half as loud.
+        let mut delayed = vec![0.0; RATE / 20];
+        delayed.extend(played.iter().map(|x| x * 0.5));
+        for (others, me) in played.chunks(1_600).zip(delayed.chunks(1_600)) {
+            let blocks = without_echo(
+                &mut echo,
+                vec![(ME, me.to_vec()), ("Autres", others.to_vec())],
+            );
+            assert_eq!(blocks[0], ("Autres", others.to_vec()));
+            heard.extend(blocks.into_iter().skip(1).flat_map(|(_, x)| x));
+        }
+        heard.extend(
+            without_echo(&mut echo, vec![])
+                .into_iter()
+                .flat_map(|b| b.1),
+        );
+        assert_eq!(heard.len(), 20 * RATE, "nothing is lost");
+        assert!(
+            heard[15 * RATE..].iter().all(|x| x.abs() < 0.1),
+            "the echo is gone once the room is known"
+        );
     }
 
     #[test]

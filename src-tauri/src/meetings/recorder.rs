@@ -12,6 +12,7 @@
 //! the same `Clock`, so they stay aligned with each other and with the
 //! positions of the markers and notes.
 
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
@@ -779,6 +780,26 @@ pub fn track_path(root: &Path, stamp: &str, label: &str) -> PathBuf {
         .join(format!("{stamp}.wav"))
 }
 
+/// Folder of the microphone track without the computer's sound, next to the
+/// one it comes from (`meetings::echo`).
+const CLEAN_FOLDER: &str = "moi-sans-echo";
+
+/// Where the cleaned copy of a microphone track goes:
+/// `<stamp>/moi-sans-echo/<stamp>.wav` for `<stamp>/moi/<stamp>.wav`.
+pub fn clean_track_path(track: &Path) -> Option<PathBuf> {
+    let recording = track.parent()?.parent()?;
+    Some(recording.join(CLEAN_FOLDER).join(track.file_name()?))
+}
+
+/// The file `label`'s track is played from, `name` being the recording's
+/// file name: the microphone's cleaned copy when the speakers were heard in
+/// it. `None` when nothing is on disk.
+pub fn playable_track(recording: &Path, label: &str, name: &OsStr) -> Option<PathBuf> {
+    let track = recording.join(label.to_lowercase()).join(name);
+    let clean = (label == ME).then(|| clean_track_path(&track)).flatten();
+    clean.into_iter().chain([track]).find(|path| path.is_file())
+}
+
 impl Recording {
     /// Starts both tracks under `root`, or only "Autres" without
     /// `with_microphone`. A track whose device can't open is left out and
@@ -1024,6 +1045,26 @@ mod tests {
         let dir = tempfile::tempdir().expect("a temporary folder");
         let later = dir.path().join("pas-encore").join("cree");
         assert!(free_space(&later).is_some_and(|free| free > 0));
+    }
+
+    #[test]
+    fn the_microphone_is_played_without_its_echo_when_there_was_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let name = OsStr::new("x.wav");
+        let track = |label| playable_track(dir.path(), label, name);
+        assert_eq!(track(ME), None);
+        let recorded = dir.path().join("moi").join(name);
+        let clean = clean_track_path(&recorded).unwrap();
+        let others = dir.path().join("autres").join(name);
+        for path in [&recorded, &others] {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"x").unwrap();
+        }
+        assert_eq!(track(ME), Some(recorded));
+        std::fs::create_dir_all(clean.parent().unwrap()).unwrap();
+        std::fs::write(&clean, b"x").unwrap();
+        assert_eq!(track(ME), Some(clean));
+        assert_eq!(track(OTHERS), Some(others));
     }
 
     #[test]

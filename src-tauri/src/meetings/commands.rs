@@ -1,6 +1,6 @@
 //! klythi: what the interface asks of the meetings.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 use chrono::{SubsecRound, Utc};
@@ -12,7 +12,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 use uuid::Uuid;
 
-use super::recorder::{ME, OTHERS};
+use super::recorder::{playable_track, ME, OTHERS};
 use super::{MeetingManager, MeetingsState};
 use crate::settings;
 
@@ -100,7 +100,8 @@ fn view(segment: &Segment) -> MeetingSegmentView {
 }
 
 /// The tracks of the recording `source` belongs to that are still on disk:
-/// `<stamp>/autres/<stamp>.wav` and `<stamp>/moi/<stamp>.wav`.
+/// `<stamp>/autres/<stamp>.wav` and `<stamp>/moi/<stamp>.wav`, the latter
+/// without its echo when it had one (`recorder::playable_track`).
 fn tracks_of(source: Option<&str>) -> Vec<MeetingTrackFile> {
     let Some(source) = source.map(Path::new) else {
         return Vec::new();
@@ -113,13 +114,11 @@ fn tracks_of(source: Option<&str>) -> Vec<MeetingTrackFile> {
     [OTHERS, ME]
         .iter()
         .filter_map(|label| {
-            let path: PathBuf = recording.join(label.to_lowercase()).join(name);
-            path.is_file().then(|| {
-                crate::media_scope::allow(&path);
-                MeetingTrackFile {
-                    label: label.to_string(),
-                    path: path.to_string_lossy().into_owned(),
-                }
+            let path = playable_track(recording, label, name)?;
+            crate::media_scope::allow(&path);
+            Some(MeetingTrackFile {
+                label: label.to_string(),
+                path: path.to_string_lossy().into_owned(),
             })
         })
         .collect()
