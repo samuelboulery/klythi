@@ -11,6 +11,9 @@
 .preview b{font-size:1.1em;font-weight:580;letter-spacing:-.02em}
 .preview small{font-size:.87em;color:var(--muted);margin-left:auto}
 .preview svg.action-icon{width:1.25em;height:1.25em}
+.preview .brand{font-size:1.4em;gap:var(--brand-space)}
+.preview .copy-text{align-self:flex-end;margin-top:1.2em;color:var(--accent);font-weight:520}
+.preview .command{margin-top:.7em}
 .live i{width:.6em;height:.6em;background:var(--record);border-radius:50%;box-shadow:0 0 0 .28em color-mix(in srgb,var(--record) 12%,transparent)}
 .preview .speech{margin:1.2em 0 .26em;color:var(--accent);font-weight:570;font-size:.95em}
 .preview .participants{color:var(--success)}
