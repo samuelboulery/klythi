@@ -470,6 +470,7 @@ pub fn window_rect(app_id: &str) -> ApiResult<Option<ScreenRect>> {
 extern "C" {
     fn AXIsProcessTrusted() -> bool;
     fn AXUIElementCreateSystemWide() -> CFTypeRef;
+    fn AXUIElementCreateApplication(pid: i32) -> CFTypeRef;
     fn AXUIElementCopyAttributeValue(
         element: CFTypeRef,
         attribute: CFTypeRef,
@@ -512,6 +513,36 @@ pub fn selected_text() -> ApiResult<Option<String>> {
     Ok(ax_attribute(&focused, "AXSelectedText")
         .and_then(|value| value.string())
         .filter(|text| !text.trim().is_empty()))
+}
+
+/// `kAXErrorAPIDisabled`: macOS does not let klythi control that app.
+const AX_NOT_ALLOWED: i32 = -25211;
+
+/// Whether macOS refuses klythi the app in front, when the user chose its
+/// apps one by one (macOS 27.3). `AXIsProcessTrusted` answers for any of
+/// them, and keys sent to another app are dropped without an error, so the
+/// app itself is asked. For one set to "Ask First", this is also what makes
+/// macOS ask; a posted ⌘V does not.
+pub fn front_app_refused() -> bool {
+    let Some(front) = NSWorkspace::sharedWorkspace().frontmostApplication() else {
+        return false;
+    };
+    // SAFETY: a Create call with a plain pid; the element is owned and
+    // released by `Owned`.
+    let Some(app) = Owned::new(unsafe { AXUIElementCreateApplication(front.processIdentifier()) })
+    else {
+        return false;
+    };
+    let role = NSString::from_str("AXRole");
+    let mut value: CFTypeRef = std::ptr::null();
+    // SAFETY: `app` is a live AXUIElement and `role` a live CFString for both
+    // calls; the copied value is owned and released by `Owned`.
+    let status = unsafe {
+        AXUIElementSetMessagingTimeout(app.0, AX_TIMEOUT_SECS);
+        AXUIElementCopyAttributeValue(app.0, cf_string(&role), &mut value)
+    };
+    drop(Owned::new(value));
+    status == AX_NOT_ALLOWED
 }
 
 /* ---------- small windows ---------- */

@@ -136,6 +136,13 @@ pub fn selected_text() -> ApiResult<Option<String>> {
     imp::selected_text()
 }
 
+/// Whether macOS refuses klythi the app in front, among apps chosen one by
+/// one. Any other error answers `false`: the paste is then tried.
+#[cfg(target_os = "macos")]
+pub fn front_app_refused() -> bool {
+    imp::front_app_refused()
+}
+
 #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 /// Smallest window that counts as an app's main window (`Pastille.fenetre`).
 pub const MIN_CALL_WINDOW: (i32, i32) = (240, 160);

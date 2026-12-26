@@ -880,15 +880,20 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     #[cfg(target_os = "macos")]
     if sends_keys(settings.paste_method) {
         use crate::api::permissions::{control, Control};
-        match control() {
-            Control::None => {
-                write_text_to_clipboard(&app_handle, &with_trailing_space(text, &settings))?;
-                info!("Text copied: macOS does not let klythi paste");
-                return Ok(PasteOutcome::Copied);
-            }
-            // The keys may be dropped without a word: the text stays at hand.
-            Control::ChosenApps => settings.clipboard_handling = ClipboardHandling::CopyToClipboard,
-            Control::Everywhere => {}
+        let control = control();
+        let refused = match control {
+            Control::None => true,
+            Control::ChosenApps => crate::platform::front_app_refused(),
+            Control::Everywhere => false,
+        };
+        if refused {
+            write_text_to_clipboard(&app_handle, &with_trailing_space(text, &settings))?;
+            info!("Text copied: macOS does not let klythi paste here ({control:?})");
+            return Ok(PasteOutcome::Copied);
+        }
+        if control == Control::ChosenApps {
+            // The keys may still be dropped without a word: the text stays at hand.
+            settings.clipboard_handling = ClipboardHandling::CopyToClipboard;
         }
     }
 
