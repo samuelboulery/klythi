@@ -310,7 +310,7 @@ test("autorisations : l’aide revient une fois l’accès accordé (PE16, MW-11
   await acces.getByRole("button", { name: "Autoriser…" }).click();
   await expect(acces.getByText("Autorisé")).toBeVisible();
   await expect(acces).toHaveAccessibleDescription(
-    "Klythi colle le texte dans l’app où vous écrivez.",
+    "Klythi colle le texte là où macOS le permet. Ailleurs, il le copie.",
   );
   await expect(page.getByText("Ouvrir les Réglages")).toHaveCount(0);
 });

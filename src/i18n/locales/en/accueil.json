@@ -66,7 +66,7 @@
     "microRefuse": "Denied. Turn Klythi on in System Settings > Privacy & Security > Microphone.",
     "accessibilite": "Automatic paste",
     "accessibiliteAide": "Optional. Without it, Klythi copies the text and you paste it with ⌘V. From macOS 27.3, you choose the apps Klythi pastes into. The red macOS warning only shows if you open your whole Mac to it.",
-    "accessibiliteOk": "Klythi pastes the text into the allowed apps. Elsewhere, it copies it.",
+    "accessibiliteOk": "Klythi pastes the text wherever macOS allows it. Elsewhere, it copies it.",
     "accessibiliteAttente": "In System Settings > Privacy & Security > System & App Protection Override, click +, add Klythi, then “Choose Apps”. Set each app to “At Any Time”. Before macOS 27.3, turn Klythi on in Accessibility.",
     "sonSysteme": "The computer’s sound",
     "sonSystemeAide": "To record the other participants. macOS asks the first time you record.",

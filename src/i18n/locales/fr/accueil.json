@@ -66,7 +66,7 @@
     "microRefuse": "Refusé. Activez Klythi dans Réglages Système > Confidentialité et sécurité > Microphone.",
     "accessibilite": "Collage automatique",
     "accessibiliteAide": "Facultatif. Sans lui, Klythi copie le texte et vous le collez avec ⌘V. À partir de macOS 27.3, vous choisissez les apps où Klythi colle. L’avertissement rouge de macOS n’apparaît que si vous lui ouvrez tout le Mac.",
-    "accessibiliteOk": "Klythi colle le texte dans les apps autorisées. Ailleurs, il le copie.",
+    "accessibiliteOk": "Klythi colle le texte là où macOS le permet. Ailleurs, il le copie.",
     "accessibiliteAttente": "Dans Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, ajoutez Klythi, puis «\u00a0Choisir des apps\u00a0». Réglez chaque app sur «\u00a0À tout moment\u00a0». Avant macOS 27.3, activez Klythi dans Accessibilité.",
     "sonSysteme": "Son de l’ordinateur",
     "sonSystemeAide": "Pour enregistrer les autres personnes. macOS le demandera au premier enregistrement.",
