@@ -7,6 +7,7 @@
 //! `klythi_core::detection` and the modes already know.
 
 use std::ffi::c_void;
+use std::time::{Duration, Instant};
 
 use log::{debug, warn};
 use objc2::rc::Retained;
@@ -29,6 +30,7 @@ use super::{app_name, MicUser, ScreenRect, WindowStyle, MIN_CALL_WINDOW};
 use crate::api::modes::AppRef;
 use crate::api::windows::{PastilleHover, PASTILLE_LABEL};
 use crate::api::{ApiError, ApiErrorCode, ApiResult};
+use crate::settings::AutoSubmitKey;
 
 fn failed(what: &str, e: impl std::fmt::Display) -> ApiError {
     ApiError::new(ApiErrorCode::Internal, format!("{what}: {e}"))
@@ -131,8 +133,13 @@ type CFTypeRef = *const c_void;
 #[link(name = "CoreFoundation", kind = "framework")]
 extern "C" {
     fn CFRelease(cf: CFTypeRef);
+    fn CFRetain(cf: CFTypeRef) -> CFTypeRef;
     fn CFGetTypeID(cf: CFTypeRef) -> usize;
     fn CFStringGetTypeID() -> usize;
+    fn CFNumberGetTypeID() -> usize;
+    fn CFArrayGetTypeID() -> usize;
+    fn CFArrayGetCount(array: CFTypeRef) -> isize;
+    fn CFArrayGetValueAtIndex(array: CFTypeRef, index: isize) -> CFTypeRef;
 }
 
 /// A Core Foundation object this code owns (a `Copy` or `Create` result),
@@ -156,6 +163,36 @@ impl Owned {
             }
             let string = &*(self.0 as *const NSString);
             Some(string.to_string())
+        }
+    }
+
+    /// The object as an integer, when it is a number.
+    fn integer(&self) -> Option<i64> {
+        // SAFETY: as for `string`, with the bridge from CFNumber to NSNumber.
+        unsafe {
+            if CFGetTypeID(self.0) != CFNumberGetTypeID() {
+                return None;
+            }
+            let number = &*(self.0 as *const NSNumber);
+            Some(number.longLongValue())
+        }
+    }
+
+    /// What the object holds, when it is an array.
+    fn elements(&self) -> Vec<Owned> {
+        // SAFETY: `self.0` is a live CF object, checked to be an array; each
+        // index is below its count, and each element, owned by the array, is
+        // retained for the `Owned` that releases it.
+        unsafe {
+            if CFGetTypeID(self.0) != CFArrayGetTypeID() {
+                return Vec::new();
+            }
+            (0..CFArrayGetCount(self.0))
+                .filter_map(|index| {
+                    let element = CFArrayGetValueAtIndex(self.0, index);
+                    (!element.is_null()).then(|| Owned(CFRetain(element)))
+                })
+                .collect()
         }
     }
 }
@@ -350,6 +387,9 @@ extern "C" {
     fn CGDisplayCopyDisplayMode(display: u32) -> CFTypeRef;
     fn CGDisplayModeGetWidth(mode: CFTypeRef) -> usize;
     fn CGDisplayModeGetPixelWidth(mode: CFTypeRef) -> usize;
+    fn CGEventCreateKeyboardEvent(source: CFTypeRef, keycode: u16, down: bool) -> CFTypeRef;
+    fn CGEventSetFlags(event: CFTypeRef, flags: u64);
+    fn CGEventPostToPid(pid: i32, event: CFTypeRef);
 }
 
 const ON_SCREEN_ONLY: u32 = 1 << 0;
@@ -470,12 +510,14 @@ pub fn window_rect(app_id: &str) -> ApiResult<Option<ScreenRect>> {
 extern "C" {
     fn AXIsProcessTrusted() -> bool;
     fn AXUIElementCreateSystemWide() -> CFTypeRef;
+    fn AXUIElementCreateApplication(pid: i32) -> CFTypeRef;
     fn AXUIElementCopyAttributeValue(
         element: CFTypeRef,
         attribute: CFTypeRef,
         value: *mut CFTypeRef,
     ) -> i32;
     fn AXUIElementSetMessagingTimeout(element: CFTypeRef, seconds: f32) -> i32;
+    fn AXUIElementPerformAction(element: CFTypeRef, action: CFTypeRef) -> i32;
 }
 
 /// How long an app may take to answer, so a hung app never holds a dictation.
@@ -485,8 +527,11 @@ fn ax_attribute(element: &Owned, name: &str) -> Option<Owned> {
     let name = NSString::from_str(name);
     let mut value: CFTypeRef = std::ptr::null();
     // SAFETY: `element` is a live AXUIElement, `name` a live CFString for
-    // the call; the copied value is owned and released by `Owned`.
-    let status = unsafe { AXUIElementCopyAttributeValue(element.0, cf_string(&name), &mut value) };
+    // the calls; the copied value is owned and released by `Owned`.
+    let status = unsafe {
+        AXUIElementSetMessagingTimeout(element.0, AX_TIMEOUT_SECS);
+        AXUIElementCopyAttributeValue(element.0, cf_string(&name), &mut value)
+    };
     if status != 0 {
         return None;
     }
@@ -512,6 +557,136 @@ pub fn selected_text() -> ApiResult<Option<String>> {
     Ok(ax_attribute(&focused, "AXSelectedText")
         .and_then(|value| value.string())
         .filter(|text| !text.trim().is_empty()))
+}
+
+/* ---------- pasting into the apps chosen one by one ---------- */
+
+/// `kAXErrorAPIDisabled`: macOS does not let klythi control that app.
+const AX_NOT_ALLOWED: i32 = -25211;
+/// `kAXErrorCannotComplete`: the app did not answer in time. It may still
+/// act on what it was asked.
+const AX_NO_ANSWER: i32 = -25204;
+
+/// How long the app may take to run its Paste command.
+const PRESS_TIMEOUT_SECS: f32 = 1.0;
+/// How long the Paste command is looked for in the menus.
+const MENU_SEARCH: Duration = Duration::from_secs(1);
+
+const FLAG_SHIFT: u64 = 1 << 17;
+const FLAG_CONTROL: u64 = 1 << 18;
+const FLAG_COMMAND: u64 = 1 << 20;
+const RETURN_KEYCODE: u16 = 36;
+
+fn ax_app(pid: i32) -> Option<Owned> {
+    // SAFETY: a Create call with a plain pid; the element is owned and
+    // released by `Owned`.
+    let app = Owned::new(unsafe { AXUIElementCreateApplication(pid) })?;
+    // SAFETY: `app` is a live AXUIElement.
+    unsafe { AXUIElementSetMessagingTimeout(app.0, AX_TIMEOUT_SECS) };
+    Some(app)
+}
+
+/// The app in front, when the user chose klythi's apps one by one (macOS
+/// 27.3) and it is one of them. `AXIsProcessTrusted` answers for any of them,
+/// so the app itself is asked. For one set to "Ask First", this is also what
+/// makes macOS ask.
+pub fn chosen_front_app() -> Option<i32> {
+    let pid = NSWorkspace::sharedWorkspace()
+        .frontmostApplication()?
+        .processIdentifier();
+    let app = ax_app(pid)?;
+    let role = NSString::from_str("AXRole");
+    let mut value: CFTypeRef = std::ptr::null();
+    // SAFETY: `app` is a live AXUIElement, `role` a live CFString for the
+    // call; the copied value is owned and released by `Owned`.
+    let status = unsafe { AXUIElementCopyAttributeValue(app.0, cf_string(&role), &mut value) };
+    drop(Owned::new(value));
+    (status != AX_NOT_ALLOWED).then_some(pid)
+}
+
+/// The app's menu command whose shortcut is ⌘V, whatever its language.
+fn paste_command(app: &Owned) -> Option<Owned> {
+    let started = Instant::now();
+    let bar = ax_attribute(app, "AXMenuBar")?;
+    for title in ax_attribute(&bar, "AXChildren")?.elements() {
+        for menu in ax_attribute(&title, "AXChildren")
+            .map(|menus| menus.elements())
+            .unwrap_or_default()
+        {
+            for item in ax_attribute(&menu, "AXChildren")
+                .map(|items| items.elements())
+                .unwrap_or_default()
+            {
+                if started.elapsed() >= MENU_SEARCH {
+                    return None;
+                }
+                // 0: ⌘ alone.
+                if ax_attribute(&item, "AXMenuItemCmdChar")
+                    .and_then(|key| key.string())
+                    .is_some_and(|key| key.eq_ignore_ascii_case("v"))
+                    && ax_attribute(&item, "AXMenuItemCmdModifiers")
+                        .and_then(|modifiers| modifiers.integer())
+                        == Some(0)
+                {
+                    return Some(item);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Runs the app's own Paste command. `false` when it has none or refused:
+/// nothing was asked of it. Never on the main thread, which has to hand the
+/// text over while the app pastes.
+pub fn press_paste(pid: i32) -> bool {
+    let Some(item) = ax_app(pid).and_then(|app| paste_command(&app)) else {
+        debug!("No Paste command found in the app's menus");
+        return false;
+    };
+    let press = NSString::from_str("AXPress");
+    // SAFETY: `item` is a live AXUIElement and `press` a live CFString for
+    // both calls.
+    let status = unsafe {
+        AXUIElementSetMessagingTimeout(item.0, PRESS_TIMEOUT_SECS);
+        AXUIElementPerformAction(item.0, cf_string(&press))
+    };
+    debug!("Paste command pressed: {status}");
+    status == 0 || status == AX_NO_ANSWER
+}
+
+/// One key sent to one process. macOS drops the keys sent to the whole Mac
+/// when klythi's apps were chosen one by one.
+fn post_key(pid: i32, keycode: u16, flags: u64) -> Result<(), String> {
+    for down in [true, false] {
+        // SAFETY: a Create call, a null source is allowed; the event is owned
+        // and released by `Owned`.
+        let event =
+            Owned::new(unsafe { CGEventCreateKeyboardEvent(std::ptr::null(), keycode, down) })
+                .ok_or("macOS made no keyboard event")?;
+        // SAFETY: `event` is a live CGEvent for both calls.
+        unsafe {
+            CGEventSetFlags(event.0, flags);
+            CGEventPostToPid(pid, event.0);
+        }
+    }
+    Ok(())
+}
+
+/// ⌘V, or ⇧⌘V, for one app.
+pub fn post_paste(pid: i32, keycode: u16, shift: bool) -> Result<(), String> {
+    let shift = if shift { FLAG_SHIFT } else { 0 };
+    post_key(pid, keycode, FLAG_COMMAND | shift)
+}
+
+/// The key that sends the text, for one app.
+pub fn post_return(pid: i32, key: AutoSubmitKey) -> Result<(), String> {
+    let flags = match key {
+        AutoSubmitKey::Enter => 0,
+        AutoSubmitKey::CtrlEnter => FLAG_CONTROL,
+        AutoSubmitKey::CmdEnter => FLAG_COMMAND,
+    };
+    post_key(pid, RETURN_KEYCODE, flags)
 }
 
 /* ---------- small windows ---------- */

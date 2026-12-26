@@ -31,6 +31,11 @@ pub(crate) fn with_enigo<T: Send + 'static>(
     app_handle
         .run_on_main_thread(move || {
             let result = (|| {
+                // Allowed since the app opened: nothing to restart.
+                #[cfg(target_os = "macos")]
+                if app.try_state::<EnigoState>().is_none() {
+                    crate::commands::initialize_enigo(app.clone())?;
+                }
                 let enigo_state = app
                     .try_state::<EnigoState>()
                     .ok_or("Enigo state not initialized")?;
@@ -847,6 +852,9 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasteOutcome {
     Pasted,
+    /// macOS does not let klythi paste: the text is on the clipboard, for the
+    /// user to paste.
+    Copied,
     /// The focused window takes no input from klythi, so nothing arrived.
     Blocked,
 }
@@ -867,6 +875,26 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let settings = get_settings(&app_handle);
+
+    #[cfg(target_os = "macos")]
+    if sends_keys(settings.paste_method) {
+        use crate::api::permissions::{control, Control};
+        let control = control();
+        if control != Control::Everywhere {
+            let text = with_trailing_space(text, &settings);
+            let chosen = (control == Control::ChosenApps)
+                .then(crate::platform::chosen_front_app)
+                .flatten();
+            if let Some(pid) = chosen {
+                if paste_into_chosen_app(&text, &app_handle, &settings, pid) {
+                    return Ok(PasteOutcome::Pasted);
+                }
+            }
+            write_text_to_clipboard(&app_handle, &text)?;
+            info!("Text copied: macOS does not let klythi paste here ({control:?})");
+            return Ok(PasteOutcome::Copied);
+        }
+    }
 
     // Windows drops the keystrokes klythi sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
@@ -897,6 +925,46 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     outcome
 }
 
+/// Pastes into the app in front, one of those the user chose (macOS 27.3).
+/// Always through the clipboard and its receipt, whatever the settings say:
+/// typed keys would be dropped, and only the receipt tells that the text
+/// arrived. `false` when it did not.
+#[cfg(target_os = "macos")]
+fn paste_into_chosen_app(
+    text: &str,
+    app_handle: &AppHandle,
+    settings: &AppSettings,
+    pid: i32,
+) -> bool {
+    use crate::paste_tx::{try_reliable_paste, Request};
+    let request = Request {
+        text: text.to_string(),
+        paste_method: settings.paste_method,
+        submit: should_send_auto_submit(settings.auto_submit, settings.paste_method)
+            .then_some(settings.auto_submit_key),
+        keep_transcript: settings.clipboard_handling == ClipboardHandling::CopyToClipboard,
+        delay_before: Duration::from_millis(settings.paste_delay_ms),
+        delay_after: Duration::from_millis(settings.paste_delay_after_ms),
+        chosen_app: Some(pid),
+    };
+    match try_reliable_paste(app_handle, request) {
+        Ok(()) => true,
+        Err(e) => {
+            log::warn!("Not pasted into the chosen app: {e:?}");
+            false
+        }
+    }
+}
+
+/// The text as it is pasted: with a space after it when the setting asks.
+fn with_trailing_space(text: String, settings: &AppSettings) -> String {
+    if settings.append_trailing_space {
+        format!("{} ", text)
+    } else {
+        text
+    }
+}
+
 fn paste_as_configured(
     text: String,
     app_handle: AppHandle,
@@ -906,12 +974,7 @@ fn paste_as_configured(
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
 
-    // Append trailing space if setting is enabled
-    let text = if settings.append_trailing_space {
-        format!("{} ", text)
-    } else {
-        text
-    };
+    let text = with_trailing_space(text, &settings);
 
     info!(
         "Using paste method: {:?}, delay before: {}ms, delay after: {}ms",
@@ -949,6 +1012,8 @@ fn paste_as_configured(
                         == ClipboardHandling::CopyToClipboard,
                     delay_before: Duration::from_millis(paste_delay_ms),
                     delay_after: Duration::from_millis(paste_delay_after_ms),
+                    #[cfg(target_os = "macos")]
+                    chosen_app: None,
                 };
                 match try_reliable_paste(&app_handle, request) {
                     Ok(()) => return Ok(()),

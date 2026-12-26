@@ -133,21 +133,29 @@ mod macos {
         Ok(keycode)
     }
 
-    pub(super) fn command_v_key() -> Key {
+    /// On the main thread, like every TIS call.
+    pub(crate) fn command_v_keycode() -> u16 {
         match resolve_command_v_keycode() {
             Ok(keycode) => {
                 debug!("Resolved Cmd+V for the active macOS layout to keycode {keycode}");
-                Key::Other(u32::from(keycode))
+                keycode
             }
             Err(error) => {
                 warn!(
                     "Could not resolve Cmd+V for the active macOS layout ({error}); using ANSI V keycode {ANSI_V_KEYCODE}"
                 );
-                Key::Other(u32::from(ANSI_V_KEYCODE))
+                ANSI_V_KEYCODE
             }
         }
     }
+
+    pub(super) fn command_v_key() -> Key {
+        Key::Other(u32::from(command_v_keycode()))
+    }
 }
+
+#[cfg(target_os = "macos")]
+pub(crate) use macos::command_v_keycode;
 
 /// Wrapper for Enigo to store in Tauri's managed state.
 /// Enigo is wrapped in a Mutex since it requires mutable access.

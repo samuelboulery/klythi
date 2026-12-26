@@ -32,6 +32,9 @@ use tauri_specta::Event;
 pub enum TranscriptionOutcome {
     /// The text was typed.
     Typed,
+    /// The text is on the clipboard, for the user to paste (macOS without the
+    /// permission to control the other apps).
+    Copied,
     /// Nothing was heard, so nothing was typed.
     Empty,
     /// The microphone sent only digital silence (e.g. muted).
@@ -688,11 +691,16 @@ impl ShortcutAction for TranscribeAction {
                                         // UI while this paste ran.
                                         let owns_ui =
                                             || RECORDING_SESSION.load(Ordering::SeqCst) == session;
+                                        let mut copied = false;
                                         let (outcome, notice) =
                                             match utils::paste(final_text, ah_clone.clone()) {
-                                                Ok(utils::PasteOutcome::Pasted) => {
+                                                Ok(
+                                                    done @ (utils::PasteOutcome::Pasted
+                                                    | utils::PasteOutcome::Copied),
+                                                ) => {
+                                                    copied = done == utils::PasteOutcome::Copied;
                                                     debug!(
-                                                        "Text pasted successfully in {:?}",
+                                                        "Text delivered ({done:?}) in {:?}",
                                                         paste_time.elapsed()
                                                     );
                                                     // Leave a newer session's notice alone.
@@ -712,7 +720,12 @@ impl ShortcutAction for TranscribeAction {
                                                             &alert,
                                                         )
                                                     });
-                                                    (TranscriptionOutcome::Typed, notice)
+                                                    let outcome = if copied {
+                                                        TranscriptionOutcome::Copied
+                                                    } else {
+                                                        TranscriptionOutcome::Typed
+                                                    };
+                                                    (outcome, notice)
                                                 }
                                                 Ok(utils::PasteOutcome::Blocked) => (
                                                     TranscriptionOutcome::Failed,
@@ -735,6 +748,9 @@ impl ShortcutAction for TranscribeAction {
                                         match (owns_ui(), notice) {
                                             (true, Some(notice)) => {
                                                 notices::raise(&ah_clone, notice)
+                                            }
+                                            (true, None) if copied => {
+                                                utils::show_copied_overlay(&ah_clone)
                                             }
                                             (true, None) => {
                                                 utils::hide_recording_overlay(&ah_clone)

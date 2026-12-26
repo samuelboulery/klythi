@@ -119,6 +119,10 @@ pub(crate) struct Request {
     pub delay_before: Duration,
     /// The least time the transcript stays after its last read.
     pub delay_after: Duration,
+    /// The app to paste into, by process, when macOS only lets klythi control
+    /// apps chosen one by one: keys sent to the whole Mac are dropped then.
+    #[cfg(target_os = "macos")]
+    pub chosen_app: Option<i32>,
 }
 
 /// Why nothing was pasted.
@@ -126,7 +130,8 @@ pub(crate) struct Request {
 pub(crate) enum NotPasted {
     /// The clipboard is as it was: another way of pasting can be tried.
     NotStarted(String),
-    /// The paste keys could not be sent. The clipboard is being restored.
+    /// The paste keys could not be sent, or a chosen app read nothing. The
+    /// clipboard is being restored.
     KeysNotSent(String),
 }
 

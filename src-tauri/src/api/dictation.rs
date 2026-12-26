@@ -56,6 +56,9 @@ pub enum HudPhase {
     Transcribing,
     /// The mode's text model reworks the text (spinner, "<mode>...").
     Formatting,
+    /// The text is on the clipboard, for the user to paste: macOS does not
+    /// let klythi do it. Shown as long as a notice, then hidden.
+    Copied,
     /// A message already worded for the user, shown `HUD_ERROR_SECS`. As on
     /// the Mac, the HUD splits it at the first ". " into a title and a
     /// detail line. `notice`: the notice it words, when there is one: the
@@ -200,6 +203,16 @@ pub(crate) fn hud_locked(app: &AppHandle) {
     change(app, |s| {
         if let HudPhase::Listening { locked } = &mut s.phase {
             *locked = true;
+        }
+    });
+}
+
+/// The text waits on the clipboard (`overlay::show_copied_overlay`).
+pub(crate) fn hud_copied(app: &AppHandle) {
+    change(app, |s| {
+        *s = HudState {
+            phase: HudPhase::Copied,
+            ..HudState::HIDDEN
         }
     });
 }
@@ -525,7 +538,7 @@ enum ModePress {
 
 fn mode_press(phase: &HudPhase) -> ModePress {
     match phase {
-        HudPhase::Hidden | HudPhase::Error { .. } => ModePress::Open,
+        HudPhase::Hidden | HudPhase::Copied | HudPhase::Error { .. } => ModePress::Open,
         HudPhase::Listening { .. } => ModePress::Close,
         HudPhase::Transcribing | HudPhase::Formatting => ModePress::Ignore,
     }
@@ -977,6 +990,7 @@ mod tests {
     #[test]
     fn a_mode_shortcut_opens_closes_or_waits_as_on_the_mac() {
         assert_eq!(mode_press(&HudPhase::Hidden), ModePress::Open);
+        assert_eq!(mode_press(&HudPhase::Copied), ModePress::Open);
         let error = HudPhase::Error {
             message: "x".into(),
             notice: None,

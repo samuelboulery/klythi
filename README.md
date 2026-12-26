@@ -109,8 +109,9 @@ réunion. Le détail est dans [docs/confidentialite.md](docs/confidentialite.md)
 - **Windows 10 ou 11** en x64, **Windows 11** en ARM64 : la séparation des voix y
   tourne en émulation x64.
 - **macOS 13.3 ou plus récent**, Apple Silicon. Enregistrer le son des autres
-  apps demande macOS 14.2. Il faut autoriser le micro, l'accessibilité (pour
-  coller le texte) et l'enregistrement audio du système.
+  apps demande macOS 14.2. Seul le micro est nécessaire pour dicter ; le
+  collage automatique et le son des autres apps ont chacun leur autorisation,
+  facultative.
 
 ## Construire depuis les sources
 

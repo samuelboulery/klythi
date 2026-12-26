@@ -13,8 +13,7 @@ const PAR_DEFAUT = "default";
 
 /**
  * macOS: the three permissions as the first launch shows them, read live.
- * The microphone and Accessibility both count: without the second one the
- * shortcut is not heard and nothing is pasted.
+ * Without Accessibility, dictations are copied instead of pasted.
  */
 const AutorisationsMac = () => {
   const { t } = useTranslation("accueil");

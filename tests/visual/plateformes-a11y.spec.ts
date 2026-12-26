@@ -159,11 +159,13 @@ test.describe("dialogues (MW-07)", () => {
   });
 });
 
-test("Mac : Accessibilité se demande même micro refusé (MW-09)", async ({
+test("Mac : le collage se demande même micro refusé (MW-09)", async ({
   page,
 }) => {
   await page.goto("/?plateforme=macos&autorisations=refusees");
-  const accessibilite = page.getByRole("group", { name: "Accessibilité" });
+  const accessibilite = page.getByRole("group", {
+    name: "Collage automatique",
+  });
   await expect(accessibilite.getByRole("button")).toBeEnabled();
 });
 

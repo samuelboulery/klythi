@@ -206,6 +206,16 @@ export const Hud = () => {
         </div>
       );
     }
+    if (phase?.state === "copied") {
+      return (
+        <div className="flex items-center gap-petit">
+          <Icone symbole="checkmark" cote={14} className="text-succes" />
+          <span className="min-w-0 flex-1">{t("hud.copie")}</span>
+          {/* The small HUD has no line below to say how to paste. */}
+          {mini && <Touche libelle="⌘V" compacte />}
+        </div>
+      );
+    }
     if (
       phase?.state === "formatting" ||
       (phase?.state === "transcribing" && !apercu)
@@ -319,6 +329,12 @@ export const Hud = () => {
         </p>
       ) : null;
     }
+    if (phase?.state === "copied")
+      return mini ? null : (
+        <p className="text-second text-encre-second" data-hud="detail">
+          {t("hud.copieAide")}
+        </p>
+      );
     if (phase?.state === "formatting") {
       return (
         <div
@@ -356,6 +372,8 @@ export const Hud = () => {
     if (phase?.state === "formatting")
       return `${hud?.mode_name ? nomMode(hud.mode_name) : t("hud.miseEnForme")}…`;
     if (phase?.state === "transcribing") return t("hud.transcription");
+    if (phase?.state === "copied")
+      return `${t("hud.copie")}. ${t("hud.copieAide")}`;
     if (phase?.state === "listening")
       return hud?.mode_name
         ? t("hud.ecouteMode", { nom: nomMode(hud.mode_name) })
