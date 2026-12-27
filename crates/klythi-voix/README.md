@@ -147,7 +147,7 @@ is loaded once per call: batch the units.
 klythi-voix --version
 ```
 
-prints `{"sherpa_onnx":"2.0.3","version":"0.1.0"}`. It needs no model, which
+prints `{"sherpa_onnx":"2.0.4","version":"0.1.0"}`. It needs no model, which
 makes it the check that the binary is there and runs.
 
 ## From the macOS app to this tool
@@ -170,7 +170,7 @@ cargo test                 # no model needed
 
 Build from this folder: `.cargo/config.toml` only applies here.
 
-The crate `sherpa-onnx` is pinned to `=2.0.3`. The build script of
+The crate `sherpa-onnx` is pinned to `=2.0.4`. The build script of
 `sherpa-onnx-sys` needs the prebuilt native libraries of that exact version,
 found in this order:
 
@@ -178,7 +178,7 @@ found in this order:
 2. `SHERPA_ONNX_ARCHIVE_DIR`: a folder that holds the archive below. It is
    copied and extracted under `target/sherpa-onnx-prebuilt/`.
 3. Otherwise it downloads the archive from
-   `https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/` at build
+   `https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/` at build
    time, without checking any hash.
 
 Prefer 2: download once, check the SHA-256, build offline.
@@ -186,14 +186,14 @@ Prefer 2: download once, check the SHA-256, build offline.
 does both, against the hashes pinned in `scripts/sidecars.lock.json`; the CI
 builds this way. A filled `target/sherpa-onnx-prebuilt/` is reused as it is.
 
-| Target                    | Archive                                                      | Bytes       | SHA-256                                                            |
-| ------------------------- | ------------------------------------------------------------ | ----------- | ------------------------------------------------------------------ |
-| `aarch64-apple-darwin`    | `sherpa-onnx-v2.0.3-osx-arm64-static-lib.tar.bz2`            | 22 092 534  | `c86468ad8f79b679550f0865cc1a67747f58b8cc8780623ed7d8367fd4b541a3` |
-| `aarch64-pc-windows-msvc` | `sherpa-onnx-v2.0.3-win-arm64-static-MT-Release-lib.tar.bz2` | 151 255 089 | `5496543fcb89da9cfadb7115669d55677adc35e5e823e0858de2af826e74768c` |
-| `x86_64-pc-windows-msvc`  | `sherpa-onnx-v2.0.3-win-x64-static-MT-Release-lib.tar.bz2`   | 127 590 743 | `2dfaeacf899e8d21584caab54a55933b481b5dccbb3615e92daecc6f0618e781` |
+| Target                     | Archive                                                      | Bytes       | SHA-256                                                            |
+| -------------------------- | ------------------------------------------------------------ | ----------- | ------------------------------------------------------------------ |
+| `aarch64-apple-darwin`     | `sherpa-onnx-v2.0.4-osx-arm64-static-lib.tar.bz2`            | 23 021 987  | `9ad41dac6b0dec78a6750a494eb596c9eadce91e0f232bfe1b361b1ced7cd25e` |
+| `x86_64-unknown-linux-gnu` | `sherpa-onnx-v2.0.4-linux-x64-static-lib.tar.bz2`            | 25 417 761  | `26b2dcc7d07885bf3d0662c656bd6f8bdd24f83dad024fead68b1571aba052ed` |
+| `x86_64-pc-windows-msvc`   | `sherpa-onnx-v2.0.4-win-x64-static-MT-Release-lib.tar.bz2`   | 130 405 260 | `e20324f24f74efd6977b7b17bd21f0304e019c49f57f03fc81b40302c29a2be3` |
+| `aarch64-pc-windows-msvc`  | `sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2` | 155 040 583 | `dac9004b09269b4f529e011a3db311b0d4305a72468d764d817a43b2ac8f5a2a` |
 
-(Hashes as published by the GitHub release on 2026-11-27. The macOS, ARM64 and
-x64 archives were downloaded and checked.)
+Sizes and SHA-256 digests come from the [upstream release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4). Both Windows installers use the x64 helper. The ARM64 archive is listed for native build tests only.
 
 ### Windows
 
@@ -212,7 +212,7 @@ sets MSVC, Clang and `CC=clang-cl`, and no `RUSTFLAGS`):
 
 ```
 rem The archive, downloaded on the Mac and checked against the table above:
-rem C:\m\voix-archive\sherpa-onnx-v2.0.3-win-arm64-static-MT-Release-lib.tar.bz2
+rem C:\m\voix-archive\sherpa-onnx-v2.0.4-win-arm64-static-MT-Release-lib.tar.bz2
 call C:\klythi-test\env.cmd
 cd /d C:\m\crates\klythi-voix
 set SHERPA_ONNX_ARCHIVE_DIR=C:\m\voix-archive
@@ -226,8 +226,8 @@ target\release\klythi-voix.exe --version
 or `onnxruntime.dll`. Copy the crate without its `target/`. Cargo still needs
 crates.io during the build, unless the crates are vendored.
 
-**Windows ARM64 does not link yet (checked 2026-11-27).** The archive and
-models matched their SHA-256 in the table. With MSVC Build Tools 14.44.35207
+**Windows ARM64 did not link with 2.0.3 (checked 2026-11-27).** The archive and
+models matched their SHA-256 for that release. With MSVC Build Tools 14.44.35207
 (`cargo build --release --locked` from `scripts/vm/voix-user.cmd`) everything
 compiles, then `link.exe` fails with LNK2019 on 24 unresolved symbols
 `__std_find_trivial_1`, `__std_search_1`, `__std_max_element_f_`,
@@ -240,7 +240,7 @@ names changed nothing. Not tried: the MSVC 14.50 toolset (an opt-in component
 of VS 2022 17.14), which would probably fix it but changes the default toolset
 of the VM, so it needs a decision; or providing the 24 functions ourselves.
 
-**Windows x64 works** (`x86_64-pc-windows-msvc`, built in the same VM with
+**Windows x64 worked with 2.0.3** (`x86_64-pc-windows-msvc`, built in the same VM with
 `scripts/vm/voix-x64-user.cmd`, run emulated). Binary 18.9 MB, imports only
 system DLLs (`KERNEL32`, `ntdll`, `ADVAPI32`, `bcryptprimitives`, `dbghelp`,
 `SETUPAPI`, `dxgi`, `api-ms-win-core-*`): no VC runtime and no onnxruntime DLL.

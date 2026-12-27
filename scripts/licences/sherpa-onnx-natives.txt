@@ -1,4 +1,4 @@
-Native libraries linked statically into klythi-voix by sherpa-onnx 2.0.3
+Native libraries linked statically into klythi-voix by sherpa-onnx
 (k2-fsa/sherpa-onnx static build). The Apache-2.0 ones (sherpa-onnx,
 kaldi-native-fbank, kaldi-native-io, kaldi-decoder, kaldi-hmm-gmm, kaldifst,
 OpenFst, simple-sentencepiece) are under the Apache License 2.0 whose text

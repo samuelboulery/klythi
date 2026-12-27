@@ -153,12 +153,18 @@ systèmes.
 
 ### Avis de sécurité
 
-`verifier.yml` lance `pnpm audit --prod` (bloquant : paquets livrés dans
-l'app) et un job `audit-rust`, non bloquant, qui passe `cargo audit --deny
-yanked` sur les trois `Cargo.lock` : un avis RustSec ou une version retirée de
-crates.io le rend rouge. Il n'ignore aucun avis. Un avis qui ne se corrige
-qu'avec Tauri ou une de ses extensions s'ajoute à la liste `ignore` du job,
-avec ici le paquet qui l'apporte, et s'en retire quand cette dépendance monte.
+`verifier.yml` lance `pnpm audit --prod` (bloquant) et le job `audit-rust`
+(non bloquant). Pour reproduire ce dernier, lancer `scripts/ci/audit-rust.sh`
+à la racine. Il exécute `cargo audit --deny yanked` sur les trois `Cargo.lock`.
+
+Seule exception, [RUSTSEC-2026-0724](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0724.md)
+sur `zbus` 5.13.2 dans `src-tauri/Cargo.lock`. `tauri-plugin-opener` 2.5.3
+(Linux et BSD) et `tauri-plugin-single-instance` 2.4.0 (Linux) exigent la
+branche 5. Le correctif commence en 6.9.0. L'avis reste visible en avertissement
+uniquement si `cargo tree --locked --all-features` confirme l'absence de
+`zbus` sur macOS Apple Silicon et Windows x64 et ARM64. Si la version change
+ou que la vérification échoue, l'audit complet reprend. Retirer l'exception
+après la [migration des extensions Tauri](https://github.com/tauri-apps/plugins-workspace/issues/3716).
 
 Dependabot propose aussi, chaque semaine, une PR groupée de mises à jour
 mineures et correctives des trois `Cargo.lock`.

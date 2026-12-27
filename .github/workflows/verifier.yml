@@ -148,19 +148,7 @@ jobs:
           key: cargo-audit
       - run: cargo install cargo-audit --version 0.23.0 --locked
       - name: cargo audit
-        run: |
-          # Aucun avis ignoré. Un avis qui ne se corrige qu'avec Tauri ou une
-          # de ses extensions s'ajoute ici, avec sa ligne dans BUILD.md.
-          ignore=()
-          args=(--deny yanked)
-          for id in "${ignore[@]}"; do args+=(--ignore "$id"); done
-          status=0
-          for lock in src-tauri/Cargo.lock crates/klythi-core/Cargo.lock crates/klythi-voix/Cargo.lock; do
-            echo "::group::$lock"
-            cargo audit --file "$lock" "${args[@]}" || status=1
-            echo "::endgroup::"
-          done
-          exit $status
+        run: scripts/ci/audit-rust.sh
 
   interface:
     needs: changements
