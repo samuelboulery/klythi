@@ -29,7 +29,7 @@ use tauri::{AppHandle, Manager};
 use super::{evaluate, send_chord, worth_saving, NotPasted, Request, TxState, WaitDecision};
 use crate::clipboard::{send_return_key, with_enigo};
 use crate::input::EnigoState;
-use crate::settings::AutoSubmitKey;
+use crate::settings::{AutoSubmitKey, PasteMethod};
 
 /// Concealment marker types declared alongside the text so that well-behaved
 /// third-party clipboard managers (Maccy, Paste, ...) skip the transcript.
@@ -188,6 +188,8 @@ struct MacPending {
     change_count: NSInteger,
     provider: Option<Retained<KlythiPasteProvider>>,
     submit: Option<AutoSubmitKey>,
+    /// See `Request::chosen_app`.
+    chosen_app: Option<i32>,
     /// ClipboardHandling::CopyToClipboard — instead of restoring, settle by
     /// re-writing the transcript as plain text (without the concealment
     /// markers), so clipboard managers record it and it outlives the promise.
@@ -230,11 +232,16 @@ fn settle(
     // Auto-submit only once the target demonstrably read the transcript;
     // pressing Enter after an unconfirmed paste could submit stale content.
     if let Some(key) = p.submit.filter(|_| may_submit) {
-        match enigo {
-            Some(e) => {
+        match (p.chosen_app, enigo) {
+            (Some(pid), _) => {
+                if let Err(e) = crate::platform::post_return(pid, key) {
+                    error!("[reliable-paste] auto-submit failed: {e}");
+                }
+            }
+            (None, Some(e)) => {
                 let _ = send_return_key(e, key);
             }
-            None => {
+            (None, None) => {
                 if let Some(enigo_state) = app_handle.try_state::<EnigoState>() {
                     if let Ok(mut e) = enigo_state.0.lock() {
                         let _ = send_return_key(&mut e, key);
@@ -346,6 +353,7 @@ fn begin(
         change_count,
         provider: Some(provider),
         submit: request.submit,
+        chosen_app: request.chosen_app,
         preserve_transcript: request.keep_transcript,
         transcript: request.text.clone(),
         settled: false,
@@ -356,8 +364,44 @@ fn begin(
     Ok(pending)
 }
 
+/// How long a chosen app has to read the text. macOS drops what it refuses
+/// without an error: past it, the text counts as not pasted.
+const CHOSEN_APP_READ: Duration = Duration::from_secs(2);
+
+/// Pastes into one app the user chose, by its own Paste command, which macOS
+/// allows there, else by ⌘V sent to it alone. On the calling thread: the main
+/// one hands the text over meanwhile.
+fn paste_into(
+    app_handle: &AppHandle,
+    pid: i32,
+    paste_method: PasteMethod,
+    state: &Arc<Mutex<TxState>>,
+) -> Result<(), String> {
+    let lost = |_| "paste state lost".to_string();
+    state.lock().map_err(lost)?.begin_injection()?;
+    let shift = paste_method == PasteMethod::CtrlShiftV;
+    let by_menu = !shift && crate::platform::press_paste(pid);
+    if !by_menu {
+        with_enigo(app_handle, move |_| {
+            crate::platform::post_paste(pid, crate::input::command_v_keycode(), shift)
+        })?;
+    }
+    info!("[reliable-paste] paste sent to the chosen app (menu: {by_menu})");
+    let sent = Instant::now();
+    while sent.elapsed() < CHOSEN_APP_READ {
+        // `may_submit`: the app read the text, or a clipboard manager did
+        // before it and nothing more can be known.
+        if state.lock().map_err(lost)?.may_submit() {
+            return Ok(());
+        }
+        thread::sleep(Duration::from_millis(15));
+    }
+    Err("the app did not read the text".to_string())
+}
+
 pub(super) fn run(app_handle: &AppHandle, request: Request) -> Result<(), NotPasted> {
     let (delay_before, paste_method) = (request.delay_before, request.paste_method);
+    let chosen_app = request.chosen_app;
     let app = app_handle.clone();
     // Without Enigo (no Accessibility permission) nothing can be pasted
     // either way: the clipboard is not touched.
@@ -371,6 +415,15 @@ pub(super) fn run(app_handle: &AppHandle, request: Request) -> Result<(), NotPas
     };
 
     thread::sleep(delay_before);
+    if let Some(pid) = chosen_app {
+        return paste_into(app_handle, pid, paste_method, &state).map_err(|e| {
+            if let Ok(mut st) = state.lock() {
+                st.injection_failed = true;
+            }
+            error!("[reliable-paste] nothing pasted into the chosen app: {e}");
+            NotPasted::KeysNotSent(e)
+        });
+    }
     let state_for_chord = state.clone();
     let sent = with_enigo(app_handle, move |enigo| {
         // Mark injection *before* sending: enigo holds the chord for ~100ms

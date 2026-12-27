@@ -19,7 +19,7 @@ const microRefuseWindows = () =>
     .then((p) => p.supported && p.overall_access === "denied");
 
 /**
- * macOS: says so for as long as the microphone or Accessibility is missing,
+ * macOS: says so for as long as the microphone is missing,
  * after a "Plus tard" on the permissions screen or a grant taken back in
  * System Settings. Without it the app looks ready and dictation does
  * nothing. Read when the app opens and each time its window comes back to

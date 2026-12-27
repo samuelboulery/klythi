@@ -314,10 +314,43 @@ const libelleVersion = (version, l) =>
     .replace(/-beta\.?/, l === "fr" ? " bêta " : " beta ")
     .replace(/-([a-z]+)\.?/, " $1 ");
 
-// Trame miniatures for the original screenshots. Future notes fall back to
-// their responsive WebP. The viewer always opens the original photograph.
+const signature = `<svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi`;
+
+// Trame miniatures for the site. The viewer always opens the original WebP.
+const copyIcon = `<svg class="action-icon" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM15 5V3H4v13h2"/></svg>`;
+const dictationPreview = (title, text, copy) =>
+  `<span class="stage" aria-hidden="true"><span class="preview trame grain-corner">
+  <span class="brand">${signature}</span>
+  <span class="speech"><svg class="action-icon" viewBox="0 0 24 24"><path d="M3 9v6m4-10v14m5-17v20m5-16v12m4-9v6"/></svg>${title}</span>${text}
+  <span class="copy-text">${copyIcon}${copy}</span></span></span>`;
+const quickAccessPreview = (title, search, copy, record, transcribe) =>
+  `<span class="stage" aria-hidden="true"><span class="preview acces-rapide"><b>${title}<small>⌘ K</small></b>
+  <span class="option picked"><svg class="action-icon" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 .01 0M15 15l6 6"/></svg>${search}</span>
+  <span class="command">${copyIcon}${copy}</span>
+  <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0"/></svg>${record}</span>
+  <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v6h5M9 14h6m-3-3v6"/></svg>${transcribe}</span></span></span>`;
+
+// Other notes fall back to the responsive WebP.
 const MINIATURES = {
   fr: {
+    "trame.webp": {
+      label: "Nouvelle identité de Klythi",
+      body: dictationPreview(
+        "Dernière dictée",
+        "Penser à arroser les plantes du bureau avant vendredi.",
+        "Copier le texte",
+      ),
+    },
+    "acces-rapide.webp": {
+      label: "Accès rapide",
+      body: quickAccessPreview(
+        "Accès rapide",
+        "Rechercher une commande",
+        "Copier la dernière dictée",
+        "Enregistrer une réunion",
+        "Transcrire un fichier",
+      ),
+    },
     "carnet-direct.webp": {
       label: "Carnet en direct",
       body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Réunion en cours<small>12:47</small></b>
@@ -353,6 +386,24 @@ const MINIATURES = {
     },
   },
   en: {
+    "trame.webp": {
+      label: "Klythi’s new look",
+      body: dictationPreview(
+        "Latest dictation",
+        "Remember to water the office plants before Friday.",
+        "Copy text",
+      ),
+    },
+    "acces-rapide.webp": {
+      label: "Quick access",
+      body: quickAccessPreview(
+        "Quick access",
+        "Search commands",
+        "Copy latest dictation",
+        "Record a meeting",
+        "Transcribe a file",
+      ),
+    },
     "carnet-direct.webp": {
       label: "Live notebook",
       body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Meeting in progress<small>12:47</small></b>
@@ -481,7 +532,7 @@ const ecrireSite = (notes) => {
 <body id="top" class="nouveautes">
 <a class="skip" href="#contenu">${p.evitement}</a>
 <header class="mast">
-<a class="brand" href="${p.accueilLien}" aria-label="${p.logo}"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a>
+<a class="brand" href="${p.accueilLien}" aria-label="${p.logo}">${signature}</a>
 <nav id="links" aria-label="${p.menu}"><a href="${p.accueilLien}">${p.accueilPage}</a><a href="${p.lien}" aria-current="page">${p.nouveautes}</a><a href="/confidentialite/${l === "en" ? "en/" : ""}">${p.confidentialite}</a></nav>
 <div class="tools"><a id="language" lang="${other}" hreflang="${other}" href="${p.autreLien}" aria-label="${p.autre}">${other.toUpperCase()}</a><button type="button" aria-label="${p.trame}" data-theme-toggle></button>
 <a class="get" href="${p.telechargerLien}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>${p.download}</span></a>
@@ -510,7 +561,7 @@ ${articles}
 <div class="viewer-controls"><button data-step="-1" aria-label="${p.precedente}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span id="counter" aria-live="polite"></span><button data-step="1" aria-label="${p.suivante}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
 </div></dialog>
 <div id="notice" role="status"></div></main>
-<footer><a class="brand" href="${p.accueilLien}" aria-label="${p.logo}"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M3 9v14M11 1v30M19 6v20M27 1v12m0 6v12"/></svg>Klythi</a><nav aria-label="${p.credit}"><a href="${p.accueilLien}">${p.accueilPage}</a><a href="${p.lien}" aria-current="page">${p.nouveautes}</a><a href="/confidentialite/${l === "en" ? "en/" : ""}">${p.confidentialite}</a><a href="https://github.com/samuelboulery/klythi">GitHub</a></nav>
+<footer><a class="brand" href="${p.accueilLien}" aria-label="${p.logo}">${signature}</a><nav aria-label="${p.credit}"><a href="${p.accueilLien}">${p.accueilPage}</a><a href="${p.lien}" aria-current="page">${p.nouveautes}</a><a href="/confidentialite/${l === "en" ? "en/" : ""}">${p.confidentialite}</a><a href="https://github.com/samuelboulery/klythi">GitHub</a></nav>
 <a href="#top"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>${p.haut}</a></footer>
 </body></html>
 `;

@@ -852,6 +852,22 @@ for (const locale of ["fr", "en"]) {
     // Avoid leaking titles of future releases via a separate static index.
     assert.match(releases, /<nav id="index"[^>]*><\/nav>/);
   });
+  test(`${locale} : les miniatures de la bêta 21 ouvrent deux captures distinctes`, () => {
+    const releases = readPage("nouveautes/" + root + "index.html");
+    const shots = [
+      ...releases.matchAll(
+        /<a class="capture" data-label="([^"]+)"[^>]*href="\/nouveautes\/images\/2026-12-23\/([^"]+)".*?>([\s\S]*?)<\/a>/g,
+      ),
+    ];
+    assert.deepEqual(
+      shots.map(([, , file]) => file),
+      ["trame.webp", "acces-rapide.webp"],
+    );
+    assert.notEqual(shots[0][1], shots[1][1]);
+    for (const [, label, , body] of shots) {
+      assert.match(body, /class="preview /, label);
+    }
+  });
 }
 
 test("les neuf pages de Trame chargent uniquement des ressources locales sous CSP", () => {

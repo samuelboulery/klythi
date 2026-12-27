@@ -1,5 +1,5 @@
-//! What macOS lets klythi do: the microphone, Accessibility (the shortcut
-//! and the typing), and the other apps' sound for meetings. The first-launch
+//! What macOS lets klythi do: the microphone, control of the other apps
+//! (pasting the text there), and their sound for meetings. The first-launch
 //! screen reads them, asks, and sends the user to System Settings when only
 //! System Settings can change the answer. Windows and Linux answer
 //! `supported: false`: their microphone has its own check
@@ -25,12 +25,15 @@ pub enum Access {
     Unknown,
 }
 
-/// The three permissions klythi needs on macOS.
+/// The three permissions klythi can have on macOS. Only the microphone is needed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum MacPermission {
     Microphone,
-    /// Reads the global shortcut and types the text into the app in front.
+    /// Pastes the text into the app in front. Optional: without it, the
+    /// shortcut goes through Carbon and the text is left on the clipboard.
+    /// From macOS 27.3 this is "System & App Protection Override", behind a
+    /// full-page warning, hence never asked for unless the user wants it.
     /// macOS has no "never asked" here: missing reads as `not_asked`.
     Accessibility,
     /// The other apps' sound, the meeting's "Autres" track (process tap,
@@ -73,6 +76,23 @@ pub fn open_macos_privacy_settings(permission: MacPermission) -> ApiResult<()> {
     imp::open_settings(permission)
 }
 
+/// What klythi may do in the other apps.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Control {
+    /// Nothing: no paste, no event tap.
+    None,
+    /// macOS 27.3's "Choose Apps": keys posted to an app that was not chosen
+    /// are dropped without an error, and event taps may receive nothing.
+    ChosenApps,
+    Everywhere,
+}
+
+/// Read without prompting; `Everywhere` off macOS.
+pub fn control() -> Control {
+    imp::control()
+}
+
 /// Whether the other apps' sound may be recorded now, read without
 /// prompting. `Granted` off macOS, where nothing has to allow it.
 pub fn system_audio_access() -> Access {
@@ -102,7 +122,7 @@ mod imp {
     use objc2::runtime::AnyClass;
     use objc2_foundation::NSString;
 
-    use super::{Access, MacPermission, MacPermissions};
+    use super::{Access, Control, MacPermission, MacPermissions};
     use crate::api::{ApiError, ApiErrorCode, ApiResult};
 
     #[link(name = "AVFoundation", kind = "framework")]
@@ -113,6 +133,8 @@ mod imp {
     #[link(name = "ApplicationServices", kind = "framework")]
     extern "C" {
         fn AXIsProcessTrusted() -> bool;
+        /// CoreGraphics, macOS 10.15 and later.
+        fn CGPreflightPostEventAccess() -> bool;
     }
 
     // libSystem, always linked.
@@ -148,6 +170,16 @@ mod imp {
             Access::Granted
         } else {
             Access::NotAsked
+        }
+    }
+
+    pub fn control() -> Control {
+        // SAFETY: plain calls, no argument, neither prompts.
+        let (trusted, posts) = unsafe { (AXIsProcessTrusted(), CGPreflightPostEventAccess()) };
+        match (trusted, posts) {
+            (false, _) => Control::None,
+            (true, false) => Control::ChosenApps,
+            (true, true) => Control::Everywhere,
         }
     }
 
@@ -297,8 +329,12 @@ mod imp {
 mod imp {
     use std::time::Duration;
 
-    use super::{Access, MacPermission, MacPermissions};
+    use super::{Access, Control, MacPermission, MacPermissions};
     use crate::api::{ApiError, ApiErrorCode, ApiResult};
+
+    pub fn control() -> Control {
+        Control::Everywhere
+    }
 
     pub fn system_audio_access() -> Access {
         Access::Granted
@@ -344,6 +380,7 @@ mod tests {
         assert_eq!(read.microphone, Access::Granted);
         assert_eq!(read.accessibility, Access::Granted);
         assert_eq!(read.system_audio, Access::Granted);
+        assert_eq!(control(), Control::Everywhere);
         assert_eq!(system_audio_access(), Access::Granted);
         assert_eq!(ask_system_audio(std::time::Duration::ZERO), Access::Granted);
         let error = imp::open_settings(MacPermission::Microphone).unwrap_err();

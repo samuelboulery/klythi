@@ -33,7 +33,10 @@ use crate::tray;
 
 /// Initialize shortcuts using the configured implementation
 pub fn init_shortcuts(app: &AppHandle) {
-    let user_settings = settings::load_or_create_app_settings(app);
+    settings::load_or_create_app_settings(app);
+    #[cfg(target_os = "macos")]
+    pick_backend(app);
+    let user_settings = settings::get_settings(app);
 
     // Check which implementation to use
     match user_settings.keyboard_implementation {
@@ -61,6 +64,86 @@ pub fn init_shortcuts(app: &AppHandle) {
     }
     sync_klythi_shortcuts(app);
     klythi::watch_meeting_recording(app);
+}
+
+/// The backend that works with what macOS allows. handy-keys needs an event
+/// tap, so control of the other apps; the Tauri one (Carbon) needs nothing but
+/// knows neither `fn` nor a modifier alone. `carbon_ok`: it can register
+/// every shortcut set.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn backend_for(
+    control: crate::api::permissions::Control,
+    carbon_ok: bool,
+) -> KeyboardImplementation {
+    use crate::api::permissions::Control;
+    match control {
+        Control::Everywhere => KeyboardImplementation::HandyKeys,
+        // A tap may hear nothing there. It is still the only chance of a
+        // shortcut Carbon refuses, which is not reset for that.
+        Control::ChosenApps if !carbon_ok => KeyboardImplementation::HandyKeys,
+        Control::ChosenApps | Control::None => KeyboardImplementation::Tauri,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn wanted_backend(app: &AppHandle) -> KeyboardImplementation {
+    let settings = get_settings(app);
+    let carbon_ok = settings
+        .bindings
+        .values()
+        .map(|b| b.current_binding.clone())
+        .chain(klythi::keys(&settings))
+        .all(|keys| tauri_impl::validate_shortcut(&keys).is_ok());
+    backend_for(crate::api::permissions::control(), carbon_ok)
+}
+
+/// Before the shortcuts are first registered: the backend macOS allows now,
+/// with the shortcuts it cannot register back to their defaults. Read again
+/// at each launch, so that an access given later brings handy-keys back.
+#[cfg(target_os = "macos")]
+fn pick_backend(app: &AppHandle) {
+    let wanted = wanted_backend(app);
+    let _write = settings::write_lock();
+    let mut settings = get_settings(app);
+    if settings.keyboard_implementation == KeyboardImplementation::None {
+        return;
+    }
+    let mut moved = settings.keyboard_implementation != wanted;
+    settings.keyboard_implementation = wanted;
+    if wanted == KeyboardImplementation::Tauri {
+        for (id, default) in settings::get_default_settings().bindings {
+            if let Some(binding) = settings.bindings.get_mut(&id) {
+                if tauri_impl::validate_shortcut(&binding.current_binding).is_err() {
+                    warn!("Shortcut '{id}' needs control of the other apps: back to its default");
+                    binding.current_binding = default.current_binding;
+                    moved = true;
+                }
+            }
+        }
+    }
+    if moved {
+        info!("Keyboard implementation on this Mac: {wanted:?}");
+        settings::write_settings(app, settings);
+        settings::announce_changed(app, "keyboard_implementation");
+    }
+}
+
+/// macOS gave control of the other apps while klythi runs: handy-keys takes
+/// over from Carbon, which knows fewer shortcuts.
+pub fn follow_control(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    if app
+        .try_state::<crate::commands::ShortcutsInitialized>()
+        .is_some()
+        && get_settings(app).keyboard_implementation == KeyboardImplementation::Tauri
+        && wanted_backend(app) == KeyboardImplementation::HandyKeys
+    {
+        if let Err(e) = change_keyboard_implementation_setting(app.clone(), "handy_keys".into()) {
+            warn!("Shortcuts stay on the Tauri implementation: {e}");
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
 }
 
 /// Whether the recording lifecycle currently wants the cancel shortcut.
@@ -1406,6 +1489,22 @@ pub async fn get_available_accelerators(
 mod tests {
     use handy_keys::Hotkey;
     use tauri_plugin_global_shortcut::Shortcut;
+
+    #[test]
+    fn carbon_takes_the_shortcuts_unless_every_app_is_open_to_klythi() {
+        use crate::api::permissions::Control;
+        use crate::settings::KeyboardImplementation::{HandyKeys, Tauri};
+        for (control, carbon_ok, backend) in [
+            (Control::Everywhere, true, HandyKeys),
+            (Control::Everywhere, false, HandyKeys),
+            (Control::ChosenApps, true, Tauri),
+            (Control::ChosenApps, false, HandyKeys),
+            (Control::None, true, Tauri),
+            (Control::None, false, Tauri),
+        ] {
+            assert_eq!(super::backend_for(control, carbon_ok), backend);
+        }
+    }
 
     #[test]
     fn a_lone_key_is_refused_but_not_a_modifier_or_a_function_key() {
