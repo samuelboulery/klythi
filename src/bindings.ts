@@ -600,7 +600,8 @@ async openRecordingsFolder() : Promise<Result<null, string>> {
 },
 /**
  * Try to initialize Enigo (keyboard/mouse simulation).
- * On macOS, this will return an error if accessibility permissions are not granted.
+ * On macOS without the permission to control the other apps, does nothing:
+ * Enigo would show the system's prompt, and dictation copies the text instead.
  */
 async initializeEnigo() : Promise<Result<null, string>> {
     try {
@@ -2994,6 +2995,11 @@ export type HudPhase =
  */
 { state: "formatting" } | 
 /**
+ * The text is on the clipboard, for the user to paste: macOS does not
+ * let klythi do it. Shown as long as a notice, then hidden.
+ */
+{ state: "copied" } | 
+/**
  * A message already worded for the user, shown `HUD_ERROR_SECS`. As on
  * the Mac, the HUD splits it at the first ". " into a title and a
  * detail line. `notice`: the notice it words, when there is one: the
@@ -3259,11 +3265,14 @@ installed: boolean; downloading: boolean;
 selected: boolean }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 /**
- * The three permissions klythi needs on macOS.
+ * The three permissions klythi can have on macOS. Only the microphone is needed.
  */
 export type MacPermission = "microphone" | 
 /**
- * Reads the global shortcut and types the text into the app in front.
+ * Pastes the text into the app in front. Optional: without it, the
+ * shortcut goes through Carbon and the text is left on the clipboard.
+ * From macOS 27.3 this is "System & App Protection Override", behind a
+ * full-page warning, hence never asked for unless the user wants it.
  * macOS has no "never asked" here: missing reads as `not_asked`.
  */
 "accessibility" | 
@@ -4228,6 +4237,11 @@ export type TranscriptionOutcome =
  * The text was typed.
  */
 "typed" | 
+/**
+ * The text is on the clipboard, for the user to paste (macOS without the
+ * permission to control the other apps).
+ */
+"copied" | 
 /**
  * Nothing was heard, so nothing was typed.
  */

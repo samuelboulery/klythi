@@ -265,7 +265,7 @@ test("premier lancement, macOS : les autorisations après la bienvenue", async (
     .getByRole("button", { name: "Autoriser…" })
     .click();
   await page
-    .getByRole("group", { name: "Accessibilité" })
+    .getByRole("group", { name: "Collage automatique" })
     .getByRole("button", { name: "Autoriser…" })
     .click();
   await expect(continuer).toBeEnabled();
@@ -425,6 +425,27 @@ test("première dictée : le texte peut arriver après l’annonce de Rust, un �
   await expect(reussie).toHaveCount(0);
   await champ.fill("Tapé encore, puis dicté");
   await expect(reussie).toBeVisible();
+});
+
+test("première dictée sur Mac sans collage automatique : le texte copié se colle à la main", async ({
+  page,
+}) => {
+  await page.goto("/?priseenmain&premiermodele");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.getByRole("button", { name: "Passer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await emettre(page, "recording-state-event", { phase: "started" });
+  await emettre(page, "transcription-complete-event", {
+    ...ECRITE,
+    outcome: "copied",
+  });
+  await expect(
+    page.getByText("Texte copié : collez-le ici avec ⌘V."),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Le texte s’écrit ici" })
+    .fill("Dicté puis collé");
+  await expect(page.getByText("Première dictée réussie.")).toBeVisible();
 });
 
 test("premier lancement : le focus suit l’étape, au clavier", async ({

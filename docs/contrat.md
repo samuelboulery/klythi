@@ -156,7 +156,8 @@ Events:
 
 - `HudState { phase, mode_name, mode_id, preview, mode_list, listening_since_ms, audio_ms }`
   on every change, to every window. `phase`: `hidden`, `listening { locked }`,
-  `transcribing`, `formatting`, `error { message, notice }` (3 s, split at the
+  `transcribing`, `formatting`, `copied` (the text waits on the clipboard,
+  macOS without the automatic paste), `error { message, notice }` (3 s, split at the
   first ". " into title and detail; `notice`, the `Notice` it words: the HUD
   shows its translated title and explanation instead). `mode_name` is null for a raw mode (no chip, no
   tint, as on the Mac); `mode_id` is the dictation's mode, raw ones included,
@@ -560,7 +561,7 @@ the file's active packs are turned on as well.
 ## macOS permissions (`permissions.rs`)
 
 The first-launch screen (`src/app/Autorisations.tsx`) on macOS, shown at any
-launch while the microphone or Accessibility is missing. Off macOS the reads
+launch while the microphone is missing. Off macOS the reads
 answer `supported: false` with everything `granted`, and the two others
 `unsupported`; Windows keeps `get_windows_microphone_permission_status`.
 
@@ -576,7 +577,13 @@ an `Access`: `granted`, `denied` (or restricted), `not_asked`, `unknown`.
 "Autres" track, `NSAudioCaptureUsageDescription`, read with the TCC preflight
 since there is no public call; macOS asks for it at the first recording, so
 the screen offers no prompt for it, only System Settings once refused).
-Accessibility has no "never asked" on macOS: missing reads `not_asked`.
+Accessibility has no "never asked" on macOS: missing reads `not_asked`. From
+macOS 27.3 it is "System & App Protection Override", behind a full-page
+warning: optional, and never prompted for unless the user clicks. Without it,
+the shortcuts go through Carbon (`KeyboardImplementation::Tauri`, no `fn` nor
+modifier alone) and a dictation is copied: `HudState` phase `copied`,
+`TranscriptionCompleteEvent` outcome `copied`. With "Choose Apps", the keys are
+sent and the text also stays on the clipboard.
 
 ## Updates (`updates.rs`, orchestrator)
 

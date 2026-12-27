@@ -15,8 +15,10 @@ test("macOS, premier lancement : autoriser dans l'ordre, puis continuer", async 
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
 
-  // The microphone first: Accessibility waits its turn.
-  const accessibilite = page.getByRole("group", { name: "Accessibilité" });
+  // The microphone first: the paste waits its turn, and is optional.
+  const accessibilite = page.getByRole("group", {
+    name: "Collage automatique",
+  });
   await expect(accessibilite.getByRole("button")).toBeDisabled();
   await page
     .getByRole("group", { name: "Micro" })
@@ -26,10 +28,10 @@ test("macOS, premier lancement : autoriser dans l'ordre, puis continuer", async 
     page.getByRole("group", { name: "Micro" }).getByText("Autorisé"),
   ).toBeVisible();
 
+  await expect(continuer).toBeEnabled();
+  await expect(accessibilite).toContainText("vous le collez avec ⌘V");
   await accessibilite.getByRole("button", { name: "Autoriser…" }).click();
   await expect(accessibilite.getByText("Autorisé")).toBeVisible();
-
-  await expect(continuer).toBeEnabled();
   await expect(page.getByText("Tout est prêt pour dicter.")).toBeVisible();
   await continuer.click();
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
@@ -56,7 +58,7 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
 
   // Let through, the app keeps saying what is missing, and where to grant it.
   const bandeau = page.getByRole("alert").filter({
-    hasText: "Klythi n’a pas toutes les autorisations de macOS",
+    hasText: "macOS ne laisse pas Klythi utiliser le micro",
   });
   await expect(bandeau).toBeVisible();
   await bandeau.getByRole("button", { name: "Voir les autorisations" }).click();
@@ -65,7 +67,7 @@ test("macOS, autorisations refusées : Réglages Système, ou plus tard", async 
   ).toBeVisible();
   // The Mac's own permissions, read live: never the Windows check.
   await expect(
-    page.getByRole("group", { name: "Accessibilité" }),
+    page.getByRole("group", { name: "Collage automatique" }),
   ).toBeVisible();
   await expect(
     page.getByRole("group", { name: "Micro" }).getByText("Refusé.", {
@@ -89,7 +91,9 @@ test("macOS, tout est accordé : l'app s'ouvre directement", async ({
   await expect(page.locator('[data-coquille="barre-laterale"]')).toBeVisible();
   await expect(page.getByRole("heading", TITRE)).toHaveCount(0);
   await expect(
-    page.getByText("Klythi n’a pas toutes les autorisations", { exact: false }),
+    page.getByText("macOS ne laisse pas Klythi utiliser le micro", {
+      exact: false,
+    }),
   ).toHaveCount(0);
 });
 

@@ -18,6 +18,8 @@
     "duree": "Duration",
     "mode": "{{nom}} mode",
     "changerDeMode": "Change mode",
+    "copie": "Text copied",
+    "copieAide": "Paste it where you want with ⌘V.",
     "colle": "Pasted",
     "mots_one": "{{count}} word",
     "mots_other": "{{count}} words"
@@ -84,6 +86,7 @@
   "panneau": {
     "nom": "Klythi",
     "pret": "Ready to dictate.",
+    "copie": "Text copied, paste it with ⌘V.",
     "pretEn": "Ready to dictate in {{langue}}.",
     "ecoute": "Listening…",
     "transcription": "Transcribing…",

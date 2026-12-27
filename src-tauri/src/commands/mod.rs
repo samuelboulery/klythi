@@ -54,7 +54,8 @@ pub fn open_recordings_folder(app: AppHandle) -> Result<(), String> {
 }
 
 /// Try to initialize Enigo (keyboard/mouse simulation).
-/// On macOS, this will return an error if accessibility permissions are not granted.
+/// On macOS without the permission to control the other apps, does nothing:
+/// Enigo would show the system's prompt, and dictation copies the text instead.
 #[specta::specta]
 #[tauri::command]
 pub fn initialize_enigo(app: AppHandle) -> Result<(), String> {
@@ -66,11 +67,17 @@ pub fn initialize_enigo(app: AppHandle) -> Result<(), String> {
         return Ok(());
     }
 
+    if crate::api::permissions::control() == crate::api::permissions::Control::None {
+        log::info!("No control of the other apps: dictations are copied, not pasted");
+        return Ok(());
+    }
+
     // Try to initialize
     match EnigoState::new() {
         Ok(enigo_state) => {
             app.manage(enigo_state);
             log::info!("Enigo initialized successfully after permission grant");
+            crate::shortcut::follow_control(&app);
             Ok(())
         }
         Err(e) => {
