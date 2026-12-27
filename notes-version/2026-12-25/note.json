@@ -14,10 +14,10 @@
   ],
   "fr": {
     "titre": "Moins d’écho en réunion",
-    "resume": "Quand vous utilisez les haut-parleurs, Klythi réduit les doublons dans la transcription et l’écho à la réécoute. Sur Mac, la pastille reste accessible en plein écran."
+    "resume": "Avec les haut-parleurs, Klythi réduit les doublons dans la transcription et l’écho à la réécoute. Sur Mac, vous pouvez dicter avec le seul accès au micro."
   },
   "en": {
     "titre": "Less echo in meetings",
-    "resume": "When you use speakers, Klythi reduces duplicate lines in the transcript and echo during playback. On Mac, you can use the meeting pill in full screen."
+    "resume": "When you use speakers, Klythi reduces duplicate lines in the transcript and echo during playback. On Mac, you can dictate with just microphone access."
   }
 }
