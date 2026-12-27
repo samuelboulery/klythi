@@ -51,7 +51,11 @@ export const installMock = () => {
       platform,
       os_type: platform,
       family: platform === "windows" ? "windows" : "unix",
-      version: platform === "windows" ? "10.0.26100" : "26.0.0",
+      version:
+        platform === "windows"
+          ? "10.0.26100"
+          : (new URLSearchParams(location.search).get("versionMac") ??
+            "26.0.0"),
       arch: platform === "windows" ? "x86_64" : "aarch64",
       eol: platform === "windows" ? "\r\n" : "\n",
       exe_extension: platform === "windows" ? "exe" : "",

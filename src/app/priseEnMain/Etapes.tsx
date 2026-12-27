@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { type } from "@tauri-apps/plugin-os";
 import type { ShortcutActivation } from "@/bindings";
@@ -6,15 +6,7 @@ import { RaccourciDictee } from "@/ecrans/reglages/controles";
 import { useKlythi } from "@/ecrans/reglages/useKlythi";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
-import {
-  Bandeau,
-  Bouton,
-  Choix,
-  Groupe,
-  Icone,
-  Interrupteur,
-  Rangee,
-} from "@/ui";
+import { Bouton, Choix, Groupe, Icone, Interrupteur, Rangee } from "@/ui";
 import { ListeAutorisations } from "../Autorisations";
 import type { AutorisationsMac } from "../useAutorisationsMac";
 import { EnteteEtape, LigneInfo } from "./Cadre";
@@ -29,16 +21,13 @@ export const EtapeAutorisations = ({
   autorisations: AutorisationsMac;
 }) => {
   const { t } = useTranslation("accueil");
-  const [erreur, setErreur] = useState<string | null>(null);
   return (
     <>
       <EnteteEtape
         titre={t("autorisations.titre")}
         texte={t("autorisations.texte")}
       />
-      {autorisations.echec && <Bandeau message={t("permissions.echec")} />}
-      {erreur && <Bandeau message={erreur} />}
-      <ListeAutorisations autorisations={autorisations} onErreur={setErreur} />
+      <ListeAutorisations autorisations={autorisations} />
     </>
   );
 };

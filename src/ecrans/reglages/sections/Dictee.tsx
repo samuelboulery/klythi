@@ -16,18 +16,8 @@ const PAR_DEFAUT = "default";
  * Without Accessibility, dictations are copied instead of pasted.
  */
 const AutorisationsMac = () => {
-  const { t } = useTranslation("accueil");
-  const [erreur, setErreur] = useState<string | null>(null);
-  const autorisations = useAutorisationsMac(true, (message) =>
-    setErreur(t("permissions.demandeEchec", { message })),
-  );
-  return (
-    <>
-      {autorisations.echec && <Bandeau message={t("permissions.echec")} />}
-      {erreur && <Bandeau message={erreur} />}
-      <ListeAutorisations autorisations={autorisations} onErreur={setErreur} />
-    </>
-  );
+  const autorisations = useAutorisationsMac(true);
+  return <ListeAutorisations autorisations={autorisations} />;
 };
 
 /** The Mac's "Dictée" section: language, during dictation, microphone, window, audio, login, permissions. */

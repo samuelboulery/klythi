@@ -210,9 +210,7 @@ test("bienvenue, la dictée simulée partage la barre, sans demander d’autoris
   await expect(page.locator('[role="timer"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Lancer la dictée simulée" }).click();
   await start.click();
-  await expect(
-    titre(page, "Les autorisations, une fois pour toutes"),
-  ).toBeFocused();
+  await expect(titre(page, "Le micro suffit pour dicter")).toBeFocused();
   expect(await commandesSansFixture(page)).toEqual([]);
 });
 
@@ -255,9 +253,7 @@ test("premier lancement, macOS : les autorisations après la bienvenue", async (
 }) => {
   await page.goto("/?priseenmain&plateforme=macos&autorisations=manquantes");
   await page.getByRole("button", { name: "Commencer" }).click();
-  await expect(
-    titre(page, "Les autorisations, une fois pour toutes"),
-  ).toBeVisible();
+  await expect(titre(page, "Le micro suffit pour dicter")).toBeVisible();
   const continuer = page.getByRole("button", { name: "Continuer" });
   await expect(continuer).toBeDisabled();
   await page

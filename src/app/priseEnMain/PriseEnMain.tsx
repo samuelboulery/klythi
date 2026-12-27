@@ -92,10 +92,7 @@ export const PriseEnMain = ({
       contenu.current?.querySelector("h1")?.focus({ preventScroll: true });
   }, [cle]);
 
-  const autorisations = useAutorisationsMac(
-    cle === "autorisations",
-    (message) => console.error("macOS permission request failed:", message),
-  );
+  const autorisations = useAutorisationsMac(cle === "autorisations");
   const permissionsOk =
     autorisations.etat !== null && necessaires(autorisations.etat);
   const modeleEnRoute = useModeleEnRoute();

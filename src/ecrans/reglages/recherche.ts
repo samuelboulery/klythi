@@ -32,6 +32,7 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
     "dictee.audio.efface",
     "dictee.session.ouvrir",
     "dictee.permissions.titre",
+    "dictee.permissions.collage",
   ],
   raccourcis: [
     "raccourcis.dicter",
@@ -97,7 +98,11 @@ export const LIBELLES: Record<SectionReglages, string[]> = {
 };
 
 /** The rows only the Mac shows: Windows updates come from the Store. */
-const SEULEMENT_MAC = new Set(["notifications.majs", "apropos.maj.auto"]);
+const SEULEMENT_MAC = new Set([
+  "notifications.majs",
+  "apropos.maj.auto",
+  "dictee.permissions.collage",
+]);
 
 /** The rows only Windows shows: the Mac offers no paste method. */
 const SEULEMENT_WINDOWS = new Set(["texte.collage.methode"]);

@@ -63,3 +63,13 @@ export const accorder = (permission: MacPermission) => {
   etat = { ...etat, [CHAMP[permission]]: "granted" };
   return null;
 };
+
+/** The user may close System Settings without granting anything. */
+export const openPrivacySettings = (permission: MacPermission) => {
+  if (permission === "accessibility" && typeof location !== "undefined") {
+    const paste = new URLSearchParams(location.search).get("collage");
+    if (paste === "manuel") return null;
+    if (paste === "erreur") throw new Error("System Settings unavailable");
+  }
+  return accorder(permission);
+};
