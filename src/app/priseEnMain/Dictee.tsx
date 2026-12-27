@@ -47,13 +47,16 @@ const DELAI_ARRIVEE_MS = 3000;
  * Calls `onReussie` once a dictation landed in the box: Rust says it typed a
  * text (`TranscriptionCompleteEvent`, whatever the paste method: a `paste`
  * event would miss direct typing and count the person's own Ctrl+V), and
- * the box changed since the recording started. Either may come first.
- * Returns what to call when the box's text changes.
+ * the box changed since the recording started. Either may come first. A
+ * text only copied (macOS without the automatic paste) has no deadline: the
+ * person pastes it. Returns what to call when the box's text changes, and
+ * whether a copied text waits for that.
  */
 const useDicteeArrivee = (onReussie: () => void) => {
   const texte = useRef("");
   const auDepart = useRef("");
   const ecriteA = useRef<number | null>(null);
+  const [aColler, setAColler] = useState(false);
   const rappel = useRef(onReussie);
   rappel.current = onReussie;
 
@@ -62,8 +65,10 @@ const useDicteeArrivee = (onReussie: () => void) => {
       if (payload.phase !== "started") return;
       auDepart.current = texte.current;
       ecriteA.current = null;
+      setAColler(false);
     });
     const fin = events.transcriptionCompleteEvent.listen(({ payload }) => {
+      if (payload.outcome === "copied") return setAColler(true);
       if (payload.outcome !== "typed") return;
       if (texte.current.trim() && texte.current !== auDepart.current)
         rappel.current();
@@ -75,15 +80,19 @@ const useDicteeArrivee = (onReussie: () => void) => {
     };
   }, []);
 
-  return (valeur: string) => {
+  const surTexte = (valeur: string) => {
     texte.current = valeur;
-    if (
+    if (aColler && valeur.trim()) {
+      setAColler(false);
+      rappel.current();
+    } else if (
       valeur.trim() &&
       ecriteA.current !== null &&
       Date.now() - ecriteA.current < DELAI_ARRIVEE_MS
     )
       rappel.current();
   };
+  return { surTexte, aColler };
 };
 
 /**
@@ -102,7 +111,7 @@ export const EtapeDictee = ({
   const { libelle, activation } = useRaccourci();
   const moteur = useMoteur();
   const [texte, setTexte] = useState("");
-  const surTexte = useDicteeArrivee(onReussie);
+  const { surTexte, aColler } = useDicteeArrivee(onReussie);
   const etat = moteur?.status.state;
 
   return (
@@ -140,13 +149,15 @@ export const EtapeDictee = ({
       <div className="flex min-h-controle items-center gap-moyen">
         {libelle && <Touches libelle={libelle} />}
         <p aria-live="polite" className="text-corps text-encre-second">
-          {reussie
-            ? t("dictee.reussie")
-            : etat === "missing"
-              ? null
-              : etat === "loading"
-                ? t("dictee.chargement")
-                : null}
+          {aColler
+            ? t("dictee.copiee")
+            : reussie
+              ? t("dictee.reussie")
+              : etat === "missing"
+                ? null
+                : etat === "loading"
+                  ? t("dictee.chargement")
+                  : null}
         </p>
       </div>
       {etat === "missing" && <EnAttente />}

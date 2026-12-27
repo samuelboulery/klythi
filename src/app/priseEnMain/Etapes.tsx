@@ -22,7 +22,7 @@ import { useRaccourci } from "./Dictee";
 import { Illustration } from "./Illustration";
 import { useModeleTexte } from "./ModeleEtape";
 
-/** macOS: the microphone and Accessibility, asked in order. */
+/** macOS: the microphone, then the automatic paste for who wants it. */
 export const EtapeAutorisations = ({
   autorisations,
 }: {

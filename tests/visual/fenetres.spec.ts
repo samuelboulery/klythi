@@ -442,6 +442,12 @@ test.describe("HUD", () => {
     expect(taille).toBe("12px");
     await capturer(page, "hud-erreur-notice", false);
 
+    // macOS without the automatic paste: the text waits on the clipboard.
+    await emettre(page, "hud-state", hud({ state: "copied" }));
+    await expect(page.getByText("Texte copié", { exact: true })).toBeVisible();
+    await expect(page.locator('[data-hud="detail"]')).toContainText("⌘V");
+    await capturer(page, "hud-copie", false);
+
     // Without an explanation, the notice's own detail comes second.
     await emettre(
       page,

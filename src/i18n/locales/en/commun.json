@@ -1,6 +1,6 @@
 {
   "autorisations": {
-    "manquantes": "Klythi lacks some macOS permissions: without the microphone and Accessibility, dictation does not work.",
+    "manquantes": "macOS does not let Klythi use the microphone: dictation does not work.",
     "voir": "See the permissions",
     "microRefuseWindows": "Windows denies Klythi the microphone: dictation and meetings record nothing until it is allowed in the privacy settings.",
     "ouvrirParametres": "Open microphone settings",
