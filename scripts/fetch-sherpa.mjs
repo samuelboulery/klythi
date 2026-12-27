@@ -11,8 +11,8 @@
 //
 // The lock's version must be the one Cargo.toml pins (`sherpa-onnx = "=X"`):
 // the build script looks for the archive of its own version. To move to
-// another release, change both, run each target, and copy the sha256 the
-// failure message reports once it matches the digest GitHub shows.
+// another release, update both and scripts/licences/natifs.json, run each
+// target, and check its SHA-256 against the digest GitHub publishes.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -141,6 +141,15 @@ function selfTest() {
     pinnedVersion(readFileSync(cargoPath, "utf8")),
     lock.version,
     "the lock and crates/klythi-voix/Cargo.toml name the same sherpa-onnx",
+  );
+  const notices = JSON.parse(
+    readFileSync(join(here, "licences/natifs.json"), "utf8"),
+  );
+  assert.equal(
+    notices.find((entry) => entry.source === `https://github.com/${lock.repo}`)
+      ?.version,
+    lock.version,
+    "the lock and scripts/licences/natifs.json name the same sherpa-onnx",
   );
   for (const target of ["linux-x64", "win-x64", "macos-arm64"])
     assert.ok(lock.targets[target], `the lock pins ${target}`);
