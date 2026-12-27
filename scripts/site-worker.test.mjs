@@ -800,6 +800,15 @@ for (const locale of ["fr", "en"]) {
   const root = english ? "en/" : "";
   const homepage = readPage(root + "index.html");
   const beta = readPage("beta-windows/" + root + "index.html");
+  test(`${locale} : la FAQ Mac explique comment dicter avec le seul micro`, () => {
+    const setup = homepage.match(
+      /<details><summary>[^<]*Mac[^<]*<\/summary>[^<]*\.dmg[^<]*<\/details>/,
+    )?.[0];
+    assert.ok(setup);
+    assert.match(setup, english ? /only the microphone/i : /seul le micro/i);
+    assert.match(setup, /⌘V/);
+    assert.match(setup, english ? /Choose Apps/ : /Choisir des apps/);
+  });
   test(`${locale} : la bêta reste raccordée au worker et à ses retours sans JS`, () => {
     assert.match(
       homepage,
@@ -854,7 +863,7 @@ for (const locale of ["fr", "en"]) {
   });
   for (const [date, files] of Object.entries({
     "2026-12-23": ["trame.webp", "acces-rapide.webp"],
-    "2026-12-25": ["pastille-reunion.webp", "comparatif-modeles.webp"],
+    "2026-12-27": ["pastille-reunion.webp", "comparatif-modeles.webp"],
   })) {
     test(`${locale} : les miniatures du ${date} ouvrent deux captures distinctes`, () => {
       const releases = readPage("nouveautes/" + root + "index.html");
