@@ -12,6 +12,10 @@ Vous pouvez désormais dicter sans autoriser Klythi à contrôler d’autres app
 
 Vous préférez le collage automatique ? À partir de macOS 27.3, ouvrez **Réglages** › **Dictée** › **Collage automatique**. Le guide vous montre comment choisir les apps une par une et retirer l’accès à tout moment. Le collage ne nécessite aucun accès à vos dossiers. Dans les autres apps, collez avec **⌘V**.
 
+**Le micro sous Windows**
+
+Certains micros refusaient les réglages audio de Klythi, ce qui pouvait empêcher la dictée de démarrer, notamment avec le Bureau à distance. Klythi réessaie désormais avec les réglages par défaut du micro.
+
 **Combien de temps pour une heure de réunion ?**
 
 À l’étape **Modèle** de la prise en main, le volet **Comment choisir ?** explique les erreurs, la vitesse et la taille du téléchargement dans le même ordre que les cartes. Un tableau compare les temps de transcription des modèles avec et sans carte graphique. Le volet précise aussi sur quel ordinateur les mesures ont été faites.
