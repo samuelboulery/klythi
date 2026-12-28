@@ -52,22 +52,45 @@
     "localMac": "Your voice stays on this Mac"
   },
   "autorisations": {
-    "titre": "Permissions, once",
-    "texte": "Only the microphone is needed to dictate. You can remove them in System Settings."
+    "titre": "All you need is the microphone",
+    "texte": "Once you allow microphone access, you can continue. You can change your choices later in Settings."
   },
   "permissions": {
     "legende": "First launch",
     "titre": "Allow Klythi",
-    "texte": "macOS asks for your consent before Klythi listens and types. Nothing leaves this Mac.",
+    "texte": "Only the microphone is needed to dictate. You can choose where to paste your text later.",
     "necessaires": "To dictate",
     "facultatives": "For meetings",
     "micro": "Microphone",
     "microAide": "To hear your voice.",
     "microRefuse": "Denied. Turn Klythi on in System Settings > Privacy & Security > Microphone.",
     "accessibilite": "Automatic paste",
-    "accessibiliteAide": "Optional. Without it, Klythi copies the text and you paste it with ⌘V. From macOS 27.3, you choose the apps Klythi pastes into. The red macOS warning only shows if you open your whole Mac to it.",
+    "accessibiliteAide": "Optional. Without this access, Klythi copies the text and you paste it with ⌘V.",
     "accessibiliteOk": "Klythi pastes the text wherever macOS allows it. Elsewhere, it copies it.",
-    "accessibiliteAttente": "In System Settings > Privacy & Security > System & App Protection Override, click +, add Klythi, then “Choose Apps”. Set each app to “At Any Time”. Before macOS 27.3, turn Klythi on in Accessibility.",
+    "accessibiliteAttente": "In System Settings › Privacy & Security › Accessibility, turn on Klythi.",
+    "controleAttente": "In System Settings › Privacy & Security › Device Control and Data Access, turn on Klythi.",
+    "appsAide": "Optional. Paste your dictation with ⌘V or choose the apps where Klythi can paste it for you.",
+    "appsOk": "Klythi pastes into the apps you allow. If the text stays on the clipboard, paste it with ⌘V.",
+    "choisir": "Choose apps…",
+    "gerer": "Manage apps…",
+    "guide": {
+      "titre": "Paste into the apps you choose",
+      "usage": "macOS accessibility features let Klythi control the apps you choose. Klythi uses this access to run the Paste command. Pasting happens on this Mac without sending text to a server. It requires no folder access or Full Disk Access.",
+      "ajouter": {
+        "titre": "Add Klythi with the + button",
+        "texte": "In System Settings › Privacy & Security › System & App Protection Override, click +. If Klythi isn’t listed, look for it in Applications."
+      },
+      "choisir": {
+        "titre": "Click “Choose Apps”",
+        "texte": "Select only the apps you dictate into, such as Notes or Mail. If you see a red warning, cancel and return to this choice. That warning is about control of your entire Mac."
+      },
+      "confirmer": {
+        "titre": "Decide for each app",
+        "texte": "Keep “Ask First” to confirm when prompted, or allow ongoing access to that app."
+      },
+      "modifier": "Use the info button to edit the app list. To remove access, select Klythi and click −. If Klythi had access to your entire Mac, add it again with + to limit access to specific apps.",
+      "manuel": "You can close this guide and paste with ⌘V instead."
+    },
     "sonSysteme": "The computer’s sound",
     "sonSystemeAide": "To record the other participants. macOS asks the first time you record.",
     "sonSystemeRefuse": "Denied. Only your microphone will be recorded. Turn Klythi on in System Settings > Privacy & Security > System Audio Recording.",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LIBELLES, SECTIONS, repond } from "./recherche.ts";
+import { LIBELLES, SECTIONS, libellesDe, repond } from "./recherche.ts";
 
 /** The `reglages` texts of a language, read as i18next would, "" if absent. */
 const textes = (langue: string) => {
@@ -49,6 +49,17 @@ for (const [langue, cherche, cle] of attendus)
 
 // The label still answers, accents and case ignored.
 assert.ok(trouve("fr", "THEME").includes("apparence.theme"));
+for (const [language, query] of [
+  ["fr", "collage automatique"],
+  ["en", "automatic paste"],
+]) {
+  const found = (mac: boolean) =>
+    libellesDe("dictee", mac).some((key) =>
+      repond(key, query, textes(language)),
+    );
+  assert.ok(found(true), query);
+  assert.ok(!found(false), query);
+}
 // Every keyword key names a setting the search lists.
 const motsCles = (o: unknown, chemin: string[] = []): string[] =>
   o && typeof o === "object"

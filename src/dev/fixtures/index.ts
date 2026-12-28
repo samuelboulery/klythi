@@ -35,7 +35,11 @@ import {
 } from "./reglages";
 import * as reunions from "./reunions";
 import * as vocabulaire from "./vocabulaire";
-import { accorder, lireAutorisations } from "./autorisations";
+import {
+  accorder,
+  lireAutorisations,
+  openPrivacySettings,
+} from "./autorisations";
 import { lireMiseAJour, rechercherMiseAJour } from "./misesAJour";
 import {
   ajouterNote,
@@ -121,7 +125,7 @@ export const commandFixtures: CommandFixtures = {
   getMacosPermissions: () => lireAutorisations(),
   requestMacosPermission: (args) => accorder(args.permission as MacPermission),
   openMacosPrivacySettings: (args) =>
-    accorder(args.permission as MacPermission),
+    openPrivacySettings(args.permission as MacPermission),
   getUpdateState: () => lireMiseAJour(),
   checkForUpdate: () => rechercherMiseAJour(),
   installUpdate: ok,

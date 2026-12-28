@@ -318,6 +318,8 @@ const signature = `<svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="cur
 
 // Trame miniatures for the site. The viewer always opens the original WebP.
 const copyIcon = `<svg class="action-icon" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM15 5V3H4v13h2"/></svg>`;
+const micIcon = `<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>`;
+const participantsIcon = `<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1a5 5 0 0 1 10 0v1M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2"/></svg>`;
 const dictationPreview = (title, text, copy) =>
   `<span class="stage" aria-hidden="true"><span class="preview trame grain-corner">
   <span class="brand">${signature}</span>
@@ -330,9 +332,35 @@ const quickAccessPreview = (title, search, copy, record, transcribe) =>
   <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0"/></svg>${record}</span>
   <span class="command"><svg class="action-icon" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v6h5M9 14h6m-3-3v6"/></svg>${transcribe}</span></span></span>`;
 
+// The two rows of meeting-levels.png capture the app's PixelMeter (short)
+// with the same simulated tracks as the expanded meeting screenshot.
+const meetingPreview = (title, me, others) =>
+  `<span class="stage" aria-hidden="true"><span class="preview pastille-reunion">
+  <b class="live"><i></i>${title}<small>12:47</small></b>
+  <span class="speech">${micIcon}${me}</span>
+  <span class="speech participants">${participantsIcon}${others}</span></span></span>`;
+const comparisonPreview = (title, cpu, gpu) =>
+  `<span class="stage" aria-hidden="true"><span class="preview comparatif-modeles">
+  <b><svg class="action-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${title}</b>
+  <span class="preview-tabs">Parakeet Ultra</span>
+  <span class="switch-row">${cpu}<small>5 min</small></span>
+  <span class="switch-row">${gpu}<small>3 min</small></span></span></span>`;
+
 // Other notes fall back to the responsive WebP.
 const MINIATURES = {
   fr: {
+    "pastille-reunion.webp": {
+      label: "Pastille de réunion",
+      body: meetingPreview("Réunion en cours", "Moi", "Autres"),
+    },
+    "comparatif-modeles.webp": {
+      label: "Temps de transcription",
+      body: comparisonPreview(
+        "1 h de réunion",
+        "Sans carte graphique",
+        "Avec carte graphique",
+      ),
+    },
     "trame.webp": {
       label: "Nouvelle identité de Klythi",
       body: dictationPreview(
@@ -354,8 +382,8 @@ const MINIATURES = {
     "carnet-direct.webp": {
       label: "Carnet en direct",
       body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Réunion en cours<small>12:47</small></b>
-  <span class="speech"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Moi<small>12:30</small></span>On fait le point lundi ?
-  <span class="speech participants"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1a5 5 0 0 1 10 0v1M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2"/></svg>Autres<small>12:42</small></span>Oui, à dix heures.</span></span>`,
+  <span class="speech">${micIcon}Moi<small>12:30</small></span>On fait le point lundi ?
+  <span class="speech participants">${participantsIcon}Autres<small>12:42</small></span>Oui, à dix heures.</span></span>`,
     },
     "choix-modele.webp": {
       label: "Choix du modèle",
@@ -386,6 +414,18 @@ const MINIATURES = {
     },
   },
   en: {
+    "pastille-reunion.webp": {
+      label: "Meeting pill",
+      body: meetingPreview("Meeting in progress", "Me", "Others"),
+    },
+    "comparatif-modeles.webp": {
+      label: "Transcription times",
+      body: comparisonPreview(
+        "1-hour meeting",
+        "Without a graphics card",
+        "With a graphics card",
+      ),
+    },
     "trame.webp": {
       label: "Klythi’s new look",
       body: dictationPreview(
@@ -407,8 +447,8 @@ const MINIATURES = {
     "carnet-direct.webp": {
       label: "Live notebook",
       body: `<span class="stage" aria-hidden="true"><span class="preview carnet-direct"><b class="live"><i></i>Meeting in progress<small>12:47</small></b>
-  <span class="speech"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Me<small>12:30</small></span>Shall we catch up on Monday?
-  <span class="speech participants"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1a5 5 0 0 1 10 0v1M5 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6M16 13a5 5 0 0 1 5 5v2"/></svg>Others<small>12:42</small></span>Yes, at ten.</span></span>`,
+  <span class="speech">${micIcon}Me<small>12:30</small></span>Shall we catch up on Monday?
+  <span class="speech participants">${participantsIcon}Others<small>12:42</small></span>Yes, at ten.</span></span>`,
     },
     "choix-modele.webp": {
       label: "Choosing a model",

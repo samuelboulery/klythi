@@ -129,6 +129,7 @@
     },
     "permissions": {
       "titre": "Autorisations",
+      "collage": "Collage automatique",
       "micro": "Autorisation du micro",
       "microAide": "Windows doit laisser Klythi écouter le micro.",
       "verifier": "Vérifier les autorisations…",
@@ -388,7 +389,8 @@
         "ouvrir": "démarrage, lancer au démarrage, ouverture de session, connexion"
       },
       "permissions": {
-        "titre": "accès, microphone, accessibilité, confidentialité"
+        "titre": "accès, microphone, accessibilité, confidentialité",
+        "collage": "coller, presse-papiers, choisir les apps, protections du système"
       }
     },
     "raccourcis": {

@@ -6,6 +6,7 @@ import { Bandeau, Bouton, Groupe, Icone } from "@/ui";
 import { BarreTitre } from "./BarreTitre";
 import { ChoixLangue } from "./ChoixLangue";
 import { Fond } from "./Shell";
+import { GuideCollage } from "./GuideCollage";
 import {
   necessaires,
   useAutorisationsMac,
@@ -16,16 +17,24 @@ interface LigneProps {
   icone: ReactNode;
   titre: string;
   aide: string;
-  /** What the right side shows when the permission is not granted. */
   action: ReactNode;
   acces: Access;
+  /** A grant can cover just a few apps. Let the user edit the list. */
+  manageGranted?: boolean;
 }
 
 /**
  * One permission: glyph, name and why, then its state on the right. The
  * state is a live region, so a grant made in System Settings is announced.
  */
-const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
+const Ligne = ({
+  icone,
+  titre,
+  aide,
+  action,
+  acces,
+  manageGranted,
+}: LigneProps) => {
   const { t } = useTranslation("accueil");
   const id = useId();
   return (
@@ -53,7 +62,7 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
         </span>
       </span>
       <span aria-live="polite" className="flex shrink-0 items-center">
-        {acces === "granted" ? (
+        {acces === "granted" && !manageGranted ? (
           <span className="flex h-controle items-center gap-serre text-corps text-succes">
             <Icone symbole="checkmark" cote={14} />
             {t("permissions.accordee")}
@@ -72,27 +81,29 @@ const Ligne = ({ icone, titre, aide, action, acces }: LigneProps) => {
  */
 export const ListeAutorisations = ({
   autorisations,
-  onErreur,
 }: {
   autorisations: AutorisationsMac;
-  onErreur: (message: string | null) => void;
 }) => {
   const { t } = useTranslation("accueil");
-  const { etat, accessibiliteDemandee, demander } = autorisations;
+  const { etat, accessibiliteDemandee, demander, pane } = autorisations;
+  const [guide, setGuide] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   // The microphone's prompt comes first, so two system prompts never show at
   // once. Once it was answered, even refused, the paste is asked on its
   // own: the two are independent (audit MW-09).
   const attendMicro = etat?.microphone === "not_asked";
 
+  const request = async (permission: MacPermission) => {
+    setError(null);
+    const message = await demander(permission);
+    if (message) setError(t("permissions.demandeEchec", { message }));
+  };
   const bouton = (permission: MacPermission, libelle: string) => (
     <Bouton
       variante="doux"
       // The paste waits for the microphone's first prompt only.
       disabled={permission === "accessibility" && attendMicro}
-      onClick={() => {
-        onErreur(null);
-        void demander(permission);
-      }}
+      onClick={() => void request(permission)}
     >
       {libelle}
     </Bouton>
@@ -101,9 +112,23 @@ export const ListeAutorisations = ({
   const micro = etat?.microphone ?? "unknown";
   const accessibilite = etat?.accessibility ?? "unknown";
   const sonSysteme = etat?.system_audio ?? "unknown";
+  const granted = accessibilite === "granted";
+  const pasteHelp = () => {
+    if (pane === "apps")
+      return t(granted ? "permissions.appsOk" : "permissions.appsAide");
+    if (granted) return t("permissions.accessibiliteOk");
+    if (!accessibiliteDemandee) return t("permissions.accessibiliteAide");
+    return t(
+      pane === "device"
+        ? "permissions.controleAttente"
+        : "permissions.accessibiliteAttente",
+    );
+  };
 
   return (
     <>
+      {autorisations.echec && <Bandeau message={t("permissions.echec")} />}
+      {!guide && error && <Bandeau message={error} />}
       <Groupe liste titre={t("permissions.necessaires")}>
         <Ligne
           icone={<Icone symbole="mic" cote={16} />}
@@ -124,20 +149,29 @@ export const ListeAutorisations = ({
         <Ligne
           icone={<Icone symbole="doc.on.doc" cote={16} epaisseur={1.5} />}
           titre={t("permissions.accessibilite")}
-          aide={
-            accessibilite === "granted"
-              ? t("permissions.accessibiliteOk")
-              : accessibiliteDemandee
-                ? t("permissions.accessibiliteAttente")
-                : t("permissions.accessibiliteAide")
-          }
+          aide={pasteHelp()}
           acces={accessibilite}
-          action={bouton(
-            "accessibility",
-            accessibiliteDemandee
-              ? t("permissions.ouvrir")
-              : t("permissions.autoriser"),
-          )}
+          manageGranted={pane === "apps"}
+          action={
+            pane === "apps" ? (
+              <Bouton
+                disabled={attendMicro}
+                onClick={() => {
+                  setError(null);
+                  setGuide(true);
+                }}
+              >
+                {t(granted ? "permissions.gerer" : "permissions.choisir")}
+              </Bouton>
+            ) : (
+              bouton(
+                "accessibility",
+                accessibiliteDemandee
+                  ? t("permissions.ouvrir")
+                  : t("permissions.autoriser"),
+              )
+            )
+          }
         />
       </Groupe>
 
@@ -162,6 +196,17 @@ export const ListeAutorisations = ({
           }
         />
       </Groupe>
+      {guide && (
+        <GuideCollage
+          granted={granted}
+          error={error}
+          openSettings={() => void request("accessibility")}
+          close={() => {
+            setGuide(false);
+            setError(null);
+          }}
+        />
+      )}
     </>
   );
 };
@@ -179,11 +224,8 @@ export const Autorisations = ({
   onTerminer: (pret: boolean) => void;
 }) => {
   const { t } = useTranslation("accueil");
-  const [erreur, setErreur] = useState<string | null>(null);
-  const autorisations = useAutorisationsMac(true, (message) =>
-    setErreur(t("permissions.demandeEchec", { message })),
-  );
-  const { etat, echec } = autorisations;
+  const autorisations = useAutorisationsMac(true);
+  const { etat } = autorisations;
   const indicationId = useId();
 
   const pret = etat !== null && necessaires(etat);
@@ -201,13 +243,7 @@ export const Autorisations = ({
             droite={<ChoixLangue largeur={120} />}
           />
 
-          {echec && <Bandeau message={t("permissions.echec")} />}
-          {erreur && <Bandeau message={erreur} />}
-
-          <ListeAutorisations
-            autorisations={autorisations}
-            onErreur={setErreur}
-          />
+          <ListeAutorisations autorisations={autorisations} />
 
           <footer className="flex flex-wrap items-center gap-moyen pt-serre">
             <p

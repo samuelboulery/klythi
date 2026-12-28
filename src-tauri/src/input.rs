@@ -161,9 +161,24 @@ pub(crate) use macos::command_v_keycode;
 /// Enigo is wrapped in a Mutex since it requires mutable access.
 pub struct EnigoState(pub Mutex<Enigo>);
 
+fn input_settings() -> Settings {
+    // macOS may revoke access between the preflight and initialization.
+    // Only the explicit action in the permissions screen may ask for it.
+    Settings {
+        open_prompt_to_get_permissions: false,
+        ..Settings::default()
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn initializing_input_never_prompts_for_accessibility() {
+    assert!(!input_settings().open_prompt_to_get_permissions);
+}
+
 impl EnigoState {
     pub fn new() -> Result<Self, String> {
-        let enigo = Enigo::new(&Settings::default())
+        let enigo = Enigo::new(&input_settings())
             .map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
         Ok(Self(Mutex::new(enigo)))
     }

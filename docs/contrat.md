@@ -569,7 +569,7 @@ answer `supported: false` with everything `granted`, and the two others
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------ |
 | `get_macos_permissions() -> MacPermissions`           | reads the three answers, prompts nothing                                                                                  |                           | App (startup), permissions screen (every second while shown) |
 | `request_macos_permission(permission: MacPermission)` | the system prompt: microphone while `not_asked`, Accessibility while missing; otherwise opens System Settings at its pane | `unsupported`, `internal` | permissions screen                                           |
-| `open_macos_privacy_settings(permission)`             | opens System Settings, Privacy & Security, at the pane                                                                    | `unsupported`, `internal` | permissions screen (Accessibility, second click)             |
+| `open_macos_privacy_settings(permission)`             | opens System Settings, Privacy & Security, at the pane                                                                    | `unsupported`, `internal` | app picker guide, or Accessibility after the first request   |
 
 `MacPermissions { supported, microphone, accessibility, system_audio }`, each
 an `Access`: `granted`, `denied` (or restricted), `not_asked`, `unknown`.
@@ -577,13 +577,19 @@ an `Access`: `granted`, `denied` (or restricted), `not_asked`, `unknown`.
 "Autres" track, `NSAudioCaptureUsageDescription`, read with the TCC preflight
 since there is no public call; macOS asks for it at the first recording, so
 the screen offers no prompt for it, only System Settings once refused).
-Accessibility has no "never asked" on macOS: missing reads `not_asked`. From
-macOS 27.3 it is "System & App Protection Override", behind a full-page
-warning: optional, and never prompted for unless the user clicks. Without it,
+Accessibility has no "never asked" on macOS: missing reads `not_asked`.
+On macOS 27.3 and later, setup and Settings show the same optional guide
+before opening System Settings with `open_macos_privacy_settings`. The user
+can choose individual apps in System & App Protection Override. Pasting
+requires neither Full Disk Access nor a global override. Opening the pane
+does not grant access. A positive read does not identify the allowed apps.
+Only older systems use the Accessibility prompt on explicit request.
+Without control,
 the shortcuts go through Carbon (`KeyboardImplementation::Tauri`, no `fn` nor
 modifier alone) and a dictation is copied: `HudState` phase `copied`,
-`TranscriptionCompleteEvent` outcome `copied`. With "Choose Apps", the keys are
-sent and the text also stays on the clipboard.
+`TranscriptionCompleteEvent` outcome `copied`. With "Choose Apps", Klythi
+checks the front app and uses its Paste command. If the check or paste
+receipt fails, the text is copied for manual paste.
 
 ## Updates (`updates.rs`, orchestrator)
 

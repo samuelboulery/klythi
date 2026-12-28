@@ -4,6 +4,101 @@ import { attendreStable, commandesSansFixture } from "./outils";
 const DOSSIER = "test-results/captures";
 const TITRE = { level: 1, name: "Autoriser klythi" } as const;
 
+test("macOS 27.3 : le guide précède les réglages et le micro suffit pour continuer", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?priseenmain&plateforme=macos&versionMac=27.3&autorisations=manquantes&collage=manuel",
+  );
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.getByRole("group", { name: "Micro" }).getByRole("button").click();
+  const paste = page.getByRole("group", { name: "Collage automatique" });
+  const choose = paste.getByRole("button", { name: "Choisir les apps…" });
+  await expect(page.getByRole("button", { name: "Continuer" })).toBeEnabled();
+  await expect(paste).toContainText("⌘V");
+  await choose.click();
+  const guide = page.getByRole("dialog", {
+    name: "Coller dans les apps de votre choix",
+  });
+  await expect(guide).toContainText("Choisir des apps");
+  await expect(guide).toContainText("Demander d’abord");
+  await expect(guide).toContainText("disque");
+  await page.keyboard.press("Escape");
+  await expect(choose).toBeFocused();
+  await page.keyboard.press("Enter");
+  await guide.getByRole("button", { name: "Ouvrir Réglages Système" }).click();
+  await guide.getByRole("button", { name: "Fermer" }).click();
+  await expect(choose).toBeFocused();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Choisissez qui vous écoute" }),
+  ).toBeVisible();
+  expect(await commandesSansFixture(page)).toEqual([]);
+});
+
+test("macOS 27.10 : gérer les apps depuis Réglages même après accord", async ({
+  page,
+}) => {
+  await page.goto("/?plateforme=macos&versionMac=27.10.1&langue=en");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const manage = page
+    .getByRole("group", { name: "Automatic paste" })
+    .getByRole("button", { name: "Manage apps…" });
+  await manage.click();
+  const guide = page.getByRole("dialog");
+  await expect(guide).toContainText("System & App Protection Override");
+  await expect(guide).toContainText("Choose Apps");
+  await expect(guide).toContainText("Ask First");
+  await expect(guide).toContainText("add it again");
+  await page.keyboard.press("Escape");
+  await expect(manage).toBeFocused();
+});
+
+test("macOS 27.3 : un échec d’ouverture laisse le guide et la copie manuelle disponibles", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?plateforme=macos&versionMac=27.3.1&autorisations=manquantes&collage=erreur",
+  );
+  await page.getByRole("group", { name: "Micro" }).getByRole("button").click();
+  await page.getByRole("button", { name: "Choisir les apps…" }).click();
+  const guide = page.getByRole("dialog");
+  await guide.getByRole("button", { name: "Ouvrir Réglages Système" }).click();
+  await expect(guide.getByRole("alert")).toContainText(
+    "La demande n’a pas abouti",
+  );
+  await expect(guide.getByRole("status")).toContainText("⌘V");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Continuer" })).toBeEnabled();
+});
+
+test("macOS 28 : revenir des réglages après accord conserve le guide et le focus", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?plateforme=macos&versionMac=28.0&autorisations=manquantes",
+  );
+  await page.getByRole("group", { name: "Micro" }).getByRole("button").click();
+  await page.getByRole("button", { name: "Choisir les apps…" }).click();
+  const guide = page.getByRole("dialog");
+  await expect(guide.getByRole("status")).toContainText("⌘V");
+  await guide.getByRole("button", { name: "Ouvrir Réglages Système" }).click();
+  await expect(guide.getByRole("status")).toContainText("apps autorisées");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Gérer les apps…" }),
+  ).toBeFocused();
+});
+
+test("macOS 27.2 : aucune sélection par app", async ({ page }) => {
+  await page.goto(
+    "/?plateforme=macos&versionMac=27.2.1&autorisations=refusees",
+  );
+  const paste = page.getByRole("group", { name: "Collage automatique" });
+  await expect(paste.getByRole("button", { name: "Autoriser…" })).toBeEnabled();
+  await expect(paste).not.toContainText("27.3");
+});
+
 test("macOS, premier lancement : autoriser dans l'ordre, puis continuer", async ({
   page,
 }) => {

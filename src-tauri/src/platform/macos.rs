@@ -561,8 +561,6 @@ pub fn selected_text() -> ApiResult<Option<String>> {
 
 /* ---------- pasting into the apps chosen one by one ---------- */
 
-/// `kAXErrorAPIDisabled`: macOS does not let klythi control that app.
-const AX_NOT_ALLOWED: i32 = -25211;
 /// `kAXErrorCannotComplete`: the app did not answer in time. It may still
 /// act on what it was asked.
 const AX_NO_ANSWER: i32 = -25204;
@@ -595,13 +593,10 @@ pub fn chosen_front_app() -> Option<i32> {
         .frontmostApplication()?
         .processIdentifier();
     let app = ax_app(pid)?;
-    let role = NSString::from_str("AXRole");
-    let mut value: CFTypeRef = std::ptr::null();
-    // SAFETY: `app` is a live AXUIElement, `role` a live CFString for the
-    // call; the copied value is owned and released by `Owned`.
-    let status = unsafe { AXUIElementCopyAttributeValue(app.0, cf_string(&role), &mut value) };
-    drop(Owned::new(value));
-    (status != AX_NOT_ALLOWED).then_some(pid)
+    // A timeout or any other failed read is not proof of consent. Leave
+    // the dictation on the clipboard in that case.
+    ax_attribute(&app, "AXRole")?;
+    Some(pid)
 }
 
 /// The app's menu command whose shortcut is ⌘V, whatever its language.

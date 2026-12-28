@@ -129,6 +129,7 @@
     },
     "permissions": {
       "titre": "Permissions",
+      "collage": "Automatic paste",
       "micro": "Microphone permission",
       "microAide": "Windows must let Klythi listen to the microphone.",
       "verifier": "Check permissions…",
@@ -388,7 +389,8 @@
         "ouvrir": "startup, launch at login, start automatically, boot"
       },
       "permissions": {
-        "titre": "access, microphone, accessibility, privacy"
+        "titre": "access, microphone, accessibility, privacy",
+        "collage": "clipboard, choose apps, system & app protection override"
       }
     },
     "raccourcis": {
